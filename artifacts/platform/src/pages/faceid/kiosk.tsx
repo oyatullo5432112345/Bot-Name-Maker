@@ -6,7 +6,6 @@
 // • Natija ekranga DARHOL chiqadi, server fonda xabardor qilinadi
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { GuestWelcome, readGuest, writeGuest } from "@/components/guest-welcome";
 import { useLocation } from "wouter";
 import {
   ScanFace, CheckCircle2, Clock, XCircle, LogOut, SwitchCamera, WifiOff, Loader2,
@@ -53,7 +52,11 @@ interface Toast {
   time: string;
   end?: string | null;
   until: number;
+  pct?: number; // tanish ishonchi, % (0..99)
 }
+
+// Masofa (euclidean) → ishonch foizi. 0 masofa = 100%, 0.6 = 0%.
+const confPct = (d: number): number => Math.round(Math.max(0, Math.min(1, (0.6 - d) / 0.6)) * 99);
 
 interface ScanReply {
   event: Action;
@@ -105,7 +108,7 @@ type Precision = "yumshoq" | "standart" | "qattiq";
 interface PrecisionProfile { threshold: number; margin: number; votes: number; inputSize: number; label: string; note: string }
 const PRECISION: Record<Precision, PrecisionProfile> = {
   yumshoq:  { threshold: 0.60, margin: 0.04, votes: 2, inputSize: 320, label: "Yumshoq",  note: "Eng oson taniydi — 1-3 o'quvchi, sinov uchun" },
-  standart: { threshold: 0.52, margin: 0.08, votes: 3, inputSize: 320, label: "Standart", note: "Tavsiya — tez va ishonchli (maktab eshigi)" },
+  standart: { threshold: 0.56, margin: 0.06, votes: 2, inputSize: 320, label: "Standart", note: "Tavsiya — tez va ishonchli (maktab eshigi)" },
   qattiq:   { threshold: 0.50, margin: 0.10, votes: 3, inputSize: 448, label: "Qattiq",   note: "Eng aniq — ko'p o'quvchi, xato taniyishni minimal qiladi" },
 };
 const PRECISION_KEY = "faceid_precision";
@@ -259,7 +262,7 @@ function ToastCard({ t, compact }: { t: Toast; compact: boolean }) {
         <div className="min-w-0 flex-1">
           <div className="text-xl sm:text-2xl font-bold truncate">{t.kind === "unknown" ? "Tanilmadi" : t.name}</div>
           <div className={`text-sm sm:text-base truncate ${s.head}`}>
-            {t.kind === "unknown" ? "To'g'ri qarang yoki navbatchiga murojaat qiling" : already ? `${t.cls} · ${s.title(t)}` : `${s.title(t)} · ${t.cls} · ${t.time}`}
+            {t.kind === "unknown" ? "To'g'ri qarang yoki navbatchiga murojaat qiling" : already ? `${t.cls} · ${s.title(t)}` : `${s.title(t)} · ${t.cls} · ${t.time}${t.pct != null ? ` · ${t.pct}%` : ""}`}
           </div>
         </div>
       </div>
@@ -284,7 +287,7 @@ function ToastCard({ t, compact }: { t: Toast; compact: boolean }) {
             <span className="text-lg sm:text-2xl font-semibold">{s.title(t)}</span>
           </div>
           <div className="mt-2 text-3xl sm:text-5xl font-bold">{t.name}</div>
-          <div className="mt-2 text-lg sm:text-2xl text-slate-200">{t.cls} · {t.time}</div>
+          <div className="mt-2 text-lg sm:text-2xl text-slate-200">{t.cls} · {t.time}{t.pct != null ? ` · Ishonch: ${t.pct}%` : ""}</div>
         </>
       )}
     </div>
@@ -304,6 +307,7 @@ export default function FaceKioskPage() {
   const startsRef = useRef<Record<string, string>>({}); // sinf → birinchi dars boshlanishi (2 smena uchun)
   const modeRef = useRef<Mode>(readMode());
   const tracksRef = useRef<Track[]>([]);
+  const warmStartRef = useRef<number>(0); // kamera ochilgan vaqt — warm-up hisobi uchun
   const votesRef = useRef(new VoteBook(VOTE_WINDOW_MS));
   const ringRef = useRef(new Map<number, RingState>()); // track.id → aylana holati
   const dayOpenRef = useRef(true); // 06:00–14:30 oralig'ida ochiq
@@ -315,14 +319,6 @@ export default function FaceKioskPage() {
   const voiceRef = useRef(readVoice());
   const hintRef = useRef<"idle" | "closer" | "scan">("idle");
   const runningRef = useRef(false);
-  // Mehmon rejimi: yoqilganda yuzni tanish to'xtaydi, kamera ishlayveradi
-  const [guest, setGuest] = useState<boolean>(readGuest);
-  const guestRef = useRef(guest);
-  useEffect(() => {
-    guestRef.current = guest;
-    writeGuest(guest);
-    if (guest) ringRef.current.clear();
-  }, [guest]);
   const facingRef = useRef<"user" | "environment">("user");
   const camIdRef = useRef<string | null>(null); // tanlangan kamera (veb-kamera uchun)
   const wakeRef = useRef<{ release: () => Promise<void> } | null>(null);
@@ -632,7 +628,7 @@ export default function FaceKioskPage() {
       const late = time > (startsRef.current[p.class_name] ?? settingsRef.current.late_after);
       p.arrived = time;
       p.arrived_ms = now + skewRef.current;
-      addToast({ kind: late ? "late" : "in", ...base, time }, 2800);
+      addToast({ kind: late ? "late" : "in", ...base, time, pct: confPct(d) }, 2800);
       beep(late ? "late" : "ok");
       if (voiceRef.current) speak(late ? `${first}, kech keldingiz` : `${first}, keldingiz, xush kelibsiz`);
       pushEvent({ name: p.name, class_name: p.class_name, time, kind: late ? "late" : "in" });
@@ -656,10 +652,14 @@ export default function FaceKioskPage() {
       .then((r) => {
         // Server aniqlashtirishi: kechikish, erta ketish
         if (r.event === "in") {
+          // Server birinchi ko'rinish deb hisobladi (kiosk "ketdi" deb optimistik ko'rsatgan bo'lishi mumkin) —
+          // ekrandagi ham toast, ham hodisa tarixi shunga moslanadi.
           p.arrived = r.time;
+          p.left = null;
+          p.left_ms = null;
           const k: ToastKind = r.status === "late" ? "late" : "in";
-          setToasts((list) => list.map((t) => (t.login === p.login && (t.kind === "in" || t.kind === "late") ? { ...t, kind: k, time: r.time } : t)));
-          setEvents((list) => list.map((e) => (e.name === p.name && (e.kind === "in" || e.kind === "late") ? { ...e, kind: k, time: r.time } : e)));
+          setToasts((list) => list.map((t) => (t.login === p.login && (t.kind === "in" || t.kind === "late" || t.kind === "out" || t.kind === "early") ? { ...t, kind: k, time: r.time } : t)));
+          setEvents((list) => list.map((e) => (e.name === p.name && (e.kind === "in" || e.kind === "late" || e.kind === "out" || e.kind === "early") ? { ...e, kind: k, time: r.time } : e)));
         } else if (r.event === "out") {
           p.left = r.time;
           if (r.early) {
@@ -682,8 +682,11 @@ export default function FaceKioskPage() {
 
   // ── Bitta kadrni qayta ishlash: hamma yuzlar bir vaqtda
   const processFrame = (faces: FaceResult[], video: HTMLVideoElement) => {
-    if (guestRef.current) return; // mehmon rejimida tanish va doira yo'q
     const now = Date.now();
+    // Warm-up: kamera ochilishining birinchi 1.2 soniyasida tanish/qo'shish ishlamaydi
+    // (eski kadr, yarim ochilgan yuz — noto'g'ri "keldi"/"ketdi" shu yerdan kelardi).
+    if (!warmStartRef.current) warmStartRef.current = now;
+    if (now - warmStartRef.current < 1200) return;
     const minFace = Math.max(56, Math.min(video.videoWidth, video.videoHeight) * 0.08);
     const usable = faces.filter((f) => f.box.width >= minFace);
     const { tracks, pairs, expired } = associate(tracksRef.current, usable, now, TRACK_TTL_MS);
@@ -843,6 +846,7 @@ export default function FaceKioskPage() {
     setFacing(face);
     try {
       stopCamera(streamRef.current);
+      warmStartRef.current = 0; // yangi kamera — warm-up qayta boshlanadi
       streamRef.current = await startCamera(videoRef.current!, face, true, camIdRef.current ?? undefined);
       tracksRef.current = [];
       // Kameralar ro'yxatini yangilaymiz (nomlar ruxsatdan keyin ko'rinadi — veb-kamera tanlash uchun)
@@ -985,15 +989,6 @@ export default function FaceKioskPage() {
             {modeBtn("in", "KELDI")}
             {modeBtn("out", "KETDI")}
           </div>
-          <button
-            onClick={() => setGuest((g) => !g)}
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs sm:text-sm font-bold backdrop-blur ${
-              guest ? "bg-indigo-500/80 border-indigo-300 text-white" : "bg-black/50 border-white/10 text-slate-200"
-            }`}
-            title="Mehmon rejimi — yuzni tanish to'xtaydi, salomlashuv chiqadi"
-          >
-            {guest ? "MEHMON REJIMI: YOQIQ" : "MEHMON REJIMI"}
-          </button>
           {phase === "running" && (
             <button
               onClick={toggleDetector}
@@ -1135,7 +1130,6 @@ export default function FaceKioskPage() {
           )}
         </div>
       )}
-      <GuestWelcome active={guest} />
     </div>
   );
 }

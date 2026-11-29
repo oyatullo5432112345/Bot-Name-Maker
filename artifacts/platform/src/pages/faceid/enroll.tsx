@@ -35,6 +35,8 @@ const POSES: { hint: string; ok: (f: FaceResult, c: PoseCtx) => boolean }[] = [
   { hint: "Biroz pastga qarang", ok: (f, c) => f.pitch - c.pitch0 >= 0.04 },
 ];
 const SAMPLES = POSES.length;
+const POSE_NAMES = ["to'g'ri", "chap", "o'ng", "chap yarim", "o'ng yarim", "yuqori", "past"]; // burchak nomlari (qamrov matni uchun)
+const simPct = (d: number) => Math.round(Math.max(0, Math.min(1, (0.6 - d) / 0.6)) * 99);
 const POSE_WAIT_MS = 2000; // shu vaqt ichida kerakli holat bo'lmasa — bor holatni olamiz (qotib qolmasin)
 const CHAIN_MAX = 0.62; // yangi namuna oldingilaridan biriga shunchalik yaqin bo'lishi kerak (o'sha odam)
 const SHARP_MIN = 55; // #2: yuz tasviri shunchalik aniq (Laplacian-varians) bo'lishi kerak — xira rasmni rad etamiz.
@@ -91,6 +93,7 @@ function CaptureDialog({ student, onClose, onSaved }: { student: StudentRow; onC
   const [hint, setHint] = useState(POSES[0]!.hint);
   const [error, setError] = useState("");
   const [similar, setSimilar] = useState<{ name: string; class_name: string } | null>(null);
+  const [liveWarn, setLiveWarn] = useState<string | null>(null); // jonli o'xshashlik ogohlantirishi
   const [facing, setFacing] = useState<"user" | "environment">("environment");
 
   useEffect(() => () => {
@@ -117,6 +120,23 @@ function CaptureDialog({ student, onClose, onSaved }: { student: StudentRow; onC
         setError(err.message);
         setStage("error");
       }
+    }
+  };
+
+  // Jonli tekshiruv: 3 ta namuna tayyor bo'lgach, boshqa o'quvchiga o'xshashmi — fonda, capture'ni to'xtatmasdan
+  const liveCheck = async (ds: number[][]) => {
+    try {
+      const r = await api<{ similar: { name: string; class_name: string; distance: number } | null }>(
+        "/faceid/match-check",
+        { method: "POST", body: JSON.stringify({ student_login: student.login, descriptors: ds }) },
+      );
+      setLiveWarn(
+        r.similar
+          ? `⚠️ Bu yuz ${r.similar.name} (${r.similar.class_name}) ga ${simPct(r.similar.distance)}% o'xshash — kadrda to'g'ri o'quvchi ekanini tekshiring`
+          : null,
+      );
+    } catch {
+      /* ogohlantirish shart emas — saqlashda server baribir tekshiradi */
     }
   };
 
@@ -147,6 +167,7 @@ function CaptureDialog({ student, onClose, onSaved }: { student: StudentRow; onC
         samplesRef.current.push(Array.from(face.descriptor));
         const k = samplesRef.current.length;
         setCount(k);
+        if (k >= 3) void liveCheck(samplesRef.current.slice(0, 3));
         beep("again");
         if (k >= SAMPLES) {
           runningRef.current = false;
@@ -186,6 +207,7 @@ function CaptureDialog({ student, onClose, onSaved }: { student: StudentRow; onC
       streamRef.current = await startCamera(videoRef.current!, face);
       samplesRef.current = [];
       setCount(0);
+      setLiveWarn(null);
       setHint(POSES[0]!.hint);
       poseCtxRef.current = { yaw0: 0, pitch0: 0.45, side: 1 };
       poseStartRef.current = Date.now();
@@ -265,6 +287,13 @@ function CaptureDialog({ student, onClose, onSaved }: { student: StudentRow; onC
           {stage === "capture" && (
             <>
               <FaceRingOverlay done={count} total={SAMPLES} hint={hint} />
+              <div className="absolute left-2 right-2 bottom-2 rounded-lg bg-black/60 text-white text-xs px-3 py-2 space-y-1 pointer-events-none">
+                <div>
+                  Burchaklar: {count}/{SAMPLES} — olingan: {POSE_NAMES.slice(0, count).join(", ") || "—"}
+                  {count < SAMPLES && <> · qolgan: {POSE_NAMES.slice(count).join(", ")}</>}
+                </div>
+                {liveWarn && <div className="text-amber-300">{liveWarn}</div>}
+              </div>
               <button
                 onClick={() => { const n = facing === "user" ? "environment" : "user"; setFacing(n); void begin(n); }}
                 className="absolute top-3 right-3 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center"
@@ -434,11 +463,6 @@ export default function FaceEnrollPage() {
           <h1 className="text-xl font-bold flex items-center gap-2"><ScanFace className="w-5 h-5 text-primary" /> Yuzlarni ro'yxatga olish</h1>
           <p className="text-sm text-muted-foreground">Har bir o'quvchi uchun bir marta, ~15 soniya (7 burchak)</p>
         </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <Link href="/faceid/hisobot"><Button variant="outline" className="w-full">📊 Sinf arxivi (sababli / ruxsat)</Button></Link>
-        <Link href="/faceid/sorov"><Button variant="outline" className="w-full">📝 So'rovlar</Button></Link>
       </div>
 
       <Card>
