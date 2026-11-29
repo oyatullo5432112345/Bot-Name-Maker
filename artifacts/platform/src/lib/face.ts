@@ -316,6 +316,15 @@ export async function listCameras(): Promise<{ deviceId: string; label: string }
  * aks holda old/orqa (telefon) bo'yicha tanlanadi. Hamma holatda ham oxirida
  * "istalgan kamera"ga tushib qolamiz — shunda veb-kamerada ham ochiladi.
  */
+// Oxirgi kamera oqimi: sahifa almashganda darhol yopilmaydi — 60 soniya ichida qayta ochilsa,
+// brauzer ruxsatini qayta so'ramaydi. Kamera chirog'i bu vaqtdan keyin o'chadi.
+const CAM_IDLE_MS = 60_000;
+let camCache: { key: string; stream: MediaStream; timer: ReturnType<typeof setTimeout> | null } | null = null;
+
+function camLive(stream: MediaStream): boolean {
+  return stream.getVideoTracks().some((t) => t.readyState === "live");
+}
+
 export async function startCamera(
   video: HTMLVideoElement,
   facing: "user" | "environment",
@@ -325,22 +334,36 @@ export async function startCamera(
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error("Bu brauzer kamerani qo'llab-quvvatlamaydi. Chrome yoki Safari'da oching (https).");
   }
-  const pick: MediaTrackConstraints = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: facing };
-  const want: MediaTrackConstraints = hi
-    ? { ...pick, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }
-    : { ...pick, width: { ideal: 640 }, height: { ideal: 480 } };
+  const key = `${deviceId ?? ""}|${facing}|${hi}`;
   let stream: MediaStream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: want });
-  } catch (e) {
-    if ((e as Error).name === "NotAllowedError") throw e;
-    try {
-      // Cheklovlar qo'llab-quvvatlanmasa — faqat tanlangan kamera/yo'nalish
-      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: pick });
-    } catch {
-      // Oxirgi chora: istalgan mavjud kamera (ko'pchilik veb-kameralar shu yerda ochiladi)
-      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+  if (camCache && camCache.key === key && camLive(camCache.stream)) {
+    // Mavjud oqim — qayta ruxsat so'ralmaydi
+    if (camCache.timer) clearTimeout(camCache.timer);
+    camCache.timer = null;
+    stream = camCache.stream;
+  } else {
+    if (camCache) {
+      if (camCache.timer) clearTimeout(camCache.timer);
+      camCache.stream.getTracks().forEach((t) => t.stop());
+      camCache = null;
     }
+    const pick: MediaTrackConstraints = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: facing };
+    const want: MediaTrackConstraints = hi
+      ? { ...pick, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }
+      : { ...pick, width: { ideal: 640 }, height: { ideal: 480 } };
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: want });
+    } catch (e) {
+      if ((e as Error).name === "NotAllowedError") throw e;
+      try {
+        // Cheklovlar qo'llab-quvvatlanmasa — faqat tanlangan kamera/yo'nalish
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: pick });
+      } catch {
+        // Oxirgi chora: istalgan mavjud kamera (ko'pchilik veb-kameralar shu yerda ochiladi)
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+      }
+    }
+    camCache = { key, stream, timer: null };
   }
   video.srcObject = stream;
   video.muted = true;
@@ -350,7 +373,19 @@ export async function startCamera(
 }
 
 export function stopCamera(stream: MediaStream | null): void {
-  stream?.getTracks().forEach((t) => t.stop());
+  if (!stream) return;
+  if (camCache && camCache.stream === stream) {
+    // Darhol yopmaymiz — 60 soniya kutamiz; shu orada qayta ochilsa oqim saqlanadi
+    if (camCache.timer) clearTimeout(camCache.timer);
+    camCache.timer = setTimeout(() => {
+      if (camCache?.stream === stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        camCache = null;
+      }
+    }, CAM_IDLE_MS);
+    return;
+  }
+  stream.getTracks().forEach((t) => t.stop());
 }
 
 // ─── Ovoz (fayl kerak emas) ─────────────────────────────────────────────────
