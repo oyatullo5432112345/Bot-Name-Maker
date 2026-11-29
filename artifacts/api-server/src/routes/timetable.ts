@@ -1,3 +1,4 @@
+import { periodTimesFor } from "../lib/period-times.js";
 import { Router, type IRouter } from "express";
 import { query, queryOne } from "../lib/db.js";
 import { requireAuth, schoolOf, getAuthUser } from "./auth.js";
@@ -9,15 +10,9 @@ export const DAY_NAMES: Record<number, string> = {
   4: "Payshanba", 5: "Juma", 6: "Shanba",
 };
 
-export const PERIOD_TIMES: Record<number, string> = {
-  1: "08:00 - 08:45", 2: "08:55 - 09:40", 3: "09:50 - 10:35",
-  4: "10:45 - 11:30", 5: "11:50 - 12:35", 6: "12:45 - 13:20",
-  7: "13:30 - 14:15", 8: "14:25 - 15:10",
-};
-
 export async function enrichEntry(entry: {
   id: string; class_id: string; day_of_week: number;
-  period: number; subject: string; teacher_id: string | null; created_at: string;
+  period: number; subject: string; teacher_id: string | null; created_at: string; maktab_id?: number | null;
 }) {
   let teacher_name: string | null = null;
   let class_name: string | null = null;
@@ -32,12 +27,13 @@ export async function enrichEntry(entry: {
   const cls = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [entry.class_id]);
   class_name = cls?.name ?? null;
 
+  const pt = await periodTimesFor(entry.maktab_id ?? null);
   return {
     ...entry,
     teacher_name,
     class_name,
     day_name: DAY_NAMES[entry.day_of_week] ?? "",
-    period_time: PERIOD_TIMES[entry.period] ?? "",
+    period_time: pt[entry.period] ?? "",
   };
 }
 
