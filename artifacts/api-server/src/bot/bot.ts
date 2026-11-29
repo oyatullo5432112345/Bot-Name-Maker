@@ -1,3 +1,4 @@
+import { periodTimesFor } from "../lib/period-times.js";
 import { Bot, Context, InlineKeyboard, InputFile, Keyboard } from "grammy";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -210,12 +211,6 @@ function buildChannelsMenu(): InlineKeyboard {
 }
 
 // ─── Dars vaqtlari ──────────────────────────────────────────────────────────
-const PERIOD_TIMES: Record<number, string> = {
-  1: "08:00–08:45", 2: "08:55–09:40", 3: "09:50–10:35",
-  4: "10:45–11:30", 5: "11:50–12:35", 6: "12:45–13:20",
-  7: "13:30–14:15", 8: "14:25–15:10",
-};
-
 const DAY_NAMES_UZ: Record<number, string> = {
   0: "Yakshanba", 1: "Dushanba", 2: "Seshanba", 3: "Chorshanba",
   4: "Payshanba", 5: "Juma", 6: "Shanba",
@@ -240,8 +235,8 @@ async function getTodayScheduleText(staffId: string, dayOverride?: number): Prom
 
   if (day === 0) return "🎉 Bugun *Yakshanba* — dam olish kuni!";
 
-  const entries = await query<{ period: number; subject: string; class_id: string }>(
-    "SELECT period, subject, class_id FROM timetable WHERE teacher_id = $1 AND day_of_week = $2 ORDER BY period",
+  const entries = await query<{ period: number; subject: string; class_id: string; maktab_id: number | null }>(
+    "SELECT period, subject, class_id, maktab_id FROM timetable WHERE teacher_id = $1 AND day_of_week = $2 ORDER BY period",
     [staffId, day]
   );
 
@@ -249,6 +244,7 @@ async function getTodayScheduleText(staffId: string, dayOverride?: number): Prom
     return `📭 *${DAY_NAMES_UZ[day]}* kuni sizga dars belgilanmagan.`;
   }
 
+  const PT = await periodTimesFor(entries[0]!.maktab_id ?? null); // bazadagi dars vaqtlari (platforma bilan bir xil)
   const classIds = [...new Set(entries.map((e) => e.class_id))];
   const placeholders = classIds.map((_, i) => `$${i + 1}`).join(", ");
   const classes = await query<{ id: string; name: string }>(
@@ -259,7 +255,7 @@ async function getTodayScheduleText(staffId: string, dayOverride?: number): Prom
   for (const c of classes) classMap[c.id] = c.name;
 
   const lines = entries.map(e => {
-    const time = PERIOD_TIMES[e.period] ?? "";
+    const time = PT[e.period] ?? "";
     const cls = classMap[e.class_id] ?? "—";
     return `${e.period}\\. *${e.subject}* — ${cls}\n    🕐 ${time}`;
   });

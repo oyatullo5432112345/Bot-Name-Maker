@@ -1,3 +1,4 @@
+import { periodTimesFor } from "../lib/period-times.js";
 // ═══════════════════════════════════════════════════════════════════════════
 //  TELEGRAM FUNKSIYALARI — o'quvchi / o'qituvchi / rahbar menyulari,
 //  sinf guruhlari va maktab kanali bilan ishlash, avtomatik postlar.
@@ -15,7 +16,7 @@ import { logger } from "../lib/logger.js";
 import { notifyUser, attendanceNotificationText } from "../lib/notify.js";
 import {
   esc, sleep, isRealTelegramId,
-  uzDay, uzHourMin, uzDateStr, PERIOD_TIMES, DAY_NAMES_UZ, nextSchoolDay,
+  uzDay, uzHourMin, uzDateStr, DAY_NAMES_UZ, nextSchoolDay,
   getLinkedChat, getChatsByPurpose, getClassChats, linkChat, unlinkChat, updateChatSettings,
   sendToChat, claimJob,
   type ChatPurpose, type LinkedChat,
@@ -188,17 +189,18 @@ async function canUseClass(who: Who, classId: string): Promise<boolean> {
 
 async function classTimetableText(classId: string, className: string, day: number): Promise<string> {
   if (day === 0) return `🎉 Bugun <b>Yakshanba</b> — dam olish kuni!`;
-  const rows = await query<{ period: number; subject: string; teacher: string | null }>(
-    `SELECT t.period, t.subject, s.full_name AS teacher
+  const rows = await query<{ period: number; subject: string; teacher: string | null; maktab_id: number | null }>(
+    `SELECT t.period, t.subject, t.maktab_id, s.full_name AS teacher
        FROM timetable t LEFT JOIN staff s ON s.id = t.teacher_id
       WHERE t.class_id = $1 AND t.day_of_week = $2
       ORDER BY t.period`,
     [classId, day]
   );
   if (rows.length === 0) return `📭 <b>${esc(className)}</b> — ${DAY_NAMES_UZ[day]} kuni dars jadvali kiritilmagan.`;
+  const pt = await periodTimesFor(rows[0]!.maktab_id ?? null);
   const lines = rows.map(
     (r) =>
-      `<b>${r.period}.</b> ${esc(r.subject)}  <i>${PERIOD_TIMES[r.period] ?? ""}</i>` +
+      `<b>${r.period}.</b> ${esc(r.subject)}  <i>${pt[r.period] ?? ""}</i>` +
       (r.teacher ? `\n     👤 ${esc(r.teacher)}` : "")
   );
   return `📅 <b>${esc(className)} — ${DAY_NAMES_UZ[day]}</b>\n\n${lines.join("\n")}`;
@@ -206,16 +208,17 @@ async function classTimetableText(classId: string, className: string, day: numbe
 
 async function teacherTimetableText(staffId: string, day: number): Promise<string> {
   if (day === 0) return `🎉 Bugun <b>Yakshanba</b> — dam olish kuni!`;
-  const rows = await query<{ period: number; subject: string; class_name: string | null }>(
-    `SELECT t.period, t.subject, c.name AS class_name
+  const rows = await query<{ period: number; subject: string; class_name: string | null; maktab_id: number | null }>(
+    `SELECT t.period, t.subject, t.maktab_id, c.name AS class_name
        FROM timetable t LEFT JOIN classes c ON c.id = t.class_id
       WHERE t.teacher_id = $1 AND t.day_of_week = $2
       ORDER BY t.period`,
     [staffId, day]
   );
   if (rows.length === 0) return `📭 <b>${DAY_NAMES_UZ[day]}</b> kuni sizga dars belgilanmagan.`;
+  const pt = await periodTimesFor(rows[0]!.maktab_id ?? null);
   const lines = rows.map(
-    (r) => `<b>${r.period}.</b> ${esc(r.subject)} — <b>${esc(r.class_name ?? "—")}</b>  <i>${PERIOD_TIMES[r.period] ?? ""}</i>`
+    (r) => `<b>${r.period}.</b> ${esc(r.subject)} — <b>${esc(r.class_name ?? "—")}</b>  <i>${pt[r.period] ?? ""}</i>`
   );
   return `📅 <b>${DAY_NAMES_UZ[day]} — dars jadvalingiz</b>\n\n${lines.join("\n")}`;
 }
@@ -495,26 +498,6 @@ function registerPrivate(priv: Composer<Context>): void {
       : who.kind === "staff" ? `👨‍🏫 ${esc(who.full_name)} — ${esc(who.role)}`
       : `👨‍🎓 ${esc(who.full_name)} — ${esc(who.class_name)} sinf`;
     await ctx.reply(`🆔 Sizning Telegram ID: <code>${ctx.from.id}</code>\n👤 Bot sizni taniydi: ${as}`, { parse_mode: "HTML" });
-  });
-
-  // Admin o'z Telegram ID sini yuborsa — admin panelga kirish havolasi
-  priv.hears(/^\s*\d{5,15}\s*$/, async (ctx) => {
-    if (!ctx.from) return;
-    if (ADMIN_ID > 0 && ctx.from.id === ADMIN_ID && Number(ctx.message?.text?.trim()) === ADMIN_ID) {
-      const loginUrl = `${WEBSITE_URL}/login`;
-      const cfg = await queryOne<{ data: { admin_login_id?: string } }>("SELECT data FROM auth_settings WHERE id = 1").catch(() => null);
-      const kirishId = cfg?.data?.admin_login_id ?? "";
-      const kb = WEBSITE_URL.startsWith("https://") ? new InlineKeyboard().url("⚙️ Admin panelga kirish", loginUrl) : undefined;
-      await ctx.reply(
-        "👑 Administrator sifatida tasdiqlandi.\n\n" +
-          `🌐 Havola: ${loginUrl}\n` +
-          (kirishId ? `🔑 Kirish ID: ${kirishId}\n\nSaytda "O'qituvchi / Xodim" tugmasini bosib, shu ID ni kiriting.` : "🔑 Kirish ID hali yaratilmagan — admin paneldan yarating.") +
-          (kb ? "" : "\n\n⚠️ Tugma uchun WEBSITE_URL https bilan boshlanishi kerak."),
-        { reply_markup: kb }
-      );
-      return;
-    }
-    await ctx.reply("❌ Bu ID administrator emas. Admin ID ni /id buyrug'i bilan tekshiring.");
   });
 
   priv.command("menu", async (ctx) => {
