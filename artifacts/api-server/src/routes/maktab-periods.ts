@@ -4,6 +4,7 @@
 import { Router, type IRouter } from "express";
 import { query } from "../lib/db.js";
 import { getAuthUser, schoolOf } from "./auth.js";
+import { invalidatePeriodTimes } from "../lib/period-times.js";
 
 const router: IRouter = Router();
 
@@ -66,6 +67,7 @@ router.put("/maktab-periods", async (req, res): Promise<void> => {
         [mid, it.period, it.start, it.end],
       );
     }
+    invalidatePeriodTimes(mid); // Face ID va boshqa joylar yangi vaqtni darhol ko'rsin
     res.json({ ok: true, saved: items.length });
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
