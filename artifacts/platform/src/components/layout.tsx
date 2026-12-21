@@ -2,11 +2,15 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { useTheme } from "@/lib/theme";
-import { WinterToggle } from "@/components/winter";
 import { useLogout } from "@workspace/api-client-react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  LayoutDashboard, Users, GraduationCap, School, LogOut, Home, Gamepad2, Trophy, BookOpen, ClipboardList, ClipboardCheck, CalendarDays, MessageSquare, Library, Award, KeyRound, Megaphone, Sun, Moon, CalendarCheck, X, CreditCard, Wallet, ChevronRight, Settings, Sparkles, AlertTriangle, ScanFace, Monitor, Compass, Building2, Lock, Activity, ScrollText,
+  LayoutDashboard, Users, GraduationCap, School, LogOut, Home,
+  Gamepad2, Trophy, BookOpen, ClipboardList, ClipboardCheck, CalendarDays,
+  MessageSquare, Library, Award,
+  KeyRound, Megaphone, Sun, Moon, CalendarCheck, X, CreditCard,
+  Wallet, ChevronRight, Settings, Sparkles, AlertTriangle, ScanFace, Monitor, Compass, Building2, Lock,
+  Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -262,6 +266,7 @@ function QuickSheet({
     { href: "/announcements", icon: Megaphone, label: "E'lonlar", emoji: "📢", badge: unreadCount },
     { href: "/intellektual", icon: Gamepad2, label: "Intelektual o'yinlar", emoji: "🧠" },
     { href: "/olimpiada", icon: Trophy, label: "Olimpiada", emoji: "🏆" },
+    { href: "/kurs", icon: BookOpen, label: "Onlayn kurs", emoji: "🎓" },
   ];
 
   if (!open) return null;
@@ -527,7 +532,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <TalimTvLogo />
         <div className="flex items-center gap-1">
-          <WinterToggle className="w-8 h-8" />
           <button
             onClick={toggleTheme}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
@@ -548,7 +552,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <NavSection>
           {!isMudir && <NavLink href="/dashboard" icon={LayoutDashboard} label="Bosh sahifa" active={isActive("/dashboard")} />}
           <NavLink href="/monitoring" icon={ClipboardCheck} label="Monitoring" active={isActive("/monitoring")} />
-          <NavLink href="/rozilik" icon={ScrollText} label="Rozilik va qoidalar" active={isActive("/rozilik")} />
           {canSeeAnalytics && <NavLink href="/analytics" icon={Activity} label="Faollik" active={isActive("/analytics")} />}
           {/* O'quvchilar ro'yxati — faqat sinf rahbari/boshlang'ich o'qituvchiga. Rahbariyat Sinflar → sinf ichidan topadi. */}
           {["sinf_rahbari","boshlangich_oqituvchi"].includes(user.role) && <NavLink href="/students" icon={GraduationCap} label="O'quvchilar" active={isActive("/students")} />}
@@ -566,6 +569,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {canSeeLoginIds && <NavLink href="/admin/login-ids" icon={KeyRound} label="Kirish IDlari" active={isActive("/admin/login-ids")} />}
             {(!isAdminRole || adminInSchool) && <NavLink href="/dars-jadvali" icon={CalendarDays} label="Dars jadvali" active={isActive("/dars-jadvali")} />}
             <NavLink href="/olimpiada" icon={Trophy} label="Olimpiada.Uz" active={isActive("/olimpiada")} />
+            <NavLink href="/kurs" icon={BookOpen} label="Onlayn kurs" active={isActive("/kurs")} />
           </NavSection>
         )}
 
@@ -657,10 +661,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       {/* Mobile drawer panel */}
       <aside
-        onClickCapture={(e) => {
-          // Har qanday havolani bosganda menyu yopiladi (joriy sahifa bo'lsa ham — qora qatlam qolmasin)
-          if ((e.target as HTMLElement).closest("a")) setDrawerOpen(false);
-        }}
         className={`fixed inset-y-0 left-0 z-50 w-72 bg-background border-r shadow-xl flex flex-col transition-transform duration-300 lg:hidden ${
           drawerOpen ? "translate-x-0" : "-translate-x-full"
         }`}
@@ -682,11 +682,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       />
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col min-w-0 pt-14 lg:pt-0">
+      <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile header */}
-        <header className="h-14 flex items-center gap-1 px-3 border-b bg-background lg:hidden fixed top-0 inset-x-0 z-40 shrink-0">
+        <header className="h-14 flex items-center px-3 border-b bg-background lg:hidden sticky top-0 z-30">
           <MenuButton onClick={() => setQuickSheetOpen(true)} />
-          <div className="ml-3 flex-1 min-w-0 overflow-hidden">
+          <div className="ml-3 flex-1">
             <TalimTvLogo size="small" />
           </div>
           <Link href="/dashboard">
@@ -701,7 +701,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <Home className="w-4 h-4" />
             </button>
           </Link>
-          <WinterToggle className="w-9 h-9" />
           <button
             onClick={toggleTheme}
             className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
@@ -712,7 +711,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
         {/* Page content */}
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 pb-36 lg:pb-20">
-            <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-6xl">
             {faceLockedForMgmt ? (
               <div className="mb-4 rounded-xl border border-rose-400/40 bg-rose-500/10 px-4 py-3 flex items-start gap-2.5">
                 <Lock className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
