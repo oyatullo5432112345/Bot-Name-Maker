@@ -30,6 +30,9 @@ const GLOBAL_CSS = `
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-10px); }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .tt-motion, .tt-motion * { animation: none !important; transition: none !important; }
+  }
   @keyframes tt-shake {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-8px); }
@@ -183,8 +186,8 @@ export default function Login() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center p-5 relative overflow-hidden"
-      style={{ background: "linear-gradient(145deg, #0a1628 0%, #111f3d 50%, #0d1b2a 100%)" }}
+      className="tt-motion min-h-[100dvh] flex items-center justify-center px-4 py-8 relative overflow-hidden"
+      style={{ background: "radial-gradient(1200px 600px at 50% -10%, #1e2a5a 0%, transparent 60%), linear-gradient(160deg, #0a1628 0%, #111f3d 55%, #0d1b2a 100%)" }}
     >
       <style>{GLOBAL_CSS}</style>
 
@@ -202,10 +205,20 @@ export default function Login() {
 
         {/* EKRAN 1: Tanlash */}
         {screen === "id-password" && (
-          <IdPasswordForm
-            onSuccess={(d) => { authLogin(d as unknown as Parameters<typeof authLogin>[0]); setLocation("/dashboard"); }}
-            onLegacy={() => setScreen("choice")}
-          />
+          <div className="w-full max-w-md mx-auto">
+            <div className="text-center mb-6">
+              <div className="text-white text-3xl font-black tracking-tight">TA'LIM</div>
+              <div className="text-cyan-200/70 text-sm mt-1">Toshloq tumani · maktab platformasi</div>
+            </div>
+            <div className="rounded-3xl p-6 sm:p-8 backdrop-blur-xl"
+              style={{ background: "rgba(15,23,42,0.55)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "0 30px 80px -20px rgba(0,0,0,0.6)" }}>
+              <IdPasswordForm
+                onSuccess={(d) => { authLogin(d as unknown as Parameters<typeof authLogin>[0]); setLocation("/dashboard"); }}
+                onLegacy={() => setScreen("choice")}
+              />
+            </div>
+            <p className="text-center text-white/30 text-xs mt-6">© Ta'lim platformasi</p>
+          </div>
         )}
 
         {screen === "choice" && (
