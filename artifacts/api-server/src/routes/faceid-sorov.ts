@@ -51,7 +51,7 @@ router.post("/faceid/absence-notice", async (req, res): Promise<void> => {
   const r = String(reason ?? "").trim().slice(0, 300);
   if (!student_login || !r) { res.status(400).json({ error: "O'quvchi va sabab kerak" }); return; }
   const chk = await studentFor(u, student_login, mid);
-  if ("error" in chk) { res.status(chk.code).json({ error: chk.error }); return; }
+  if ("error" in chk) { res.status(chk.code ?? 400).json({ error: chk.error }); return; }
   try {
     await query(
       `INSERT INTO absence_notices (student_login, date, reason, created_by, maktab_id)
@@ -77,7 +77,7 @@ router.post("/faceid/exit-request", async (req, res): Promise<void> => {
     res.status(400).json({ error: "O'quvchi, ketish vaqti (HH:MM) va sabab kerak" }); return;
   }
   const chk = await studentFor(u, student_login, mid);
-  if ("error" in chk) { res.status(chk.code).json({ error: chk.error }); return; }
+  if ("error" in chk) { res.status(chk.code ?? 400).json({ error: chk.error }); return; }
   try {
     await query(
       `INSERT INTO exit_requests (student_login, student_name, class_name, date, leave_time, reason, requested_by, maktab_id)

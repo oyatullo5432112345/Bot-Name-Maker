@@ -51,7 +51,7 @@ router.post("/announcements", requireAuth, async (req, res): Promise<void> => {
   if (!user) { res.status(401).json({ error: "Autentifikatsiya talab qilinadi" }); return; }
 
   const allowed = ["admin", "director", "zam_direktor", "zavuch", "teacher", "sinf_rahbari"];
-  if (!allowed.includes(user.role)) {
+  if (!allowed.includes(String(user.role))) {
     res.status(403).json({ error: "E'lon qo'shish uchun ruxsat yo'q" });
     return;
   }
@@ -108,8 +108,8 @@ router.delete("/announcements/:id", requireAuth, async (req, res): Promise<void>
   const user = getAuthUser(req.headers.authorization);
   if (!user) { res.status(401).json({ error: "Autentifikatsiya talab qilinadi" }); return; }
 
-  const canDelete = ["admin", "director"].includes(user.role);
-  const canDeleteOwn = ["zam_direktor", "zavuch", "teacher", "sinf_rahbari"].includes(user.role);
+  const canDelete = ["admin", "director"].includes(String(user.role));
+  const canDeleteOwn = ["zam_direktor", "zavuch", "teacher", "sinf_rahbari"].includes(String(user.role));
 
   if (!canDelete && !canDeleteOwn) {
     res.status(403).json({ error: "Ruxsat yo'q" }); return;
@@ -134,7 +134,7 @@ router.delete("/announcements/:id", requireAuth, async (req, res): Promise<void>
 // PATCH /api/announcements/:id/pin — pinlash
 router.patch("/announcements/:id/pin", requireAuth, async (req, res): Promise<void> => {
   const user = getAuthUser(req.headers.authorization);
-  if (!user || !["admin", "director"].includes(user.role)) {
+  if (!user || !["admin", "director"].includes(String(user.role))) {
     res.status(403).json({ error: "Ruxsat yo'q" }); return;
   }
 
