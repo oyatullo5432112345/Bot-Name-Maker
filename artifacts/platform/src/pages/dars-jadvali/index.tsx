@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { TimetableBulkSection } from "@/components/timetable-bulk-section";
 import { PeriodsSettingsCard } from "@/components/periods-settings-card";
 import { usePeriodTimes } from "@/lib/use-period-times";
+import { TiltCard } from "@/components/tilt-card";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const getToken = () => localStorage.getItem("talim_auth_token");
@@ -153,6 +154,18 @@ function matchTeacher(raw: string, staff: StaffItem[]): string | null {
 }
 
 // ── TEACHER VIEW ─────────────────────────────────────────────────────────────
+
+// Dars hozir davom etayaptimi (vaqt oralig'i "HH:MM–HH:MM" formatida)
+function isPeriodNow(range: string | undefined, now: Date): boolean {
+  if (!range) return false;
+  const m = range.match(/(\d{1,2}):(\d{2})\D+(\d{1,2}):(\d{2})/);
+  if (!m) return false;
+  const cur = now.getHours() * 60 + now.getMinutes();
+  const start = Number(m[1]) * 60 + Number(m[2]);
+  const end = Number(m[3]) * 60 + Number(m[4]);
+  return cur >= start && cur < end;
+}
+
 function TeacherView({ userId }: { userId: string }) {
   const PERIOD_TIMES = usePeriodTimes();
   // ── TUZATILDI #4: yakshanba (0) → dushanba (1), shanba (6) saqlanadi
@@ -175,6 +188,7 @@ function TeacherView({ userId }: { userId: string }) {
     }).catch(() => setLoading(false));
   }, [userId]);
 
+  const isTodayEntry = selectedDay === todayDow || (todayDow === 0 && selectedDay === 1);
   const dayEntries = timetable
     .filter(e => e.day_of_week === selectedDay)
     .sort((a, b) => a.period - b.period);
@@ -235,22 +249,31 @@ function TeacherView({ userId }: { userId: string }) {
             <div className="space-y-2">
               {dayEntries.map(entry => (
                 // ── TUZATILDI #8: rangli chap chiziq + yaxshi dizayn
-                <div
+                <TiltCard
                   key={entry.id}
-                  className="relative flex items-center gap-4 rounded-lg border bg-card px-4 py-3 hover:bg-accent/30 transition-colors overflow-hidden"
+                  className={`relative flex items-center gap-4 rounded-lg border bg-card px-4 py-3 overflow-hidden ${
+                    isTodayEntry && isPeriodNow(PERIOD_TIMES[entry.period], new Date())
+                      ? "ring-2 ring-primary border-primary"
+                      : ""
+                  }`}
                 >
                   <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${subjectColor(entry.subject)}`} />
                   <div className="text-center min-w-[2.5rem]">
                     <div className="text-lg font-bold text-primary">{entry.period}</div>
                     <div className="text-xs text-muted-foreground">dars</div>
                   </div>
-                  <div className="border-l pl-4 flex-1">
-                    <div className="font-medium">{entry.subject}</div>
-                    <div className="text-xs text-muted-foreground">
+                  <div className="border-l pl-4 flex-1 min-w-0">
+                    <div className="font-medium truncate flex items-center gap-2">
+                      {entry.subject}
+                      {isTodayEntry && isPeriodNow(PERIOD_TIMES[entry.period], new Date()) && (
+                        <Badge className="text-[10px] px-1.5 py-0">hozir</Badge>
+                      )}
+                    </div>
+                    <div className="text-xs text-muted-foreground truncate">
                       {PERIOD_TIMES[entry.period]} · {entry.class_name ?? "—"}
                     </div>
                   </div>
-                </div>
+                </TiltCard>
               ))}
             </div>
           )}
