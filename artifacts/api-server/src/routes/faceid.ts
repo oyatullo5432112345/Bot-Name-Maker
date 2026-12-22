@@ -19,6 +19,7 @@ import { schoolActive } from "./maktablar.js";
 import { isHoliday } from "../lib/tatil.js";
 import { notifyUser } from "../lib/notify.js";
 import * as XLSX from "xlsx";
+import { toNewUzbekAlphabet as alifbo } from "../lib/alifbo.js";
 import { periodTimesFor } from "../lib/period-times.js";
 import { isRealTelegramId, uzDateStr, uzHourMin, uzDay, sendToChat, sendDocumentToChat, esc, getClassChats, getChatsByPurpose, sleep, sendTrackedMessage, clearTrackedMessages } from "../lib/tg-shared.js";
 
@@ -1691,7 +1692,7 @@ interface ArchiveData {
  * Sababsiz qoldirilgan dars soatlari — Face ID manbasidan (face_checkins).
  * Har o'quvchi uchun: [from, to] oralig'idagi har bir o'quv kunida, agar u kelmagan
  * (check-in yo'q) va sababli belgilanmagan bo'lsa, o'sha kunning dars soni (timetable) qo'shiladi.
- * Eslatma: bayram kunlari hozircha hisobga olinmaydi (tatil ro'yxati faqat bugungi kun uchun).
+ * Bayram kunlari (maktab_tatillar) hisobga olinmaydi.
  */
 async function absentHoursInRange(mid: number, from: string, to: string): Promise<Map<string, number>> {
   const out = new Map<string, number>();
@@ -1700,6 +1701,7 @@ async function absentHoursInRange(mid: number, from: string, to: string): Promis
        SELECT d::date AS date, EXTRACT(DOW FROM d)::int AS dow
          FROM generate_series($2::date, $3::date, INTERVAL '1 day') AS d
         WHERE EXTRACT(DOW FROM d) BETWEEN 1 AND 6
+        AND NOT EXISTS (SELECT 1 FROM maktab_tatillar th WHERE th.maktab_id = $1 AND th.sana = d.date)
      ),
      lc AS (
        SELECT c.name AS class_name, t.day_of_week AS dow, COUNT(*)::int AS n
@@ -1874,15 +1876,15 @@ function renderArchiveXlsx(a: ArchiveData): Buffer {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), "Xulosa");
 
   const excused = [["#", "Sinf", "F.I.Sh.", "Sabab"],
-    ...a.excused.map((e, i) => [i + 1, e.class_name, e.full_name, normalizeReason(e.reason) || "—"])];
+    ...a.excused.map((e, i) => [i + 1, alifbo(e.class_name), alifbo(e.full_name), alifbo(normalizeReason(e.reason)) || "—"])];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(excused), "Sababli");
 
   const unexcused = [["#", "Sinf", "F.I.Sh.", "Chorakda qoldirilgan soat"],
-    ...a.unexcused.map((e, i) => [i + 1, e.class_name, e.full_name, e.hours])];
+    ...a.unexcused.map((e, i) => [i + 1, alifbo(e.class_name), alifbo(e.full_name), e.hours])];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(unexcused), "Sababsiz");
 
   const chronic = [["#", "Sinf", "F.I.Sh.", "Izoh"],
-    ...a.chronic.map((e, i) => [i + 1, e.class_name, e.full_name, e.note])];
+    ...a.chronic.map((e, i) => [i + 1, alifbo(e.class_name), alifbo(e.full_name), alifbo(e.note)])];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(chronic), "Muntazam");
 
   // Ustun kengliklari — ochilganda matn kesilmasin
