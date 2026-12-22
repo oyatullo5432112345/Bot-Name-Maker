@@ -386,7 +386,7 @@ function MenuButton({ onClick }: { onClick: () => void }) {
 
 // #5: maktab obunasi holati (PRO). /maktablar/mine dan.
 interface SubState {
-  locked?: boolean; is_mgmt?: boolean; is_admin?: boolean; nom?: string;
+  locked?: boolean; is_mgmt?: boolean; is_admin?: boolean; nom?: string; deleted?: boolean;
   sub?: { active?: boolean; days_left?: number | null; warn?: boolean };
 }
 function useSubscription(): SubState | null {

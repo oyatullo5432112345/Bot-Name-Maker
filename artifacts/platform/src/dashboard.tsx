@@ -15,7 +15,6 @@ import { Link } from "wouter";
 import { ConfirmCard } from "@/components/confirm-card";
 import { DashboardHero } from "@/components/dashboard-hero";
 import { DailyCoinBonus } from "@/components/daily-coin-bonus";
-import { ArchaCard } from "@/components/winter-scene";
 
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
@@ -319,7 +318,6 @@ export default function Dashboard() {
         faceIdSub={faceIdSub}
       />
 
-      <ArchaCard />
 
       {/* Kunlik tasdiqlash — "o'zimman" */}
       <ConfirmCard />

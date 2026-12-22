@@ -16,5 +16,8 @@ export const AuthResultRole = {
   zam_direktor: 'zam_direktor',
   zavuch: 'zavuch',
   teacher: 'teacher',
+  sinf_rahbari: 'sinf_rahbari',
+  kutubxonachi: 'kutubxonachi',
+  boshlangich_oqituvchi: 'boshlangich_oqituvchi',
   student: 'student',
 } as const;
