@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
 import {
   ChevronLeft, CalendarDays, MapPin, Users, Trophy, CheckCircle2,
-  Loader2, Plus, Trash2, X, Download,
+  Loader2, Plus, Trash2, X, Download, FileSpreadsheet, Upload,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import type { OlimpiadEvent } from "./_events";
+import { downloadNatijaTemplate, parseNatijaFile } from "@/lib/olimpiada-natija-file";
 
 const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const authH = (): HeadersInit => {
@@ -118,6 +119,24 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
     while (rows.length < 5) rows.push({ student_name: "", sinf: "", maktab: "", ball: "", orin: "" });
     setNatRows(rows);
     setNatDialog(true);
+  }
+
+  async function importNatijaFile(file: File) {
+    try {
+      const { rows, errors } = await parseNatijaFile(file);
+      if (!rows.length) {
+        toast({ variant: "destructive", title: "Faylda natija topilmadi", description: errors.slice(0, 3).join(", ") || undefined });
+        return;
+      }
+      setNatRows(rows.map(r => ({ student_name: r.student_name, sinf: r.sinf, maktab: r.maktab, ball: r.ball, orin: r.orin })));
+      if (errors.length) {
+        toast({ variant: "destructive", title: `${errors.length} ta qator o'tkazib yuborildi`, description: errors.slice(0, 3).join(", ") });
+      } else {
+        toast({ title: `✅ ${rows.length} ta natija fayldan o'qildi. Tekshirib, saqlang.` });
+      }
+    } catch {
+      toast({ variant: "destructive", title: "Faylni o'qib bo'lmadi. .xlsx yoki .csv yuklang." });
+    }
   }
 
   async function saveNatijalar() {
@@ -363,6 +382,16 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
           <p className="text-sm text-muted-foreground">
             Natijalar saqlanganida holat avtomatik "Natijalar e'lon qilindi" ga o'zgaradi.
           </p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={() => downloadNatijaTemplate(event.nomi)}>
+              <FileSpreadsheet className="w-4 h-4 mr-1.5" /> Shablonni yuklab olish
+            </Button>
+            <label className="inline-flex items-center justify-center rounded-md border px-3 h-9 text-sm font-medium cursor-pointer hover:bg-accent">
+              <Upload className="w-4 h-4 mr-1.5" /> Fayldan yuklash (.xlsx / .csv)
+              <input type="file" accept=".xlsx,.xls,.csv" className="hidden"
+                onChange={e => { const f = e.target.files?.[0]; if (f) void importNatijaFile(f); e.currentTarget.value = ""; }} />
+            </label>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
