@@ -1,20 +1,17 @@
 import { useAuth } from "@/lib/use-auth";
 import { useState, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AchievementsWidget } from "@/components/achievements-widget";
-import { GrowthChart } from "@/components/growth-chart";
 import {
   useGetDashboardStats,
   getGetDashboardStatsQueryKey,
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, School, GraduationCap, CalendarDays, Loader2, Clock, BookOpen, User, Megaphone, Pin, ChevronRight, Trophy, ScanFace, Compass, Lock } from "lucide-react";
+import { Users, School, GraduationCap, CalendarDays, Loader2, BookOpen, User, Megaphone, Pin, ChevronRight, Trophy, ScanFace } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
 import { ConfirmCard } from "@/components/confirm-card";
 import { DashboardHero } from "@/components/dashboard-hero";
-import { CountdownBanner as KonstitutsiyaBanner } from "@/components/countdown-banner";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const getToken = () => localStorage.getItem("talim_auth_token");
@@ -35,28 +32,6 @@ const UZ_MONTHS = [
   "Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr",
 ];
 
-function getTodayLabel(): string {
-  const now = new Date();
-  const day = DAY_NAMES[now.getDay()] ?? "Yakshanba";
-  return `${now.getDate()}-${UZ_MONTHS[now.getMonth()]}, ${day}`;
-}
-
-function DateWidget() {
-  const [label, setLabel] = useState(getTodayLabel);
-  useEffect(() => {
-    const t = setInterval(() => setLabel(getTodayLabel()), 60_000);
-    return () => clearInterval(t);
-  }, []);
-  return (
-    <div
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold"
-      style={{ background: "hsl(var(--primary)/0.1)", color: "hsl(var(--primary))" }}
-    >
-      <CalendarDays className="w-3.5 h-3.5" />
-      {label}
-    </div>
-  );
-}
 const PERIOD_TIMES: Record<number, string> = {
   1: "08:00–08:45", 2: "08:55–09:40", 3: "09:50–10:35",
   4: "10:45–11:30", 5: "11:50–12:35", 6: "12:45–13:20",
@@ -78,24 +53,6 @@ interface TeacherSubjectEntry {
   class_id: string;
   class_name?: string | null;
 }
-
-const UZ_MOTIVATIONAL = [
-  "Bilim — eng katta boylik. 📚",
-  "Har bir yangi kun — yangi imkoniyat! 🌟",
-  "Qiyinchilik — muvaffaqiyatning boshlanishi. 💪",
-  "Mehnat va sabr — maqsadga yetkazadi. 🎯",
-  "Kelajagingiz bugungi saydingizda. 🚀",
-  "Har bir dars — yangi ufq. 🌅",
-  "O'rgan, o'sa, yaxshilan — har kuni! ✨",
-  "Muvaffaqiyat — bu odatning mevasidir. 🌱",
-  "Kitob o'qigan — dunyo ko'rgan. 🔭",
-  "Bugun o'rgangan narsa — ertangi kuchdir. ⚡",
-  "Har bir savol — bilimning eshigidir. 🗝️",
-  "Tafakkur qil, harakat qil, erishib ol! 🏆",
-  "Zo'r natijalar — kichik qadamlardan boshlanadi. 👣",
-  "O'qish — kelajakka sarflangan eng yaxshi vaqt. ⏰",
-  "Ilm talabing — dunyo egaliding. 🌍",
-];
 
 function getMorningGreeting(name: string): string {
   const h = new Date().getHours();
@@ -211,39 +168,6 @@ function AnnouncementsBanner() {
   );
 }
 
-interface MyTangaInfo {
-  total: number;
-  unvon: { title: string; emoji: string; color: string };
-}
-
-function TangaHeaderWidget() {
-  const { data } = useQuery<MyTangaInfo>({
-    queryKey: ["tanga-my-header"],
-    queryFn: async () => {
-      const t = localStorage.getItem("talim_auth_token");
-      const r = await fetch(`${API_BASE}/tanga/my`, { headers: t ? { Authorization: `Bearer ${t}` } : {} });
-      if (!r.ok) throw new Error("err");
-      return r.json() as Promise<MyTangaInfo>;
-    },
-    staleTime: 60_000,
-  });
-  if (!data) return null;
-  return (
-    <Link href="/tanga">
-      <div className="flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer hover:shadow-md transition-all"
-        style={{ borderColor: data.unvon.color + "40", background: data.unvon.color + "15" }}>
-        <span className="text-xl">{data.unvon.emoji}</span>
-        <div className="text-right">
-          <p className="text-xs font-bold tabular-nums" style={{ color: data.unvon.color }}>
-            {data.total} 🪙
-          </p>
-          <p className="text-[10px] text-muted-foreground leading-none mt-0.5">{data.unvon.title}</p>
-        </div>
-      </div>
-    </Link>
-  );
-}
-
 export default function Dashboard() {
   const { user } = useAuth();
   if (!user) return null;
@@ -259,15 +183,10 @@ export default function Dashboard() {
     ? "O'z sinfingiz o'quvchilarini ro'yxatdan o'tkazing"
     : "Kirish-chiqish davomati va hisobotlar";
 
-  const motivation = UZ_MOTIVATIONAL[new Date().getDate() % UZ_MOTIVATIONAL.length]!;
-
   return (
     <div className="space-y-6">
       <DashboardHero
-        dateWidget={<DateWidget />}
         greeting={getMorningGreeting(user.full_name ?? "")}
-        motivation={motivation}
-        rightSlot={isStudent ? <TangaHeaderWidget /> : undefined}
         canUseFaceId={canUseFaceId}
         faceIdHref={faceIdHref}
         faceIdSub={faceIdSub}
@@ -275,8 +194,6 @@ export default function Dashboard() {
 
       {/* Oylik "o'zimman" tasdiqlash — bosilgach yo'qoladi */}
       <ConfirmCard />
-
-      <KonstitutsiyaBanner />
 
       <OlimpiyadaBanner />
       <AnnouncementsBanner />
@@ -347,7 +264,6 @@ function TeacherDashboard() {
   const { user } = useAuth();
   const [myClass, setMyClass] = useState<{ class_name: string; students: Array<{ full_name: string; phone_number?: string; login: string }> } | null>(null);
   const [subjects, setSubjects] = useState<TeacherSubjectEntry[]>([]);
-  const [registeredSubjects, setRegisteredSubjects] = useState<string[]>([]);
   const [timetable, setTimetable] = useState<TimetableEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedDay, setSelectedDay] = useState(new Date().getDay() || 1);
@@ -358,14 +274,13 @@ function TeacherDashboard() {
 
     void (async () => {
       try {
-        const [subjectsRes, timetableRes, classesRes, myClassRes, profileRes] = await Promise.all([
+        const [subjectsRes, timetableRes, classesRes, myClassRes] = await Promise.all([
           fetch(`${API_BASE}/teacher-subjects?teacher_id=${teacherId}`, { headers: authHeaders() }),
           fetch(`${API_BASE}/timetable?teacher_id=${teacherId}`, { headers: authHeaders() }),
           fetch(`${API_BASE}/classes`, { headers: authHeaders() }),
           user.class_id
             ? fetch(`${API_BASE}/dashboard/my-class`, { headers: authHeaders() })
             : Promise.resolve(null),
-          fetch(`${API_BASE}/staff/${teacherId}`, { headers: authHeaders() }),
         ]);
 
         const allClasses: Array<{ id: string; name: string }> = classesRes.ok
@@ -391,12 +306,6 @@ function TeacherDashboard() {
           if (data.class_name) setMyClass(data);
         }
 
-        if (profileRes.ok) {
-          const profile = await profileRes.json() as { subjects?: string[] | null };
-          if (Array.isArray(profile.subjects) && profile.subjects.length > 0) {
-            setRegisteredSubjects(profile.subjects);
-          }
-        }
       } catch { /* ignore */ }
       setLoading(false);
     })();
@@ -429,26 +338,6 @@ function TeacherDashboard() {
             </CardContent>
           </Card>
         </div>
-      )}
-
-      {registeredSubjects.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4" />
-              Mening fanlarim
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
-              {registeredSubjects.map(s => (
-                <span key={s} className="inline-flex items-center px-3 py-1.5 rounded-md border bg-blue-50 border-blue-200 text-blue-800 text-sm font-medium">
-                  📚 {s}
-                </span>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
       )}
 
       {subjects.length > 0 && (
@@ -538,72 +427,6 @@ function TeacherDashboard() {
         </Card>
       )}
     </div>
-  );
-}
-
-type Grade = { id: string; subject: string; grade: number; comment: string; teacher_name: string; created_at: string };
-
-const GRADE_COLORS: Record<number, string> = {
-  5: "bg-green-100 text-green-700 border-green-200",
-  4: "bg-blue-100 text-blue-700 border-blue-200",
-  3: "bg-yellow-100 text-yellow-700 border-yellow-200",
-  2: "bg-red-100 text-red-700 border-red-200",
-  1: "bg-gray-100 text-gray-700 border-gray-200",
-};
-
-function StudentGradesWidget({ login }: { login: string }) {
-  const { data: grades, isLoading } = useQuery<Grade[]>({
-    queryKey: ["student-grades-widget", login],
-    queryFn: async () => {
-      const t = localStorage.getItem("talim_auth_token");
-      const r = await fetch(`${API_BASE}/grades`, { headers: t ? { Authorization: `Bearer ${t}` } : {} });
-      if (!r.ok) return [];
-      return r.json() as Promise<Grade[]>;
-    },
-    staleTime: 60_000,
-  });
-
-  const recent = (grades ?? []).slice(0, 5);
-  const avg = recent.length > 0 ? (recent.reduce((s, g) => s + g.grade, 0) / recent.length).toFixed(1) : null;
-
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2 text-sm font-medium">
-          <BookOpen className="w-4 h-4" />
-          Oxirgi baholar
-          {avg && (
-            <span className="ml-auto text-xs font-medium text-muted-foreground">
-              O'rtacha: <span className="font-bold text-primary">{avg}</span>
-            </span>
-          )}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="pt-0">
-        {isLoading ? (
-          <div className="flex justify-center py-4"><Loader2 className="w-4 h-4 animate-spin text-primary" /></div>
-        ) : recent.length === 0 ? (
-          <p className="text-center text-muted-foreground text-sm py-4">Hali baho yo'q</p>
-        ) : (
-          <div className="space-y-2">
-            {recent.map(g => (
-              <div key={g.id} className="flex items-center gap-3">
-                <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold border shrink-0 ${GRADE_COLORS[g.grade] ?? ""}`}>
-                  {g.grade}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium">{g.subject}</div>
-                  <div className="text-xs text-muted-foreground">{g.teacher_name} · {new Date(g.created_at).toLocaleDateString("uz-UZ")}</div>
-                </div>
-              </div>
-            ))}
-            <Link href="/baholash" className="block text-center text-xs text-primary hover:underline mt-2 pt-2 border-t">
-              Barcha baholar →
-            </Link>
-          </div>
-        )}
-      </CardContent>
-    </Card>
   );
 }
 
@@ -782,10 +605,6 @@ function StudentDashboard() {
           )}
         </CardContent>
       </Card>
-
-      {user.login && <StudentGradesWidget login={user.login} />}
-      {user.login && <GrowthChart />}
-      {user.login && <AchievementsWidget login={user.login} />}
     </div>
   );
 }

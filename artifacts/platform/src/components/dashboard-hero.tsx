@@ -62,20 +62,14 @@ function Neon({
 }
 
 export interface DashboardHeroProps {
-  dateWidget: ReactNode;
   greeting: string;
-  motivation: string;
-  rightSlot?: ReactNode;
   canUseFaceId: boolean;
   faceIdHref: string;
   faceIdSub: string;
 }
 
 export function DashboardHero({
-  dateWidget,
   greeting,
-  motivation,
-  rightSlot,
   canUseFaceId,
   faceIdHref,
   faceIdSub,
@@ -94,17 +88,12 @@ export function DashboardHero({
     <div className="relative space-y-3.5 overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-[#0f1f42] via-[#091226] to-[#070d1d] p-3.5 sm:p-4 shadow-xl">
       {/* Sana va sarlavha */}
       <div className="relative z-[2] pt-0.5">
-        <div className="mb-2.5 flex items-center justify-between gap-2">
-          <div>{dateWidget}</div>
-          {rightSlot && <div>{rightSlot}</div>}
-        </div>
         <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
           Bosh sahifa
         </h1>
         <p className="mt-1 text-base font-medium text-slate-100 sm:text-lg">
           {greeting}
         </p>
-        <p className="mt-0.5 text-xs text-slate-400 sm:text-sm">{motivation}</p>
       </div>
 
       {/* Kartalar ro'yxati */}
@@ -211,27 +200,6 @@ export function DashboardHero({
             </Neon>
           </Link>
         )}
-
-        {/* 3. Intelektual o'yinlar (Ixchamroq) */}
-        <Link href="/intellektual" className="block">
-          <Neon from="#e879f9" to="#6366f1" className="cursor-pointer">
-            <div className="relative flex items-center gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3">
-              <img
-                src={A + "games.png"}
-                alt=""
-                aria-hidden
-                className="h-12 w-12 shrink-0 rounded-xl object-contain mix-blend-lighten sm:h-14 sm:w-14"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="text-base font-bold text-white sm:text-lg">Intelektual o‘yinlar</div>
-                <p className="mt-0.5 line-clamp-1 text-xs leading-snug text-slate-300 sm:text-sm">
-                  Maktab Olami, Merge — aqlni charxla, kuchaytir
-                </p>
-              </div>
-              <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" />
-            </div>
-          </Neon>
-        </Link>
       </div>
     </div>
   );
