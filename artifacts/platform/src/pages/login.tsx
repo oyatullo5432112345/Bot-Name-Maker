@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
+import { IdPasswordForm } from "@/components/id-password-form";
 import {
   Loader2, ArrowLeft, GraduationCap, Users, KeyRound, Eye, EyeOff,
   RefreshCw, LogIn, ShieldCheck,
@@ -9,6 +10,7 @@ import {
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 
 type Screen =
+  | "id-password"
   | "choice"
   | "student-school"
   | "student-class"
@@ -39,7 +41,7 @@ export default function Login() {
   const [, setLocation] = useLocation();
   const { login: authLogin } = useAuth();
 
-  const [screen, setScreen] = useState<Screen>("choice");
+  const [screen, setScreen] = useState<Screen>("id-password");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [shake, setShake] = useState(false);
@@ -199,6 +201,13 @@ export default function Login() {
       <div className="relative z-10 w-full max-w-md" style={{ animation: "tt-fade-up 0.5s ease both" }}>
 
         {/* EKRAN 1: Tanlash */}
+        {screen === "id-password" && (
+          <IdPasswordForm
+            onSuccess={(d) => { authLogin(d as unknown as Parameters<typeof authLogin>[0]); setLocation("/dashboard"); }}
+            onLegacy={() => setScreen("choice")}
+          />
+        )}
+
         {screen === "choice" && (
           <div className="w-full flex flex-col items-center">
 

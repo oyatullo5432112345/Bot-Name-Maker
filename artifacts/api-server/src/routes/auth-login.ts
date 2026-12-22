@@ -14,7 +14,8 @@ import { Router, type IRouter, type Request } from "express";
 import crypto from "node:crypto";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
-import { getAuthUser, schoolOf } from "./auth.js";
+import { getAuthUser, schoolOf, verifyPassword } from "./auth.js";
+import { isRateLimited, clearRateLimit } from "../lib/rate-limit.js";
 
 const router: IRouter = Router();
 
@@ -132,7 +133,7 @@ function clientIp(req: Request): string {
 }
 
 // ─── Payloadlar ──────────────────────────────────────────────────────────────
-async function studentPayload(u: { id: string; full_name: string; login: string; class_name: string; telegram_id: number | null; pro_expires_at?: string | null; maktab_id?: number | null }) {
+export async function studentPayload(u: { id: string; full_name: string; login: string; class_name: string; telegram_id: number | null; pro_expires_at?: string | null; maktab_id?: number | null }) {
   const cls = await queryOne<{ id: string }>("SELECT id FROM classes WHERE name = $1", [u.class_name]).catch(() => null);
   return {
     id: u.id ?? String(u.telegram_id), role: "student", full_name: u.full_name, login: u.login,
@@ -140,7 +141,7 @@ async function studentPayload(u: { id: string; full_name: string; login: string;
     pro_expires_at: u.pro_expires_at ?? null, maktab_id: u.maktab_id ?? 3,
   };
 }
-async function staffPayload(s: { id: string; full_name: string; login: string; role: string; class_id: string | null; telegram_id: number | null; subjects?: string[] | null; can_teach?: boolean; pro_expires_at?: string | null; maktab_id?: number | null }) {
+export async function staffPayload(s: { id: string; full_name: string; login: string; role: string; class_id: string | null; telegram_id: number | null; subjects?: string[] | null; can_teach?: boolean; pro_expires_at?: string | null; maktab_id?: number | null }) {
   let class_name: string | null = null;
   if (s.class_id) {
     const c = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [s.class_id]).catch(() => null);
@@ -253,6 +254,53 @@ router.post("/auth/id-login", async (req, res): Promise<void> => {
 
   logger.warn({ ip }, "id-login: noto'g'ri ID");
   res.status(401).json({ error: "Bunday ID topilmadi" });
+});
+
+// ID + parol bilan kirish (hamma uchun bir xil oqim: o'quvchi, o'qituvchi, xodim).
+// Xato xabari bir xil: ID yo'qmi yoki parol noto'g'ri — farq bildirilmaydi (hisob borligini yashirish uchun).
+router.post("/auth/id-password-login", async (req, res): Promise<void> => {
+  const ip = clientIp(req);
+  const body = (req.body ?? {}) as { login_id?: unknown; password?: unknown };
+  const loginId = String(body.login_id ?? "").trim();
+  const password = String(body.password ?? "");
+
+  if (!/^\d{5,8}$/.test(loginId) || password.length < 1 || password.length > 200) {
+    res.status(400).json({ error: "ID va parolni to'g'ri kiriting" });
+    return;
+  }
+  // Brute-force: IP bo'yicha 30 ta va ID bo'yicha 8 ta urinish, 15 daqiqa
+  if (isRateLimited(`idpw-ip:${ip}`, 30, 15 * 60_000) || isRateLimited(`idpw-id:${loginId}`, 8, 15 * 60_000)) {
+    res.status(429).json({ error: "Juda ko'p noto'g'ri urinish. 15 daqiqadan keyin qayta urinib ko'ring." });
+    return;
+  }
+
+  const fail = () => res.status(401).json({ error: "ID yoki parol noto'g'ri" });
+
+  const student = await queryOne<{ id: string; full_name: string; login: string; password: string; class_name: string; telegram_id: number | null; pro_expires_at?: string | null; maktab_id?: number }>(
+    "SELECT id, full_name, login, password, class_name, telegram_id::float8 AS telegram_id, pro_expires_at, maktab_id FROM users WHERE login_id = $1",
+    [loginId]
+  ).catch(() => null);
+  if (student) {
+    if (!student.password || !(await verifyPassword(password, student.password))) { fail(); return; }
+    clearRateLimit(`idpw-id:${loginId}`);
+    const payload = await studentPayload(student);
+    res.json({ ...payload, token: createToken(payload, ID_SESSION_MS) });
+    return;
+  }
+
+  const staff = await queryOne<{ id: string; full_name: string; login: string; password: string; role: string; class_id: string | null; telegram_id: number | null; subjects?: string[] | null; can_teach?: boolean; pro_expires_at?: string | null; maktab_id?: number }>(
+    "SELECT id, full_name, login, password, role, class_id, telegram_id, subjects, can_teach, pro_expires_at, maktab_id FROM staff WHERE login_id = $1",
+    [loginId]
+  ).catch(() => null);
+  if (staff) {
+    if (!staff.password || !(await verifyPassword(password, staff.password))) { fail(); return; }
+    clearRateLimit(`idpw-id:${loginId}`);
+    const payload = await staffPayload(staff);
+    res.json({ ...payload, token: createToken(payload, ID_SESSION_MS) });
+    return;
+  }
+
+  fail();
 });
 
 // GET /api/auth/my-id — o'z 5 xonali IDsini ko'rish (kerak bo'lsa yaratadi)
