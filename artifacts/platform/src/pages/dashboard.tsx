@@ -27,11 +27,6 @@ const DAY_NAMES: Record<number, string> = {
   4: "Payshanba", 5: "Juma", 6: "Shanba",
 };
 
-const UZ_MONTHS = [
-  "Yanvar","Fevral","Mart","Aprel","May","Iyun",
-  "Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr",
-];
-
 const PERIOD_TIMES: Record<number, string> = {
   1: "08:00–08:45", 2: "08:55–09:40", 3: "09:50–10:35",
   4: "10:45–11:30", 5: "11:50–12:35", 6: "12:45–13:20",
