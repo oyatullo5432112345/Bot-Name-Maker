@@ -174,17 +174,22 @@ export default function FaceTodayPage() {
     }
   };
 
-  const downloadArchive = async () => {
+  const [arcDate, setArcDate] = useState(() =>
+    new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Tashkent" }),
+  );
+
+  // format: "xlsx" (Excel, asosiy) yoki "doc" (Word, eski format). Ma'lumot server tomonida bir xil.
+  const downloadArchive = async (format: "xlsx" | "doc") => {
     setDl(true);
     try {
-      const d = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Tashkent" });
-      const res = await fetch(`${API_BASE}/faceid/archive?date=${d}`, { headers: authHeaders() });
+      const endpoint = format === "xlsx" ? "faceid/archive.xlsx" : "faceid/archive";
+      const res = await fetch(`${API_BASE}/${endpoint}?date=${arcDate}`, { headers: authHeaders() });
       if (!res.ok) throw new Error(`Xatolik (${res.status})`);
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `davomat-${d}.doc`;
+      a.download = `davomat-${arcDate}.${format}`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -222,11 +227,16 @@ export default function FaceTodayPage() {
           </p>
         </div>
         {isManager && (
-          <Button variant="outline" size="sm" onClick={() => void downloadArchive()} disabled={dl} className="shrink-0">
-            {dl ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Download className="w-4 h-4 mr-1" />}
-            <span className="hidden sm:inline">Kunlik hisobot (Word)</span>
-            <span className="sm:hidden">Word</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Input type="date" value={arcDate} onChange={(e) => setArcDate(e.target.value)} className="h-9 w-auto" />
+            <Button size="sm" onClick={() => void downloadArchive("xlsx")} disabled={dl || !arcDate}>
+              {dl ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Download className="w-4 h-4 mr-1" />}
+              Excel
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => void downloadArchive("doc")} disabled={dl || !arcDate}>
+              Word
+            </Button>
+          </div>
         )}
       </div>
 

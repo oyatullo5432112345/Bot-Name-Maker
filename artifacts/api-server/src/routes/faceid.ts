@@ -18,6 +18,7 @@ import { getAuthUser, schoolOf } from "./auth.js";
 import { schoolActive } from "./maktablar.js";
 import { isHoliday } from "../lib/tatil.js";
 import { notifyUser } from "../lib/notify.js";
+import * as XLSX from "xlsx";
 import { periodTimesFor } from "../lib/period-times.js";
 import { isRealTelegramId, uzDateStr, uzHourMin, uzDay, sendToChat, sendDocumentToChat, esc, getClassChats, getChatsByPurpose, sleep, sendTrackedMessage, clearTrackedMessages } from "../lib/tg-shared.js";
 
@@ -1686,6 +1687,40 @@ interface ArchiveData {
   quarterStart: string;
 }
 
+/**
+ * Sababsiz qoldirilgan dars soatlari — Face ID manbasidan (face_checkins).
+ * Har o'quvchi uchun: [from, to] oralig'idagi har bir o'quv kunida, agar u kelmagan
+ * (check-in yo'q) va sababli belgilanmagan bo'lsa, o'sha kunning dars soni (timetable) qo'shiladi.
+ * Eslatma: bayram kunlari hozircha hisobga olinmaydi (tatil ro'yxati faqat bugungi kun uchun).
+ */
+async function absentHoursInRange(mid: number, from: string, to: string): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  const rows = await query<{ login: string; hours: number }>(
+    `WITH days AS (
+       SELECT d::date AS date, EXTRACT(DOW FROM d)::int AS dow
+         FROM generate_series($2::date, $3::date, INTERVAL '1 day') AS d
+        WHERE EXTRACT(DOW FROM d) BETWEEN 1 AND 6
+     ),
+     lc AS (
+       SELECT c.name AS class_name, t.day_of_week AS dow, COUNT(*)::int AS n
+         FROM timetable t JOIN classes c ON c.id = t.class_id
+        WHERE c.maktab_id = $1 GROUP BY c.name, t.day_of_week
+     )
+     SELECT u.login, COALESCE(SUM(lc.n), 0)::int AS hours
+       FROM users u
+       CROSS JOIN days d
+       JOIN lc ON lc.class_name = u.class_name AND lc.dow = d.dow
+       LEFT JOIN face_checkins fc ON fc.student_login = u.login AND fc.date = d.date
+      WHERE u.maktab_id = $1 AND u.class_name <> ''
+        AND fc.checked_at IS NULL
+        AND COALESCE(fc.excused, FALSE) = FALSE
+      GROUP BY u.login`,
+    [mid, from, to]
+  ).catch(() => [] as { login: string; hours: number }[]);
+  for (const r of rows) out.set(r.login, r.hours);
+  return out;
+}
+
 /** Arxiv uchun ma'lumotlarni yig'adi (bitta sana bo'yicha, butun maktab). */
 async function collectArchive(date: string, mid: number): Promise<ArchiveData> {
   const settings = await getSettings(mid);
@@ -1725,26 +1760,8 @@ async function collectArchive(date: string, mid: number): Promise<ArchiveData> {
       ORDER BY u.class_name, u.full_name`,
     [date, mid]
   );
-  // Chorakdagi qoldirilgan soat: sinf bo'yicha hafta-kuni dars soni × attendance absent kunlari
-  const hoursByLogin = new Map<string, number>();
-  const classesInvolved = [...new Set(unexcusedRows.map((r) => r.class_name))];
-  for (const cn of classesInvolved) {
-    const rows = await query<{ login: string; hours: number }>(
-      `WITH lc AS (
-         SELECT t.day_of_week AS dow, COUNT(*)::int AS n
-           FROM timetable t JOIN classes c ON c.id = t.class_id
-          WHERE c.name = $1 AND c.maktab_id = $4 GROUP BY t.day_of_week
-       )
-       SELECT a.student_login AS login, COALESCE(SUM(lc.n), 0)::int AS hours
-         FROM attendance a
-         LEFT JOIN lc ON lc.dow = EXTRACT(DOW FROM a.date)::int
-        WHERE a.class_name = $1 AND a.status = 'absent'
-          AND a.date >= $2::date AND a.date <= $3::date
-        GROUP BY a.student_login`,
-      [cn, quarterStart, date, mid]
-    ).catch(() => [] as { login: string; hours: number }[]);
-    for (const r of rows) hoursByLogin.set(r.login, r.hours);
-  }
+  // Chorakdagi qoldirilgan soat — Face ID manbasidan
+  const hoursByLogin = await absentHoursInRange(mid, quarterStart, date);
   const unexcused = unexcusedRows.map((r) => ({ class_name: r.class_name, full_name: r.full_name, hours: hoursByLogin.get(r.login) ?? 0 }));
 
   // Muntazam kelmaydigan o'quvchilar (yil oxirigacha faol belgi)
@@ -1838,6 +1855,60 @@ function renderArchiveDoc(a: ArchiveData): string {
 }
 
 // GET /api/faceid/archive?date=YYYY-MM-DD — Word (.doc) hisobotni yuklab olish
+/** Kunlik davomat — Excel (.xlsx) fayl. Ma'lumot collectArchive dan, ya'ni .doc bilan bir xil manba. */
+function renderArchiveXlsx(a: ArchiveData): Buffer {
+  const wb = XLSX.utils.book_new();
+  const dateLabel = a.date.split("-").reverse().join(".");
+
+  const summary = [
+    ["Kunlik davomat hisoboti", dateLabel],
+    [],
+    ["Ko'rsatkich", "Soni"],
+    ["Maktabdagi jami o'quvchi", a.counts.total],
+    ["Bugun kelganlar", a.counts.arrived],
+    ["Sababli kelmaganlar", a.counts.excusedAbsent],
+    ["Sababsiz kelmaganlar", a.counts.unexcusedAbsent],
+    ["Erta / ruxsatsiz ketganlar", a.counts.leftEarly],
+    ["Sababli (ruxsat bilan) ketganlar", a.counts.excusedOut],
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), "Xulosa");
+
+  const excused = [["#", "Sinf", "F.I.Sh.", "Sabab"],
+    ...a.excused.map((e, i) => [i + 1, e.class_name, e.full_name, normalizeReason(e.reason) || "—"])];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(excused), "Sababli");
+
+  const unexcused = [["#", "Sinf", "F.I.Sh.", "Chorakda qoldirilgan soat"],
+    ...a.unexcused.map((e, i) => [i + 1, e.class_name, e.full_name, e.hours])];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(unexcused), "Sababsiz");
+
+  const chronic = [["#", "Sinf", "F.I.Sh.", "Izoh"],
+    ...a.chronic.map((e, i) => [i + 1, e.class_name, e.full_name, e.note])];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(chronic), "Muntazam");
+
+  // Ustun kengliklari — ochilganda matn kesilmasin
+  for (const ws of Object.values(wb.Sheets)) {
+    ws["!cols"] = [{ wch: 32 }, { wch: 12 }, { wch: 36 }, { wch: 30 }];
+  }
+  return Buffer.from(XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Uint8Array);
+}
+
+router.get("/faceid/archive.xlsx", async (req, res): Promise<void> => {
+  const u = authAs(req, MANAGE);
+  if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
+  const q = String(req.query["date"] ?? "");
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : uzDateStr();
+  try {
+    const data = await collectArchive(date, schoolOf(u) ?? 3);
+    const buf = renderArchiveXlsx(data);
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", `attachment; filename="davomat-${date}.xlsx"`);
+    res.send(buf);
+  } catch (err) {
+    logger.error({ err }, "faceid/archive.xlsx");
+    res.status(500).json({ error: (err as Error).message });
+  }
+});
+
 router.get("/faceid/archive", async (req, res): Promise<void> => {
   const u = authAs(req, MANAGE);
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
@@ -1883,24 +1954,16 @@ export async function faceidArchiveToTelegram(mid: number, date = uzDateStr()): 
 interface HourOffender { login: string; class_name: string; full_name: string; telegram_id: number | null; hours: number }
 
 async function quarterOffenders(mid: number, quarterStart: string, quarterEnd: string, limit: number): Promise<HourOffender[]> {
-  return await query<HourOffender>(
-    `WITH lc AS (
-       SELECT c.name AS class_name, t.day_of_week AS dow, COUNT(*)::int AS n
-         FROM timetable t JOIN classes c ON c.id = t.class_id
-        WHERE c.maktab_id = $1 GROUP BY c.name, t.day_of_week
-     )
-     SELECT a.student_login AS login, u.class_name, u.full_name, u.telegram_id,
-            COALESCE(SUM(lc.n), 0)::int AS hours
-       FROM attendance a
-       JOIN users u ON u.login = a.student_login
-       LEFT JOIN lc ON lc.class_name = a.class_name AND lc.dow = EXTRACT(DOW FROM a.date)::int
-      WHERE u.maktab_id = $1 AND u.class_name <> '' AND a.status = 'absent'
-        AND a.date >= $2::date AND a.date <= $3::date
-      GROUP BY a.student_login, u.class_name, u.full_name, u.telegram_id
-     HAVING COALESCE(SUM(lc.n), 0) >= $4
-      ORDER BY u.class_name, u.full_name`,
-    [mid, quarterStart, quarterEnd, limit]
-  ).catch(() => [] as HourOffender[]);
+  const hours = await absentHoursInRange(mid, quarterStart, quarterEnd);
+  const over = [...hours.entries()].filter(([, h]) => h >= limit).map(([login]) => login);
+  if (!over.length) return [];
+  const users = await query<{ login: string; class_name: string; full_name: string; telegram_id: number | null }>(
+    `SELECT login, class_name, full_name, telegram_id FROM users WHERE login = ANY($1::text[]) AND maktab_id = $2`,
+    [over, mid]
+  );
+  return users
+    .map((u) => ({ login: u.login, class_name: u.class_name, full_name: u.full_name, telegram_id: u.telegram_id, hours: hours.get(u.login) ?? 0 }))
+    .sort((a, b) => b.hours - a.hours);
 }
 
 export async function checkHourLimits(mid: number): Promise<{ newly: number }> {
