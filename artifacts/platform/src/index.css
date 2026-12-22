@@ -546,3 +546,24 @@ html[data-season="winter"].dark body {
 @media (prefers-reduced-motion: reduce) {
   .winter-swing, .winter-bulb, .winter-spin { animation: none; }
 }
+
+/* ── Ranglar (skin): html[data-skin] orqali --primary ni almashtiradi ── */
+html[data-skin="green"] { --primary: 152 60% 34%; }
+html[data-skin="purple"] { --primary: 265 70% 52%; }
+html[data-skin="orange"] { --primary: 24 92% 48%; }
+html.dark[data-skin="green"] { --primary: 152 60% 48%; }
+html.dark[data-skin="purple"] { --primary: 265 75% 66%; }
+html.dark[data-skin="orange"] { --primary: 24 92% 58%; }
+
+/* ── 3D kartalar: sichqoncha/barmoq bilan egiladi ── */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out, box-shadow 0.2s ease-out;
+  will-change: transform;
+}
+.tilt-card:hover {
+  box-shadow: 0 14px 30px -12px hsl(var(--primary) / 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card { transition: none; }
+}

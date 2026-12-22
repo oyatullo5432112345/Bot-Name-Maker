@@ -5,12 +5,40 @@ import { useTheme } from "@/lib/theme";
 import { useLogout } from "@workspace/api-client-react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  LayoutDashboard, Users, GraduationCap, School, LogOut, Home,
-  Gamepad2, Trophy, BookOpen, ClipboardList, ClipboardCheck, CalendarDays,
-  MessageSquare, Library, Award,
-  KeyRound, Megaphone, Sun, Moon, CalendarCheck, X, CreditCard,
-  Wallet, ChevronRight, Settings, Sparkles, AlertTriangle, ScanFace, Monitor, Compass, Building2, Lock,
+  LayoutDashboard,
+  Users,
+  GraduationCap,
+  School,
+  LogOut,
+  Home,
+  Gamepad2,
+  Trophy,
+  BookOpen,
+  ClipboardList,
+  ClipboardCheck,
+  CalendarDays,
+  MessageSquare,
+  Library,
+  Award,
+  KeyRound,
+  Megaphone,
+  Sun,
+  Moon,
+  CalendarCheck,
+  X,
+  CreditCard,
+  Wallet,
+  ChevronRight,
+  Settings,
+  Sparkles,
+  AlertTriangle,
+  ScanFace,
+  Monitor,
+  Compass,
+  Building2,
+  Lock,
   Activity,
+  Palette,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -463,7 +491,7 @@ export function FaceLockGuard({ children }: { children: React.ReactNode }) {
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, logout: authLogout } = useAuth();
   const [location] = useLocation();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, skin, cycleSkin } = useTheme();
   const logoutMutation = useLogout();
   const unreadCount = useUnreadAnnouncements();
   const supportUnread = useSupportUnread();
@@ -532,6 +560,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <TalimTvLogo />
         <div className="flex items-center gap-1">
+          <button
+            onClick={cycleSkin}
+            title="Rang mavzusi"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+          >
+            <Palette className="w-4 h-4" />
+          </button>
           <button
             onClick={toggleTheme}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
@@ -701,6 +736,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <Home className="w-4 h-4" />
             </button>
           </Link>
+          <button
+            onClick={cycleSkin}
+            title="Rang mavzusi"
+            className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+          >
+            <Palette className="w-4 h-4" />
+          </button>
           <button
             onClick={toggleTheme}
             className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
