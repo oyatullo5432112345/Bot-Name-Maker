@@ -443,7 +443,7 @@ components:
           type: string
         role:
           type: string
-          enum: [admin, director, zam_direktor, zavuch, teacher, student]
+          enum: [admin, director, mudir, zam_direktor, zavuch, teacher, sinf_rahbari, kutubxonachi, boshlangich_oqituvchi, student]
         full_name:
           type: string
         login:
@@ -455,6 +455,8 @@ components:
         telegram_id:
           type: ["integer", "null"]
         token:
+          type: ["string", "null"]
+        pro_expires_at:
           type: ["string", "null"]
 
     # ── STUDENTS ──────────────────────────────────────────────────────────────
@@ -546,7 +548,7 @@ components:
           type: string
         role:
           type: string
-          enum: [director, zam_direktor, zavuch, teacher]
+          enum: [director, mudir, zam_direktor, zavuch, teacher, sinf_rahbari, boshlangich_oqituvchi, kutubxonachi]
         class_id:
           type: ["string", "null"]
         class_name:
@@ -568,7 +570,7 @@ components:
           type: string
         role:
           type: string
-          enum: [director, zam_direktor, zavuch, teacher]
+          enum: [director, mudir, zam_direktor, zavuch, teacher, sinf_rahbari, boshlangich_oqituvchi, kutubxonachi]
         class_id:
           type: ["string", "null"]
 
@@ -579,7 +581,7 @@ components:
           type: string
         role:
           type: string
-          enum: [director, zam_direktor, zavuch, teacher]
+          enum: [director, mudir, zam_direktor, zavuch, teacher, sinf_rahbari, boshlangich_oqituvchi, kutubxonachi]
         class_id:
           type: ["string", "null"]
         password:

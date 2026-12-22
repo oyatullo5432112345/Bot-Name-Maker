@@ -331,7 +331,7 @@ async function getOnboardUserList(
 function buildOnboardUserKb(
   rows: { id: string; full_name: string; extra: string }[],
   table: "users" | "staff",
-  roleGroup: RegRoleGroup,
+  roleGroup: RegRoleGroup | ManagementRole,
   page: number,
   hasMore: boolean
 ): InlineKeyboard {

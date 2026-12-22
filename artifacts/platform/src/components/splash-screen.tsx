@@ -109,13 +109,13 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
       opacity: 1,
       y: 0,
       filter: "blur(0px)",
-      transition: { delay: 0.5 + i * 0.35, duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+      transition: { delay: 0.5 + i * 0.35, duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
     }),
   };
 
   const lineVariants = {
     hidden: { opacity: 0, scaleX: 0 },
-    visible: { opacity: 1, scaleX: 1, transition: { delay: 2.0, duration: 0.6, ease: "easeOut" } },
+    visible: { opacity: 1, scaleX: 1, transition: { delay: 2.0, duration: 0.6, ease: "easeOut" as const } },
   };
 
   return (

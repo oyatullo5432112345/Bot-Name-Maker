@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearch, useLocation } from "wouter";
-import { useListStudents } from "@workspace/api-client-react";
+import { useListStudents, getListStudentsQueryKey } from "@workspace/api-client-react";
 import { useAuth } from "@/lib/use-auth";
 import { QRCodeSVG } from "qrcode.react";
 import { Button } from "@/components/ui/button";
@@ -249,7 +249,7 @@ export default function StudentIdCard() {
 
   const { data: students, isLoading } = useListStudents(
     {},
-    { query: { staleTime: 60_000 } }
+    { query: { queryKey: getListStudentsQueryKey({}), staleTime: 60_000 } }
   );
 
   type StudentRow = { telegram_id: number | string | null; full_name: string; class_name: string; login: string; password: string; phone_number: string };

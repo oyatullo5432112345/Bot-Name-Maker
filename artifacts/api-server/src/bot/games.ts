@@ -288,7 +288,7 @@ async function askNext(g: Game): Promise<void> {
       {
         type: "quiz",
         is_anonymous: false,
-        correct_option_id: q.correct,
+        correct_option_ids: [q.correct],
         open_period: g.seconds,
         explanation: q.explain?.slice(0, 200),
       }

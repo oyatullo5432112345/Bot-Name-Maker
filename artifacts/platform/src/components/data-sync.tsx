@@ -63,7 +63,7 @@ export function DataSync({ userId, userRole }: DataSyncProps) {
     const isAdmin = ["admin", "director", "zam_direktor", "zavuch", "sinf_rahbari"].includes(userRole);
     const isStudent = userRole === "student";
 
-    const tasks: { key: string[]; url: string; label: string }[] = [
+    const tasks: { key: unknown[]; url: string; label: string }[] = [
       { key: ["dashboard-stats"], url: "/dashboard/stats", label: "Dashboard..." },
     ];
     if (!isStudent) {

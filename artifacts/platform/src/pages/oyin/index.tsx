@@ -182,7 +182,7 @@ function SnowyFacade({ level, max, color }: { level: number; max: number; color:
   const hasDome = level >= 4;
   const gold = level >= 7;
   const topY = 118 - bodyH;
-  const windows: JSX.Element[] = [];
+  const windows: React.ReactElement[] = [];
   for (let f = 0; f < floors; f++) {
     for (let c = 0; c < 3; c++) {
       windows.push(

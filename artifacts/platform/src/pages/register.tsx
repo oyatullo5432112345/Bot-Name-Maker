@@ -436,7 +436,7 @@ function StaffRegister() {
       <CredentialsView
         credentials={credentials}
         subjects={isTeacher ? selectedSubjects : undefined}
-        authToken={pendingAuthData?.token}
+        authToken={pendingAuthData?.token ?? undefined}
         onCredentialsChange={(next) => {
           setCredentials(next);
           if (pendingAuthData) setPendingAuthData({ ...pendingAuthData, login: next.login });
@@ -697,7 +697,7 @@ function StudentRegister() {
     return (
       <CredentialsView
         credentials={credentials}
-        authToken={pendingAuthData?.token}
+        authToken={pendingAuthData?.token ?? undefined}
         onCredentialsChange={(next) => {
           setCredentials(next);
           if (pendingAuthData) setPendingAuthData({ ...pendingAuthData, login: next.login });

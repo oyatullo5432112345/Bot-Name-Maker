@@ -1098,7 +1098,7 @@ router.post("/faceid/manual", async (req, res): Promise<void> => {
   if (action === "absent_excused") {
     // #9: "Sababli" ni sinf rahbari faqat ertalab (soat 9:00 gacha) qo'ya oladi;
     //     maktab rahbariyati vaqt chegarasisiz qo'ya oladi. (excuse_until sozlamadan olinadi, bo'lmasa 09:00)
-    const excuseUntil = String((settings as Record<string, unknown>).excuse_until || "09:00");
+    const excuseUntil = String((settings as unknown as Record<string, unknown>).excuse_until || "09:00");
     if (!MANUAL_MARK_ROLES.includes(String(u.role)) && uzTime() > excuseUntil) {
       res.status(403).json({ error: `Sababli belgilashni sinf rahbari soat ${excuseUntil} gacha qila oladi. Undan keyin faqat maktab rahbariyati belgilaydi.` });
       return;

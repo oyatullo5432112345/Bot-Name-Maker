@@ -248,7 +248,7 @@ function QuickSheet({
   open: boolean;
   onClose: () => void;
   onOpenSidebar: () => void;
-  user: { full_name?: string; role: string; class_name?: string; login?: string } | null;
+  user: { full_name?: string | null; role: string; class_name?: string | null; login?: string | null } | null;
   tanga: TangaInfo | null;
   unreadCount: number;
   handleLogout: () => void;
@@ -386,7 +386,7 @@ function MenuButton({ onClick }: { onClick: () => void }) {
 
 // #5: maktab obunasi holati (PRO). /maktablar/mine dan.
 interface SubState {
-  locked?: boolean; is_mgmt?: boolean; is_admin?: boolean; nom?: string;
+  locked?: boolean; is_mgmt?: boolean; is_admin?: boolean; nom?: string; deleted?: boolean;
   sub?: { active?: boolean; days_left?: number | null; warn?: boolean };
 }
 function useSubscription(): SubState | null {
