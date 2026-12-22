@@ -15,7 +15,6 @@ import { Link } from "wouter";
 import { ConfirmCard } from "@/components/confirm-card";
 import { DashboardHero } from "@/components/dashboard-hero";
 import { CountdownBanner as KonstitutsiyaBanner } from "@/components/countdown-banner";
-import { WinterBanner } from "@/components/winter";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const getToken = () => localStorage.getItem("talim_auth_token");
