@@ -50,6 +50,16 @@ export default defineConfig({
               expiration: { maxEntries: 50, maxAgeSeconds: 5 * 60 },
             },
           },
+          {
+            // Face ID kutubxonasi va modellari (~12 MB) — bir marta yuklanadi, keyin keshdan
+            urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/npm\/@vladmandic\/face-api@/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "faceid-models",
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
         ],
       },
       devOptions: { enabled: false },
