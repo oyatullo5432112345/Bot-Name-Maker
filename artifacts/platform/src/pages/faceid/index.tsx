@@ -16,12 +16,13 @@ import {
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
+import { HolidayManager } from "@/components/holiday-manager";
 import { api } from "@/lib/face";
 import { MsgPauseCard } from "@/components/msg-pause-card";
 
 interface Settings {
   late_after: string; notify: boolean; threshold: number; min_stay: number; default_end: string;
-  open_from?: string; close_after?: string; quarter_start?: string; quarter_end?: string; hour_limit?: number;
+  open_from?: string; close_after?: string; quarter_start?: string; quarter_end?: string; hour_limit?: number; turniket_url?: string;
 }
 interface Overview {
   date: string; time: string; settings: Settings;
@@ -197,6 +198,7 @@ export default function FaceIdPage() {
   const [quarterStart, setQuarterStart] = useState("");
   const [quarterEnd, setQuarterEnd] = useState("");
   const [hourLimit, setHourLimit] = useState("36");
+  const [turniketUrl, setTurniketUrl] = useState("");
   const [isTwoShift, setIsTwoShift] = useState(false);
   const [smena, setSmena] = useState<"1" | "2">("1");
   const [saving, setSaving] = useState(false);
@@ -223,6 +225,7 @@ export default function FaceIdPage() {
     setQuarterStart(s.quarter_start ?? "");
     setQuarterEnd(s.quarter_end ?? "");
     setHourLimit(String(s.hour_limit ?? 36));
+    setTurniketUrl(s.turniket_url ?? "");
   };
 
   useEffect(() => {
@@ -241,7 +244,7 @@ export default function FaceIdPage() {
           smena: isTwoShift ? Number(smena) : 0,
           late_after: lateAfter, notify, threshold: Number(threshold),
           default_end: defaultEnd, open_from: openFrom, close_after: closeAfter,
-          quarter_start: quarterStart, quarter_end: quarterEnd, hour_limit: Number(hourLimit),
+          quarter_start: quarterStart, quarter_end: quarterEnd, hour_limit: Number(hourLimit), turniket_url: turniketUrl.trim(),
         }),
       });
       toast({ title: "✅ Sozlamalar saqlandi" });
@@ -403,6 +406,10 @@ export default function FaceIdPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
+                <section className="space-y-2">
+                  <h3 className="text-sm font-semibold">Bayram va tatil kunlari</h3>
+                  <HolidayManager />
+                </section>
                 {isTwoShift && (
                   <div className="inline-flex rounded-xl bg-muted p-1">
                     {(["1", "2"] as const).map((s) => (
@@ -436,6 +443,9 @@ export default function FaceIdPage() {
                   </Field>
                   <Field label="Soat chegarasi" hint="Shu soatga yetganda ogohlantiriladi (odatda 36).">
                     <Input type="number" min={1} max={500} value={hourLimit} onChange={(e) => setHourLimit(e.target.value)} />
+                  </Field>
+                  <Field label="Turniket manzili" hint="Relay yoki kontroller URL (http/https). Bo'sh = o'chirilgan.">
+                    <Input type="url" placeholder="http://192.168.1.50/open" value={turniketUrl} onChange={(e) => setTurniketUrl(e.target.value)} />
                   </Field>
                   <Field label="Chorak boshlanishi" hint="Bo'sh bo'lsa avtomatik.">
                     <Input type="date" value={quarterStart} onChange={(e) => setQuarterStart(e.target.value)} />

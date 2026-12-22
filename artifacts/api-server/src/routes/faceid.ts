@@ -115,11 +115,12 @@ export interface FaceSettings {
   quarter_start: string; // "YYYY-MM-DD" — chorak boshlanishi (sababsiz dars soatlari shu sanadan hisoblanadi); bo'sh = avtomatik
   quarter_end: string;   // "YYYY-MM-DD" — chorak tugashi (#11: shu sanagача soat hisoblanadi); bo'sh = bugungi kun
   hour_limit: number;    // #11: chorakda ruxsat etilgan sababsiz qoldirilgan soat chegarasi (odatda 36)
+  turniket_url: string;  // Turniket/relay manzili (http/https). Kirish/chiqishda shu manzilga signal yuboriladi. Bo'sh = o'chirilgan.
 }
 
 const DEFAULT_SETTINGS: FaceSettings = {
   late_after: "08:00", notify: true, notify_group: true, threshold: 0.48, min_stay: 20, default_end: "13:30",
-  open_from: "06:00", close_after: "14:30", late_until: "10:00", quarter_start: "", quarter_end: "", hour_limit: 36,
+  open_from: "06:00", close_after: "14:30", late_until: "10:00", quarter_start: "", quarter_end: "", hour_limit: 36, turniket_url: "",
 };
 
 // Sozlamalar: DEFAULT → global(id=1) → maktab(smena=0) → maktab(smena).
@@ -382,6 +383,9 @@ router.post("/faceid/settings", async (req, res): Promise<void> => {
     quarter_start: typeof b.quarter_start === "string" && (/^\d{4}-\d{2}-\d{2}$/.test(b.quarter_start) || b.quarter_start === "") ? b.quarter_start : cur.quarter_start,
     quarter_end: typeof b.quarter_end === "string" && (/^\d{4}-\d{2}-\d{2}$/.test(b.quarter_end) || b.quarter_end === "") ? b.quarter_end : cur.quarter_end,
     hour_limit: typeof b.hour_limit === "number" && b.hour_limit >= 1 && b.hour_limit <= 500 ? Math.round(b.hour_limit) : cur.hour_limit,
+    turniket_url: typeof b.turniket_url === "string"
+      ? (b.turniket_url.trim() === "" ? "" : (/^https?:\/\/[^\s]{3,250}$/.test(b.turniket_url.trim()) ? b.turniket_url.trim() : cur.turniket_url))
+      : cur.turniket_url,
   };
   if (mid == null) {
     // Super-admin — global standart (barcha maktablar uchun asos)
@@ -997,6 +1001,29 @@ async function handleScan(
 }
 
 // POST /api/faceid/scan { student_login, mode: "auto" | "in" | "out", distance, device }
+/**
+ * Turniket/relay ga signal. Oddiy HTTP so'rov: GET/POST manzil, 3 soniya ichida javob kutiladi.
+ * Ulanish sxemasi qurilmaga bog'liq; bu funksiya faqat "kirish ruxsat etildi" signalini beradi.
+ * Xato bo'lsa — davomat yozuvi baribir saqlanadi (signal muvaffaqiyatsiz bo'lsa ham).
+ */
+async function openTurnstile(mid: number | null, event: "in" | "out", login: string, name: string): Promise<void> {
+  const url = (await getSettings(mid)).turniket_url?.trim();
+  if (!url) return;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event, student_login: login, name, at: new Date().toISOString() }),
+      signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+  } catch (err) {
+    logger.warn({ err, url }, "turniket signali yuborilmadi");
+  }
+}
+
 router.post("/faceid/scan", async (req, res): Promise<void> => {
   const au = authAs(req, MANAGE);
   if (!au) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
@@ -1013,6 +1040,7 @@ router.post("/faceid/scan", async (req, res): Promise<void> => {
     const r = await handleScan(student_login, m, typeof distance === "number" ? distance : null, String(device ?? "").slice(0, 60), mid);
     if (!r) { res.status(404).json({ error: "O'quvchi topilmadi" }); return; }
     res.json(r);
+    if (r.event === "in" || r.event === "out") void openTurnstile(mid, r.event, student_login, r.name);
   } catch (err) {
     logger.error({ err }, "faceid/scan");
     res.status(500).json({ error: (err as Error).message });
