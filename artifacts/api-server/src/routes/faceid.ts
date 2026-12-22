@@ -18,7 +18,8 @@ import { getAuthUser, schoolOf } from "./auth.js";
 import { schoolActive } from "./maktablar.js";
 import { isHoliday } from "../lib/tatil.js";
 import { notifyUser } from "../lib/notify.js";
-import { isRealTelegramId, uzDateStr, uzHourMin, uzDay, sendToChat, sendDocumentToChat, esc, PERIOD_TIMES, getClassChats, getChatsByPurpose, sleep, sendTrackedMessage, clearTrackedMessages } from "../lib/tg-shared.js";
+import { periodTimesFor } from "../lib/period-times.js";
+import { isRealTelegramId, uzDateStr, uzHourMin, uzDay, sendToChat, sendDocumentToChat, esc, getClassChats, getChatsByPurpose, sleep, sendTrackedMessage, clearTrackedMessages } from "../lib/tg-shared.js";
 
 const router: IRouter = Router();
 
@@ -732,15 +733,16 @@ router.get("/faceid/descriptors", async (req, res): Promise<void> => {
           WHERE fp.consent AND (u.login IS NOT NULL OR s.login IS NOT NULL)`,
         [today]
       );
-  const [settings, starts] = await Promise.all([getSettings(mid), classStarts()]);
+  const [settings, starts] = await Promise.all([getSettings(mid), classStarts(mid)]);
   res.setHeader("Cache-Control", "no-store");
   res.json({ date: today, now: Date.now(), settings, starts, people: rows });
 });
 
 /** Bugun har bir sinfning birinchi darsi boshlanish vaqti — kechikish shundan hisoblanadi (2 smena uchun ham) */
-async function classStarts(): Promise<Record<string, string>> {
+async function classStarts(mid: number | null): Promise<Record<string, string>> {
   const day = uzDay();
   if (day === 0) return {};
+  const PERIOD_TIMES = await periodTimesFor(mid);
   const rows = await query<{ class_name: string; p: number }>(
     `SELECT c.name AS class_name, MIN(t.period)::int AS p FROM timetable t JOIN classes c ON c.id = t.class_id
       WHERE t.day_of_week = $1 GROUP BY c.name`,
@@ -756,9 +758,24 @@ async function classStarts(): Promise<Record<string, string>> {
 
 /** Sinfning bugungi oxirgi darsi tugash vaqti (dars jadvalidan), masalan "13:30".
  *  Jadval bo'lmasa — standart (default_end, odatda "13:30"). */
-async function lessonsEnd(className: string, fallback: string): Promise<string | null> {
+// Sabab matnini bir xil ko'rinishga keltiradi: "kasl", "KASAL", " kasal " -> "Kasal".
+// Ma'lum sinonimlar birlashtiriladi, qolganlari faqat bosh harf va bo'shliq bo'yicha tozalanadi.
+const REASON_SYNONYMS: Record<string, string> = {
+  kasal: "Kasal", kasl: "Kasal", kasallik: "Kasal", xasta: "Kasal", "kasal bo'lib": "Kasal",
+  sababli: "Sababli", "oilaviy": "Oilaviy sabab",
+};
+export function normalizeReason(raw: string | null | undefined): string {
+  const cleaned = String(raw ?? "").replace(/\s+/g, " ").trim();
+  if (!cleaned) return "";
+  const key = cleaned.toLowerCase().replace(/[`‘’]/g, "'");
+  if (REASON_SYNONYMS[key]) return REASON_SYNONYMS[key]!;
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
+}
+
+async function lessonsEnd(className: string, fallback: string, mid: number | null): Promise<string | null> {
   const day = uzDay();
   if (day === 0) return fallback; // yakshanba — jadval yo'q, standart
+  const PERIOD_TIMES = await periodTimesFor(mid);
   const r = await queryOne<{ p: number | null }>(
     `SELECT MAX(t.period)::int AS p FROM timetable t JOIN classes c ON c.id = t.class_id
       WHERE c.name = $1 AND t.day_of_week = $2`,
@@ -918,7 +935,7 @@ async function handleScan(
   }
 
   if (action === "in") {
-    const startsAt = (await classStarts())[st.class_name] ?? settings.late_after;
+    const startsAt = (await classStarts(mid))[st.class_name] ?? settings.late_after;
     // Tatil kunida kechikish belgilanmaydi
     const status = !(await isHoliday(mid)) && time > startsAt ? "late" : "present";
     await query(
@@ -954,7 +971,7 @@ async function handleScan(
   }
 
   // action === "out"
-  const end = await lessonsEnd(st.class_name, settings.default_end);
+  const end = await lessonsEnd(st.class_name, settings.default_end, mid);
   const early = !!end && time < end;
   await query(
     `INSERT INTO face_checkins (student_login, student_name, class_name, date, checked_at, status, distance, device, left_at, left_early, maktab_id)
@@ -1058,7 +1075,7 @@ router.post("/faceid/manual", async (req, res): Promise<void> => {
   if (!person) { res.status(404).json({ error: "Topilmadi" }); return; }
   if (!canTouchClass(u, person.class_name)) { res.status(403).json({ error: "Bu sizga biriktirilmagan" }); return; }
   const byName = String(u.full_name ?? u.login ?? "O'qituvchi").trim();
-  const excuseReason = String(reason ?? "").trim().slice(0, 300);
+  const excuseReason = normalizeReason(String(reason ?? "")).slice(0, 300);
 
   const today = uzDateStr();
   const settings = await getSettings(mid);
@@ -1125,7 +1142,7 @@ router.post("/faceid/manual", async (req, res): Promise<void> => {
   }
 
   if (action === "in") {
-    const startsAt = person.kind === "student" ? ((await classStarts())[person.class_name] ?? settings.late_after) : settings.late_after;
+    const startsAt = person.kind === "student" ? ((await classStarts(mid))[person.class_name] ?? settings.late_after) : settings.late_after;
     // Tatil kunida kechikish belgilanmaydi
     const status = !(await isHoliday(mid)) && shownTime > startsAt ? "late" : "present";
     await query(
@@ -1151,7 +1168,7 @@ router.post("/faceid/manual", async (req, res): Promise<void> => {
 
   // out yoki out_excused
   const excused = action === "out_excused";
-  const end = await lessonsEnd(person.class_name, settings.default_end);
+  const end = await lessonsEnd(person.class_name, settings.default_end, mid);
   const early = !!end && shownTime < end;
   await query(
     `INSERT INTO face_checkins (student_login, student_name, class_name, date, checked_at, status, device, left_at, left_early, excused, maktab_id)
@@ -1773,7 +1790,7 @@ function renderArchiveDoc(a: ArchiveData): string {
 
   const excusedTable = a.excused.length
     ? `<table class="list">${head(["#", "Sinf", "Familya, ism", "Sabab"])}` +
-      a.excused.map((e, i) => row([String(i + 1), esc(e.class_name), esc(e.full_name), esc(e.reason || "—")])).join("") +
+      a.excused.map((e, i) => row([String(i + 1), esc(e.class_name), esc(e.full_name), esc(normalizeReason(e.reason) || "—")])).join("") +
       `</table>`
     : `<p class="muted">Sababli kelmaganlar yo'q.</p>`;
 
