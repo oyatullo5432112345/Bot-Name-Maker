@@ -355,7 +355,7 @@ function AdminDashboard() {
   const holiday = nextHoliday();
   const holidayDays = Math.max(0, Math.ceil((holiday.date.getTime() - Date.now()) / 86400000));
 
-  const statCards = [
+  const statCards: { title: string; value: number | string; icon: typeof GraduationCap; color: string; bg: string; trend: string; trendUp: boolean | null; progress?: number; daysTotal?: number }[] = [
     {
       title: "Jami O'quvchilar", value: stats.total_students,
       icon: GraduationCap, color: "text-blue-400", bg: "bg-blue-400/10",

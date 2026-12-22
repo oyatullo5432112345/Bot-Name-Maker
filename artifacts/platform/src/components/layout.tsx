@@ -248,7 +248,7 @@ function QuickSheet({
   open: boolean;
   onClose: () => void;
   onOpenSidebar: () => void;
-  user: { full_name?: string; role: string; class_name?: string; login?: string } | null;
+  user: { full_name?: string | null; role: string; class_name?: string | null; login?: string | null } | null;
   tanga: TangaInfo | null;
   unreadCount: number;
   handleLogout: () => void;

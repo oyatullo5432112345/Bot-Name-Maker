@@ -456,6 +456,8 @@ components:
           type: ["integer", "null"]
         token:
           type: ["string", "null"]
+        pro_expires_at:
+          type: ["string", "null"]
 
     # ── STUDENTS ──────────────────────────────────────────────────────────────
 
