@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { z } from "zod";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
+import { isRateLimited } from "../lib/rate-limit.js";
 import { query, queryOne } from "../lib/db.js";
 import {
   LoginBody,
@@ -17,13 +18,15 @@ import { getChatIdByPhone, normalizePhone } from "../bot/settings.js";
 // {"role":"admin",...} yasab, admin bo'lib kirishi mumkin edi.
 // Endi har bir token maxfiy kalit bilan imzolanadi va imzo tekshirilmasa rad etiladi.
 const TOKEN_SECRET = process.env["TOKEN_SECRET"] ?? process.env["JWT_SECRET"];
-if (!TOKEN_SECRET) {
-  logger.error(
-    "⚠️  TOKEN_SECRET (yoki JWT_SECRET) environment variable o'rnatilmagan! " +
-    "Tokenlar vaqtinchalik kalit bilan imzolanmoqda — buni Render'da albatta sozlang."
-  );
+// Production'da maxfiy kalit bo'lmasa, server ishga tushmaydi.
+// Aks holda hamma tokenni taxmin qilib soxta admin tokeni yasashi mumkin.
+if (!TOKEN_SECRET && process.env["NODE_ENV"] === "production") {
+  throw new Error("TOKEN_SECRET (yoki JWT_SECRET) production muhitida o'rnatilmagan. Server to'xtatildi.");
 }
-const SECRET = TOKEN_SECRET ?? "insecure-dev-secret-o-zgartiring";
+if (!TOKEN_SECRET) {
+  logger.warn("TOKEN_SECRET o'rnatilmagan — faqat ishlab chiqish (dev) rejimi uchun vaqtinchalik kalit ishlatilmoqda.");
+}
+const SECRET = TOKEN_SECRET ?? "dev-only-secret-not-for-production";
 
 // ─── Parol xesh(hash)lash (bcrypt) ───────────────────────────────────────────
 // Eski bazada parollar oddiy matn (plaintext) holida saqlangan edi.
@@ -209,6 +212,13 @@ router.post("/auth/login", async (req, res): Promise<void> => {
   const { login, password } = parsed.data;
   const trimmedLogin = login.trim();
   const trimmedPassword = password.trim();
+
+  // Brute-force himoyasi: IP bo'yicha va login bo'yicha alohida limit
+  const ip = String(req.headers["x-forwarded-for"] ?? req.ip ?? "").split(",")[0]!.trim();
+  if (isRateLimited(`login-ip:${ip}`, 30, 15 * 60_000) || isRateLimited(`login-user:${trimmedLogin}`, 8, 15 * 60_000)) {
+    res.status(429).json({ error: "Juda ko'p noto'g'ri urinish. 15 daqiqadan keyin qayta urinib ko'ring." });
+    return;
+  }
 
   // Admin paroli bo'sh bo'lsa (env sozlanmagan) — admin login qabul qilinmaydi (xavfsizlik)
   if (trimmedLogin === "admin" && ADMIN_PASSWORD.trim() !== "" && trimmedPassword === ADMIN_PASSWORD.trim()) {
