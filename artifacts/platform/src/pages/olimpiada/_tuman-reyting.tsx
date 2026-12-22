@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { downloadIshtirokchiTemplate, ishtirokchiFileToText } from "@/lib/olimpiada-natija-file";
+import { FileSpreadsheet, Upload } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -71,6 +73,17 @@ export default function TumanReyting() {
   const [bulkText, setBulkText] = useState("");
   const [bulkFan, setBulkFan] = useState(FANLAR[0]);
   const [bulkSaving, setBulkSaving] = useState(false);
+  const [bulkFileMsg, setBulkFileMsg] = useState("");
+
+  async function importBulkFile(file: File) {
+    try {
+      const { text, count, errors } = await ishtirokchiFileToText(file, bulkFan ?? FANLAR[0]!);
+      if (!count) { toast({ variant:"destructive", title:"Faylda ishtirokchi topilmadi", description: errors.slice(0,3).join(", ") || undefined }); return; }
+      setBulkText(text);
+      setBulkFileMsg(errors.length ? `${count} ta o'qildi, ${errors.length} ta qator o'tkazildi` : `${count} ta ishtirokchi o'qildi`);
+      if (errors.length) toast({ variant:"destructive", title:`${errors.length} ta qator o'tkazildi`, description: errors.slice(0,3).join(", ") });
+    } catch { toast({ variant:"destructive", title:"Faylni o'qib bo'lmadi. .xlsx yoki .csv yuklang." }); }
+  }
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -103,6 +116,17 @@ export default function TumanReyting() {
   const totalIsh = ishtirokchilar.length;
   const totalFanlar = new Set(ishtirokchilar.map(i=>i.fan)).size;
   const goldMedals = ishtirokchilar.filter(i=>i.orin===1).length;
+  const medalsOf = (maktabId: string) => {
+    const mine = ishtirokchilar.filter(i => i.maktab_id === maktabId);
+    return [1, 2, 3].map(o => mine.filter(i => i.orin === o).length);
+  };
+  // Fan bo'yicha kesim: g'olib (1-o'rin yoki eng yuqori ball), o'rtacha va eng yuqori ball
+  const fanKesim = allFanlar.map(fan => {
+    const items = ishtirokchilar.filter(i => i.fan === fan);
+    const winner = [...items].sort((a, b) => (a.orin ?? 99) - (b.orin ?? 99) || b.ball - a.ball)[0];
+    const avg = items.reduce((s, i) => s + Number(i.ball), 0) / items.length;
+    return { fan, count: items.length, winner, max: Math.max(...items.map(i => Number(i.ball))), avg };
+  });
 
   function openMaktabAdd() { setMaktabEdit(null); setMNomi(""); setMaktabDialog(true); }
   function openMaktabEdit(m: Maktab) { setMaktabEdit(m); setMNomi(m.nomi); setMaktabDialog(true); }
@@ -295,6 +319,32 @@ export default function TumanReyting() {
               ))}
             </div>
           )}
+          {fanKesim.length > 0 && (
+            <Card className="shadow-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2"><BarChart3 className="w-4 h-4 text-primary" /> Fanlar kesimi</CardTitle>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {fanKesim.map(f => (
+                  <div key={f.fan} className="rounded-xl border p-3 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-sm">{f.fan}</span>
+                      <Badge variant="secondary" className="text-xs">{f.count} ta</Badge>
+                    </div>
+                    {f.winner && (
+                      <p className="text-xs text-muted-foreground truncate">
+                        🥇 <span className="text-foreground font-medium">{f.winner.ism}</span> · {f.winner.maktab_nomi}
+                      </p>
+                    )}
+                    <div className="flex gap-4 text-xs text-muted-foreground">
+                      <span>Eng yuqori: <b className="text-primary">{f.max}</b></span>
+                      <span>O'rtacha: <b className="text-foreground">{f.avg.toFixed(1)}</b></span>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input placeholder="Maktab qidiring..." className="pl-9" value={searchMaktab} onChange={e => setSearchMaktab(e.target.value)} />
@@ -317,6 +367,7 @@ export default function TumanReyting() {
                       <TableHead className="w-12 text-center">#</TableHead>
                       <TableHead>Maktab nomi</TableHead>
                       <TableHead className="hidden sm:table-cell">Tuman</TableHead>
+                      <TableHead className="hidden md:table-cell text-center">Medallar</TableHead>
                       <TableHead className="text-right">Ishtirokchi</TableHead>
                       <TableHead className="text-right">Ball</TableHead>
                       {canEdit && <TableHead className="w-20" />}
@@ -330,6 +381,9 @@ export default function TumanReyting() {
                         </TableCell>
                         <TableCell className="font-medium">{m.nomi}</TableCell>
                         <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">{m.tuman||"—"}</TableCell>
+                        <TableCell className="hidden md:table-cell text-center text-sm whitespace-nowrap">
+                          {medalsOf(m.id).map((n, k) => <span key={k} className="mr-2">{MEDAL_ICONS[k]}{n}</span>)}
+                        </TableCell>
                         <TableCell className="text-right"><Badge variant="secondary">{ishtirokchilar.filter(i=>i.maktab_id===m.id).length}</Badge></TableCell>
                         <TableCell className="text-right font-bold text-primary text-lg">{m.jami_ball}</TableCell>
                         {canEdit && (
@@ -477,6 +531,17 @@ export default function TumanReyting() {
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>Omaviy qo'shish</DialogTitle></DialogHeader>
           <p className="text-sm text-muted-foreground">Har qatorda: Ism, Fan, Ball, O'rin (vergul/nuqta-vergul/tab bilan)</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={downloadIshtirokchiTemplate}>
+              <FileSpreadsheet className="w-4 h-4 mr-1.5" /> Shablon
+            </Button>
+            <label className="inline-flex items-center justify-center rounded-md border px-3 h-9 text-sm font-medium cursor-pointer hover:bg-accent">
+              <Upload className="w-4 h-4 mr-1.5" /> Fayldan yuklash (.xlsx / .csv)
+              <input type="file" accept=".xlsx,.xls,.csv" className="hidden"
+                onChange={e => { const f = e.target.files?.[0]; if (f) void importBulkFile(f); e.currentTarget.value = ""; }} />
+            </label>
+          </div>
+          {bulkFileMsg && <p className="text-xs text-primary">{bulkFileMsg}</p>}
           <div>
             <label className="text-sm font-medium mb-1 block">Standart fan (ism/ball/o'rin formatida bo'lsa)</label>
             <select className="w-full border rounded-lg px-3 py-2 text-sm bg-background mb-2" value={bulkFan} onChange={e => setBulkFan(e.target.value)}>

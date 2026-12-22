@@ -109,3 +109,62 @@ export async function parseNatijaFile(file: File): Promise<NatijaParseResult> {
   }
   return { rows, errors };
 }
+
+// ─── Omaviy ishtirokchilar ro'yxati (tuman reytingi) ─────────────────────
+// Natija: "ism, fan, ball, orin" qatorlari matni — mavjud saqlash oqimi shu formatni o'qiydi.
+
+export function downloadIshtirokchiTemplate() {
+  const ws = XLSX.utils.aoa_to_sheet([
+    ["Ism", "Fan", "Ball", "O'rin"],
+    ["Aliyev Ali", "Matematika", 95, 1],
+    ["Valiyeva Vali", "Fizika", 87, 2],
+  ]);
+  ws["!cols"] = [{ wch: 28 }, { wch: 18 }, { wch: 10 }, { wch: 10 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Ishtirokchilar");
+  XLSX.writeFile(wb, "ishtirokchilar_shablon.xlsx");
+}
+
+export async function ishtirokchiFileToText(file: File, defaultFan: string): Promise<{ text: string; count: number; errors: string[] }> {
+  const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+  const sheet = wb.Sheets[wb.SheetNames[0]!];
+  if (!sheet) return { text: "", count: 0, errors: ["Faylda varaq topilmadi"] };
+  const table = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: "", blankrows: false }) as unknown[][];
+
+  const keyOf = (h: string): "ism" | "fan" | "ball" | "orin" | null => {
+    const x = h.toLowerCase().replace(/['’ʻʼ`]/g, "");
+    if (/ism|f\.?i\.?o|nom|name/.test(x)) return "ism";
+    if (/fan|subject/.test(x)) return "fan";
+    if (/orin|rank|place/.test(x)) return "orin";
+    if (/ball|score/.test(x)) return "ball";
+    return null;
+  };
+  let start = 0;
+  const map: Partial<Record<"ism" | "fan" | "ball" | "orin", number>> = {};
+  for (let i = 0; i < Math.min(table.length, 5); i++) {
+    const m: Partial<Record<"ism" | "fan" | "ball" | "orin", number>> = {};
+    (table[i] ?? []).forEach((c, idx) => {
+      const k = keyOf(cellText(c));
+      if (k && m[k] === undefined) m[k] = idx;
+    });
+    if (m.ism !== undefined && m.ball !== undefined) { Object.assign(map, m); start = i + 1; break; }
+  }
+  if (start === 0) { map.ism = 0; map.fan = 1; map.ball = 2; map.orin = 3; }
+
+  const lines: string[] = [];
+  const errors: string[] = [];
+  table.slice(start).forEach((r, i) => {
+    const cells = r ?? [];
+    const get = (k: "ism" | "fan" | "ball" | "orin") => (map[k] !== undefined ? cellText(cells[map[k]!]) : "");
+    const ism = get("ism");
+    const ball = get("ball").replace(",", ".");
+    if (!ism && !ball) return;
+    const line = start + i + 1;
+    if (!ism) { errors.push(`${line}-qator: ism yo'q`); return; }
+    if (!ball || Number.isNaN(Number(ball))) { errors.push(`${line}-qator (${ism}): ball raqam emas`); return; }
+    const fan = get("fan") || defaultFan;
+    const orin = get("orin");
+    lines.push([ism, fan, ball, orin].join(", "));
+  });
+  return { text: lines.join("\n"), count: lines.length, errors };
+}
