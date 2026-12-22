@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const authH = (): HeadersInit => {
@@ -234,11 +235,16 @@ export default function TumanReyting() {
           <Button onClick={openMaktabAdd} size="sm"><Plus className="w-4 h-4 mr-1.5" /> Maktab qo'shish</Button>
         )}
         {view==="maktab" && selectedMaktab && canEdit && (
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setBulkDialog(true)} size="sm"><ListPlus className="w-4 h-4 mr-1.5" /> Omaviy</Button>
-            <Button onClick={openFanAdd} size="sm"><Plus className="w-4 h-4 mr-1.5" /> Fan qo'shish</Button>
-            <Button variant="ghost" size="sm" onClick={openIshAdd}><Plus className="w-4 h-4 mr-1.5" /> Bitta</Button>
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="sm"><Plus className="w-4 h-4 mr-1.5" /> Qo'shish</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem onClick={openFanAdd}><Trophy className="w-4 h-4 mr-2" /> Fan bo'yicha ishtirokchilar</DropdownMenuItem>
+              <DropdownMenuItem onClick={openIshAdd}><Plus className="w-4 h-4 mr-2" /> Bitta ishtirokchi</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setBulkDialog(true)}><ListPlus className="w-4 h-4 mr-2" /> Ro'yxatdan yuklash</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 
