@@ -69,7 +69,6 @@ export interface DashboardHeroProps {
   canUseFaceId: boolean;
   faceIdHref: string;
   faceIdSub: string;
-  stats?: { students: number; classes: number };
 }
 
 export function DashboardHero({
@@ -80,7 +79,6 @@ export function DashboardHero({
   canUseFaceId,
   faceIdHref,
   faceIdSub,
-  stats,
 }: DashboardHeroProps) {
   const { winter, setWinter } = useSeason();
   const { days, hours, minutes, seconds } = useNewYearCountdown();
@@ -234,44 +232,6 @@ export function DashboardHero({
             </div>
           </Neon>
         </Link>
-
-        {/* 4. Statistika */}
-        {stats && (
-          <div className="grid grid-cols-2 gap-3">
-            <Neon from="#60a5fa" to="#818cf8">
-              <div className="relative flex items-center gap-3 p-3">
-                <img
-                  src={A + "grad-cap.png"}
-                  alt=""
-                  aria-hidden
-                  className="h-10 w-10 shrink-0 object-contain mix-blend-lighten sm:h-11 sm:w-11"
-                />
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-medium text-slate-300">Jami O‘quvchilar</div>
-                  <div className="mt-0.5 text-xl font-extrabold tabular-nums text-amber-200 sm:text-2xl">
-                    {stats.students.toLocaleString("uz-UZ")}
-                  </div>
-                </div>
-              </div>
-            </Neon>
-            <Neon from="#60a5fa" to="#818cf8">
-              <div className="relative flex items-center gap-3 p-3">
-                <img
-                  src={A + "school.png"}
-                  alt=""
-                  aria-hidden
-                  className="h-10 w-10 shrink-0 object-contain mix-blend-lighten sm:h-11 sm:w-11"
-                />
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-medium text-slate-300">Jami Sinflar</div>
-                  <div className="mt-0.5 text-xl font-extrabold tabular-nums text-amber-200 sm:text-2xl">
-                    {stats.classes}
-                  </div>
-                </div>
-              </div>
-            </Neon>
-          </div>
-        )}
       </div>
     </div>
   );
