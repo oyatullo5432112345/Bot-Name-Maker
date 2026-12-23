@@ -12,7 +12,6 @@ services:
 
     startCommand: node --enable-source-maps ./artifacts/api-server/dist/index.mjs
 
-    preDeployCommand: node ./artifacts/api-server/migrate.mjs
 
     healthCheckPath: /api/classes
 
