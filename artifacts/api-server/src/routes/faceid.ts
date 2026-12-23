@@ -743,9 +743,11 @@ router.get("/faceid/descriptors", async (req, res): Promise<void> => {
   const [settings, starts] = await Promise.all([getSettings(mid), classStarts(mid)]);
   // Sekin internetda hajmni kamaytiramiz: yuz izlari 4 xonagacha (tanish sifatiga ta'siri ~0),
   // javob esa gzip bilan siqiladi (brauzer o'zi ochadi).
+  // light=1 — faqat holat (kelgan/ketgan vaqt), yuz izisiz: tez-tez yangilash uchun arzon
+  const light = req.query["light"] === "1";
   const people = rows.map((r) => ({
     ...r,
-    d: (r.d ?? []).map((v) => (Array.isArray(v) ? v.map((x) => Math.round(Number(x) * 1e4) / 1e4) : v)),
+    d: light ? [] : (r.d ?? []).map((v) => (Array.isArray(v) ? v.map((x) => Math.round(Number(x) * 1e4) / 1e4) : v)),
   }));
   const body = Buffer.from(JSON.stringify({ date: today, now: Date.now(), settings, starts, people }));
   const gz = zlib.gzipSync(body, { level: 6 });
