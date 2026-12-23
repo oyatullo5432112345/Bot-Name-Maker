@@ -18,7 +18,7 @@ export function IdPasswordForm({ onSuccess, onLegacy }: Props) {
   const [error, setError] = useState("");
   const pwRef = useRef<HTMLInputElement>(null);
 
-  const idValid = /^\d{5,8}$/.test(loginId);
+  const idValid = /^\d{4,8}$/.test(loginId);
   const canSubmit = idValid && password.length > 0 && !loading;
 
   async function submit(e?: FormEvent) {

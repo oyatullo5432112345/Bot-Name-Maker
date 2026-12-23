@@ -279,7 +279,7 @@ router.post("/auth/id-password-login", async (req, res): Promise<void> => {
   const loginId = String(body.login_id ?? "").trim();
   const password = String(body.password ?? "");
 
-  if (!/^\d{5,8}$/.test(loginId) || password.length < 1 || password.length > 200) {
+  if (!/^\d{4,8}$/.test(loginId) || password.length < 1 || password.length > 200) {
     res.status(400).json({ error: "ID va parolni to'g'ri kiriting" });
     return;
   }
