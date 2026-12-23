@@ -169,8 +169,10 @@ router.post("/auth/face-login", async (req, res): Promise<void> => {
   const ip = clientIp(req);
   if (rateLimited(`face:${ip}`, 12, 5 * 60_000)) { res.status(429).json({ error: "Juda ko'p urinish. Biroz kuting yoki ID bilan kiring." }); return; }
 
-  const body = req.body as { descriptors?: unknown };
+  const body = req.body as { descriptors?: unknown; maktab_id?: unknown };
   const ds = Array.isArray(body.descriptors) ? (body.descriptors as unknown[]).filter(isDescriptor) as number[][] : [];
+  // Maktab tanlangan bo'lsa, faqat shu maktab o'quvchilari orasida qidiriladi
+  const mid = body.maktab_id !== undefined && body.maktab_id !== null && String(body.maktab_id).trim() !== "" ? String(body.maktab_id).trim() : null;
   if (ds.length < 1) { res.status(400).json({ error: "Yuz ma'lumoti yuborilmadi" }); return; }
   if (ds.length >= 2 && dist(ds[0]!, ds[1]!) < 0.12) {
     res.status(400).json({ error: "Tiriklik tasdiqlanmadi — boshingizni biroz buring va qayta urinib ko'ring" });
@@ -179,7 +181,10 @@ router.post("/auth/face-login", async (req, res): Promise<void> => {
 
   const th = await faceThreshold();
   const people = await query<{ student_login: string; descriptors: number[][] }>(
-    "SELECT student_login, descriptors FROM face_profiles WHERE consent"
+    `SELECT fp.student_login, fp.descriptors FROM face_profiles fp
+       LEFT JOIN users u ON u.login = fp.student_login
+      WHERE fp.consent AND ($1::text IS NULL OR u.maktab_id::text = $1::text)`,
+    [mid]
   );
 
   // Har bir kelgan kadr uchun eng yaqin va ikkinchi eng yaqin o'quvchini topamiz

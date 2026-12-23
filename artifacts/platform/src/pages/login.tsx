@@ -1,541 +1,304 @@
-import { useState } from "react";
+// Kirish sahifasi: maket asosida. Tugmalar bosilganda pastdan panel ochiladi:
+// o'quvchi (maktab → sinf → ism → 4 xonali ID), o'qituvchi (5 xonali ID + parol),
+// Face ID (maktab → yuz). Panel faqat tugma bosilganda ko'rinadi.
+
+import { useEffect, useState, type CSSProperties } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { IdPasswordForm } from "@/components/id-password-form";
-import {
-  Loader2, ArrowLeft, GraduationCap, Users, KeyRound, Eye, EyeOff,
-  RefreshCw, LogIn, ShieldCheck,
-} from "lucide-react";
+import { LoginFace } from "@/components/login-face";
+import { ChevronRight, X, Loader2, Hash, ScanFace } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+const BG = import.meta.env.BASE_URL + "login-bg.jpg";
 
-type Screen =
-  | "id-password"
-  | "choice"
-  | "student-school"
-  | "student-class"
-  | "student-name"
-  | "student-code"
-  | "staff-id";
-
+type Sheet = null | "student" | "teacher" | "face";
+type StStep = "school" | "class" | "student" | "pin";
 interface School { id: number; nom: string; }
 interface Student { login: string; full_name: string; }
+interface ClassRow { class_name: string; }
 
-const GLOBAL_CSS = `
-  @keyframes tt-fade-up {
-    0% { opacity: 0; transform: translateY(20px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes tt-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-  @keyframes tt-shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-8px); }
-    75% { transform: translateX(8px); }
-  }
-`;
+// Maketdagi o'lchamlar (746 x 1217 px asosida, konteyner eniga nisbatan %)
+const pct = (px: number) => `calc(${px} / 746 * 100cqw)`;
 
 export default function Login() {
   const [, setLocation] = useLocation();
   const { login: authLogin } = useAuth();
 
-  const [screen, setScreen] = useState<Screen>("id-password");
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const [stStep, setStStep] = useState<StStep>("school");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [shake, setShake] = useState(false);
-
   const [schools, setSchools] = useState<School[]>([]);
   const [classes, setClasses] = useState<string[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [school, setSchool] = useState<School | null>(null);
   const [className, setClassName] = useState("");
   const [student, setStudent] = useState<Student | null>(null);
+  const [pin, setPin] = useState("");
 
-  const [code, setCode] = useState("");
-  const [showCode, setShowCode] = useState(false);
-  const [staffId, setStaffId] = useState("");
-
-  // ── Maktablarni yuklash ──
-  const loadSchools = async () => {
-    setLoading(true);
-    try {
-      const r = await fetch(`${API_BASE}/maktablar/public`);
-      if (r.ok) setSchools(await r.json());
-    } catch { /* ignore */ }
-    setLoading(false);
-  };
-
-  // ── Sinflarni yuklash ──
-  const loadClasses = async (s: School) => {
-    setLoading(true);
-    try {
-      const r = await fetch(`${API_BASE}/classes/public?maktab_id=${s.id}`);
-      if (r.ok) {
-        const data = await r.json() as { class_name: string }[];
-        setClasses(data.map(c => c.class_name));
-      }
-    } catch { /* ignore */ }
-    setLoading(false);
-  };
-
-  // ── O'quvchilarni yuklash ──
-  const loadStudents = async (s: School, cn: string) => {
-    setLoading(true);
-    try {
-      const r = await fetch(`${API_BASE}/students/public?maktab_id=${s.id}&class_name=${encodeURIComponent(cn)}`);
-      if (r.ok) setStudents(await r.json());
-    } catch { /* ignore */ }
-    setLoading(false);
-  };
-
-  // ── O'quvchi tanlandi → kod so'rash va kod ekraniga o'tish ──
-  const handleSelectStudent = async (st: Student) => {
-    if (!school || !className) return;
-    setStudent(st);
-    setLoading(true);
-    setError("");
-    try {
-      const r = await fetch(`${API_BASE}/auth/student/request-code`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          student_login: st.login,
-          class_name: className,
-          maktab_id: school.id,
-        }),
-      });
-      const d = await r.json();
-      if (!r.ok) {
-        setError(d.error || "Xatolik");
-        setShake(true);
-        setTimeout(() => setShake(false), 500);
-        return;
-      }
-      setScreen("student-code");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    // Google Fonts: maketdagi Rubik shrifti
+    const id = "rubik-font";
+    if (!document.getElementById(id)) {
+      const l = document.createElement("link");
+      l.id = id; l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Rubik:wght@500;600&display=swap";
+      document.head.appendChild(l);
     }
-  };
+    fetch(`${API_BASE}/maktablar/public`).then(r => (r.ok ? r.json() : [])).then(setSchools).catch(() => setSchools([]));
+  }, []);
 
-  // ── O'quvchi kodni kiritdi → kirish ──
-  const handleVerifyCode = async () => {
-    if (!student || code.length !== 4) return;
+  function done(d: Record<string, unknown> & { token: string }) {
+    authLogin(d as unknown as Parameters<typeof authLogin>[0]);
+    setLocation("/dashboard");
+  }
+
+  function openSheet(s: Exclude<Sheet, null>) {
+    setError("");
+    setPin("");
+    if (s === "student") setStStep("school");
+    setSheet(s);
+  }
+
+  function closeSheet() {
+    setSheet(null);
+    setError("");
+    setPin("");
+  }
+
+  async function pickSchool(s: School) {
+    setSchool(s);
+    setError("");
+    if (sheet === "face") return; // yuz kirish uchun maktab tanlandi, LoginFace ko'rsatiladi
+    setLoading(true);
+    const r = await fetch(`${API_BASE}/classes/public?maktab_id=${s.id}`).catch(() => null);
+    const data = r && r.ok ? ((await r.json()) as ClassRow[]) : [];
+    setClasses(data.map(c => c.class_name));
+    setLoading(false);
+    setStStep("class");
+  }
+
+  async function pickClass(cn: string) {
+    if (!school) return;
+    setClassName(cn);
+    setLoading(true);
+    const r = await fetch(`${API_BASE}/students/public?maktab_id=${school.id}&class_name=${encodeURIComponent(cn)}`).catch(() => null);
+    setStudents(r && r.ok ? await r.json() : []);
+    setLoading(false);
+    setStStep("student");
+  }
+
+  async function submitPin() {
+    if (!student || pin.length < 4) return;
     setLoading(true);
     setError("");
     try {
-      const r = await fetch(`${API_BASE}/auth/student/verify-code`, {
+      const r = await fetch(`${API_BASE}/auth/pin-login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ student_login: student.login, code }),
+        body: JSON.stringify({ login: student.login, pin }),
       });
-      const d = await r.json();
-      if (!r.ok) {
-        setError(d.error || "Kod noto'g'ri");
-        setShake(true);
-        setTimeout(() => setShake(false), 500);
-        return;
-      }
+      const d = (await r.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; token?: string };
+      if (!r.ok || !d.token) { setError(d.error || "ID noto'g'ri"); setPin(""); return; }
       localStorage.setItem("talim_auth_token", d.token);
-      authLogin(d);
-      setLocation("/dashboard");
-    } catch (e) {
-      setError((e as Error).message);
+      done(d as Record<string, unknown> & { token: string });
+    } catch {
+      setError("Internet aloqasini tekshiring.");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  // ── O'qituvchi 5 xonali ID kiritdi → kirish ──
-  const handleStaffLogin = async () => {
-    if (staffId.length < 5) return;
-    setLoading(true);
-    setError("");
-    try {
-      const r = await fetch(`${API_BASE}/auth/id-login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ login_id: staffId }),
-      });
-      const d = await r.json();
-      if (!r.ok) {
-        setError(d.error || "Bunday ID topilmadi");
-        setShake(true);
-        setTimeout(() => setShake(false), 500);
-        return;
-      }
-      localStorage.setItem("talim_auth_token", d.token);
-      authLogin(d);
-      setLocation("/dashboard");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const onKeyDown = (fn: () => void) => (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") fn();
-  };
+  const sheetTitle =
+    sheet === "teacher" ? "O'qituvchi kirishi"
+    : sheet === "face" ? (school ? "Yuz orqali kirish" : "Maktabingizni tanlang")
+    : stStep === "school" ? "Maktabingizni tanlang"
+    : stStep === "class" ? (school?.nom ?? "Sinfni tanlang")
+    : stStep === "student" ? `${className} sinf`
+    : student?.full_name ?? "";
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center p-5 relative overflow-hidden"
-      style={{ background: "linear-gradient(145deg, #0a1628 0%, #111f3d 50%, #0d1b2a 100%)" }}
-    >
-      <style>{GLOBAL_CSS}</style>
+    <div className="min-h-[100dvh] flex items-center justify-center" style={{ background: "linear-gradient(#152d83, #1a3a9f)" }}>
+      <main
+        className="relative overflow-hidden"
+        style={{
+          width: "min(100vw, calc(100dvh * 746 / 1217))",
+          aspectRatio: "746 / 1217",
+          containerType: "inline-size",
+          background: "linear-gradient(#152d83 65.7%, #18318e 72.3%, #173396 88.7%, #1a3a9f 99.8%)",
+          color: "#fff",
+          fontFamily: "Rubik, sans-serif",
+        } as CSSProperties}
+      >
+        {/* Fon: kesilgan maket rasmi (logotip, globus, kitoblar) */}
+        <img
+          src={BG}
+          alt=""
+          className="absolute top-0 left-0 w-full"
+          style={{ WebkitMaskImage: "linear-gradient(#000 92%, transparent)", maskImage: "linear-gradient(#000 92%, transparent)" }}
+        />
 
-      {/* Fon halqalari */}
-      {[0, 1, 2].map(i => (
-        <div key={i} style={{
-          position: "absolute", borderRadius: "50%", pointerEvents: "none",
-          background: `rgba(99,102,241,${0.06 - i * 0.015})`,
-          width: `${300 + i * 200}px`, height: `${300 + i * 200}px`,
-          top: "50%", left: "50%", transform: "translate(-50%,-50%)",
-        }} />
-      ))}
+        <h1 className="absolute w-full text-center font-semibold"
+          style={{ top: pct(830), fontSize: "3.7cqw" }}>
+          Avtorizatsiya
+        </h1>
 
-      <div className="relative z-10 w-full max-w-md" style={{ animation: "tt-fade-up 0.5s ease both" }}>
+        <MainButton top={895} onClick={() => openSheet("student")} label="O‘quvchi" icon="student" />
+        <MainButton top={971} onClick={() => openSheet("teacher")} label="O‘qituvchi" icon="teacher" />
+        <MainButton top={1136} onClick={() => openSheet("face")} label="Face ID orqali kirish" icon="face" variant="outline" />
 
-        {/* EKRAN 1: Tanlash */}
-        {screen === "id-password" && (
-          <IdPasswordForm
-            onSuccess={(d) => { authLogin(d as unknown as Parameters<typeof authLogin>[0]); setLocation("/dashboard"); }}
-            onLegacy={() => setScreen("choice")}
-          />
+        {/* Pastdan ochiladigan panel: faqat tugma bosilganda */}
+        {sheet && (
+          <>
+            <div className="absolute inset-0" style={{ background: "rgba(5,12,40,0.45)" }} onClick={closeSheet} />
+            <section
+              className="absolute left-0 right-0 bottom-0 flex flex-col rounded-t-[5cqw] shadow-2xl"
+              style={{
+                maxHeight: "78%",
+                background: "linear-gradient(#1a3a9f, #142f86)",
+                borderTop: "0.3cqw solid rgba(127,224,245,0.55)",
+                padding: "5cqw 5cqw 7cqw",
+                animation: "talimSheetUp .28s ease-out",
+              }}
+              role="dialog"
+              aria-label={sheetTitle}
+            >
+              <div className="flex items-center justify-between mb-[3cqw]">
+                <h2 className="font-semibold" style={{ fontSize: "4.2cqw" }}>{sheetTitle}</h2>
+                <button onClick={closeSheet} aria-label="Yopish"
+                  className="w-[9cqw] h-[9cqw] rounded-full flex items-center justify-center" style={{ background: "rgba(255,255,255,0.12)" }}>
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="overflow-y-auto" style={{ minHeight: 0 }}>
+                {error && (
+                  <div role="alert" className="mb-3 p-3 rounded-xl text-sm bg-red-500/30 border border-red-300/50">{error}</div>
+                )}
+
+                {sheet === "student" && stStep === "school" && (
+                  <List loading={loading} empty="Maktablar topilmadi"
+                    items={schools.map(s => ({ key: String(s.id), label: s.nom, onClick: () => pickSchool(s) }))} />
+                )}
+
+                {sheet === "student" && stStep === "class" && (
+                  <List loading={loading} empty="Sinflar topilmadi"
+                    items={classes.map(c => ({ key: c, label: `${c} sinf`, onClick: () => pickClass(c) }))} />
+                )}
+
+                {sheet === "student" && stStep === "student" && (
+                  <List loading={loading} empty="O‘quvchilar topilmadi"
+                    items={students.map(s => ({ key: s.login, label: s.full_name, onClick: () => { setStudent(s); setPin(""); setStStep("pin"); } }))} />
+                )}
+
+                {sheet === "student" && stStep === "pin" && (
+                  <div>
+                    <label className="flex items-center gap-1.5 text-white/80 text-sm mb-2"><Hash className="w-3.5 h-3.5" /> 4 xonali ID</label>
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={4}
+                      autoFocus
+                      value={pin}
+                      onChange={(e) => { setPin(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }}
+                      onKeyDown={(e) => { if (e.key === "Enter") void submitPin(); }}
+                      placeholder="••••"
+                      className="w-full h-14 px-4 rounded-2xl bg-white text-[#14307f] text-center text-2xl font-bold tracking-[0.5em] outline-none focus:ring-4 focus:ring-cyan-300/50"
+                    />
+                    <button onClick={submitPin} disabled={pin.length < 4 || loading}
+                      className="w-full h-14 mt-4 rounded-2xl bg-white text-[#14307f] font-bold disabled:opacity-40 flex items-center justify-center gap-2">
+                      {loading && <Loader2 className="w-5 h-5 animate-spin" />} Kirish
+                    </button>
+                    <p className="text-white/60 text-xs mt-3">ID ni maktab yoki sinf rahbaringizdan oling.</p>
+                    <button onClick={() => setStStep("student")} className="mt-3 text-white/70 text-sm underline">Ismni qayta tanlash</button>
+                  </div>
+                )}
+
+                {sheet === "teacher" && (
+                  <IdPasswordForm onSuccess={done} />
+                )}
+
+                {sheet === "face" && !school && (
+                  <List loading={loading} empty="Maktablar topilmadi"
+                    items={schools.map(s => ({ key: String(s.id), label: s.nom, onClick: () => pickSchool(s) }))} />
+                )}
+
+                {sheet === "face" && school && (
+                  <LoginFace maktabId={school.id} onSuccess={done} onBack={() => setSchool(null)} />
+                )}
+              </div>
+            </section>
+          </>
         )}
+      </main>
 
-        {screen === "choice" && (
-          <div className="w-full flex flex-col items-center">
-
-            {/* 1. Sarlavha: TA'LIM PLATFORM va tagida Toshloq tumani */}
-            <div className="text-center mb-8 mt-4 w-full">
-              <h1
-                className="text-5xl font-black tracking-tighter"
-                style={{
-                  background: "linear-gradient(135deg, #22d3ee 0%, #3b82f6 50%, #d946ef 100%)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  filter: "drop-shadow(0px 4px 10px rgba(59,130,246,0.3))",
-                  fontFamily: "'Inter', sans-serif",
-                }}
-              >
-                TA'LIM PLATFORM
-              </h1>
-              <p className="text-white text-2xl font-black tracking-tight mt-2">
-                Toshloq tumani
-              </p>
-            </div>
-
-            {/* 2. Tanlashga ishora */}
-            <div className="w-full px-2 mb-5">
-              <div className="relative rounded-2xl border border-white/20 bg-white/5 backdrop-blur-md py-3 px-4 text-center overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-purple-500/10" />
-                <p className="relative text-white/90 text-sm font-bold tracking-wide flex items-center justify-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                  Quyidagilardan birini tanlang
-                  <span className="w-2 h-2 rounded-full bg-fuchsia-400 animate-pulse" />
-                </p>
-              </div>
-            </div>
-
-            {/* 3. Tugmalar */}
-            <div className="w-full space-y-4 px-2">
-              <button
-                onClick={() => { setScreen("student-school"); loadSchools(); }}
-                className="w-full py-4 rounded-2xl text-white font-bold text-lg flex items-center justify-center gap-3 active:scale-95 transition-all shadow-lg shadow-pink-500/30"
-                style={{
-                  background: "linear-gradient(135deg, #ff0080 0%, #ff8c00 100%)",
-                  border: "2px solid rgba(255, 255, 255, 0.2)",
-                }}
-              >
-                <GraduationCap className="w-6 h-6" /> O'quvchi
-              </button>
-
-              <button
-                onClick={() => setScreen("staff-id")}
-                className="w-full py-4 rounded-2xl text-white font-bold text-lg flex items-center justify-center gap-3 active:scale-95 transition-all shadow-lg shadow-purple-500/30"
-                style={{
-                  background: "linear-gradient(135deg, #8a2be2 0%, #00ffff 100%)",
-                  border: "2px solid rgba(255, 255, 255, 0.2)",
-                }}
-              >
-                <Users className="w-6 h-6" /> O'qituvchi / Xodim
-              </button>
-            </div>
-
-            {/* 4. Pastki qism: logotiplar va sariq matnlar */}
-            <div className="mt-10 w-full flex flex-col items-center">
-              <div className="flex flex-row flex-wrap items-center justify-center gap-3">
-                <img
-                  src="/tuman-logo.jpg"
-                  alt="Toshloq tumani maktabgacha va maktab ta'limi bo'limi"
-                  className="w-[46%] max-w-[200px] h-auto rounded-2xl shadow-lg"
-                  onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-                />
-                <img
-                  src="/kelajak-logo.jpg"
-                  alt="Kelajak - Toshloq tumani"
-                  className="w-[46%] max-w-[200px] h-auto rounded-2xl shadow-lg"
-                  onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-                />
-              </div>
-
-              <div className="mt-6 px-4 w-full text-center">
-                <div className="w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent mb-4" />
-                <p className="text-amber-400 text-[11px] sm:text-xs leading-relaxed font-bold tracking-wide uppercase">
-                  Toshloq tumani Maktabgacha va maktab ta'limi bo'limi<br />
-                  va "Kelajak" markazi hamkorligida
-                </p>
-              </div>
-            </div>
-
-          </div>
-        )}
-
-        {/* EKRAN 2: Maktab tanlash */}
-        {screen === "student-school" && (
-          <div>
-            <button
-              onClick={() => { setScreen("choice"); setError(""); }}
-              className="text-white/60 mb-5 flex items-center gap-2 text-sm active:scale-95 transition"
-            >
-              <ArrowLeft className="w-4 h-4" /> Orqaga
-            </button>
-            <h2 className="text-white text-2xl font-black mb-1">Maktabingizni tanlang</h2>
-            <p className="text-white/40 text-sm mb-5">Ro'yxatdan maktabingizni toping</p>
-
-            {loading ? (
-              <div className="text-center py-10"><Loader2 className="w-7 h-7 animate-spin text-indigo-400 mx-auto" /></div>
-            ) : schools.length === 0 ? (
-              <div className="text-center py-10 text-white/50">Maktablar topilmadi</div>
-            ) : (
-              <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
-                {schools.map(s => (
-                  <button
-                    key={s.id}
-                    onClick={() => { setSchool(s); setScreen("student-class"); loadClasses(s); }}
-                    className="w-full p-4 rounded-xl text-white text-left font-bold active:scale-95 transition border border-white/10 flex items-center justify-between"
-                    style={{ background: "rgba(255,255,255,0.07)" }}
-                  >
-                    <span>{s.nom}</span>
-                    <span className="text-white/40">→</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* EKRAN 3: Sinf tanlash */}
-        {screen === "student-class" && (
-          <div>
-            <button
-              onClick={() => { setScreen("student-school"); setError(""); }}
-              className="text-white/60 mb-5 flex items-center gap-2 text-sm active:scale-95 transition"
-            >
-              <ArrowLeft className="w-4 h-4" /> Orqaga
-            </button>
-            <h2 className="text-white text-2xl font-black mb-1">{school?.nom}</h2>
-            <p className="text-white/40 text-sm mb-5">Sinfingizni tanlang</p>
-
-            {loading ? (
-              <div className="text-center py-10"><Loader2 className="w-7 h-7 animate-spin text-indigo-400 mx-auto" /></div>
-            ) : classes.length === 0 ? (
-              <div className="text-center py-10 text-white/50">Sinflar topilmadi</div>
-            ) : (
-              <div className="grid grid-cols-3 gap-2 max-h-[60vh] overflow-y-auto pr-1">
-                {classes.map(c => (
-                  <button
-                    key={c}
-                    onClick={() => { setClassName(c); setScreen("student-name"); loadStudents(school!, c); }}
-                    className="p-4 rounded-xl text-white font-bold active:scale-95 transition border border-white/10"
-                    style={{ background: "rgba(255,255,255,0.07)" }}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* EKRAN 4: O'zini tanlash */}
-        {screen === "student-name" && (
-          <div>
-            <button
-              onClick={() => { setScreen("student-class"); setError(""); }}
-              className="text-white/60 mb-5 flex items-center gap-2 text-sm active:scale-95 transition"
-            >
-              <ArrowLeft className="w-4 h-4" /> Orqaga
-            </button>
-            <h2 className="text-white text-2xl font-black mb-1">{className} sinf</h2>
-            <p className="text-white/40 text-sm mb-5">O'zingizni ro'yxatdan toping</p>
-
-            {loading ? (
-              <div className="text-center py-10"><Loader2 className="w-7 h-7 animate-spin text-indigo-400 mx-auto" /></div>
-            ) : students.length === 0 ? (
-              <div className="text-center py-10 text-white/50">O'quvchilar topilmadi</div>
-            ) : (
-              <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
-                {students.map(st => (
-                  <button
-                    key={st.login}
-                    onClick={() => handleSelectStudent(st)}
-                    disabled={loading}
-                    className="w-full p-4 rounded-xl text-white text-left font-bold active:scale-95 transition border border-white/10 flex items-center justify-between disabled:opacity-50"
-                    style={{ background: "rgba(255,255,255,0.07)" }}
-                  >
-                    <span>{st.full_name}</span>
-                    <span className="text-white/40">→</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {error && (
-              <div className="mt-4 p-3 rounded-lg bg-red-500/20 border border-red-400/40 text-red-200 text-sm">
-                {error}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* EKRAN 5: Kod kiritish */}
-        {screen === "student-code" && (
-          <div className="text-center">
-            <button
-              onClick={() => { setScreen("student-name"); setCode(""); setError(""); }}
-              className="text-white/60 mb-5 flex items-center gap-2 text-sm active:scale-95 transition"
-            >
-              <ArrowLeft className="w-4 h-4" /> Orqaga
-            </button>
-
-            <div style={{ fontSize: 64, marginBottom: 12 }}>🔑</div>
-            <h2 className="text-white text-2xl font-black mb-4">Kodni kiriting</h2>
-
-            <div
-              className="rounded-xl p-4 mb-6 text-left"
-              style={{ background: "rgba(99,102,241,0.15)", border: "1px solid rgba(99,102,241,0.3)" }}
-            >
-              <p className="text-white/90 text-sm font-semibold mb-2">📱 Kodni qayerdan olasiz?</p>
-              <p className="text-white/70 text-xs leading-relaxed">
-                <b className="text-white">{className}</b> sinfining Telegram guruhiga bot tomonidan
-                <b className="text-white"> 4 xonali kod</b> yuborildi.
-                Telegram'da sinf guruhingizni oching va shu kodni kiriting.
-              </p>
-              <p className="text-white/50 text-xs mt-2">⏱ Kod 5 daqiqa amal qiladi</p>
-            </div>
-
-            <div className="relative" style={{ animation: shake ? "tt-shake 0.3s ease-in-out" : "none" }}>
-              <input
-                type={showCode ? "text" : "password"}
-                inputMode="numeric"
-                maxLength={4}
-                value={code}
-                onChange={(e) => { setCode(e.target.value.replace(/\D/g, "")); setError(""); }}
-                onKeyDown={onKeyDown(handleVerifyCode)}
-                placeholder="0000"
-                autoFocus
-                className="w-full p-6 text-center text-5xl font-black tracking-[0.4em] rounded-2xl text-white outline-none transition"
-                style={{
-                  background: "rgba(255,255,255,0.1)",
-                  border: error ? "2px solid rgba(239,68,68,0.6)" : "2px solid rgba(255,255,255,0.2)",
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => setShowCode(!showCode)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition"
-              >
-                {showCode ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-              </button>
-            </div>
-
-            {error && (
-              <div className="mt-3 p-2 rounded-lg bg-red-500/20 border border-red-400/40 text-red-200 text-sm">
-                {error}
-              </div>
-            )}
-
-            <button
-              onClick={handleVerifyCode}
-              disabled={code.length !== 4 || loading}
-              className="w-full mt-5 p-4 rounded-2xl text-white font-black text-lg disabled:opacity-40 active:scale-95 transition flex items-center justify-center gap-2"
-              style={{ background: "linear-gradient(135deg, #06b6d4, #7c3aed)", boxShadow: "0 8px 32px rgba(99,102,241,0.4)" }}
-            >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <KeyRound className="w-5 h-5" />}
-              Kirish
-            </button>
-
-            <button
-              onClick={() => { setCode(""); setError(""); setScreen("student-name"); }}
-              className="mt-4 text-white/40 text-sm flex items-center gap-1.5 justify-center hover:text-white/60 transition"
-            >
-              <RefreshCw className="w-3.5 h-3.5" /> Qaytadan tanlash
-            </button>
-          </div>
-        )}
-
-        {/* EKRAN 6: O'qituvchi — 5 xonali ID */}
-        {screen === "staff-id" && (
-          <div className="text-center">
-            <button
-              onClick={() => { setScreen("choice"); setError(""); setStaffId(""); }}
-              className="text-white/60 mb-5 flex items-center gap-2 text-sm active:scale-95 transition"
-            >
-              <ArrowLeft className="w-4 h-4" /> Orqaga
-            </button>
-
-            <div style={{ fontSize: 64, marginBottom: 12 }}>👨‍🏫</div>
-            <h2 className="text-white text-2xl font-black mb-1">O'qituvchi / Xodim</h2>
-            <p className="text-white/40 text-sm mb-6">ID raqamingizni kiriting (5–8 xonali)</p>
-
-            <div style={{ animation: shake ? "tt-shake 0.3s ease-in-out" : "none" }}>
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={8}
-                value={staffId}
-                onChange={(e) => { setStaffId(e.target.value.replace(/\D/g, "")); setError(""); }}
-                onKeyDown={onKeyDown(handleStaffLogin)}
-                placeholder="12345"
-                autoFocus
-                className="w-full p-6 text-center text-5xl font-black tracking-[0.3em] rounded-2xl text-white outline-none transition"
-                style={{
-                  background: "rgba(255,255,255,0.1)",
-                  border: error ? "2px solid rgba(239,68,68,0.6)" : "2px solid rgba(255,255,255,0.2)",
-                }}
-              />
-            </div>
-
-            {error && (
-              <div className="mt-3 p-3 rounded-lg bg-red-500/20 border border-red-400/40 text-red-200 text-sm">
-                {error}
-              </div>
-            )}
-
-            <button
-              onClick={handleStaffLogin}
-              disabled={staffId.length < 5 || loading}
-              className="w-full mt-5 p-4 rounded-2xl text-white font-black text-lg disabled:opacity-40 active:scale-95 transition flex items-center justify-center gap-2"
-              style={{ background: "linear-gradient(135deg, #06b6d4, #7c3aed)", boxShadow: "0 8px 32px rgba(99,102,241,0.4)" }}
-            >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <LogIn className="w-5 h-5" />}
-              Kirish
-            </button>
-
-            <div className="mt-6 p-3 rounded-xl text-white/50 text-xs" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
-              <ShieldCheck className="w-4 h-4 inline mr-1.5 text-indigo-400" />
-              ID yo'qmi? Maktab ma'muriyatiga murojaat qiling
-            </div>
-          </div>
-        )}
-
-      </div>
+      <style>{`@keyframes talimSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @media (prefers-reduced-motion: reduce) { [role="dialog"] { animation: none !important; } }`}</style>
     </div>
   );
-          }
+}
+
+function MainButton({ top, onClick, label, icon, variant }: {
+  top: number; onClick: () => void; label: string; icon: "student" | "teacher" | "face"; variant?: "outline";
+}) {
+  const outline = variant === "outline";
+  return (
+    <button
+      onClick={onClick}
+      className="absolute flex items-center justify-center font-semibold active:opacity-80"
+      style={{
+        top: pct(top),
+        left: "2.55%",
+        width: "96.1%",
+        height: pct(66),
+        borderRadius: "1.6cqw",
+        border: outline ? "0.28cqw solid #4bb4e0" : "0",
+        background: outline ? "rgba(70,130,220,0.18)" : "#fff",
+        color: outline ? "#fff" : "#14307f",
+        fontSize: "2.65cqw",
+        gap: "1.6cqw",
+      }}
+    >
+      <Icon kind={icon} outline={outline} />
+      {label}
+    </button>
+  );
+}
+
+function Icon({ kind, outline }: { kind: "student" | "teacher" | "face"; outline: boolean }) {
+  const common = { width: "4cqw", height: "4cqw", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, style: { color: outline ? "#7fe0f5" : "#14307f" } };
+  if (kind === "student") return (
+    <svg {...common} style={{ ...common.style, fill: "currentColor", stroke: "none" }}>
+      <path d="M2 6l10-4 10 4-10 4zM7 9h10v2a5 5 0 01-10 0zM3 23c0-5 3-7 6-7l3 3 3-3c3 0 6 2 6 7z" />
+    </svg>
+  );
+  if (kind === "teacher") return (
+    <svg {...common} style={{ ...common.style, fill: "currentColor", stroke: "none" }}>
+      <circle cx="9" cy="6" r="4" /><path d="M2 22v-5c0-3 3-5 7-5l2 1v9z" />
+      <path d="M13 15l4 1 5-1v7l-5 1-4-1zM17 16v7" fill="none" stroke="currentColor" strokeWidth={2} />
+    </svg>
+  );
+  return (
+    <svg {...common}>
+      <path d="M2 7V3q0-1 1-1h4M17 2h4q1 0 1 1v4M22 17v4q0 1-1 1h-4M7 22H3q-1 0-1-1v-4M8 8v2M16 8v2M12 8v5h-1M8 16q4 3 8 0" />
+    </svg>
+  );
+}
+
+function List({ items, empty, loading }: { items: { key: string; label: string; onClick: () => void }[]; empty: string; loading: boolean }) {
+  if (loading) return <div className="flex justify-center py-10"><Loader2 className="w-7 h-7 animate-spin" /></div>;
+  if (!items.length) return <p className="text-white/70 py-6">{empty}</p>;
+  return (
+    <div className="space-y-2">
+      {items.map(i => (
+        <button key={i.key} onClick={i.onClick}
+          className="w-full min-h-14 py-3 rounded-2xl bg-white text-[#14307f] font-semibold text-left px-5 flex items-center justify-between active:scale-[0.98] transition">
+          <span className="break-words">{i.label}</span>
+          <ChevronRight className="w-5 h-5 opacity-50 shrink-0" />
+        </button>
+      ))}
+    </div>
+  );
+}
