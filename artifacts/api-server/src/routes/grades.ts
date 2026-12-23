@@ -55,34 +55,6 @@ router.get("/grades", async (req, res): Promise<void> => {
   }
 });
 
-// GET /api/grades/class/:class_name
-router.get("/grades/class/:class_name", async (req, res): Promise<void> => {
-  const user = getAuthUser(req.headers.authorization);
-  if (!user) {
-    res.status(401).json({ error: "Avtorizatsiya talab etiladi" });
-    return;
-  }
-
-  const role = user["role"] as string;
-  const allowedRoles = ["admin", "director", "zam_direktor", "zavuch", "teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
-  if (!allowedRoles.includes(role)) {
-    res.status(403).json({ error: "Ruxsat yo'q" });
-    return;
-  }
-
-  const { class_name } = req.params as { class_name: string };
-  const mid = schoolOf(user);
-
-  try {
-    const rows = mid !== null
-      ? await query("SELECT * FROM grades WHERE class_name = $1 AND maktab_id = $2 ORDER BY created_at DESC", [class_name, mid])
-      : await query("SELECT * FROM grades WHERE class_name = $1 ORDER BY created_at DESC", [class_name]);
-    res.json(rows);
-  } catch (err) {
-    res.status(500).json({ error: "Baholarni yuklashda xatolik", details: (err as Error).message });
-  }
-});
-
 // POST /api/grades
 router.post("/grades", async (req, res): Promise<void> => {
   const user = getAuthUser(req.headers.authorization);
