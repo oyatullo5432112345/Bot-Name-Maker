@@ -16,6 +16,7 @@ import {
   type Box, type Detector, type FaceIndex, type FaceResult, type Person,
 } from "@/lib/face";
 import { associate, matchFrame, VoteBook, type Track } from "@/lib/face-track";
+import { uzToday } from "@/lib/uz-date";
 
 interface Settings {
   late_after: string;
@@ -32,6 +33,7 @@ type Action = "in" | "out" | "already_in" | "already_out";
 
 interface KPerson extends Person {
   left_ms?: number | null;
+  permit?: boolean; // bugun erta ketishiga ruxsat berilgan
 }
 
 interface Event {
@@ -96,7 +98,6 @@ const ANNOUNCE_MS = 5000; // e'lon paytida skaner shuncha vaqt pauza qiladi
 // "HH:MM" → daqiqa; vaqt oynasini solishtirish uchun
 function toMin(hm: string): number { const [h, m] = hm.split(":").map(Number); return (h || 0) * 60 + (m || 0); }
 // O'zbekiston sanasi (YYYY-MM-DD) — e'lon kuniga bir marta chiqishi uchun
-function uzToday(): string { try { return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Tashkent" }); } catch { return new Date().toISOString().slice(0, 10); } }
 
 // ── Aniqlik darajasi (butun maktab miqyosida xato taniyishni kamaytirish) ──
 // O'quvchilar soni oshgani sari ikki odamning yuz izi bir-biriga yaqinlashadi.
@@ -632,6 +633,7 @@ export default function FaceKioskPage() {
     if (outs) {
       if (!p.arrived) return "in";
       if (p.left) return "already_out";
+      if (p.permit) return "out"; // ketishiga ruxsat berilgan
       return uzClock() >= (outs[p.class_name] ?? outs["*"] ?? "00:00") ? "out" : "already_in";
     }
     if (m === "in") return p.arrived ? "already_in" : "in";

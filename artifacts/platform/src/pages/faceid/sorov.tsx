@@ -5,30 +5,14 @@ import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft, Check, X } from "lucide-react";
-import { API_BASE, authHeaders } from "@/lib/face";
+import { api } from "@/lib/face";
+import { addDays, uzToday } from "@/lib/uz-date";
 import { toast } from "@/hooks/use-toast";
 
 interface Student { login: string; full_name: string; class_name: string }
 interface ExitReq {
   id: number; student_login: string; student_name: string; class_name: string; date: string;
   leave_time: string; reason: string; requested_by: string; status: string; decided_by: string; decided_time: string | null;
-}
-
-const todayIso = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-const tomorrowIso = () => {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
-async function call<T = unknown>(path: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(`${API_BASE}${path}`, { ...init, headers: { ...authHeaders(), "Content-Type": "application/json" } });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((j as { error?: string }).error ?? `Xatolik (${r.status})`);
-  return j as T;
 }
 
 export default function FaceSorovPage() {
@@ -45,8 +29,8 @@ export default function FaceSorovPage() {
 
   const reload = async () => {
     const [h, e] = await Promise.all([
-      call<{ students: Student[] }>(`/faceid/hisobot?date=${todayIso()}`),
-      call<{ requests: ExitReq[]; can_decide: boolean }>(`/faceid/exit-requests?date=${todayIso()}`),
+      api<{ students: Student[] }>(`/faceid/hisobot?date=${uzToday()}`),
+      api<{ requests: ExitReq[]; can_decide: boolean }>(`/faceid/exit-requests?date=${uzToday()}`),
     ]);
     setStudents(h.students ?? []);
     setRequests(e.requests ?? []);
@@ -62,12 +46,12 @@ export default function FaceSorovPage() {
     setBusy(true);
     try {
       if (mode === "absence") {
-        const date = day === "today" ? todayIso() : tomorrowIso();
-        await call("/faceid/absence-notice", { method: "POST", body: JSON.stringify({ student_login: login, date, reason }) });
+        const date = addDays(uzToday(), day === "today" ? 0 : 1);
+        await api("/faceid/absence-notice", { method: "POST", body: JSON.stringify({ student_login: login, date, reason }) });
         toast({ title: "Sababli kelmaslik belgilandi" });
       } else {
         if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(leaveTime)) { toast({ variant: "destructive", title: "Ketish vaqtini HH:MM ko'rinishida kiriting" }); return; }
-        await call("/faceid/exit-request", { method: "POST", body: JSON.stringify({ student_login: login, leave_time: leaveTime, reason }) });
+        await api("/faceid/exit-request", { method: "POST", body: JSON.stringify({ student_login: login, leave_time: leaveTime, reason }) });
         toast({ title: "So'rov yuborildi", description: "Tasdiqlanmaguncha ketish ruxsat etilmaydi" });
       }
       setReason("");
@@ -79,7 +63,7 @@ export default function FaceSorovPage() {
 
   const decide = async (id: number, approve: boolean) => {
     try {
-      await call(`/faceid/exit-request/${id}/decide`, { method: "POST", body: JSON.stringify({ approve }) });
+      await api(`/faceid/exit-request/${id}/decide`, { method: "POST", body: JSON.stringify({ approve }) });
       await reload();
     } catch (err) {
       toast({ variant: "destructive", title: "Bo'lmadi", description: (err as Error).message });

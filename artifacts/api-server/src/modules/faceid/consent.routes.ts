@@ -4,8 +4,8 @@
 // • Yuz ma'lumoti (descriptor) hech qayerda ro'yxat/hisobotda ko'rsatilmaydi; faqat holat (qulf/imzo/yuz olingan).
 
 import { Router, type IRouter } from "express";
-import { query, queryOne } from "../lib/db.js";
-import { getAuthUser, schoolOf } from "../modules/auth/session.js";
+import { query, queryOne } from "../../lib/db.js";
+import { getAuthUser, schoolOf } from "../auth/session.js";
 
 const router: IRouter = Router();
 

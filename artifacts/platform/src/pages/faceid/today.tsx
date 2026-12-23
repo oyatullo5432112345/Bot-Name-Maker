@@ -16,6 +16,7 @@ import {
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
 import { api, API_BASE, authHeaders } from "@/lib/face";
+import { uzToday } from "@/lib/uz-date";
 
 interface ClassRow { class_name: string; total?: number; enrolled?: number }
 interface TodayRow {
@@ -174,9 +175,7 @@ export default function FaceTodayPage() {
     }
   };
 
-  const [arcDate, setArcDate] = useState(() =>
-    new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Tashkent" }),
-  );
+  const [arcDate, setArcDate] = useState(uzToday);
 
   // format: "xlsx" (Excel, asosiy) yoki "doc" (Word, eski format). Ma'lumot server tomonida bir xil.
   const downloadArchive = async (format: "xlsx" | "doc") => {
