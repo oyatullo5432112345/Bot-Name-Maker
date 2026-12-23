@@ -263,39 +263,6 @@ router.get("/tanga/leaderboard", async (req, res): Promise<void> => {
 });
 
 // ============================================================
-// POST /api/tanga/bonus — qo'shimcha tanga berish (admin/server tomonidan)
-// ============================================================
-const BonusBody = z.object({
-  user_login: z.string(),
-  amount: z.number().int(),
-  reason: z.string(),
-  source: z.string().default("manual"),
-});
-
-router.post("/tanga/bonus", async (req, res): Promise<void> => {
-  const user = getAuthUser(req.headers.authorization);
-  if (!user || !["admin", "director", "zam_direktor", "zavuch"].includes(user["role"] as string)) {
-    res.status(403).json({ error: "Ruxsat yo'q" }); return;
-  }
-
-  const mid = schoolOf(user);
-
-  const parsed = BonusBody.safeParse(req.body);
-  if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
-
-  const { user_login, amount, reason, source } = parsed.data;
-  try {
-    await query(
-      "INSERT INTO tanga_logs (user_login, amount, reason, source, maktab_id) VALUES ($1, $2, $3, $4, $5)",
-      [user_login, amount, reason, source, mid ?? 3]
-    );
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
-  }
-});
-
-// ============================================================
 // POST /api/tanga/daily-login — kunlik kirish bonusi (2 tanga)
 // ============================================================
 router.post("/tanga/daily-login", async (req, res): Promise<void> => {
@@ -403,13 +370,6 @@ router.post("/tanga/shop/buy", async (req, res): Promise<void> => {
 });
 
 // ============================================================
-// GET /api/tanga/unvonlar — barcha unvonlar ro'yxati
-// ============================================================
-router.get("/tanga/unvonlar", async (_req, res): Promise<void> => {
-  res.json(UNVONLAR);
-});
-
-// ============================================================
 // O'YIN — Maktab Olami (binolarni kuchaytirish)
 // ============================================================
 const MAX_LEVEL = 10;
@@ -510,20 +470,6 @@ router.post("/tanga/game/upgrade", async (req, res): Promise<void> => {
     const newLevel = level + 1;
     res.json({ ok: true, key: b.key, level: newLevel, total: total - cost, next_cost: newLevel >= MAX_LEVEL ? null : upgradeCost(b.base, newLevel) });
   } catch (err) { res.status(500).json({ error: (err as Error).message }); }
-});
-
-// POST /api/tanga/game/avatar { avatar } — qahramon avatarini tanlash (bepul)
-const AvatarBody = z.object({ avatar: z.string() });
-router.post("/tanga/game/avatar", async (req, res): Promise<void> => {
-  const user = getAuthUser(req.headers.authorization);
-  if (!user) { res.status(401).json({ error: "Avtorizatsiya talab etiladi" }); return; }
-  const login = user["login"] as string;
-  const mid = schoolOf(user);
-  const parsed = AvatarBody.safeParse(req.body);
-  if (!parsed.success || !AVATARS.some(a => a.id === parsed.data.avatar)) { res.status(400).json({ error: "Noto'g'ri avatar" }); return; }
-  await query(`INSERT INTO game_player (user_login, avatar, maktab_id) VALUES ($1, $2, $3)
-               ON CONFLICT (user_login) DO UPDATE SET avatar = $2, updated_at = NOW()`, [login, parsed.data.avatar, mid ?? 3]);
-  res.json({ ok: true, avatar: parsed.data.avatar });
 });
 
 // POST /api/tanga/game/claim — idle (jamg'arilgan) tangani yig'ish

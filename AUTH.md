@@ -59,7 +59,7 @@ Sozlamasangiz standart qiymatlar ishlatiladi — hech narsa qo'shish shart emas.
 
 ## Fayllar
 - `migrations/014_auth_faceid_login.sql` — login_id ustunlari, auth_settings (server ishga tushganda ham avtomatik yaratiladi)
-- `artifacts/api-server/src/routes/auth-login.ts` — face-login, id-login, my-id, login-ids
+- `artifacts/api-server/src/routes/auth-login.ts` — face-login, my-id
 - `artifacts/api-server/src/routes/auth.ts` — mahfiy kod bilan ro'yxatdan o'tish o'chirildi (410)
 - `artifacts/platform/src/pages/login.tsx` — kirish sahifasi (Yuz / ID / parol)
 - `artifacts/platform/src/components/login-face.tsx` — yuz bilan kirish oynasi

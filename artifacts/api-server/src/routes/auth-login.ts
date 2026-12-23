@@ -14,7 +14,7 @@ import { Router, type IRouter, type Request } from "express";
 import crypto from "node:crypto";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
-import { getAuthUser, schoolOf, verifyPassword } from "./auth.js";
+import { getAuthUser, verifyPassword } from "./auth.js";
 import { isRateLimited, clearRateLimit } from "../lib/rate-limit.js";
 
 const router: IRouter = Router();
@@ -27,9 +27,6 @@ const SECRET = process.env["TOKEN_SECRET"] ?? process.env["JWT_SECRET"] ?? "inse
 const DAYS_30_MIN = 30 * 24 * 60; // 43200 daqiqa = 30 kun
 const FACE_SESSION_MS = Number(process.env["FACE_SESSION_MIN"] ?? DAYS_30_MIN) * 60_000; // yuz: 30 kun
 const ID_SESSION_MS = Number(process.env["ID_SESSION_MIN"] ?? DAYS_30_MIN) * 60_000; // ID: 30 kun
-
-const MANAGE = ["admin", "director", "zam_direktor", "zavuch"];
-const LIST_ROLES = [...MANAGE, "sinf_rahbari", "teacher", "boshlangich_oqituvchi"];
 
 // ─── Sxema (server ishga tushganda, idempotent — Render free'da preDeploy yo'q) ──
 const AUTH_SCHEMA_SQL = `
@@ -169,11 +166,6 @@ export async function staffPayload(s: { id: string; full_name: string; login: st
 
 // ═══════════════════════════════ ENDPOINTLAR ══════════════════════════════════
 
-// GET /api/auth/login-config — kirish sahifasi uchun (ochiq)
-router.get("/auth/login-config", async (_req, res): Promise<void> => {
-  res.json({ face_login: true, id_login: true, liveness: true });
-});
-
 // POST /api/auth/face-login  { descriptors: number[][] }  (o'quvchilar)
 router.post("/auth/face-login", async (req, res): Promise<void> => {
   const ip = clientIp(req);
@@ -228,47 +220,6 @@ router.post("/auth/face-login", async (req, res): Promise<void> => {
   const payload = await studentPayload(u);
   const token = createToken(payload, FACE_SESSION_MS);
   res.json({ ...payload, token });
-});
-
-// POST /api/auth/id-login  { login_id }
-router.post("/auth/id-login", async (req, res): Promise<void> => {
-  const ip = clientIp(req);
-  if (rateLimited(`id:${ip}`, 20, 5 * 60_000)) { res.status(429).json({ error: "Juda ko'p urinish. Biroz kuting." }); return; }
-
-  const raw = String((req.body as { login_id?: unknown }).login_id ?? "").trim();
-  // 3-maktab — 5 xonali; boshqa maktablar — maktab raqami + 5 xona (6..8 xona)
-  if (!/^\d{5,8}$/.test(raw)) { res.status(400).json({ error: "Kirish ID ni to'g'ri kiriting" }); return; }
-
-  // O'quvchi
-  const student = await queryOne<{ id: string; full_name: string; login: string; class_name: string; telegram_id: number | null; pro_expires_at?: string | null; maktab_id?: number }>(
-    "SELECT id, full_name, login, class_name, telegram_id::float8 AS telegram_id, pro_expires_at, maktab_id FROM users WHERE login_id = $1",
-    [raw]
-  );
-  if (student) {
-    const payload = await studentPayload(student);
-    res.json({ ...payload, token: createToken(payload, ID_SESSION_MS) });
-    return;
-  }
-  // Xodim
-  const staff = await queryOne<{ id: string; full_name: string; login: string; role: string; class_id: string | null; telegram_id: number | null; subjects?: string[] | null; can_teach?: boolean; pro_expires_at?: string | null; maktab_id?: number }>(
-    "SELECT id, full_name, login, role, class_id, telegram_id, subjects, can_teach, pro_expires_at, maktab_id FROM staff WHERE login_id = $1",
-    [raw]
-  );
-  if (staff) {
-    const payload = await staffPayload(staff);
-    res.json({ ...payload, token: createToken(payload, ID_SESSION_MS) });
-    return;
-  }
-  // Admin
-  const s = await getAuthSettings();
-  if (s.admin_login_id && s.admin_login_id === raw) {
-    const payload = { id: "admin", role: "admin", full_name: "Administrator", login: "admin", class_name: null, class_id: null, telegram_id: null, maktab_id: null };
-    res.json({ ...payload, token: createToken(payload, ID_SESSION_MS) });
-    return;
-  }
-
-  logger.warn({ ip }, "id-login: noto'g'ri ID");
-  res.status(401).json({ error: "Bunday ID topilmadi" });
 });
 
 // ID + parol bilan kirish (hamma uchun bir xil oqim: o'quvchi, o'qituvchi, xodim).
@@ -333,76 +284,6 @@ router.get("/auth/my-id", async (req, res): Promise<void> => {
   } catch (e) {
     res.status(500).json({ error: (e as Error).message });
   }
-});
-
-// GET /api/auth/login-ids?class_name=...  — rahbariyat/o'qituvchi uchun ID ro'yxati (tarqatish uchun)
-router.get("/auth/login-ids", async (req, res): Promise<void> => {
-  const rawU = getAuthUser(req.headers.authorization);
-  const u = rawU as { role?: string; class_name?: string | null } | null;
-  if (!u || !LIST_ROLES.includes(String(u.role))) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
-  const mid = schoolOf(rawU); // null = admin (barcha maktablar)
-  const className = String(req.query["class_name"] ?? "").trim();
-  // Sinf rahbari / o'qituvchi faqat o'z sinfini ko'radi
-  const scoped = ["sinf_rahbari", "teacher", "boshlangich_oqituvchi"].includes(String(u.role));
-
-  // Rahbariyat: "Xodimlar" guruhi — o'qituvchi/xodimlar IDlari (faqat o'z maktabi)
-  if (!scoped && className === "Xodimlar") {
-    const staff = mid !== null
-      ? await query<{ id: string; full_name: string; login: string; login_id: string }>(
-          "SELECT id, full_name, login, login_id FROM staff WHERE maktab_id = $1 ORDER BY full_name", [mid])
-      : await query<{ id: string; full_name: string; login: string; login_id: string }>(
-          "SELECT id, full_name, login, login_id FROM staff ORDER BY full_name");
-    const out: { full_name: string; login: string; login_id: string; class_name: string }[] = [];
-    for (const r of staff) {
-      const code = r.login_id || (await ensureLoginId("staff", r.id));
-      out.push({ full_name: r.full_name, login: r.login, login_id: code, class_name: "Xodimlar" });
-    }
-    res.json(out);
-    return;
-  }
-
-  // Rahbariyat: "Hamma sinflar" — barcha o'quvchilar (o'z maktabi)
-  const wantAll = !scoped && (className === "" || className === "__all__");
-  const rows = wantAll
-    ? (mid !== null
-        ? await query<{ id: string; full_name: string; login: string; login_id: string; class_name: string }>(
-            "SELECT id, full_name, login, login_id, class_name FROM users WHERE class_name <> '' AND maktab_id = $1 ORDER BY class_name, full_name", [mid])
-        : await query<{ id: string; full_name: string; login: string; login_id: string; class_name: string }>(
-            "SELECT id, full_name, login, login_id, class_name FROM users WHERE class_name <> '' ORDER BY class_name, full_name"))
-    : (mid !== null
-        ? await query<{ id: string; full_name: string; login: string; login_id: string; class_name: string }>(
-            "SELECT id, full_name, login, login_id, class_name FROM users WHERE class_name = $1 AND maktab_id = $2 ORDER BY full_name",
-            [scoped ? (u.class_name ?? "") : className, mid])
-        : await query<{ id: string; full_name: string; login: string; login_id: string; class_name: string }>(
-            "SELECT id, full_name, login, login_id, class_name FROM users WHERE class_name = $1 ORDER BY full_name",
-            [scoped ? (u.class_name ?? "") : className]));
-  if (!wantAll && !(scoped ? u.class_name : className)) { res.status(400).json({ error: "Sinf tanlanmagan" }); return; }
-
-  // Bo'sh IDlarni to'ldiramiz
-  const out: { full_name: string; login: string; login_id: string; class_name: string }[] = [];
-  for (const r of rows) {
-    const code = r.login_id || (await ensureLoginId("users", r.id));
-    out.push({ full_name: r.full_name, login: r.login, login_id: code, class_name: r.class_name });
-  }
-  res.json(out);
-});
-
-// POST /api/auth/regen-id  { role: "student"|"staff", id }  — IDni yangilash (rahbariyat)
-router.post("/auth/regen-id", async (req, res): Promise<void> => {
-  const rawU = getAuthUser(req.headers.authorization);
-  const u = rawU as { role?: string } | null;
-  if (!u || !MANAGE.includes(String(u.role))) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
-  const mid = schoolOf(rawU);
-  const { role, id } = req.body as { role?: string; id?: string };
-  const table = role === "staff" ? "staff" : "users";
-  if (!id) { res.status(400).json({ error: "id kerak" }); return; }
-  // Faqat o'z maktabidagi shaxs; kod ham o'sha maktab formatida
-  const row = await queryOne<{ maktab_id: number }>(`SELECT maktab_id FROM ${table} WHERE id = $1`, [id]);
-  if (!row) { res.status(404).json({ error: "Topilmadi" }); return; }
-  if (mid !== null && row.maktab_id !== mid) { res.status(403).json({ error: "Boshqa maktab" }); return; }
-  const code = await genUniqueLoginId(row.maktab_id, table === "users" ? "student" : "staff");
-  await query(`UPDATE ${table} SET login_id = $1 WHERE id = $2`, [code, id]);
-  res.json({ ok: true, login_id: code });
 });
 
 export default router;
