@@ -40,7 +40,7 @@ export function CoinShop() {
 
 function ShopCard({ item, busy, onBuy }: { item: ShopItem; busy: boolean; onBuy: (option?: string) => void }) {
   const [picked, setPicked] = useState<string>();
-  const option = picked ?? item.options.find((o) => o !== item.current);
+  const option = picked ?? item.options.find((o) => o === item.current) ?? item.options[0];
   const owned = item.options.length ? option === item.current : !!item.current;
   return (
     <Card>
