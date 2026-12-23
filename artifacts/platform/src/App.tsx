@@ -46,9 +46,9 @@ const Kutubxona = lazy(() => import("@/pages/kutubxona/index"));
 
 const AdminResetPage = lazy(() => import("@/pages/admin/reset"));
 const MaktablarPage = lazy(() => import("@/pages/admin/maktablar"));
-const ReytingPage = lazy(() => import("@/pages/reyting/index"));
+const ReytingPage = lazy(() => import("@/modules/rating/rating-page"));
 const QollanmalarPage = lazy(() => import("@/pages/qollanmalar"));
-const OlimpiyadaPage = lazy(() => import("@/pages/olimpiada/index"));
+const OlimpiyadaPage = lazy(() => import("@/modules/olympiad/olympiad-page"));
 const KursPage = lazy(() => import("@/pages/kurs/index"));
 const KursHisobotPage = lazy(() => import("@/pages/kurs/hisobot"));
 const AnnouncementsPage = lazy(() => import("@/pages/announcements/index"));

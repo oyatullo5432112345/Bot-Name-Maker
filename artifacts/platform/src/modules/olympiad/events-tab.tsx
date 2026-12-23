@@ -9,13 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import EventDetail from "./_event-detail";
-
-const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const authH = (): HeadersInit => {
-  const t = localStorage.getItem("talim_auth_token");
-  return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
-};
+import EventDetail from "./event-detail";
+import { api } from "@/lib/face";
+import { BOSQICHLAR, FANLAR, failToast, send } from "./olympiad-api";
 
 export interface OlimpiadEvent {
   id: string; nomi: string; fan: string; bosqich: string; holat: string;
@@ -25,11 +21,6 @@ export interface OlimpiadEvent {
   qatnashchi_soni: number | string;
 }
 
-const FANLAR = [
-  "Matematika","Fizika","Kimyo","Biologiya","Informatika","Ingliz tili",
-  "Rus tili","Ona tili va adabiyot","Tarix","Geografiya","Huquq","Iqtisodiyot",
-  "Astronomiya","Chizmachilik","Texnologiya",
-];
 const FAN_ICON: Record<string, string> = {
   Matematika: "∑", Fizika: "⚛", Kimyo: "🧪", Biologiya: "🧬",
   Informatika: "💻", "Ingliz tili": "🌐", "Rus tili": "📖",
@@ -37,7 +28,6 @@ const FAN_ICON: Record<string, string> = {
   Huquq: "⚖", Iqtisodiyot: "📊", Astronomiya: "🔭",
   Chizmachilik: "📐", Texnologiya: "🔧",
 };
-const BOSQICHLAR = ["maktab", "tuman", "viloyat", "respublika"];
 const HOLAT_LABEL: Record<string, { label: string; color: string }> = {
   royhat_ochiq:      { label: "Ro'yxat ochiq",        color: "bg-green-100 text-green-700 border-green-200" },
   tugagan:           { label: "Tugagan",               color: "bg-gray-100 text-gray-600 border-gray-200" },
@@ -94,10 +84,8 @@ export default function EventsTab() {
       if (filterFan) params.set("fan", filterFan);
       if (filterBosqich) params.set("bosqich", filterBosqich);
       if (filterHolat) params.set("holat", filterHolat);
-      const r = await fetch(`${API}/olimpiada/events?${params}`, { headers: authH() });
-      const d = await r.json() as unknown;
-      setEvents(Array.isArray(d) ? d as OlimpiadEvent[] : []);
-    } catch { toast({ variant: "destructive", title: "Yuklab bo'lmadi" }); }
+      setEvents(await api<OlimpiadEvent[]>(`/olimpiada/events?${params}`));
+    } catch (e) { toast(failToast("Yuklab bo'lmadi", e)); }
     finally { setLoading(false); }
   }, [filterFan, filterBosqich, filterHolat, toast]);
 
@@ -137,22 +125,25 @@ export default function EventsTab() {
     };
     try {
       if (editing) {
-        await fetch(`${API}/olimpiada/events/${editing.id}`, { method: "PATCH", headers: authH(), body: JSON.stringify(body) });
+        await send(`/events/${editing.id}`, "PATCH", body);
         toast({ title: "Yangilandi ✅" });
       } else {
-        await fetch(`${API}/olimpiada/events`, { method: "POST", headers: authH(), body: JSON.stringify(body) });
+        await send("/events", "POST", body);
         toast({ title: "Tanlov yaratildi ✅" });
       }
       setDialog(false);
       void load();
-    } catch { toast({ variant: "destructive", title: "Xatolik yuz berdi" }); }
+    } catch (e) { toast(failToast("Saqlab bo'lmadi", e)); }
     finally { setSaving(false); }
   }
 
   async function del(e: OlimpiadEvent) {
     if (!confirm(`"${e.nomi}" tanlovini o'chirasizmi? Barcha ro'yxat va natijalar ham o'chadi.`)) return;
-    await fetch(`${API}/olimpiada/events/${e.id}`, { method: "DELETE", headers: authH() });
-    toast({ title: "O'chirildi" }); void load();
+    try {
+      await send(`/events/${e.id}`, "DELETE");
+      toast({ title: "O'chirildi" });
+    } catch (err) { toast(failToast("O'chirib bo'lmadi", err)); }
+    void load();
   }
 
   if (selectedId) {
@@ -232,7 +223,7 @@ export default function EventsTab() {
                       </span>
                     </div>
                     {canEdit && (
-                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity" onClick={ev => ev.stopPropagation()}>
+                      <div className="flex gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" onClick={ev => ev.stopPropagation()}>
                         <button className="p-1.5 rounded-md hover:bg-muted transition-colors" onClick={() => openEdit(e)}>
                           <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
                         </button>

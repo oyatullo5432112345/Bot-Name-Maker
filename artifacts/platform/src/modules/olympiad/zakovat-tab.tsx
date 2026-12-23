@@ -9,12 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-
-const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const authH = (): HeadersInit => {
-  const t = localStorage.getItem("talim_auth_token");
-  return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
-};
+import { api } from "@/lib/face";
+import { failToast, MEDAL, send } from "./olympiad-api";
 
 interface Session { id: string; nomi: string; sana: string | null; raundlar_soni: number; savollar_soni: number; holat: string; created_at: string; jamoalar: number; }
 interface Team { id: string; session_id: string; jamoa_nomi: string; azolar: string[]; }
@@ -43,10 +39,8 @@ export default function ZakovatTab() {
   const loadSessions = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await fetch(`${API}/olimpiada/zakovat`, { headers: authH() });
-      const d = await r.json() as unknown;
-      setSessions(Array.isArray(d) ? d as Session[] : []);
-    } catch { toast({ variant: "destructive", title: "Yuklab bo'lmadi" }); }
+      setSessions(await api<Session[]>("/olimpiada/zakovat"));
+    } catch (e) { toast(failToast("Yuklab bo'lmadi", e)); }
     finally { setLoading(false); }
   }, [toast]);
 
@@ -56,21 +50,21 @@ export default function ZakovatTab() {
     if (!cNomi.trim()) { toast({ variant: "destructive", title: "Nom majburiy" }); return; }
     setCSaving(true);
     try {
-      await fetch(`${API}/olimpiada/zakovat`, {
-        method: "POST", headers: authH(),
-        body: JSON.stringify({ nomi: cNomi.trim(), sana: cSana||null, raundlar_soni: Number(cRaund), savollar_soni: Number(cSavol) }),
-      });
+      await send("/zakovat", "POST", { nomi: cNomi.trim(), sana: cSana||null, raundlar_soni: Number(cRaund), savollar_soni: Number(cSavol) });
       toast({ title: "Zakovat sessiyasi yaratildi ✅" });
       setCreateDialog(false); setCNomi(""); setCSana(""); setCRaund("3"); setCSavol("5");
       void loadSessions();
-    } catch { toast({ variant: "destructive", title: "Xatolik" }); }
+    } catch (e) { toast(failToast("Saqlab bo'lmadi", e)); }
     finally { setCSaving(false); }
   }
 
   async function delSession(id: string) {
     if (!confirm("Bu Zakovat sessiyasini o'chirasizmi?")) return;
-    await fetch(`${API}/olimpiada/zakovat/${id}`, { method: "DELETE", headers: authH() });
-    toast({ title: "O'chirildi" }); void loadSessions();
+    try {
+      await send(`/zakovat/${id}`, "DELETE");
+      toast({ title: "O'chirildi" });
+    } catch (e) { toast(failToast("O'chirib bo'lmadi", e)); }
+    void loadSessions();
   }
 
   if (activeSession) {
@@ -192,10 +186,8 @@ function SessionDetail({ sessionId, onBack }: { sessionId: string; onBack: () =>
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await fetch(`${API}/olimpiada/zakovat/${sessionId}`, { headers: authH() });
-      const d = await r.json() as { session: Session; teams: Team[]; scores: Score[] };
-      setData(d);
-    } catch { toast({ variant: "destructive", title: "Yuklab bo'lmadi" }); }
+      setData(await api<{ session: Session; teams: Team[]; scores: Score[] }>(`/olimpiada/zakovat/${sessionId}`));
+    } catch (e) { toast(failToast("Yuklab bo'lmadi", e)); }
     finally { setLoading(false); }
   }, [sessionId, toast]);
 
@@ -206,36 +198,33 @@ function SessionDetail({ sessionId, onBack }: { sessionId: string; onBack: () =>
     setTSaving(true);
     const azolarArr = tAzolar.split(",").map(s => s.trim()).filter(Boolean);
     try {
-      await fetch(`${API}/olimpiada/zakovat/${sessionId}/teams`, {
-        method: "POST", headers: authH(),
-        body: JSON.stringify({ jamoa_nomi: tNomi.trim(), azolar: azolarArr }),
-      });
+      await send(`/zakovat/${sessionId}/teams`, "POST", { jamoa_nomi: tNomi.trim(), azolar: azolarArr });
       toast({ title: "Jamoa qo'shildi ✅" });
       setTeamDialog(false); setTNomi(""); setTAzolar(""); void load();
-    } catch { toast({ variant: "destructive", title: "Xatolik" }); }
+    } catch (e) { toast(failToast("Saqlab bo'lmadi", e)); }
     finally { setTSaving(false); }
   }
 
   async function delTeam(id: string) {
     if (!confirm("Jamoani o'chirasizmi?")) return;
-    await fetch(`${API}/olimpiada/zakovat/teams/${id}`, { method: "DELETE", headers: authH() });
-    toast({ title: "O'chirildi" }); void load();
+    try {
+      await send(`/zakovat/teams/${id}`, "DELETE");
+      toast({ title: "O'chirildi" });
+    } catch (e) { toast(failToast("O'chirib bo'lmadi", e)); }
+    void load();
   }
 
   async function saveScore(teamId: string, raund: number, ball: string) {
     try {
-      await fetch(`${API}/olimpiada/zakovat/${sessionId}/score`, {
-        method: "POST", headers: authH(),
-        body: JSON.stringify({ team_id: teamId, raund, ball: Number(ball) }),
-      });
+      await send(`/zakovat/${sessionId}/score`, "POST", { team_id: teamId, raund, ball: Number(ball) });
       setEditingScore(null); void load();
-    } catch { toast({ variant: "destructive", title: "Xatolik" }); }
+    } catch (e) { toast(failToast("Saqlab bo'lmadi", e)); }
   }
 
   async function changeHolat(holat: string) {
-    await fetch(`${API}/olimpiada/zakovat/${sessionId}`, {
-      method: "PATCH", headers: authH(), body: JSON.stringify({ holat }),
-    });
+    try {
+      await send(`/zakovat/${sessionId}`, "PATCH", { holat });
+    } catch (e) { toast(failToast("Saqlab bo'lmadi", e)); }
     void load();
   }
 
@@ -255,7 +244,6 @@ function SessionDetail({ sessionId, onBack }: { sessionId: string; onBack: () =>
   }
 
   const hi = HOLAT_INFO[session.holat] ?? HOLAT_INFO.tayyorlanmoqda;
-  const MEDAL = ["🥇","🥈","🥉"];
 
   return (
     <div className="space-y-5">

@@ -5,12 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Plus, Trash2, Eye, EyeOff, Trophy, Clock } from "lucide-react";
-
-const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const authH = (): HeadersInit => {
-  const t = localStorage.getItem("talim_auth_token");
-  return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
-};
+import { api } from "@/lib/face";
+import { failToast } from "./olympiad-api";
 
 interface Ann {
   id: string; title: string; start_time: string;
@@ -56,11 +52,10 @@ export default function ElonTab() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await fetch(`${API}/olimpiada-announce/all`, { headers: authH() });
-      if (r.ok) setList(await r.json() as Ann[]);
-    } catch { /* ignore */ }
+      setList(await api<Ann[]>("/olimpiada-announce/all"));
+    } catch (e) { toast(failToast("Yuklab bo'lmadi", e)); }
     setLoading(false);
-  }, []);
+  }, [toast]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -79,19 +74,14 @@ export default function ElonTab() {
     }
     setSaving(true);
     try {
-      const r = await fetch(`${API}/olimpiada-announce`, {
+      await api("/olimpiada-announce", {
         method: "POST",
-        headers: authH(),
         body: JSON.stringify({
           title: title.trim(),
           start_time: new Date(startTime).toISOString(),
           end_time: endTime ? new Date(endTime).toISOString() : null,
         }),
       });
-      if (!r.ok) {
-        const d = await r.json() as { error?: string };
-        throw new Error(d.error ?? "Xatolik");
-      }
       toast({ title: "E'lon qo'shildi ✅" });
       setTitle(""); setStartTime(""); setEndTime("");
       void load();
@@ -103,22 +93,21 @@ export default function ElonTab() {
 
   const handleToggle = async (id: string, active: boolean) => {
     try {
-      await fetch(`${API}/olimpiada-announce/${id}`, {
+      await api(`/olimpiada-announce/${id}`, {
         method: "PATCH",
-        headers: authH(),
         body: JSON.stringify({ active: !active }),
       });
       void load();
-    } catch { toast({ variant: "destructive", title: "Xatolik" }); }
+    } catch (e) { toast(failToast("Xatolik", e)); }
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("E'lonni o'chirishni tasdiqlaysizmi?")) return;
     try {
-      await fetch(`${API}/olimpiada-announce/${id}`, { method: "DELETE", headers: authH() });
+      await api(`/olimpiada-announce/${id}`, { method: "DELETE" });
       toast({ title: "O'chirildi" });
       void load();
-    } catch { toast({ variant: "destructive", title: "Xatolik" }); }
+    } catch (e) { toast(failToast("Xatolik", e)); }
   };
 
   return (
@@ -147,7 +136,7 @@ export default function ElonTab() {
                 type="datetime-local"
                 value={startTime}
                 onChange={e => setStartTime(e.target.value)}
-                onFocus={e => { if (!e.target.value) e.target.value = defaultStart(); }}
+                onFocus={e => { if (!e.target.value) setStartTime(defaultStart()); }}
               />
               <p className="text-[10px] text-muted-foreground">Bu vaqtda bosh sahifada banner chiqadi</p>
             </div>

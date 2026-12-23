@@ -9,21 +9,15 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import type { OlimpiadEvent } from "./_events";
-import { downloadNatijaTemplate, parseNatijaFile } from "@/lib/olimpiada-natija-file";
-
-const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const authH = (): HeadersInit => {
-  const t = localStorage.getItem("talim_auth_token");
-  return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
-};
+import type { OlimpiadEvent } from "./events-tab";
+import { downloadNatijaTemplate, parseNatijaFile } from "./results-file";
+import { api } from "@/lib/face";
+import { failToast, MEDAL, MEDAL_BG, send } from "./olympiad-api";
 
 interface Registration { id: string; event_id: string; student_id: string; student_name: string; sinf: string; created_at: string; }
 interface Result { id: string; student_name: string; sinf: string; maktab: string; ball: number; orin: number | null; }
 interface MyReg { registered: boolean; registration: Registration | null; }
 
-const MEDAL = ["🥇","🥈","🥉"];
-const MEDAL_BG = ["from-yellow-400/20 to-amber-500/20 border-yellow-400/40","from-slate-300/20 to-slate-400/20 border-slate-400/40","from-amber-600/20 to-orange-700/20 border-amber-600/40"];
 const MEDAL_TEXT = ["text-yellow-700","text-slate-700","text-amber-800"];
 
 const HOLAT_COLOR: Record<string, string> = {
@@ -66,22 +60,16 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [eRes, rRes, resRes, myRes] = await Promise.all([
-        fetch(`${API}/olimpiada/events/${eventId}`, { headers: authH() }),
-        fetch(`${API}/olimpiada/events/${eventId}/registrations`, { headers: authH() }),
-        fetch(`${API}/olimpiada/events/${eventId}/results`, { headers: authH() }),
-        fetch(`${API}/olimpiada/events/${eventId}/my-registration`, { headers: authH() }),
+      const [ev, res, my, reg] = await Promise.all([
+        api<OlimpiadEvent>(`/olimpiada/events/${eventId}`),
+        api<Result[]>(`/olimpiada/events/${eventId}/results`),
+        api<MyReg>(`/olimpiada/events/${eventId}/my-registration`),
+        canEdit ? api<Registration[]>(`/olimpiada/events/${eventId}/registrations`) : Promise.resolve([]),
       ]);
-      const [eData, rData, resData, myData] = await Promise.all([
-        eRes.json(), rRes.json(), resRes.json(), myRes.json(),
-      ]);
-      setEvent(eData as OlimpiadEvent);
-      setRegs(Array.isArray(rData) ? rData as Registration[] : []);
-      setResults(Array.isArray(resData) ? resData as Result[] : []);
-      setMyReg(myData as MyReg);
-    } catch { toast({ variant: "destructive", title: "Yuklab bo'lmadi" }); }
+      setEvent(ev); setResults(res); setMyReg(my); setRegs(reg);
+    } catch (e) { toast(failToast("Yuklab bo'lmadi", e)); }
     finally { setLoading(false); }
-  }, [eventId, toast]);
+  }, [eventId, canEdit, toast]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -89,31 +77,25 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
     if (!user) { toast({ variant: "destructive", title: "Kirish kerak" }); return; }
     setRegLoading(true);
     try {
-      const r = await fetch(`${API}/olimpiada/events/${eventId}/register`, {
-        method: "POST", headers: authH(),
-        body: JSON.stringify({
-          student_name: user.full_name ?? user.login,
-          sinf: user.class_name ?? "",
-        }),
-      });
-      const d = await r.json() as { error?: string };
-      if (!r.ok) { toast({ variant: "destructive", title: d.error ?? "Xatolik" }); return; }
+      await send(`/events/${eventId}/register`, "POST");
       toast({ title: "✅ Ro'yxatdan o'tdingiz!" });
       void load();
-    } finally { setRegLoading(false); }
+    } catch (e) { toast(failToast("Ro'yxatdan o'tib bo'lmadi", e)); }
+    finally { setRegLoading(false); }
   }
 
   async function unregister(studentId: string) {
     if (!confirm("Ro'yxatdan chiqarasizmi?")) return;
-    await fetch(`${API}/olimpiada/events/${eventId}/unregister/${studentId}`, {
-      method: "DELETE", headers: authH(),
-    });
-    toast({ title: "O'chirildi" }); void load();
+    try {
+      await send(`/events/${eventId}/unregister/${studentId}`, "DELETE");
+      toast({ title: "O'chirildi" });
+    } catch (e) { toast(failToast("O'chirib bo'lmadi", e)); }
+    void load();
   }
 
   function openNatDialog() {
     // prefill from registrations if available
-    const rows: NatRow[] = regs.slice(0, 10).map(r => ({
+    const rows: NatRow[] = regs.map(r => ({
       student_name: r.student_name, sinf: r.sinf, maktab: "", ball: "", orin: "",
     }));
     while (rows.length < 5) rows.push({ student_name: "", sinf: "", maktab: "", ball: "", orin: "" });
@@ -144,9 +126,7 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
     if (!valid.length) { toast({ variant: "destructive", title: "Kamida 1 ta natija kiriting" }); return; }
     setNatSaving(true);
     try {
-      const r = await fetch(`${API}/olimpiada/events/${eventId}/results`, {
-        method: "POST", headers: authH(),
-        body: JSON.stringify({
+      await send(`/events/${eventId}/results`, "POST", {
           natijalar: valid.map(r => ({
             student_name: r.student_name.trim(),
             sinf: r.sinf.trim(),
@@ -154,14 +134,12 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
             ball: Number(r.ball),
             orin: r.orin ? Number(r.orin) : null,
           })),
-        }),
       });
-      const d = await r.json() as { error?: string };
-      if (!r.ok) { toast({ variant: "destructive", title: d.error ?? "Xatolik" }); return; }
       toast({ title: `✅ ${valid.length} ta natija saqlandi! Holat "Natijalar e'lon qilindi" ga o'zgartirildi.` });
       setNatDialog(false);
       void load();
-    } finally { setNatSaving(false); }
+    } catch (e) { toast(failToast("Saqlab bo'lmadi", e)); }
+    finally { setNatSaving(false); }
   }
 
   function exportCSV() {

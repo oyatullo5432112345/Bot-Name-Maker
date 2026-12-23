@@ -2,12 +2,8 @@ import { useEffect, useState } from "react";
 import { BarChart3, Users, Trophy, BookOpen, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-
-const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const authH = (): HeadersInit => {
-  const t = localStorage.getItem("talim_auth_token");
-  return t ? { Authorization: `Bearer ${t}` } : {};
-};
+import { api } from "@/lib/face";
+import { failToast } from "./olympiad-api";
 
 interface FanStat { fan: string; qatnashchilar: string; g_oliblar: string; }
 interface SinfStat { sinf: string; soni: string; }
@@ -25,10 +21,9 @@ export default function StatsTab() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API}/olimpiada/stats`, { headers: authH() })
-      .then(r => r.json())
-      .then(d => setData(d as typeof data))
-      .catch(() => toast({ variant: "destructive", title: "Yuklab bo'lmadi" }))
+    api<typeof data>("/olimpiada/stats")
+      .then(setData)
+      .catch(e => toast(failToast("Yuklab bo'lmadi", e)))
       .finally(() => setLoading(false));
   }, [toast]);
 

@@ -3,12 +3,8 @@ import { Medal, Search, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-
-const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const authH = (): HeadersInit => {
-  const t = localStorage.getItem("talim_auth_token");
-  return t ? { Authorization: `Bearer ${t}` } : {};
-};
+import { api } from "@/lib/face";
+import { BOSQICHLAR, FANLAR, failToast, MEDAL, MEDAL_BG } from "./olympiad-api";
 
 interface GolibItem {
   id: string; student_name: string; sinf: string; maktab: string;
@@ -16,18 +12,6 @@ interface GolibItem {
   event_nomi: string; event_fan: string; bosqich: string; yil: number;
 }
 
-const FANLAR = [
-  "Matematika","Fizika","Kimyo","Biologiya","Informatika","Ingliz tili",
-  "Rus tili","Ona tili va adabiyot","Tarix","Geografiya","Huquq","Iqtisodiyot",
-  "Astronomiya","Chizmachilik","Texnologiya",
-];
-const BOSQICHLAR = ["maktab","tuman","viloyat","respublika"];
-const MEDAL = ["🥇","🥈","🥉"];
-const MEDAL_BG = [
-  "from-yellow-400/20 to-amber-500/20 border-yellow-400/40",
-  "from-slate-300/20 to-slate-400/20 border-slate-400/40",
-  "from-amber-600/20 to-orange-700/20 border-amber-600/40",
-];
 const MEDAL_TEXT = ["text-yellow-600","text-slate-600","text-amber-700"];
 
 export default function GoliblarTab() {
@@ -46,10 +30,8 @@ export default function GoliblarTab() {
       if (filterFan) params.set("fan", filterFan);
       if (filterBosqich) params.set("bosqich", filterBosqich);
       if (filterYil) params.set("yil", filterYil);
-      const r = await fetch(`${API}/olimpiada/goliblar?${params}`, { headers: authH() });
-      const d = await r.json() as unknown;
-      setGoliblar(Array.isArray(d) ? d as GolibItem[] : []);
-    } catch { toast({ variant: "destructive", title: "Yuklab bo'lmadi" }); }
+      setGoliblar(await api<GolibItem[]>(`/olimpiada/goliblar?${params}`));
+    } catch (e) { toast(failToast("Yuklab bo'lmadi", e)); }
     finally { setLoading(false); }
   }, [filterFan, filterBosqich, filterYil, toast]);
 
