@@ -7,7 +7,7 @@ const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 
 interface Props {
   onSuccess: (data: Record<string, unknown> & { token: string }) => void;
-  onLegacy: () => void;
+  onLegacy?: () => void;
 }
 
 export function IdPasswordForm({ onSuccess, onLegacy }: Props) {
@@ -128,10 +128,12 @@ export function IdPasswordForm({ onSuccess, onLegacy }: Props) {
         <span>ID yoki parolni unutdingizmi? Sinf rahbari yoki maktab ma'muriyatiga murojaat qiling.</span>
       </div>
 
-      <button type="button" onClick={onLegacy}
-        className="w-full mt-5 py-2 text-white/50 hover:text-white text-sm flex items-center justify-center gap-1 transition">
-        Eski usul bilan kirish <ArrowRight className="w-3.5 h-3.5" />
-      </button>
+      {onLegacy && (
+        <button type="button" onClick={onLegacy}
+          className="w-full mt-5 py-2 text-white/50 hover:text-white text-sm flex items-center justify-center gap-1 transition">
+          Orqaga <ArrowRight className="w-3.5 h-3.5" />
+        </button>
+      )}
     </form>
   );
 }
