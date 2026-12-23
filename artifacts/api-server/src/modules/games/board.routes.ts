@@ -2,8 +2,9 @@
 import { Router, type IRouter } from "express";
 import { z } from "zod";
 import { inTransaction, query } from "../../lib/db.js";
-import { Refusal, replyError } from "./reply-error.js";
-import { currentUser, findGame, isUuid, newTeams, requireGameStaff } from "./team-games.js";
+import { Refusal, replyError } from "../../lib/reply-error.js";
+import { isUuid } from "../../lib/uuid.js";
+import { currentUser, findGame, newTeams, requireGameStaff } from "./team-games.js";
 
 const router: IRouter = Router();
 const ANTHROPIC_MODEL = "claude-sonnet-4-6";

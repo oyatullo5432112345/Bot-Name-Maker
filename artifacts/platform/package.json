@@ -53,8 +53,8 @@
     "zod": "catalog:"
   },
   "dependencies": {
-    "@react-three/drei": "^9.114.0",
-    "@react-three/fiber": "^8.17.10",
+    "@react-three/drei": "^10.7.0",
+    "@react-three/fiber": "^9.4.0",
     "@sentry/react": "9",
     "qrcode.react": "^4.2.0",
     "three": "^0.169.0",
