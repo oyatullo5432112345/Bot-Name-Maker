@@ -80,6 +80,6 @@ Har o'yindan keyin reyting = ball ÷ 5 + o'rin bonusi (25 / 15 / 8). `/profil` �
 - `artifacts/api-server/src/bot/game-cards.ts` — o'yin kartochkalari dizayni (SVG → PNG)
 - `artifacts/api-server/assets/fonts/` — kartochkalar shriftlari (Poppins, DejaVu Sans)
 - `artifacts/api-server/src/lib/tg-shared.ts` — guruh/kanal bazasi, yuborish, vaqt yordamchilari
-- `artifacts/api-server/src/routes/telegram-webapp.ts` — Mini App kirish
+- `artifacts/api-server/src/modules/auth/telegram-login.routes.ts` — Mini App kirish
 - `artifacts/platform/src/lib/telegram-webapp.ts` — frontend Mini App SDK
 - `migrations/011_telegram_integration.sql`

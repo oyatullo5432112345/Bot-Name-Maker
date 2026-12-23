@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { query, queryCount } from "../lib/db.js";
 import { GetDashboardStatsResponse, GetMyClassResponse } from "@workspace/api-zod";
-import { getAuthUser, schoolOf } from "./auth.js";
+import { getAuthUser, schoolOf } from "../modules/auth/session.js";
 
 const router: IRouter = Router();
 

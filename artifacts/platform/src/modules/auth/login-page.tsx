@@ -5,8 +5,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
-import { IdPasswordForm } from "@/components/id-password-form";
-import { LoginFace } from "@/components/login-face";
+import { IdPasswordForm } from "./id-password-form";
+import { LoginFace } from "./login-face";
 import { ChevronRight, X, Loader2, Hash } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";

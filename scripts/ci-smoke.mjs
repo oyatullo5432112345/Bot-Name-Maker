@@ -41,10 +41,17 @@ else bad("API build topilmadi (artifacts/api-server/dist/index.mjs)");
 // 4) Har bir route fayli routes/index.ts ga ulangan bo'lishi shart (fayl bor-u, endpoint ishlamay qolishi takrorlanmasin)
 const routesDir = path.join(root, "artifacts/api-server/src/routes");
 const routesIndex = fs.readFileSync(path.join(routesDir, "index.ts"), "utf-8");
-for (const file of fs.readdirSync(routesDir)) {
-  if (!file.endsWith(".ts") || file === "index.ts") continue;
-  const name = file.slice(0, -3);
-  const imp = routesIndex.match(new RegExp(`^import (\\w+).* from "\\./${name}\\.js";`, "m"));
+const modulesDir = path.join(root, "artifacts/api-server/src/modules");
+const routeFiles = [
+  // Router yaratmaydigan fayl (yo'naltiruvchi) ulanishi shart emas
+  ...fs.readdirSync(routesDir).filter((f) => f.endsWith(".ts") && f !== "index.ts"
+    && /\bRouter\(/.test(fs.readFileSync(path.join(routesDir, f), "utf-8"))).map((f) => `./${f}`),
+  ...fs.readdirSync(modulesDir, { recursive: true }).filter((f) => f.endsWith(".routes.ts"))
+    .map((f) => `../modules/${f.split(path.sep).join("/")}`),
+];
+for (const file of routeFiles) {
+  const spec = file.slice(0, -3).replaceAll(".", "\\.");
+  const imp = routesIndex.match(new RegExp(`^import (\\w+).* from "${spec}\\.js";`, "m"));
   if (imp && new RegExp(`^router\\.use\\(${imp[1]}\\);`, "m").test(routesIndex)) ok(`route ulangan: ${file}`);
   else bad(`route routes/index.ts ga ulanmagan: ${file}`);
 }

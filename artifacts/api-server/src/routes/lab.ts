@@ -16,7 +16,7 @@ import { Router, type IRouter, type Request } from "express";
 import crypto from "node:crypto";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
-import { getAuthUser, schoolOf } from "./auth.js";
+import { getAuthUser, schoolOf } from "../modules/auth/session.js";
 
 const router: IRouter = Router();
 

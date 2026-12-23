@@ -8,7 +8,7 @@ import {
   AssignTeacherBody,
   AssignTeacherResponse,
 } from "@workspace/api-zod";
-import { requireAuth, getAuthUser, schoolOf } from "./auth.js";
+import { requireAuth, getAuthUser, schoolOf } from "../modules/auth/session.js";
 
 const router: IRouter = Router();
 

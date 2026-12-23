@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { query } from "../lib/db.js";
+import { query } from "../../lib/db.js";
 
 const router: IRouter = Router();
 

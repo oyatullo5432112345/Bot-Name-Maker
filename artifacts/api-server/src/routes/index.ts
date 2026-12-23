@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health.js";
-import authRouter from "./auth.js";
+import authRouter from "../modules/auth/password-login.routes.js";
 import studentsRouter from "./students.js";
 import classesRouter from "./classes.js";
 import bulkImportRouter from "./bulk-import.js";
@@ -24,13 +24,13 @@ import monitoringRouter from "./monitoring.js";
 import boardGamesRouter from "./board-games.js";
 import wheelGamesRouter from "./wheel-games.js";
 import adminResetRouter from "./admin-reset.js";
-import telegramWebappRouter from "./telegram-webapp.js";
+import telegramWebappRouter from "../modules/auth/telegram-login.routes.js";
 import faceidRouter from "./faceid.js";
 import faceidTodayRouter from "./faceid-today.js";
 import faceidHisobotRouter from "./faceid-hisobot.js";
 import faceidSorovRouter from "./faceid-sorov.js";
 import labRouter from "./lab.js";
-import authLoginRouter from "./auth-login.js";
+import authLoginRouter from "../modules/auth/face-id-login.routes.js";
 import sayohatRouter from "./sayohat.js";
 import maktablarRouter from "./maktablar.js";
 import analyticsRouter, { activityMiddleware } from "./analytics.js";
@@ -38,7 +38,7 @@ import confirmRouter from "./confirm.js";
 import elibraryRouter from "./elibrary.js";
 import kursRouter from "./kurs.js";
 // 🔴 YANGI: login sahifasi uchun ochiq (public) ma'lumotlar
-import publicRouter from "./public.js";
+import publicRouter from "../modules/auth/public-lists.routes.js";
 
 const router: IRouter = Router();
 

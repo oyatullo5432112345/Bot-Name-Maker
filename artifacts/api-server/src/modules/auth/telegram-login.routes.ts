@@ -10,9 +10,9 @@
 import { Router, type IRouter } from "express";
 import crypto from "node:crypto";
 import { LoginResponse } from "@workspace/api-zod";
-import { query, queryOne } from "../lib/db.js";
-import { logger } from "../lib/logger.js";
-import { createSessionToken, getAuthUser } from "./auth.js";
+import { query, queryOne } from "../../lib/db.js";
+import { logger } from "../../lib/logger.js";
+import { createSessionToken, getAuthUser } from "./session.js";
 
 const router: IRouter = Router();
 

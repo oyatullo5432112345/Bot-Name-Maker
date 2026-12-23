@@ -59,10 +59,10 @@ Sozlamasangiz standart qiymatlar ishlatiladi — hech narsa qo'shish shart emas.
 
 ## Fayllar
 - `migrations/014_auth_faceid_login.sql` — login_id ustunlari, auth_settings (server ishga tushganda ham avtomatik yaratiladi)
-- `artifacts/api-server/src/routes/auth-login.ts` — face-login, my-id
-- `artifacts/api-server/src/routes/auth.ts` — mahfiy kod bilan ro'yxatdan o'tish o'chirildi (410)
-- `artifacts/platform/src/pages/login.tsx` — kirish sahifasi (Yuz / ID / parol)
-- `artifacts/platform/src/components/login-face.tsx` — yuz bilan kirish oynasi
-- `artifacts/platform/src/components/login-id.tsx` — 5 xonali ID oynasi (klaviatura)
+- `artifacts/api-server/src/modules/auth/` — kirish endpointlari (`*.routes.ts`), token va parol (`session.ts`), kirish IDlari (`login-id.ts`)
+- `artifacts/api-server/src/modules/auth/password-login.routes.ts` — mahfiy kod bilan ro'yxatdan o'tish o'chirildi (410)
+- `artifacts/platform/src/modules/auth/login-page.tsx` — kirish sahifasi (Yuz / ID / parol)
+- `artifacts/platform/src/modules/auth/login-face.tsx` — yuz bilan kirish oynasi
+- `artifacts/platform/src/modules/auth/id-password-form.tsx` — ID va parol oynasi
 - `artifacts/platform/src/pages/admin/login-ids.tsx` — IDlar ro'yxati (chop etish)
 - `artifacts/platform/src/pages/students/id-card.tsx` — o'quvchi o'z kirish IDsini ko'radi

@@ -14,7 +14,7 @@ import { AuthGuard } from "@/components/auth-guard";
 import { AppLayout, FaceLockGuard } from "@/components/layout";
 import { SkeletonPage } from "@/components/skeleton-page";
 
-const Login = lazy(() => import("@/pages/login"));
+const Login = lazy(() => import("@/modules/auth/login-page"));
 const Dashboard = lazy(() => import("@/pages/dashboard"));
 const StudentsList = lazy(() => import("@/pages/students/index"));
 const NewStudent = lazy(() => import("@/pages/students/new"));
