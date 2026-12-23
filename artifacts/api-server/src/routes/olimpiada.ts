@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { query, queryOne, queryCount } from "../lib/db.js";
-import { getAuthUser } from "./auth.js";
+import { getAuthUser } from "../modules/auth/session.js";
 
 const router: IRouter = Router();
 

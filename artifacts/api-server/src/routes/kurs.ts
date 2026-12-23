@@ -1,7 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { randomBytes } from "node:crypto";
 import { query, queryOne } from "../lib/db.js";
-import { getAuthUser, schoolOf } from "./auth.js";
+import { getAuthUser, schoolOf } from "../modules/auth/session.js";
 import { generateCertificatePNG } from "../lib/certificate-generator.js";
 import { clearHolidayCache } from "../lib/tatil.js";
 

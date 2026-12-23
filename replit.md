@@ -23,7 +23,7 @@ Toshloq tuman 3-maktab uchun to'liq ta'lim boshqaruvi platformasi — Telegram b
 
 ### API Server (`artifacts/api-server/src/`)
 - `bot/bot.ts` — Telegram bot
-- `routes/auth.ts` — Login/me/logout API
+- `modules/auth/` — Login/me/logout API, token va parol
 - `routes/students.ts` — O'quvchilar CRUD
 - `routes/classes.ts` — Sinflar CRUD
 - `routes/staff.ts` — Xodimlar CRUD
@@ -32,7 +32,7 @@ Toshloq tuman 3-maktab uchun to'liq ta'lim boshqaruvi platformasi — Telegram b
 - `lib/supabase.ts` — stub (bo'sh, olib tashlangan)
 
 ### Frontend (`artifacts/platform/src/`)
-- `pages/login.tsx` — Login sahifasi
+- `modules/auth/login-page.tsx` — Login sahifasi
 - `pages/dashboard.tsx` — Rol bo'yicha dashboard
 - `pages/students/` — O'quvchilar ro'yxati va yangi qo'shish
 - `pages/classes/` — Sinflar ro'yxati

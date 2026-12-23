@@ -7,7 +7,7 @@
 
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { query } from "../lib/db.js";
-import { getAuthUser, schoolOf } from "./auth.js";
+import { getAuthUser, schoolOf } from "../modules/auth/session.js";
 import { uzDateStr } from "../lib/tg-shared.js";
 import { logger } from "../lib/logger.js";
 

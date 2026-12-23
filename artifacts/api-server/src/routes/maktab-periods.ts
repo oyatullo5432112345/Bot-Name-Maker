@@ -3,7 +3,7 @@
 
 import { Router, type IRouter } from "express";
 import { query } from "../lib/db.js";
-import { getAuthUser, schoolOf } from "./auth.js";
+import { getAuthUser, schoolOf } from "../modules/auth/session.js";
 import { invalidatePeriodTimes } from "../lib/period-times.js";
 
 const router: IRouter = Router();

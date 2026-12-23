@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { getAuthUser } from "./auth.js";
+import { getAuthUser } from "../modules/auth/session.js";
 import { query, queryOne } from "../lib/db.js";
 
 const SUPPORT_STAFF_ROLES = ["admin", "director", "zam_direktor", "zavuch"];

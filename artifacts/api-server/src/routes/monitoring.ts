@@ -12,7 +12,7 @@ import { Router, type IRouter, type Request, type Response } from "express";
 import { z } from "zod";
 import type { PoolClient } from "pg";
 import { pool, query, queryOne } from "../lib/db.js";
-import { getAuthUser, schoolOf } from "./auth.js";
+import { getAuthUser, schoolOf } from "../modules/auth/session.js";
 
 const router: IRouter = Router();
 

@@ -8,8 +8,8 @@ import {
   UpdateStaffResponse,
   DeleteStaffParams,
 } from "@workspace/api-zod";
-import { requireAuth, hashPassword, getAuthUser, schoolOf } from "./auth.js";
-import { genUniqueLoginId } from "./auth-login.js";
+import { requireAuth, hashPassword, getAuthUser, schoolOf } from "../modules/auth/session.js";
+import { genUniqueLoginId } from "../modules/auth/login-id.js";
 
 const router: IRouter = Router();
 
