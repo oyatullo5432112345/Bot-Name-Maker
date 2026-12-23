@@ -35,7 +35,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 const showError = (e: unknown) =>
-  toast({ variant: "destructive", title: "Xabar yuborilmadi", description: e instanceof Error ? e.message : "Internetni tekshirib, qayta urinib ko'ring" });
+  toast({ variant: "destructive", title: "Xabar yuborilmadi", description: e instanceof Error && !(e instanceof TypeError) ? e.message : "Internetni tekshirib, qayta urinib ko'ring" });
 
 function formatTime(iso: string) {
   const d = new Date(iso);
