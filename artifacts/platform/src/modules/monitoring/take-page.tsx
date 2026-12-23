@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/lib/use-auth";
-import { mApi, letter, DIFFICULTY_LABEL, type Difficulty, type Kind } from "./api";
+import { mApi, letter, DIFFICULTY_LABEL, type Difficulty, type Kind } from "./monitoring-api";
 
 interface TakeQuestion { id: string; question: string; options: string[] | null; difficulty: Difficulty; time_seconds: number | null }
 interface TakeTest {

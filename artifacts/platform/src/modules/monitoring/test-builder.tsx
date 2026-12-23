@@ -17,7 +17,7 @@ import {
   mApi, emptyQuestion, sortClassNames, quarterNow, academicYearNow, toLocalInput, letter,
   DIFFICULTY_TIME, DIFFICULTY_LABEL, newKey,
   type DraftQuestion, type FullTest, type Kind, type Difficulty,
-} from "./api";
+} from "./monitoring-api";
 import { parseQuestions, type ImportMode } from "./import-parser";
 import type { SurveyTemplate } from "./survey-templates";
 

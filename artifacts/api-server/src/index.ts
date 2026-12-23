@@ -2,7 +2,7 @@ import app from "./app.js";
 import { logger } from "./lib/logger.js";
 import { createServer } from "http";
 import { initSettings } from "./bot/settings.js";
-import { startMonitoringScheduler } from "./routes/monitoring.js";
+import { startMonitoringScheduler } from "./modules/monitoring/monitoring.js";
 import { ensureTelegramSchema } from "./lib/tg-shared.js";
 
 // Bot sozlamalarini bazadan yuklaymiz — bot yoqilmagan bo'lsa ham,

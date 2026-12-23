@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Trophy, School, Users, Loader2, ChevronRight, Info } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { mApi } from "./api";
+import { mApi } from "./monitoring-api";
 
 interface ClassRow { class_name: string; percentage: number; attempts: number; place: number }
 interface StudentRow { student_login: string; student_name: string; class_name: string; percentage: number; attempts: number; place: number }

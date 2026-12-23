@@ -6,6 +6,7 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/face";
+import { ConfirmPluses } from "./confirm-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -299,6 +300,8 @@ export default function AnalyticsPage() {
           <Button variant="outline" size="sm" onClick={() => resetTo("maktab")}>← Sinflarga qaytish</Button>
         </div>
       )}
+
+      <ConfirmPluses />
 
       <p className="text-xs text-muted-foreground">
         "Faol" — foydalanuvchi saytga kirib, biror amal bajargani. Har foydalanuvchi uchun 2 daqiqada bir marta qayd etiladi.

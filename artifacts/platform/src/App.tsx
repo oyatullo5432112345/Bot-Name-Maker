@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth";
 import { ThemeProvider } from "@/lib/theme";
-import { BirthdayBanner } from "@/components/birthday-banner";
+import { BirthdayBanner } from "@/modules/announcements/birthday-banner";
 import { PwaUpdatePrompt } from "@/components/pwa-update-prompt";
 import { useAuth } from "@/lib/use-auth";
 import { AuthGuard } from "@/components/auth-guard";
@@ -40,7 +40,7 @@ const SayohatAdminQuestions = lazy(() => import("@/modules/journey/journey-quest
 const ProPage = lazy(() => import("@/pages/pro"));
 const BaholashPage = lazy(() => import("@/modules/grades/grades-page"));
 const DarsJadvaliPage = lazy(() => import("@/modules/timetable/timetable-page"));
-const AnalyticsPage = lazy(() => import("@/pages/analytics/index"));
+const AnalyticsPage = lazy(() => import("@/modules/activity/activity-page"));
 const RozilikPage = lazy(() => import("@/pages/rozilik/index"));
 const Kutubxona = lazy(() => import("@/modules/library/library-page"));
 
@@ -51,14 +51,14 @@ const QollanmalarPage = lazy(() => import("@/modules/courses/guide-videos-page")
 const OlimpiyadaPage = lazy(() => import("@/modules/olympiad/olympiad-page"));
 const KursPage = lazy(() => import("@/modules/courses/course-page"));
 const KursHisobotPage = lazy(() => import("@/modules/courses/course-report-page"));
-const AnnouncementsPage = lazy(() => import("@/pages/announcements/index"));
-const ChatPage = lazy(() => import("@/pages/chat/index"));
+const AnnouncementsPage = lazy(() => import("@/modules/announcements/announcements-page"));
+const ChatPage = lazy(() => import("@/modules/announcements/support-chat-page"));
 const StudentIdCard = lazy(() => import("@/modules/students/id-card-page"));
 const TangaPage = lazy(() => import("@/modules/games/coins-page"));
-const MonitoringIndex = lazy(() => import("@/pages/monitoring/index"));
-const MonitoringAdmin = lazy(() => import("@/pages/monitoring/admin"));
-const MonitoringTake = lazy(() => import("@/pages/monitoring/take"));
-const MonitoringAnalytics = lazy(() => import("@/pages/monitoring/analytics"));
+const MonitoringIndex = lazy(() => import("@/modules/monitoring/student-home-page"));
+const MonitoringAdmin = lazy(() => import("@/modules/monitoring/manage-page"));
+const MonitoringTake = lazy(() => import("@/modules/monitoring/take-page"));
+const MonitoringAnalytics = lazy(() => import("@/modules/monitoring/analytics-page"));
 const FaceIdPage = lazy(() => import("@/pages/faceid/index"));
 const FaceEnrollPage = lazy(() => import("@/pages/faceid/enroll"));
 const FaceKioskPage = lazy(() => import("@/pages/faceid/kiosk"));

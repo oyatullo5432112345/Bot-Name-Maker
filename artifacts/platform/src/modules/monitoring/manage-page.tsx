@@ -15,9 +15,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
-import { mApi, fmtDateTime, type Kind, type TestRow, type Status } from "./api";
-import { TestBuilder } from "./builder";
-import { ResultsDialog } from "./results";
+import { mApi, fmtDateTime, type Kind, type TestRow, type Status } from "./monitoring-api";
+import { TestBuilder } from "./test-builder";
+import { ResultsDialog } from "./results-dialog";
 import { PLATFORM_FEEDBACK, type SurveyTemplate } from "./survey-templates";
 
 const ANALYTICS_ROLES = ["admin", "director", "zam_direktor", "zavuch"];
