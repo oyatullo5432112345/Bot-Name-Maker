@@ -1,13 +1,15 @@
-// Reyting — tanga bo'yicha reyting (/tanga/leaderboard) va Sovg'alar (hozircha bo'sh).
+// Reyting — tanga bo'yicha reyting (/tanga/leaderboard) va Yangi yil sovg'asi.
 // Hisoblagich: foydalanuvchining joriy tangasi (/tanga/my).
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Trophy, Gift, Crown, Medal, Loader2 } from "lucide-react";
 import { api } from "@/lib/face";
 import { useAuth } from "@/lib/use-auth";
+import { backgroundStyle, frameStyle, type Look } from "@/modules/games/player-look";
+import { NewYearGift } from "./new-year-gift";
 
 interface Unvon { title: string; emoji: string; color: string }
-interface LeaderEntry { rank: number; login: string; name: string; class_name: string; total: number; unvon: Unvon }
+interface LeaderEntry { rank: number; login: string; name: string; class_name: string; total: number; unvon: Unvon; look: Look }
 interface MyTanga { total: number; unvon: Unvon }
 
 export default function ReytingPage() {
@@ -89,7 +91,7 @@ export default function ReytingPage() {
                 const isMe = item.login === user?.login;
                 const pos = item.rank;
                 return (
-                  <div key={item.login}
+                  <div key={item.login} style={backgroundStyle(item.look.bg)}
                     className={`flex items-center justify-between rounded-2xl border px-4 py-3 backdrop-blur-md ${
                       isMe ? "border-amber-300/60 bg-amber-500/15"
                         : pos === 1 ? "border-amber-300/40 bg-amber-500/10"
@@ -97,17 +99,17 @@ export default function ReytingPage() {
                         : pos === 3 ? "border-orange-400/40 bg-orange-500/10"
                         : "border-white/10 bg-[#0d1834]/80"}`}>
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-sm font-black">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-sm font-black" style={frameStyle(item.look.frame)}>
                         {pos === 1 ? <Crown className="h-5 w-5 text-amber-300" />
                           : pos <= 3 ? <Medal className={`h-5 w-5 ${pos === 2 ? "text-slate-200" : "text-orange-300"}`} />
                           : <span className="text-slate-300">#{pos}</span>}
                       </div>
                       <div className="min-w-0">
                         <div className="truncate text-sm font-bold text-white">
-                          {item.unvon?.emoji} {item.name}{isMe && <span className="ml-1 text-xs text-amber-300">(Sen)</span>}
+                          {item.unvon?.emoji} {item.name} {item.look.emoji}{isMe && <span className="ml-1 text-xs text-amber-300">(Sen)</span>}
                         </div>
                         <div className="text-xs text-slate-400">
-                          {item.unvon?.title}{item.class_name ? ` · ${item.class_name}` : ""}
+                          {item.unvon?.title}{item.class_name ? ` · ${item.class_name}` : ""}{item.look.boost_until && " · 📈 Ro'yxat boshida"}
                         </div>
                       </div>
                     </div>
@@ -124,13 +126,7 @@ export default function ReytingPage() {
       )}
 
       {activeTab === "sovgalar" && (
-        <div className="flex min-h-[260px] flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#0d1834]/75 p-8 text-center backdrop-blur-md">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-sky-300/25 bg-sky-500/10 text-sky-300">
-            <Gift className="h-8 w-8" />
-          </div>
-          <h3 className="mt-4 text-lg font-bold text-white">Sovg'alar bo'limi</h3>
-          <p className="mt-1 max-w-xs text-sm text-slate-400">Hozircha bu yer bo'sh. 31-dekabr kuni sovg'alar ochiladi!</p>
-        </div>
+        <NewYearGift />
       )}
     </div>
   );

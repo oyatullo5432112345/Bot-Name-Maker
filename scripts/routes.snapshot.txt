@@ -124,6 +124,7 @@ GET /support/chats/:userId  -
 GET /support/messages  -
 GET /support/unread  -
 GET /tanga/game  requireAuth
+GET /tanga/gift  requireRole
 GET /tanga/leaderboard  requireAuth
 GET /tanga/merge  requireAuth
 GET /tanga/my  requireRole
@@ -239,6 +240,7 @@ POST /support/messages  -
 POST /tanga/daily-login  requireRole
 POST /tanga/game/claim  requireAuth
 POST /tanga/game/upgrade  requireAuth
+POST /tanga/gift/open  requireRole
 POST /tanga/merge/buy  requireAuth
 POST /tanga/merge/claim  requireAuth
 POST /tanga/merge/save  requireAuth

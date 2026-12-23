@@ -35,6 +35,8 @@ import {
   Palette,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { backgroundStyle, frameStyle, type Look } from "@/modules/games/player-look";
+import { useDailyRewards } from "@/modules/games/use-daily-rewards";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const getToken = () => localStorage.getItem("talim_auth_token");
@@ -139,7 +141,8 @@ function useUnreadAnnouncements() {
   return data?.count ?? 0;
 }
 
-interface TangaInfo { total: number; unvon: { title: string; emoji: string; color: string } }
+interface TangaInfo {
+  look?: Look; total: number; unvon: { title: string; emoji: string; color: string } }
 
 function useSupportUnread() {
   const { data } = useQuery<{ count: number }>({
@@ -312,18 +315,19 @@ function QuickSheet({
           <div
             className="rounded-2xl p-4 flex items-center gap-3"
             style={{
-              background: tanga ? tanga.unvon.color + "20" : "hsl(var(--muted))",
+              backgroundColor: tanga ? tanga.unvon.color + "20" : "hsl(var(--muted))",
+              ...backgroundStyle(tanga?.look?.bg),
               border: `1px solid ${tanga ? tanga.unvon.color + "40" : "transparent"}`,
             }}
           >
             <div
               className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-lg shrink-0 shadow"
-              style={{ background: tanga ? tanga.unvon.color : "#6366f1" }}
+              style={{ background: tanga ? tanga.unvon.color : "#6366f1", ...frameStyle(tanga?.look?.frame) }}
             >
               {initials}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-bold text-sm truncate">{user?.full_name}</p>
+              <p className="font-bold text-sm truncate">{user?.full_name} {tanga?.look?.emoji}</p>
               <p className="text-xs text-muted-foreground truncate">{roleDisplay[user?.role ?? ""] || user?.role}</p>
               <SchoolBadge />
               {user?.class_name && <p className="text-xs text-muted-foreground">{user.class_name} sinf</p>}
@@ -493,6 +497,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [quickSheetOpen, setQuickSheetOpen] = useState(false);
   const isStudent = user?.role === "student";
   const tanga = useTangaInfo(isStudent ?? false);
+  useDailyRewards(isStudent ? user?.login : null);
   const subState = useSubscription();
 
   useEffect(() => { setDrawerOpen(false); setQuickSheetOpen(false); }, [location]);
@@ -645,12 +650,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           </Link>
         )}
-        <div className="flex items-center gap-3 px-2 py-2 rounded-lg bg-accent">
-          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm shrink-0">
+        <div className="flex items-center gap-3 px-2 py-2 rounded-lg bg-accent" style={backgroundStyle(tanga?.look?.bg)}>
+          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm shrink-0" style={frameStyle(tanga?.look?.frame)}>
             {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold truncate">{user.full_name}</p>
+            <p className="text-sm font-semibold truncate">{user.full_name} {tanga?.look?.emoji}</p>
             <p className="text-xs text-muted-foreground truncate">{roleDisplay[user.role] || user.role}</p>
             <SchoolBadge />
             {user.class_name && <p className="text-xs text-muted-foreground">{user.class_name} sinf</p>}
