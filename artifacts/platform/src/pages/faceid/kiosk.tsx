@@ -327,7 +327,7 @@ export default function FaceKioskPage() {
   // Aniqlik kerak bo'lsa (yon tomon/ko'p odam) — "Aniq" tugmasi bilan SSD'ga o'tiladi.
   const detRef = useRef<Detector>(manualDet ?? "tiny");
   const manualDetRef = useRef<boolean>(manualDet !== null);
-  const perfRef = useRef({ ema: 0, frames: 0, shownAt: 0, faces: 0 });
+  const perfRef = useRef<{ ema: number; frames: number; shownAt: number; faces: number; dist: number | null; th: number }>({ ema: 0, frames: 0, shownAt: 0, faces: 0, dist: null, th: 0 });
   const precisionRef = useRef<PrecisionProfile>(PRECISION[readPrecision()]);
 
   const [precision, setPrecisionState] = useState<Precision>(readPrecision);
@@ -348,9 +348,11 @@ export default function FaceKioskPage() {
   const [announce, setAnnounce] = useState(""); // 08:00 "Darslar boshlandi" banneri
   const [online, setOnline] = useState(navigator.onLine);
   const [voice, setVoiceState] = useState(voiceRef.current);
-  const [perf, setPerf] = useState<{ det: Detector; fps: number; faces: number; auto: boolean }>({
+  const [perf, setPerf] = useState<{ det: Detector; fps: number; faces: number; auto: boolean; dist: number | null; th: number }>({
     det: detRef.current,
     fps: 0,
+    dist: null,
+    th: 0,
     faces: 0,
     auto: false,
   });
@@ -378,7 +380,7 @@ export default function FaceKioskPage() {
 
   const setDetector = (d: Detector, manual: boolean) => {
     detRef.current = d;
-    perfRef.current = { ema: 0, frames: 0, shownAt: 0, faces: perfRef.current.faces };
+    perfRef.current = { ema: 0, frames: 0, shownAt: 0, faces: perfRef.current.faces, dist: null, th: perfRef.current.th };
     setPerf((p) => ({ ...p, det: d, fps: 0, auto: !manual && d === "tiny" }));
     if (manual) {
       manualDetRef.current = true;
@@ -722,6 +724,10 @@ export default function FaceKioskPage() {
     // aks holda 0.48 juda qat'iy bo'lib, aniq yuzni ham "topmadi" qilardi).
     const th = precisionRef.current.threshold;
     const matches = matchFrame(usable, indexRef.current, th, precisionRef.current.margin);
+    // Diagnostika: kadrdagi eng yaqin masofa (faqat ko'rsatish uchun, tanish mantig'iga ta'sir qilmaydi)
+    const dists = matches.map((m) => m.d).filter((d) => Number.isFinite(d));
+    perfRef.current.dist = dists.length ? Math.min(...dists) : null;
+    perfRef.current.th = th;
     const items: DrawItem[] = [];
 
     for (const [face, track] of pairs) {
@@ -806,7 +812,7 @@ export default function FaceKioskPage() {
     if (now - pr.shownAt > 1000) {
       pr.shownAt = now;
       const fps = Math.max(1, Math.round(1000 / (pr.ema + LOOP_GAP_MS)));
-      setPerf((p) => (p.fps === fps && p.faces === pr.faces && p.det === detRef.current ? p : { ...p, fps, faces: pr.faces, det: detRef.current }));
+      setPerf((p) => (p.fps === fps && p.faces === pr.faces && p.det === detRef.current && p.dist === pr.dist ? p : { ...p, fps, faces: pr.faces, det: detRef.current, dist: pr.dist, th: pr.th }));
     }
   };
 
@@ -1022,6 +1028,11 @@ export default function FaceKioskPage() {
               <span className="font-semibold">{perf.det === "ssd" ? "Aniq" : perf.auto ? "Tez (avto)" : "Tez"}</span>
               {perf.fps > 0 && <span className="text-slate-400 tabular-nums">{perf.fps} kadr/s</span>}
               <span className="flex items-center gap-1 text-slate-300 tabular-nums"><Users className="w-3.5 h-3.5" />{perf.faces}</span>
+              {perf.dist !== null && (
+                <span className={`tabular-nums ${perf.dist < perf.th ? "text-emerald-300" : "text-rose-300"}`} title="Eng yaqin masofa / chegara">
+                  masofa {perf.dist.toFixed(2)} / {perf.th.toFixed(2)}
+                </span>
+              )}
             </button>
           )}
         </div>
