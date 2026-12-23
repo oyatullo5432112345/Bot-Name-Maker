@@ -7,45 +7,42 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { useToast } from "@/hooks/use-toast";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const getToken = () => localStorage.getItem("talim_auth_token");
-const authH = (): HeadersInit => {
-  const t = getToken();
-  return t ? { Authorization: `Bearer ${t}` } : {};
-};
+import { toast } from "@/hooks/use-toast";
+import { api } from "@/lib/face";
+import { currentViewMaktab } from "@/lib/view-school";
 
 const CATEGORIES = [
   { key: "mahfiy_kodlar", label: "Mahfiy kodlar", desc: "Barcha yaratilgan ro'yxatdan o'tish kodlari", icon: KeyRound },
-  { key: "sinflar", label: "Sinflar", desc: "Barcha sinflar (xodimlarning sinf biriktiruvi ham tozalanadi)", icon: School },
+  { key: "sinflar", label: "Sinflar", desc: "Barcha sinflar, ularning dars jadvali va o'qituvchi biriktiruvlari", icon: School },
   { key: "oyinlar", label: "O'yinlar", desc: "Bamboozle va Omadli Charxpalak — barcha o'yinlar va ochkolar", icon: Gamepad2 },
-  { key: "xodimlar", label: "Xodimlar ro'yxati", desc: "Admin'dan boshqa barcha xodimlar (o'qituvchi, direktor va h.k.)", icon: Users },
+  { key: "xodimlar", label: "Xodimlar ro'yxati", desc: "Barcha xodimlar: o'qituvchi, zavuch, direktor va boshqalar", icon: Users },
   { key: "monitoring", label: "Monitoring testlari", desc: "Barcha testlar, savollar va natijalar", icon: ClipboardCheck },
 ] as const;
 
 export default function AdminResetPage() {
   const qc = useQueryClient();
-  const { toast } = useToast();
   const [loadingKey, setLoadingKey] = useState<string | null>(null);
 
-  const { data: counts, isLoading } = useQuery<Record<string, number>>({
+  const { data: counts, isLoading, error } = useQuery({
     queryKey: ["admin-reset-counts"],
-    queryFn: async () => {
-      const r = await fetch(`${API_BASE}/admin/reset/counts`, { headers: authH() });
-      if (!r.ok) return {};
-      return r.json();
-    },
+    queryFn: () => api<Record<string, number>>("/admin/reset/counts"),
+    retry: false,
   });
+  const { data: schools } = useQuery({
+    queryKey: ["maktablar"],
+    queryFn: () => api<{ id: number; nom: string }[]>("/maktablar"),
+  });
+  const viewed = currentViewMaktab();
+  const school = schools?.find((s) => String(s.id) === viewed)?.nom ?? (viewed && `${viewed}-maktab`);
 
   const handleReset = async (key: string) => {
     setLoadingKey(key);
     try {
-      const r = await fetch(`${API_BASE}/admin/reset/${key}`, { method: "POST", headers: authH() });
-      const json = await r.json();
-      if (!r.ok) { toast({ variant: "destructive", title: "Xatolik", description: json.error }); return; }
-      toast({ title: "Tozalandi" });
-      qc.invalidateQueries({ queryKey: ["admin-reset-counts"] });
+      await api(`/admin/reset/${key}`, { method: "POST" });
+      toast({ title: "Tozalandi", description: school });
+      void qc.invalidateQueries({ queryKey: ["admin-reset-counts"] });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
     } finally {
       setLoadingKey(null);
     }
@@ -62,14 +59,19 @@ export default function AdminResetPage() {
         </p>
       </div>
 
+      {school
+        ? <p className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm">Tozalanadigan maktab: <b>{school}</b>. Boshqa maktablarga tegilmaydi.</p>
+        : <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">Avval yuqoridagi ro'yxatdan maktabni tanlang.</p>}
+      {school && error && <p className="text-sm text-destructive">{(error as Error).message}</p>}
+
       <div className="space-y-3">
-        {CATEGORIES.map(cat => {
+        {school && CATEGORIES.map(cat => {
           const Icon = cat.icon;
           const count = counts?.[cat.key] ?? 0;
           return (
-            <Card key={cat.key} className="border-red-100">
+            <Card key={cat.key} className="border-red-500/20">
               <CardContent className="p-4 flex items-center gap-4">
-                <div className="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5 text-red-500" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -86,9 +88,9 @@ export default function AdminResetPage() {
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>{cat.label}ni butunlay o'chirasizmi?</AlertDialogTitle>
+                      <AlertDialogTitle>{cat.label} butunlay o'chirilsinmi?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        {count} ta yozuv butunlay o'chiriladi. Bu amalni ortga qaytarib bo'lmaydi.
+                        {school}: {count} ta yozuv butunlay o'chiriladi. Bu amalni ortga qaytarib bo'lmaydi.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

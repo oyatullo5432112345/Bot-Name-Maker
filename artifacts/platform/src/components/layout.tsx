@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
+import { currentViewMaktab } from "@/lib/view-school";
 import { useAuth } from "@/lib/use-auth";
 import { useTheme } from "@/lib/theme";
 import { useLogout } from "@workspace/api-client-react";
@@ -44,18 +45,6 @@ const getToken = () => localStorage.getItem("talim_auth_token");
 // Joriy foydalanuvchining maktabi — oddiy foydalanuvchi uchun yorliq ("Toshloq tumani · 3-maktab").
 // BOSH ADMIN uchun — maktab tanlagich (dropdown): bitta maktabni tanlab, faqat o'shani ko'radi,
 // yoki "Barcha maktablar" (aralash). Tanlov tokenga yoziladi, sahifa yangilanadi.
-// Joriy tokendan "ko'rilayotgan maktab" (_viewMaktab) ni o'qiydi — har doim haqiqiy holat.
-function currentViewMaktab(): string {
-  try {
-    const t = getToken();
-    if (!t) return "";
-    let b = t.split(".")[0]!.replace(/-/g, "+").replace(/_/g, "/");
-    while (b.length % 4) b += "=";
-    const json = JSON.parse(decodeURIComponent(escape(atob(b)))) as { _viewMaktab?: unknown };
-    return typeof json._viewMaktab === "number" ? String(json._viewMaktab) : "";
-  } catch { return ""; }
-}
-
 function SchoolBadge({ className = "" }: { className?: string }) {
   const [mine, setMine] = useState<{ nom?: string; tuman?: string; is_admin?: boolean } | null>(null);
   const [schools, setSchools] = useState<{ id: number; nom: string }[]>([]);
