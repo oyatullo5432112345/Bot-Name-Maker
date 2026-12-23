@@ -4,7 +4,7 @@ import { z } from "zod";
 import { query } from "../../lib/db.js";
 import { getAuthUser, requireAuth, requireRole, schoolOf } from "../auth/session.js";
 import { GRADE_COINS_PER_DAY, UNVONLAR, addCoins, getBalance, getUnvon, spendCoins, withWallet } from "./coins.js";
-import { Refusal, replyError } from "./reply-error.js";
+import { Refusal, replyError } from "../../lib/reply-error.js";
 import { currentUser } from "./team-games.js";
 
 const router: IRouter = Router();

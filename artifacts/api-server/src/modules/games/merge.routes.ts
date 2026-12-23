@@ -6,7 +6,7 @@ import { z } from "zod";
 import { query, type Db } from "../../lib/db.js";
 import { requireAuth } from "../auth/session.js";
 import { addCoins, getBalance, getUnvon, spendCoins, withWallet } from "./coins.js";
-import { Refusal, replyError } from "./reply-error.js";
+import { Refusal, replyError } from "../../lib/reply-error.js";
 import { currentUser } from "./team-games.js";
 
 const router: IRouter = Router();

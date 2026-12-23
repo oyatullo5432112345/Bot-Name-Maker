@@ -42,7 +42,7 @@ const BaholashPage = lazy(() => import("@/modules/grades/grades-page"));
 const DarsJadvaliPage = lazy(() => import("@/modules/timetable/timetable-page"));
 const AnalyticsPage = lazy(() => import("@/pages/analytics/index"));
 const RozilikPage = lazy(() => import("@/pages/rozilik/index"));
-const Kutubxona = lazy(() => import("@/pages/kutubxona/index"));
+const Kutubxona = lazy(() => import("@/modules/library/library-page"));
 
 const AdminResetPage = lazy(() => import("@/pages/admin/reset"));
 const MaktablarPage = lazy(() => import("@/pages/admin/maktablar"));

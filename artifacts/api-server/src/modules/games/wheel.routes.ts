@@ -2,7 +2,7 @@
 import { Router, type IRouter } from "express";
 import { z } from "zod";
 import { inTransaction, query, queryOne } from "../../lib/db.js";
-import { Refusal, replyError } from "./reply-error.js";
+import { Refusal, replyError } from "../../lib/reply-error.js";
 import { currentUser, findGame, newTeams, requireGameStaff } from "./team-games.js";
 
 const router: IRouter = Router();

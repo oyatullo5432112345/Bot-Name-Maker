@@ -1,6 +1,7 @@
 // Jamoaviy o'yinlar (doska, charxpalak) uchun umumiy: kim kira oladi, qaysi o'yinni ko'radi
 import type { Request } from "express";
 import { queryOne } from "../../lib/db.js";
+import { isUuid } from "../../lib/uuid.js";
 import { requireRole, getAuthUser, schoolOf } from "../auth/session.js";
 
 export const requireGameStaff = requireRole(
@@ -11,9 +12,6 @@ export function currentUser(req: Request): { login: string; school: number | nul
   const user = getAuthUser(req.headers.authorization);
   return { login: user?.["login"] as string, school: schoolOf(user) };
 }
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export const isUuid = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 
 /** O'yinni faqat o'z maktabi ichidan topadi; topilmasa null */
 export async function findGame<T>(table: "board_games" | "wheel_games", req: Request): Promise<T | null> {
