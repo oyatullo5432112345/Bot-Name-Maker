@@ -1,9 +1,9 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health.js";
 import authRouter from "../modules/auth/password-login.routes.js";
-import studentsRouter from "./students.js";
-import classesRouter from "./classes.js";
-import bulkImportRouter from "./bulk-import.js";
+import studentsRouter from "../modules/students/students.routes.js";
+import classesRouter from "../modules/students/classes.routes.js";
+import bulkImportRouter from "../modules/students/bulk-import.routes.js";
 import staffRouter from "./staff.js";
 import dashboardRouter from "./dashboard.js";
 import teacherSubjectsRouter from "./teacher-subjects.js";

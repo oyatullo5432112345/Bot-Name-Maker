@@ -24,8 +24,8 @@ Toshloq tuman 3-maktab uchun to'liq ta'lim boshqaruvi platformasi — Telegram b
 ### API Server (`artifacts/api-server/src/`)
 - `bot/bot.ts` — Telegram bot
 - `modules/auth/` — Login/me/logout API, token va parol
-- `routes/students.ts` — O'quvchilar CRUD
-- `routes/classes.ts` — Sinflar CRUD
+- `modules/students/students.routes.ts` — O'quvchilar CRUD
+- `modules/students/classes.routes.ts` — Sinflar CRUD
 - `routes/staff.ts` — Xodimlar CRUD
 - `routes/dashboard.ts` — Dashboard statistikasi
 - `lib/db.ts` — PostgreSQL pool (pg)
@@ -34,8 +34,8 @@ Toshloq tuman 3-maktab uchun to'liq ta'lim boshqaruvi platformasi — Telegram b
 ### Frontend (`artifacts/platform/src/`)
 - `modules/auth/login-page.tsx` — Login sahifasi
 - `pages/dashboard.tsx` — Rol bo'yicha dashboard
-- `pages/students/` — O'quvchilar ro'yxati va yangi qo'shish
-- `pages/classes/` — Sinflar ro'yxati
+- `modules/students/` — O'quvchilar ro'yxati va yangi qo'shish
+- `modules/students/classes-page.tsx` — Sinflar ro'yxati
 - `pages/staff/` — Xodimlar ro'yxati va yangi qo'shish
 - `lib/auth.tsx` — AuthProvider (token-based localStorage)
 - `lib/auth-context.ts` — Auth context type

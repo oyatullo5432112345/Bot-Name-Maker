@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { query, queryOne, queryCount } from "../lib/db.js";
+import { query, queryOne, queryCount } from "../../lib/db.js";
 import {
   ListClassesResponse,
   CreateClassBody,
@@ -8,7 +8,7 @@ import {
   AssignTeacherBody,
   AssignTeacherResponse,
 } from "@workspace/api-zod";
-import { requireAuth, getAuthUser, schoolOf } from "../modules/auth/session.js";
+import { requireAuth, getAuthUser, schoolOf } from "../auth/session.js";
 
 const router: IRouter = Router();
 
