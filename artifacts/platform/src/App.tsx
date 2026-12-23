@@ -47,10 +47,10 @@ const Kutubxona = lazy(() => import("@/modules/library/library-page"));
 const AdminResetPage = lazy(() => import("@/pages/admin/reset"));
 const MaktablarPage = lazy(() => import("@/pages/admin/maktablar"));
 const ReytingPage = lazy(() => import("@/modules/rating/rating-page"));
-const QollanmalarPage = lazy(() => import("@/pages/qollanmalar"));
+const QollanmalarPage = lazy(() => import("@/modules/courses/guide-videos-page"));
 const OlimpiyadaPage = lazy(() => import("@/modules/olympiad/olympiad-page"));
-const KursPage = lazy(() => import("@/pages/kurs/index"));
-const KursHisobotPage = lazy(() => import("@/pages/kurs/hisobot"));
+const KursPage = lazy(() => import("@/modules/courses/course-page"));
+const KursHisobotPage = lazy(() => import("@/modules/courses/course-report-page"));
 const AnnouncementsPage = lazy(() => import("@/pages/announcements/index"));
 const ChatPage = lazy(() => import("@/pages/chat/index"));
 const StudentIdCard = lazy(() => import("@/modules/students/id-card-page"));
@@ -162,7 +162,7 @@ function Router() {
       <Route path="/kutubxona"><ProtectedRoute component={Kutubxona} /></Route>
       <Route path="/olimpiada"><ProtectedRoute component={OlimpiyadaPage} /></Route>
       <Route path="/kurs"><ProtectedRoute component={KursPage} /></Route>
-      <Route path="/kurs/hisobot"><ProtectedRoute component={KursHisobotPage} /></Route>
+      <Route path="/kurs/hisobot"><ProtectedRoute component={KursHisobotPage} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
 
       {/* Mahfiy kodlar bekor qilindi — Kirish IDlari sahifasiga yo'naltiramiz */}
       <Route path="/admin/codes"><Redirect to="/admin/login-ids" /></Route>

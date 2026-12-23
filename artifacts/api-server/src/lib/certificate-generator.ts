@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 
 const ROLE_TEXTS: Record<string, string> = {
@@ -25,6 +28,8 @@ export interface CertParams {
   className?: string;
   subjects?: string[];
   date: string;
+  /** Onlayn kurs sertifikati: maktab nomi va kurs matni shundan olinadi */
+  course?: { name: string; school: string; code: string };
 }
 
 export function generateCertificateSVG(p: CertParams): string {
@@ -44,6 +49,13 @@ export function generateCertificateSVG(p: CertParams): string {
   const role = esc(roleText);
   const extra = esc(extraLine);
   const date = esc(p.date);
+  const school = p.course ? esc(p.course.school) : "Toshloq tumani 3-maktab";
+  const schoolTitle = p.course ? esc(p.course.school.toUpperCase()) : "TOSHLOQ TUMANI 3-MAKTAB";
+  const intro = p.course ? "ga beriladi" : "ga beriladi. U/Uning Toshloq tumani 3-maktabining";
+  const mainLine = p.course ? esc(`"${p.course.name}"ni tugatgani uchun`) : role;
+  // Uzun ism chetga chiqmasin
+  const nameSize = p.course ? Math.min(56, Math.floor(1560 / Math.max(1, p.fullName.length))) : 56;
+  const footer = p.course ? `${school}  •  TALIM PLATFORMASI  •  № ${esc(p.course.code)}` : `Toshloq tumani 3-maktab  •  TALIM PLATFORMASI  •  ${date.slice(-4)}`;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840">
@@ -77,7 +89,7 @@ export function generateCertificateSVG(p: CertParams): string {
   <rect x="28" y="28" width="1144" height="132" fill="url(#hdr)" rx="10"/>
 
   <!-- School name -->
-  <text x="600" y="85"  text-anchor="middle" font-family="Georgia,serif" font-size="31" font-weight="bold" fill="white">TOSHLOQ TUMANI 3-MAKTAB</text>
+  <text x="600" y="85"  text-anchor="middle" font-family="Georgia,serif" font-size="31" font-weight="bold" fill="white">${schoolTitle}</text>
   <text x="600" y="130" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#fde68a" letter-spacing="6">TALIM PLATFORMASI</text>
 
   <!-- Stars -->
@@ -97,18 +109,18 @@ export function generateCertificateSVG(p: CertParams): string {
   </text>
 
   <!-- Name (large) -->
-  <text x="600" y="424" text-anchor="middle" font-family="Georgia,serif" font-size="56" font-weight="bold" fill="#14532d">
+  <text x="600" y="424" text-anchor="middle" font-family="Georgia,serif" font-size="${nameSize}" font-weight="bold" fill="#14532d">
     ${name}
   </text>
 
   <!-- ga beriladi -->
   <text x="600" y="488" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#444">
-    ga beriladi. U/Uning Toshloq tumani 3-maktabining
+    ${intro}
   </text>
 
   <!-- Role -->
   <text x="600" y="542" text-anchor="middle" font-family="Georgia,serif" font-size="36" font-weight="bold" fill="#14532d">
-    ${role}
+    ${mainLine}
   </text>
 
   <!-- Extra info (class / subjects) -->
@@ -131,15 +143,21 @@ export function generateCertificateSVG(p: CertParams): string {
 
   <!-- Bottom watermark -->
   <text x="600" y="808" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#aaa" letter-spacing="1">
-    Toshloq tumani 3-maktab  •  TALIM PLATFORMASI  •  ${date.slice(-4)}
+    ${footer}
   </text>
 </svg>`;
 }
+
+// Serverda Georgia bo'lmasa ham matn ko'rinishi uchun repodagi shrift ishlatiladi
+const FONT_DIR = [path.dirname(fileURLToPath(import.meta.url)), process.cwd()]
+  .flatMap((d) => ["../assets/fonts", "../../assets/fonts", "artifacts/api-server/assets/fonts", "assets/fonts"].map((r) => path.resolve(d, r)))
+  .find((d) => existsSync(d));
 
 export async function generateCertificatePNG(p: CertParams): Promise<Buffer> {
   const svg = generateCertificateSVG(p);
   const resvg = new Resvg(svg, {
     fitTo: { mode: "width", value: 1200 },
+    ...(p.course && FONT_DIR ? { font: { fontDirs: [FONT_DIR], loadSystemFonts: true, serifFamily: "DejaVu Sans" } } : {}),
   });
   const rendered = resvg.render();
   return Buffer.from(rendered.asPng());

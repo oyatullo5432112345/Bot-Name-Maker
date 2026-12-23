@@ -1,18 +1,12 @@
-import { useEffect, useState } from "react";
-import { BookOpen, Award, Download, CheckCircle2, XCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "wouter";
+import { BookOpen, Award, BarChart3, CheckCircle2, Download, PlayCircle, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { API_BASE, api, authHeaders } from "@/lib/face";
 import { toCyrillic } from "@/lib/translit";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const getToken = () => {
-  try {
-    return localStorage.getItem("talim_auth_token") ?? "";
-  } catch {
-    return "";
-  }
-};
+import { useAuth } from "@/lib/use-auth";
 
 const YOZUV_KEY = "talim_kurs_yozuv";
 type Yozuv = "lat" | "cyr";
@@ -45,6 +39,9 @@ interface Natija {
 
 export default function KursPage() {
   const { toast } = useToast();
+  const { user } = useAuth();
+  const testBoshi = useRef<HTMLDivElement>(null);
+  const [videoBor, setVideoBor] = useState(false);
   const [holat, setHolat] = useState<Holat | null>(null);
   const [yuklanmoqda, setYuklanmoqda] = useState(true);
   const [yozuv, setYozuv] = useState<Yozuv>(() => {
@@ -77,11 +74,7 @@ export default function KursPage() {
   const yukla = async () => {
     setYuklanmoqda(true);
     try {
-      const res = await fetch(`${API_BASE}/kurs/holat`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
-      if (!res.ok) throw new Error("holat");
-      setHolat(await res.json());
+      setHolat(await api<Holat>("/kurs/holat"));
     } catch {
       xatolik("Kurs ma'lumotini yuklab bo'lmadi");
     } finally {
@@ -91,18 +84,17 @@ export default function KursPage() {
 
   useEffect(() => {
     void yukla();
+    api<Record<string, string>>("/settings/role-videos").then((v) => setVideoBor(Object.values(v).some(Boolean))).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (test || natija) testBoshi.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [test, natija]);
 
   const testniBoshlash = async () => {
     setBand(true);
     try {
-      const res = await fetch(`${API_BASE}/kurs/test/boshlash`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Testni boshlab bo'lmadi");
-      setTest({ urinish_id: data.urinish_id, savollar: data.savollar });
+      setTest(await api("/kurs/test/boshlash", { method: "POST" }));
       setJavoblar({});
       setNatija(null);
     } catch (e) {
@@ -116,17 +108,10 @@ export default function KursPage() {
     if (!test) return;
     setBand(true);
     try {
-      const res = await fetch(`${API_BASE}/kurs/test/topshirish`, {
+      setNatija(await api<Natija>("/kurs/test/topshirish", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
-        },
         body: JSON.stringify({ urinish_id: test.urinish_id, javoblar }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Testni topshirib bo'lmadi");
-      setNatija(data);
+      }));
       setTest(null);
       await yukla();
     } catch (e) {
@@ -138,9 +123,7 @@ export default function KursPage() {
 
   const sertifikatYuklash = async () => {
     try {
-      const res = await fetch(`${API_BASE}/kurs/sertifikat`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
+      const res = await fetch(`${API_BASE}/kurs/sertifikat`, { headers: authHeaders() });
       if (!res.ok) throw new Error("sertifikat");
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -156,7 +139,7 @@ export default function KursPage() {
     }
   };
 
-  if (yuklanmoqda) {
+  if (yuklanmoqda && !holat) {
     return <div className="p-6 text-sm text-muted-foreground">Yuklanmoqda…</div>;
   }
   if (!holat) {
@@ -173,9 +156,21 @@ export default function KursPage() {
           <BookOpen className="h-6 w-6 text-primary" />
           <h1 className="text-xl font-bold">{tr(holat.kurs_nomi)}</h1>
         </div>
-        <Button variant="outline" size="sm" onClick={yozuvniAlmashtirish}>
-          {yozuv === "lat" ? "Кирилл" : "Lotin"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {videoBor && (
+            <Button asChild variant="outline" size="sm">
+              <Link href="/qollanmalar"><PlayCircle className="mr-2 h-4 w-4" />Videolar</Link>
+            </Button>
+          )}
+          {["admin", "director", "zam_direktor", "zavuch"].includes(user?.role ?? "") && (
+            <Button asChild variant="outline" size="sm">
+              <Link href="/kurs/hisobot"><BarChart3 className="mr-2 h-4 w-4" />Kim tugatgan?</Link>
+            </Button>
+          )}
+          <Button variant="outline" size="sm" onClick={yozuvniAlmashtirish}>
+            {yozuv === "lat" ? "Кирилл" : "Lotin"}
+          </Button>
+        </div>
       </div>
 
       {/* Modullar */}
@@ -219,10 +214,12 @@ export default function KursPage() {
             </Button>
           )}
           {!holat.otdi && !test && !natija && !boshlashMumkin && (
-            <p className="text-sm text-red-600">Urinishlar tugagan. Batafsil ma'lumot uchun rahbariyatga murojaat qiling.</p>
+            <p className="text-sm text-red-600">Urinishlar tugagan. Maktab rahbariyati testni qaytadan ochib bera oladi.</p>
           )}
         </CardContent>
       </Card>
+
+      <div ref={testBoshi} className="scroll-mt-20" />
 
       {/* Test */}
       {test && (

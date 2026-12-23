@@ -29,6 +29,25 @@ export function toCyrillic(input: string): string {
   let out = "";
   let i = 0;
   while (i < s.length) {
+    // Atamalar lotincha qoladi
+    const atama = /^(Face ID|ID)(?![A-Z])/.exec(s.slice(i, i + 8))?.[0];
+    if (atama) {
+      out += atama;
+      i += atama.length;
+      continue;
+    }
+    // So'z boshidagi "e" → э (elon → элон)
+    if (/e/i.test(s.charAt(i)) && !/[a-zA-Z']/.test(s.charAt(i - 1))) {
+      out += s.charAt(i) === "E" ? "Э" : "э";
+      i++;
+      continue;
+    }
+    // Tutuq belgisi: ma'lumot → маълумот
+    if (s.charAt(i) === "'" && /[a-zA-Z]/.test(s.charAt(i - 1))) {
+      out += "ъ";
+      i++;
+      continue;
+    }
     // "yo'" uch harfli birikma: йў (masalan, yo'q → йўқ)
     if (s.slice(i, i + 3).toLowerCase() === "yo'") {
       const upper = s.charAt(i) === "Y";

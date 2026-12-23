@@ -196,6 +196,7 @@ POST /faceid/scan  -
 POST /faceid/settings  -
 POST /faceid/today-archive  -
 POST /grades  -
+POST /kurs/qayta-ruxsat  -
 POST /kurs/tatillar  -
 POST /kurs/test/boshlash  -
 POST /kurs/test/topshirish  -
@@ -286,7 +287,7 @@ GET /students/public  <  /students/:id
 /kutubxona  <ProtectedRoute component={Kutubxona} />
 /olimpiada  <ProtectedRoute component={OlimpiyadaPage} />
 /kurs  <ProtectedRoute component={KursPage} />
-/kurs/hisobot  <ProtectedRoute component={KursHisobotPage} />
+/kurs/hisobot  <ProtectedRoute component={KursHisobotPage} roles={["admin","director","zam_direktor","zavuch"]} />
 /admin/codes  <Redirect to="/admin/login-ids" />
 /admin/reset  <ProtectedRoute component={AdminResetPage} roles={["admin"]} />
 /admin/maktablar  <ProtectedRoute component={MaktablarPage} roles={["admin"]} />
