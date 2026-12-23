@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { getRoleVideoUrls } from "../bot/settings.js";
+import { getRoleVideoUrls } from "../../bot/settings.js";
 
 const router: IRouter = Router();
 

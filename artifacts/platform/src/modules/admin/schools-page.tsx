@@ -5,21 +5,18 @@ import {
   ShieldCheck, Lock,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { api } from "@/lib/face";
 
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-function headers(json = false): Record<string, string> {
-  const h: Record<string, string> = {};
-  const t = localStorage.getItem("talim_auth_token");
-  if (t) h["Authorization"] = `Bearer ${t}`;
-  if (json) h["Content-Type"] = "application/json";
-  return h;
-}
+const showError = (e: unknown) =>
+  toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
+const post = (body?: unknown): RequestInit => ({ method: "POST", ...(body ? { body: JSON.stringify(body) } : {}) });
 
 interface School {
   id: number; nom: string; tuman: string; manzil: string; direktor: string;
   is_active: boolean; ikki_smena?: boolean; counts: { oquvchi: number; xodim: number; sinf: number };
   sub?: { pro_until: string | null; active: boolean; days_left: number | null; warn: boolean };
 }
+interface Director { full_name: string; login: string; login_id: string }
 interface FormState { id: string; nom: string; tuman: string; manzil: string; direktor: string }
 interface Archived { id: number; nom: string; tuman: string; purge_in_days: number }
 
@@ -38,28 +35,33 @@ export default function MaktablarPage() {
   const [dirSaving, setDirSaving] = useState(false);
   const [dirCreds, setDirCreds] = useState<{ login: string; password: string; login_id: string } | null>(null);
 
+  // undefined — hali yuklanmoqda, null — direktor yo'q
+  const [dirNow, setDirNow] = useState<Director | null | undefined>(undefined);
+
   const [archived, setArchived] = useState<Archived[]>([]);
 
   async function refresh() {
-    setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/maktablar`, { headers: headers() });
-      if (res.ok) setList((await res.json()) as School[]);
-      const ar = await fetch(`${API_BASE}/maktablar/archive`, { headers: headers() }).catch(() => null);
-      if (ar && ar.ok) setArchived(await ar.json());
-    } catch { /* jim */ }
+      const [schools, gone] = await Promise.all([api<School[]>("/maktablar"), api<Archived[]>("/maktablar/archive")]);
+      setList(schools);
+      setArchived(gone);
+    } catch (e) { showError(e); }
     setLoading(false);
   }
   useEffect(() => { void refresh(); }, []);
 
-  async function restore(id: number) {
+  /** Bitta maktab ustidagi amal: tugma band bo'ladi, xato ko'rsatiladi, ro'yxat yangilanadi */
+  async function act(id: number, run: () => Promise<unknown>, done?: string) {
     setBusy(id);
     try {
-      const r = await fetch(`${API_BASE}/maktablar/${id}/restore`, { method: "POST", headers: headers() });
-      if (r.ok) { toast({ title: "Maktab tiklandi ✅" }); await refresh(); }
-      else { const j = (await r.json().catch(() => ({}))) as { error?: string }; toast({ variant: "destructive", title: "Xatolik", description: j.error }); }
-    } finally { setBusy(null); }
+      await run();
+      if (done) toast({ title: done });
+      await refresh();
+    } catch (e) { showError(e); }
+    setBusy(null);
   }
+
+  const restore = (id: number) => act(id, () => api(`/maktablar/${id}/restore`, post()), "Maktab tiklandi ✅");
 
   function startNew() { setEditId(null); setForm({ ...EMPTY }); }
   function startEdit(s: School) {
@@ -78,63 +80,28 @@ export default function MaktablarPage() {
     if (!form.nom.trim()) { toast({ variant: "destructive", title: "Maktab nomi bo'sh" }); return; }
     setSaving(true);
     try {
-      let res: Response;
-      if (editId == null) {
-        res = await fetch(`${API_BASE}/maktablar`, {
-          method: "POST", headers: headers(true),
-          body: JSON.stringify({ id: idNum, nom: form.nom.trim(), tuman: form.tuman.trim(), manzil: form.manzil.trim(), direktor: form.direktor.trim() }),
-        });
-      } else {
-        res = await fetch(`${API_BASE}/maktablar/${editId}`, {
-          method: "PUT", headers: headers(true),
-          body: JSON.stringify({ nom: form.nom.trim(), tuman: form.tuman.trim(), manzil: form.manzil.trim(), direktor: form.direktor.trim() }),
-        });
-      }
-      if (res.ok) {
-        toast({ title: editId == null ? "Maktab qo'shildi ✅" : "O'zgarishlar saqlandi ✅" });
-        cancel(); await refresh();
-      } else {
-        const j = (await res.json().catch(() => ({}))) as { error?: string };
-        toast({ variant: "destructive", title: "Xatolik", description: j.error });
-      }
-    } catch (e) {
-      toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
-    }
+      const { id: _raqam, ...fields } = form;
+      if (editId == null) await api("/maktablar", post({ id: idNum, ...fields }));
+      else await api(`/maktablar/${editId}`, { method: "PUT", body: JSON.stringify(fields) });
+      toast({ title: editId == null ? "Maktab qo'shildi ✅" : "O'zgarishlar saqlandi ✅" });
+      cancel();
+      await refresh();
+    } catch (e) { showError(e); }
     setSaving(false);
   }
 
-  async function toggleActive(s: School) {
-    setBusy(s.id);
-    try {
-      await fetch(`${API_BASE}/maktablar/${s.id}`, {
-        method: "PUT", headers: headers(true), body: JSON.stringify({ is_active: !s.is_active }),
-      });
-      await refresh();
-    } catch { /* jim */ }
-    setBusy(null);
-  }
-
-  async function toggleSmena(s: School) {
-    setBusy(s.id);
-    try {
-      await fetch(`${API_BASE}/maktablar/${s.id}/smena`, {
-        method: "POST", headers: headers(true), body: JSON.stringify({ ikki_smena: !s.ikki_smena }),
-      });
-      await refresh();
-    } catch { /* jim */ }
-    setBusy(null);
-  }
+  const toggleActive = (s: School) =>
+    act(s.id, () => api(`/maktablar/${s.id}`, { method: "PUT", body: JSON.stringify({ is_active: !s.is_active }) }));
+  const toggleSmena = (s: School) =>
+    act(s.id, () => api(`/maktablar/${s.id}/smena`, post({ ikki_smena: !s.ikki_smena })));
 
   async function enterSchool(schoolId: number, path: string) {
     setBusy(schoolId);
     try {
-      const r = await fetch(`${API_BASE}/auth/view-school`, {
-        method: "POST", headers: headers(true), body: JSON.stringify({ maktab_id: schoolId }),
-      });
-      const d = await r.json().catch(() => ({}));
-      if ((d as { token?: string })?.token) localStorage.setItem("talim_auth_token", (d as { token: string }).token);
+      const { token } = await api<{ token: string }>("/auth/view-school", post({ maktab_id: schoolId }));
+      localStorage.setItem("talim_auth_token", token);
       window.location.href = import.meta.env.BASE_URL.replace(/\/$/, "") + path;
-    } catch { setBusy(null); }
+    } catch (e) { showError(e); setBusy(null); }
   }
 
   async function extendSub(s: School) {
@@ -144,19 +111,18 @@ export default function MaktablarPage() {
     );
     if (ans === null) return;
     const v = ans.trim().toLowerCase();
-    const body = (v === "c" || v === "cheksiz") ? { unlimited: true } : { months: Number(v) };
-    if (!("unlimited" in body) && !Number.isInteger(body.months)) { toast({ variant: "destructive", title: "Oy sonini to'g'ri kiriting" }); return; }
-    setBusy(s.id);
-    try {
-      const r = await fetch(`${API_BASE}/maktablar/${s.id}/subscription`, {
-        method: "POST", headers: headers(true), body: JSON.stringify(body),
-      });
-      if (r.ok) { toast({ title: "Obuna yangilandi", description: s.nom }); await refresh(); }
-      else { const j = (await r.json().catch(() => ({}))) as { error?: string }; toast({ variant: "destructive", title: "Xatolik", description: j.error }); }
-    } finally { setBusy(null); }
+    const unlimited = v === "c" || v === "cheksiz";
+    if (!unlimited && !/^\d{1,3}$/.test(v)) { toast({ variant: "destructive", title: "Oy sonini to'g'ri kiriting" }); return; }
+    const months = Number(v);
+    if (!unlimited && months === 0
+      && !window.confirm(`${s.nom} hoziroq qulflansinmi?\n\nO'quvchi, o'qituvchi va direktor — hech kim ishlata olmaydi.`)) return;
+    await act(s.id, () => api(`/maktablar/${s.id}/subscription`, post(unlimited ? { unlimited } : { months })), "Obuna yangilandi");
   }
 
-  function openDirector(s: School) { setDirFor(s); setDirName(""); setDirCreds(null); }
+  function openDirector(s: School) {
+    setDirFor(s); setDirName(""); setDirCreds(null); setDirNow(undefined);
+    api<Director | null>(`/maktablar/${s.id}/director`).then(setDirNow).catch((e) => { showError(e); setDirFor(null); });
+  }
   function closeDirector() { setDirFor(null); setDirName(""); setDirCreds(null); }
 
   async function assignDirector() {
@@ -164,31 +130,15 @@ export default function MaktablarPage() {
     if (dirName.trim().length < 3) { toast({ variant: "destructive", title: "Ism-familiyani to'liq kiriting" }); return; }
     setDirSaving(true);
     try {
-      const res = await fetch(`${API_BASE}/maktablar/${dirFor.id}/director`, {
-        method: "POST", headers: headers(true), body: JSON.stringify({ full_name: dirName.trim() }),
-      });
-      const j = (await res.json().catch(() => ({}))) as { login?: string; password?: string; login_id?: string; error?: string };
-      if (!res.ok) { toast({ variant: "destructive", title: "Xatolik", description: j.error }); return; }
-      setDirCreds({ login: j.login ?? "", password: j.password ?? "", login_id: j.login_id ?? "" });
+      setDirCreds(await api(`/maktablar/${dirFor.id}/director`, post({ full_name: dirName.trim() })));
       await refresh();
-    } catch (e) {
-      toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
-    }
+    } catch (e) { showError(e); }
     setDirSaving(false);
   }
 
   async function remove(s: School) {
     if (!window.confirm(`${s.nom} o'chirilsinmi?\n\nMaktab 2 kun ARXIVDA saqlanadi — shu vaqtda tiklash mumkin. Keyin butunlay o'chadi.`)) return;
-    setBusy(s.id);
-    try {
-      const res = await fetch(`${API_BASE}/maktablar/${s.id}`, { method: "DELETE", headers: headers() });
-      if (res.ok) { toast({ title: "Arxivga o'tkazildi 📦" }); await refresh(); }
-      else {
-        const j = (await res.json().catch(() => ({}))) as { error?: string };
-        toast({ variant: "destructive", title: "O'chirib bo'lmadi", description: j.error });
-      }
-    } catch { /* jim */ }
-    setBusy(null);
+    await act(s.id, () => api(`/maktablar/${s.id}`, { method: "DELETE" }), "Arxivga o'tkazildi 📦");
   }
 
   return (
@@ -317,7 +267,7 @@ export default function MaktablarPage() {
                     {/* O'ng tomon — tugmalar */}
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <button onClick={() => toggleActive(s)} disabled={busy === s.id}
-                        title={s.is_active ? "Faol — bosilsa nofaol qilinadi" : "Nofaol — bosilsa faol qilinadi"}
+                        title={s.is_active ? "Faol — bosilsa nofaol qilinadi" : "Nofaol: kirish sahifasidagi maktablar ro'yxatida ko'rinmaydi. Bosilsa faol bo'ladi"}
                         className={`p-2 rounded-lg cursor-pointer transition-all active:scale-90 ${s.is_active ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25" : "bg-slate-500/15 text-slate-500 hover:bg-slate-500/25"}`}>
                         {busy === s.id ? <Loader2 className="w-4 h-4 animate-spin" /> : (s.is_active ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />)}
                       </button>
@@ -405,7 +355,21 @@ export default function MaktablarPage() {
             </div>
             <p className="text-sm font-bold text-center text-primary">{dirFor.nom}</p>
 
-            {!dirCreds ? (
+            {!dirCreds && dirNow === undefined ? (
+              <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+            ) : !dirCreds && dirNow ? (
+              <>
+                <p className="text-xs text-muted-foreground">Bu maktabda direktor bor:</p>
+                <div className="rounded-xl border-2 border-border bg-secondary/50 divide-y divide-border">
+                  <CredRow label="Ism" value={dirNow.full_name} />
+                  <CredRow label="Login" value={dirNow.login} />
+                  {dirNow.login_id && <CredRow label="5 xonali ID" value={dirNow.login_id} />}
+                </div>
+                <p className="text-xs text-muted-foreground">Yangi parol berish yoki direktorni almashtirish — shu maktabning "Xodimlar" bo'limida.</p>
+                <button onClick={() => void enterSchool(dirFor.id, "/staff")} disabled={busy === dirFor.id}
+                  className="w-full px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-sm cursor-pointer active:scale-95 transition-all">Xodimlarni ochish</button>
+              </>
+            ) : !dirCreds ? (
               <>
                 <p className="text-xs text-muted-foreground">Direktorning ism-familiyasini kiriting. Login, parol va 5 xonali ID avtomatik yaratiladi.</p>
                 <input value={dirName} autoFocus
@@ -452,4 +416,4 @@ function CredRow({ label, value }: { label: string; value: string }) {
       </button>
     </div>
   );
-  }
+}
