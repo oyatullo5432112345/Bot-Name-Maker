@@ -37,5 +37,16 @@ for (const m of [
 if (fs.existsSync(path.join(root, "artifacts/api-server/dist/index.mjs"))) ok("API build: index.mjs bor");
 else bad("API build topilmadi (artifacts/api-server/dist/index.mjs)");
 
+// 4) Har bir route fayli routes/index.ts ga ulangan bo'lishi shart (fayl bor-u, endpoint ishlamay qolishi takrorlanmasin)
+const routesDir = path.join(root, "artifacts/api-server/src/routes");
+const routesIndex = fs.readFileSync(path.join(routesDir, "index.ts"), "utf-8");
+for (const file of fs.readdirSync(routesDir)) {
+  if (!file.endsWith(".ts") || file === "index.ts") continue;
+  const name = file.slice(0, -3);
+  const imp = routesIndex.match(new RegExp(`^import (\\w+).* from "\\./${name}\\.js";`, "m"));
+  if (imp && new RegExp(`^router\\.use\\(${imp[1]}\\);`, "m").test(routesIndex)) ok(`route ulangan: ${file}`);
+  else bad(`route routes/index.ts ga ulanmagan: ${file}`);
+}
+
 if (fails.length) { console.error(`\n${fails.length} ta tekshiruv muvaffaqiyatsiz.`); process.exit(1); }
 console.log("\nHammasi o'tdi.");
