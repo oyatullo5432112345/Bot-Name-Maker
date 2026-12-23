@@ -35,7 +35,8 @@ const LIST_ROLES = [...MANAGE, "sinf_rahbari", "teacher", "boshlangich_oqituvchi
 const AUTH_SCHEMA_SQL = `
 ALTER TABLE users ADD COLUMN IF NOT EXISTS login_id TEXT NOT NULL DEFAULT '';
 ALTER TABLE staff ADD COLUMN IF NOT EXISTS login_id TEXT NOT NULL DEFAULT '';
-CREATE UNIQUE INDEX IF NOT EXISTS idx_users_login_id ON users(login_id) WHERE login_id <> '';
+DROP INDEX IF EXISTS idx_users_login_id;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_school_login_id ON users(maktab_id, login_id) WHERE login_id <> '';
 CREATE UNIQUE INDEX IF NOT EXISTS idx_staff_login_id ON staff(login_id) WHERE login_id <> '';
 CREATE TABLE IF NOT EXISTS auth_settings (
   id SMALLINT PRIMARY KEY, data JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -80,6 +81,8 @@ async function idTaken(code: string): Promise<boolean> {
 // maktab raqami + 5 xona (1-maktab → 1xxxxx, 7-maktab → 7xxxxx). Kodlar
 // butun tuman bo'yicha yagona (idTaken global tekshiradi).
 // O'quvchi: 4 xonali (1000–9999, tuman bo'yicha yagona). Xodim/o'qituvchi: 5 xonali.
+// O'quvchi kodi faqat o'z maktabi ichida yagona (kirishda maktab tanlanadi).
+// Xodim kodi esa butun tuman bo'yicha yagona (ID+parol kirishi maktabsiz).
 export async function genUniqueLoginId(schoolId: number = 3, kind: "student" | "staff" = "staff"): Promise<string> {
   const isStudent = kind === "student";
   const prefix = isStudent || schoolId === 3 ? "" : String(schoolId);
@@ -87,7 +90,10 @@ export async function genUniqueLoginId(schoolId: number = 3, kind: "student" | "
     const code = isStudent
       ? String(crypto.randomInt(1000, 10000))
       : prefix + String(crypto.randomInt(10000, 100000));
-    if (!(await idTaken(code))) return code;
+    const taken = isStudent
+      ? await queryOne("SELECT 1 FROM users WHERE login_id = $1 AND maktab_id = $2", [code, schoolId])
+      : await idTaken(code);
+    if (!taken) return code;
   }
   throw new Error("Bo'sh ID topilmadi");
 }
@@ -285,7 +291,9 @@ router.post("/auth/id-password-login", async (req, res): Promise<void> => {
 
   const fail = () => res.status(401).json({ error: "ID yoki parol noto'g'ri" });
 
-  const student = await queryOne<{ id: string; full_name: string; login: string; password: string; class_name: string; telegram_id: number | null; pro_expires_at?: string | null; maktab_id?: number }>(
+  const dupCount = await queryOne<{ n: string }>("SELECT COUNT(*)::text AS n FROM users WHERE login_id = $1", [loginId]);
+  const ambiguous = Number(dupCount?.n ?? 0) > 1;
+  const student = ambiguous ? null : await queryOne<{ id: string; full_name: string; login: string; password: string; class_name: string; telegram_id: number | null; pro_expires_at?: string | null; maktab_id?: number }>(
     "SELECT id, full_name, login, password, class_name, telegram_id::float8 AS telegram_id, pro_expires_at, maktab_id FROM users WHERE login_id = $1",
     [loginId]
   ).catch(() => null);
