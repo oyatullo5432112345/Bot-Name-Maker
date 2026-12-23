@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import {
   Building2, Plus, Pencil, Trash2, Loader2, Check, X, Save, Users, GraduationCap, School,
   UserPlus, KeyRound, Copy, CreditCard, ScanFace, CalendarDays, AlertTriangle, Archive,
-  Sparkles, ShieldCheck, Lock, Unlock,
+  ShieldCheck, Lock,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 

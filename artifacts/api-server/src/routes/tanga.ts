@@ -405,7 +405,7 @@ router.post("/tanga/shop/buy", async (req, res): Promise<void> => {
 // ============================================================
 // GET /api/tanga/unvonlar — barcha unvonlar ro'yxati
 // ============================================================
-router.get("/tanga/unvonlar", async (req, res): Promise<void> => {
+router.get("/tanga/unvonlar", async (_req, res): Promise<void> => {
   res.json(UNVONLAR);
 });
 

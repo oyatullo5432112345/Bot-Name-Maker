@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { query, queryOne } from "../lib/db.js";
+import { query } from "../lib/db.js";
 import { getAuthUser } from "./auth.js";
 import { z } from "zod";
 

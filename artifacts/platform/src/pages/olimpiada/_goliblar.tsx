@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Medal, Trophy, Search, Loader2 } from "lucide-react";
+import { Medal, Search, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
@@ -109,7 +109,7 @@ export default function GoliblarTab() {
             <div>
               <h3 className="font-semibold text-sm text-muted-foreground mb-3 uppercase tracking-wide">Mukofot o'rinlari</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {top3.map((g, i) => {
+                {top3.map((g) => {
                   const mIdx = g.orin - 1;
                   return (
                     <Card key={g.id} className={`border bg-gradient-to-br ${MEDAL_BG[mIdx] ?? MEDAL_BG[2]} overflow-hidden`}>

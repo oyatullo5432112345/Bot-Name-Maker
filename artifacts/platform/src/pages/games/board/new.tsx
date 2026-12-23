@@ -382,7 +382,6 @@ Javob: A`;
 
       <div className="space-y-3">
         {cells.map((c, i) => {
-          const meta = TYPE_META[c.type];
           return (
             <div key={i} className="rounded-xl border p-3 space-y-2.5 bg-card shadow-sm">
               <div className="flex items-center gap-2 flex-wrap">

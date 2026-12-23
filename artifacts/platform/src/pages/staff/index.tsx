@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import {
   useListStaff,
   getListStaffQueryKey,
   useDeleteStaff,
-  useUpdateStaff,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -229,7 +228,6 @@ function EditStaffDialog({
   onSaved: () => void;
 }) {
   const { toast } = useToast();
-  const updateMutation = useUpdateStaff();
   const [fullName, setFullName] = useState(member.full_name);
   const [login, setLogin] = useState(member.login);
   const [password, setPassword] = useState(""); // bo'sh — o'zgarmaydi
@@ -312,7 +310,6 @@ export default function StaffList() {
   const [editMember, setEditMember] = useState<StaffMember | null>(null);
   const [subjectsMember, setSubjectsMember] = useState<StaffMember | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
-  const [, setLocation] = useLocation();
 
   const { data: staff, isLoading } = useListStaff({
     query: { queryKey: getListStaffQueryKey() }

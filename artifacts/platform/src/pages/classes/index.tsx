@@ -324,13 +324,6 @@ export default function ClassesList() {
     c.name.toLowerCase().includes(search.toLowerCase()) && classMatchesFilter(c)
   );
 
-  const COMMON_SUBJECTS = [
-    "Matematika", "Ona tili", "Adabiyot", "Ingliz tili", "Rus tili",
-    "Fizika", "Kimyo", "Biologiya", "Geografiya", "Tarix",
-    "Informatika", "Chizmachilik", "Jismoniy tarbiya", "Musiqa",
-    "Texnologiya", "Astronomiya"
-  ];
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">

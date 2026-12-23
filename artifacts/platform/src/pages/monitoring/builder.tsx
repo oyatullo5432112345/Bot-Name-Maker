@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Plus, Trash2, Loader2, FileText, ChevronUp, ChevronDown, X, Lock, Check,
-  CalendarClock, EyeOff, Timer, Hourglass, ListChecks, PenLine, MessageSquareText, ClipboardCheck,
+  CalendarClock, EyeOff, Timer, Hourglass, ListChecks, MessageSquareText, ClipboardCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
