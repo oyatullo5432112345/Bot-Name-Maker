@@ -1,5 +1,23 @@
 import { createRoot } from "react-dom/client";
+import * as Sentry from "@sentry/react";
 import App from "./App";
 import "./index.css";
 
-createRoot(document.getElementById("root")!).render(<App />);
+// Platforma xatolarini kuzatish (Sentry). DSN — ochiq (faqat xatolarni yuborish uchun).
+const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN ||
+  "https://b3f0776826c1c57ae808bc67149a0aa4@o4512643327197184.ingest.de.sentry.io/4512651107172432";
+if (SENTRY_DSN && import.meta.env.PROD) {
+  Sentry.init({
+    dsn: SENTRY_DSN,
+    environment: "production",
+    tracesSampleRate: 0.1,
+    // Shaxsiy ma'lumot (yuz, ism) yuborilmasin
+    sendDefaultPii: false,
+  });
+}
+
+createRoot(document.getElementById("root")!).render(
+  <Sentry.ErrorBoundary fallback={<div style={{ padding: 24, fontFamily: "sans-serif" }}>Xatolik yuz berdi. Sahifani yangilang.</div>}>
+    <App />
+  </Sentry.ErrorBoundary>
+);
