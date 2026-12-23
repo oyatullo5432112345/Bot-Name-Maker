@@ -1,0 +1,56 @@
+// Xodimga beriladigan ID va parol. Parol bazada xeshlangan, shuning uchun faqat shu yerda bir marta ko'rinadi.
+
+import { Copy, Printer } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { PrintSheet } from "@/modules/auth/print-sheet";
+
+export interface Credentials { full_name: string; login_id: string; password: string }
+
+const line = (c: Credentials) => `${c.full_name} | Kirish ID: ${c.login_id} | Parol: ${c.password}`;
+
+export function StaffCredentials({ items }: { items: Credentials[] }) {
+  const { toast } = useToast();
+  const copy = (list: Credentials[]) => {
+    navigator.clipboard.writeText(list.map(line).join("\n")).then(
+      () => toast({ title: "Nusxalandi" }),
+      () => toast({ variant: "destructive", title: "Nusxalab bo'lmadi" }),
+    );
+  };
+
+  return (
+    <div className="space-y-3">
+      <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        Parol faqat hozir ko'rinadi. Chop eting yoki nusxalang va xodimning o'ziga bering.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => window.print()}><Printer className="w-4 h-4 mr-1.5" /> Chop etish</Button>
+        <Button size="sm" variant="outline" onClick={() => copy(items)}>
+          <Copy className="w-4 h-4 mr-1.5" /> {items.length > 1 ? "Hammasini nusxalash" : "Nusxalash"}
+        </Button>
+      </div>
+      <div className="rounded-xl border divide-y">
+        {items.map((c) => (
+          <div key={c.login_id} className="flex flex-wrap items-center gap-x-5 gap-y-1 px-3 py-2.5">
+            <span className="font-medium flex-1 min-w-40 break-words">{c.full_name}</span>
+            <span className="text-sm text-muted-foreground">Kirish ID <b className="font-mono text-lg text-foreground">{c.login_id}</b></span>
+            <span className="text-sm text-muted-foreground">Parol <b className="font-mono text-lg text-foreground">{c.password}</b></span>
+          </div>
+        ))}
+      </div>
+
+      <PrintSheet>
+        <div className="grid grid-cols-2">
+          {items.map((c) => (
+            <div key={c.login_id} className="border border-dashed border-slate-400 p-3" style={{ breakInside: "avoid" }}>
+              <div className="font-bold">{c.full_name}</div>
+              <div>Kirish ID: <span className="font-mono text-xl font-black tracking-widest">{c.login_id}</span></div>
+              <div>Parol: <span className="font-mono text-xl font-black tracking-widest">{c.password}</span></div>
+              <div className="text-xs mt-1">{window.location.host}: "O'qituvchi" tugmasini bosing, ID va parolni yozing. Hech kimga bermang.</div>
+            </div>
+          ))}
+        </div>
+      </PrintSheet>
+    </div>
+  );
+}

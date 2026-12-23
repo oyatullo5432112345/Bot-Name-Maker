@@ -13,19 +13,19 @@ import { PrintSheet } from "./print-sheet";
 interface Row { login: string; full_name: string; login_id: string; registered: boolean }
 interface Resp { class_name: string; students: Row[] }
 
-export function StudentIdsSection({ pickClass, ownClass }: { pickClass: boolean; ownClass: string | null }) {
+export function StudentIdsSection({ pickClass }: { pickClass: boolean }) {
   const { toast } = useToast();
   const qc = useQueryClient();
   const [picked, setPicked] = useState("");
   const [busy, setBusy] = useState("");
   const { data: classes } = useListClasses({ query: { queryKey: getListClassesQueryKey(), enabled: pickClass } });
 
-  const className = pickClass ? picked : ownClass ?? "";
+  const className = pickClass ? picked : ""; // rahbarning o'z sinfini server biladi
   const key = ["student-ids", className];
   const { data, isLoading, error } = useQuery<Resp, Error>({
     queryKey: key,
     queryFn: () => api<Resp>(`/auth/student-ids?class_name=${encodeURIComponent(className)}`),
-    enabled: !!className,
+    enabled: !pickClass || !!className,
     retry: false,
   });
   const rows = data?.students ?? [];
@@ -50,10 +50,6 @@ export function StudentIdsSection({ pickClass, ownClass }: { pickClass: boolean;
     void run(r.login, "/auth/student-ids/regenerate", { login: r.login }, "Yangi ID berildi");
   }
 
-  if (!pickClass && !ownClass) {
-    return <p className="rounded-xl border p-6 text-center text-muted-foreground">Sizga sinf biriktirilmagan. Maktab ma'muriyatiga murojaat qiling.</p>;
-  }
-
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -63,7 +59,7 @@ export function StudentIdsSection({ pickClass, ownClass }: { pickClass: boolean;
             <option value="">Sinfni tanlang</option>
             {(classes ?? []).map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
           </select>
-        ) : <h2 className="text-lg font-bold">{ownClass} sinf</h2>}
+        ) : <h2 className="text-lg font-bold">{data ? `${data.class_name} sinf` : "Mening sinfim"}</h2>}
         <div className="flex-1" />
         {missing > 0 && (
           <Button size="sm" variant="outline" disabled={!!busy} onClick={() => void run("fill", "/auth/student-ids/fill", {}, "IDlar berildi")}>

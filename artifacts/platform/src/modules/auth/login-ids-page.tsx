@@ -134,7 +134,7 @@ const MANAGERS = ["admin", "director", "zam_direktor", "zavuch"];
 export default function LoginIdsPage() {
   const { user } = useAuth();
   const isManager = MANAGERS.includes(user?.role ?? "");
-  const hasStudents = isManager || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user?.role ?? "");
+  const hasStudents = isManager || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user?.role ?? "") || (user?.role === "teacher" && !!user.class_name);
   const [tab, setTab] = useState<"students" | "staff">("students");
   const active = hasStudents ? tab : "staff";
 
@@ -149,7 +149,7 @@ export default function LoginIdsPage() {
         </div>
       )}
       {active === "students"
-        ? <StudentIdsSection pickClass={isManager} ownClass={user?.class_name ?? null} />
+        ? <StudentIdsSection pickClass={isManager} />
         : <StaffIds />}
     </div>
   );

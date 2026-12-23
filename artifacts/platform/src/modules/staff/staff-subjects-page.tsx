@@ -8,6 +8,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChevronLeft, Loader2, Plus, Trash2, BookOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { COMMON_SUBJECTS } from "./staff-common";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const getToken = () => localStorage.getItem("talim_auth_token");
@@ -15,13 +16,6 @@ const authHeaders = (): HeadersInit => {
   const t = getToken();
   return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
 };
-
-const COMMON_SUBJECTS = [
-  "Matematika", "Ona tili", "Adabiyot", "Ingliz tili", "Rus tili",
-  "Fizika", "Kimyo", "Biologiya", "Geografiya", "Tarix",
-  "Informatika", "Chizmachilik", "Jismoniy tarbiya", "Musiqa",
-  "Texnologiya", "Astronomiya", "Mehnat", "Tarbiya soati",
-];
 
 interface StaffMember {
   id: string;
@@ -105,8 +99,12 @@ export default function StaffSubjectsPage() {
       if (res.ok) {
         toast({ title: "O'chirildi" });
         void loadData();
+      } else {
+        toast({ variant: "destructive", title: "O'chirib bo'lmadi" });
       }
-    } catch { /* ignore */ }
+    } catch {
+      toast({ variant: "destructive", title: "Server bilan bog'lanib bo'lmadi" });
+    }
   };
 
   if (loading) {

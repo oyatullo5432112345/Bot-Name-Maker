@@ -3,6 +3,8 @@ import { Link } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import {
   useListStaff,
+  useListClasses,
+  getListClassesQueryKey,
   getListStaffQueryKey,
   useDeleteStaff,
 } from "@workspace/api-client-react";
@@ -19,8 +21,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, Search, Trash2, Pencil, BookOpen, Filter, Users, X } from "lucide-react";
+import { Loader2, Plus, Search, Trash2, Pencil, BookOpen, Filter, Users, X, KeyRound } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { api } from "@/lib/face";
+import { COMMON_SUBJECTS, ROLE_LABELS, TEACHING_ROLES } from "./staff-common";
+import { StaffCredentials, type Credentials } from "./staff-credentials";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -54,40 +59,17 @@ const authHeaders = (): HeadersInit => {
   return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
 };
 
-const roleDisplay: Record<string, string> = {
-  admin: "Admin",
-  director: "Direktor",
-  mudir: "Obidov Boburjon",
-  zam_direktor: "MMTB",
-  zavuch: "O'quv ishlari mudiri",
-  sinf_rahbari: "Sinf rahbari",
-  teacher: "O'qituvchi",
-  kutubxonachi: "Kutubxonachi",
-};
-
 type StaffMember = {
   id: string;
   full_name: string;
   role: string;
   class_name?: string | null;
   login: string;
-  password: string;
+  class_id?: string | null;
+  login_id?: string;
+  birthday?: string | null;
   subjects?: string[] | null;
   can_teach?: boolean;
-};
-
-const COMMON_SUBJECTS = [
-  "Matematika", "Ona tili", "Adabiyot", "Ingliz tili", "Rus tili",
-  "Fizika", "Kimyo", "Biologiya", "Geografiya", "Tarix",
-  "Informatika", "Chizmachilik", "Jismoniy tarbiya", "Musiqa",
-  "Texnologiya", "Astronomiya", "Mehnat", "Tarbiya soati",
-];
-
-const API_BASE_URL = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const getTokenFn = () => localStorage.getItem("talim_auth_token");
-const buildAuthHeaders = (): HeadersInit => {
-  const t = getTokenFn();
-  return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
 };
 
 function ManageSubjectsDialog({
@@ -119,9 +101,9 @@ function ManageSubjectsDialog({
   const handleSave = async () => {
     setSaving(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/staff/${member.id}`, {
+      const res = await fetch(`${API_BASE}/staff/${member.id}`, {
         method: "PATCH",
-        headers: buildAuthHeaders(),
+        headers: authHeaders(),
         body: JSON.stringify({ subjects }),
       });
       if (res.ok) {
@@ -216,6 +198,8 @@ function ManageSubjectsDialog({
   );
 }
 
+const NO_CLASS = "none";
+
 function EditStaffDialog({
   member,
   open,
@@ -231,7 +215,11 @@ function EditStaffDialog({
   const [fullName, setFullName] = useState(member.full_name);
   const [login, setLogin] = useState(member.login);
   const [password, setPassword] = useState(""); // bo'sh — o'zgarmaydi
-  const [birthday, setBirthday] = useState((member as StaffMember & { birthday?: string }).birthday ?? "");
+  const [birthday, setBirthday] = useState((member.birthday ?? "").slice(0, 10));
+  const [role, setRole] = useState(member.role);
+  const [classId, setClassId] = useState(member.class_id ?? NO_CLASS);
+  const { data: classes } = useListClasses({ query: { queryKey: getListClassesQueryKey() } });
+  const teaches = TEACHING_ROLES.includes(role);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSave = async () => {
@@ -241,14 +229,16 @@ function EditStaffDialog({
     }
     setIsLoading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/staff/${member.id}`, {
+      const res = await fetch(`${API_BASE}/staff/${member.id}`, {
         method: "PATCH",
-        headers: buildAuthHeaders(),
+        headers: authHeaders(),
         body: JSON.stringify({
           full_name: fullName.trim(),
           login: login.trim(),
           ...(password.trim() ? { password: password.trim() } : {}), // faqat kiritilsa o'zgaradi
           birthday: birthday || null,
+          ...(role !== member.role ? { role } : {}),
+          class_id: teaches && classId !== NO_CLASS ? classId : null,
         }),
       });
       if (res.ok) {
@@ -276,6 +266,27 @@ function EditStaffDialog({
             <Label>Ism Familiya</Label>
             <Input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Ism Familiya" />
           </div>
+          <div className="space-y-1.5">
+            <Label>Lavozimi</Label>
+            <Select value={role} onValueChange={setRole}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {Object.entries(ROLE_LABELS).filter(([v]) => v !== "admin").map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          {teaches && (
+            <div className="space-y-1.5">
+              <Label>Rahbarlik sinfi</Label>
+              <Select value={classId} onValueChange={setClassId}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_CLASS}>Sinf rahbari emas</SelectItem>
+                  {classes?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label>Login</Label>
             <Input value={login} onChange={e => setLogin(e.target.value)} placeholder="login123" />
@@ -311,7 +322,9 @@ export default function StaffList() {
   const [subjectsMember, setSubjectsMember] = useState<StaffMember | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
-  const { data: staff, isLoading } = useListStaff({
+  const [creds, setCreds] = useState<Credentials | null>(null);
+
+  const { data: staff, isLoading, isError } = useListStaff({
     query: { queryKey: getListStaffQueryKey() }
   });
 
@@ -330,6 +343,15 @@ export default function StaffList() {
         },
       }
     );
+  };
+
+  const handleNewPassword = async (member: StaffMember) => {
+    if (!confirm(`${member.full_name} uchun yangi parol berilsinmi?\n\nEski parol ishlamay qoladi.`)) return;
+    try {
+      setCreds(await api<Credentials>(`/staff/${member.id}/new-password`, { method: "POST" }));
+    } catch (e) {
+      toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
+    }
   };
 
   const handleToggleCanTeach = async (member: StaffMember) => {
@@ -368,7 +390,7 @@ export default function StaffList() {
 
   const filteredStaff = (staff ?? []).filter(s => {
     const nameMatch = s.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      (roleDisplay[s.role] || "").toLowerCase().includes(search.toLowerCase());
+      (ROLE_LABELS[s.role] || "").toLowerCase().includes(search.toLowerCase());
     if (!nameMatch) return false;
     if (filterSubject === "all") return true;
     return ((s as StaffMember).subjects ?? []).includes(filterSubject);
@@ -437,22 +459,21 @@ export default function StaffList() {
               <TableHead>Lavozim</TableHead>
               <TableHead>Fanlar</TableHead>
               <TableHead>Biriktirilgan sinf</TableHead>
-              <TableHead>Login</TableHead>
-              <TableHead>Parol</TableHead>
+              <TableHead>Kirish ID</TableHead>
               {isAdmin && <TableHead className="w-[130px]"></TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={isAdmin ? 7 : 6} className="h-24 text-center">
+                <TableCell colSpan={isAdmin ? 6 : 5} className="h-24 text-center">
                   <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
                 </TableCell>
               </TableRow>
             ) : filteredStaff?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={isAdmin ? 7 : 6} className="h-24 text-center text-muted-foreground">
-                  Ma'lumot topilmadi
+                <TableCell colSpan={isAdmin ? 6 : 5} className="h-24 text-center text-muted-foreground">
+                  {isError ? "Ro'yxatni yuklab bo'lmadi. Sahifani yangilang." : "Ma'lumot topilmadi"}
                 </TableCell>
               </TableRow>
             ) : (
@@ -468,7 +489,7 @@ export default function StaffList() {
                   </TableCell>
                   <TableCell>
                     <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-secondary text-secondary-foreground border">
-                      {roleDisplay[member.role] || member.role}
+                      {ROLE_LABELS[member.role] || member.role}
                     </span>
                   </TableCell>
                   <TableCell>
@@ -493,8 +514,7 @@ export default function StaffList() {
                       <span className="text-muted-foreground text-xs italic">-</span>
                     )}
                   </TableCell>
-                  <TableCell className="font-mono text-sm">{member.login}</TableCell>
-                  <TableCell className="font-mono text-sm text-muted-foreground">••••••</TableCell>
+                  <TableCell className="font-mono font-bold">{member.login_id || "—"}</TableCell>
                   {isAdmin && (
                     <TableCell>
                       {(member.role as string) !== "admin" && (
@@ -514,7 +534,7 @@ export default function StaffList() {
                               }
                             </Button>
                           )}
-                          {(member.role === "teacher" || member.role === "sinf_rahbari" || member.can_teach) && (
+                          {(TEACHING_ROLES.includes(member.role) || member.can_teach) && (
                             <Button
                               variant="ghost"
                               size="icon"
@@ -528,7 +548,17 @@ export default function StaffList() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            className="h-8 w-8"
+                            onClick={() => void handleNewPassword(member)}
+                            title="Yangi parol berish"
+                          >
+                            <KeyRound className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             className="text-muted-foreground hover:text-foreground h-8 w-8"
+                            title="Tahrirlash"
                             onClick={() => setEditMember(member)}
                           >
                             <Pencil className="w-4 h-4" />
@@ -567,6 +597,15 @@ export default function StaffList() {
           </TableBody>
         </Table>
       </div>
+
+      {creds && (
+        <Dialog open onOpenChange={(o) => !o && setCreds(null)}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader><DialogTitle>Yangi parol berildi</DialogTitle></DialogHeader>
+            <StaffCredentials items={[creds]} />
+          </DialogContent>
+        </Dialog>
+      )}
 
       {editMember && (
         <EditStaffDialog

@@ -561,6 +561,16 @@ components:
           type: ["integer", "null"]
         created_at:
           type: string
+        subjects:
+          type: array
+          items:
+            type: string
+        can_teach:
+          type: boolean
+        login_id:
+          type: string
+        birthday:
+          type: ["string", "null"]
 
     StaffInput:
       type: object
@@ -573,6 +583,12 @@ components:
           enum: [director, mudir, zam_direktor, zavuch, teacher, sinf_rahbari, boshlangich_oqituvchi, kutubxonachi]
         class_id:
           type: ["string", "null"]
+        subjects:
+          type: array
+          items:
+            type: string
+        can_teach:
+          type: boolean
 
     StaffUpdate:
       type: object
@@ -584,8 +600,18 @@ components:
           enum: [director, mudir, zam_direktor, zavuch, teacher, sinf_rahbari, boshlangich_oqituvchi, kutubxonachi]
         class_id:
           type: ["string", "null"]
+        login:
+          type: string
         password:
           type: string
+        subjects:
+          type: array
+          items:
+            type: string
+        can_teach:
+          type: boolean
+        birthday:
+          type: ["string", "null"]
 
     # ── DASHBOARD ─────────────────────────────────────────────────────────────
 

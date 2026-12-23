@@ -12,6 +12,7 @@ import { logger } from "../../lib/logger.js";
 import {
   adminPasswordOk, createToken, getAuthUser, parseMagicToken, verifyPassword,
 } from "./session.js";
+import { classOfStaff } from "../staff/class-teacher.js";
 
 const router: IRouter = Router();
 
@@ -72,11 +73,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     : false;
 
   if (staff && staffPasswordOk) {
-    let class_name: string | null = null;
-    if (staff.class_id) {
-      const cls = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [staff.class_id]);
-      class_name = cls?.name ?? null;
-    }
+    const cls = await classOfStaff(staff.id, staff.class_id);
     const isTeachingRole = ["teacher", "sinf_rahbari"].includes(staff.role);
     const subjects = isTeachingRole ? (staff.subjects ?? []) : undefined;
     const payload = {
@@ -84,8 +81,8 @@ router.post("/auth/login", async (req, res): Promise<void> => {
       role: staff.role,
       full_name: staff.full_name,
       login: staff.login,
-      class_name,
-      class_id: staff.class_id,
+      class_name: cls?.name ?? null,
+      class_id: cls?.id ?? null,
       telegram_id: staff.telegram_id,
       subjects,
       can_teach: staff.can_teach ?? false,

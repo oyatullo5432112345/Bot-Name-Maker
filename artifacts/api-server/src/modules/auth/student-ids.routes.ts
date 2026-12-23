@@ -3,28 +3,36 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import crypto from "node:crypto";
 import { query, queryOne } from "../../lib/db.js";
+import { classOfStaff } from "../staff/class-teacher.js";
 import { ensureLoginId, genUniqueLoginId } from "./login-id.js";
 import { getAuthUser, hashPassword, MANAGE_ROLES, requireRole, schoolOf } from "./session.js";
 
 const router: IRouter = Router();
-const guard = requireRole(...MANAGE_ROLES, "sinf_rahbari", "boshlangich_oqituvchi");
+const guard = requireRole(...MANAGE_ROLES, "sinf_rahbari", "boshlangich_oqituvchi", "teacher");
 
 /** Foydalanuvchi qaysi maktab va sinfni boshqara oladi; ruxsat bo'lmasa javobni o'zi yuboradi */
-function scopeOf(req: Request, res: Response, wanted: unknown): { mid: number; cls: string } | null {
+async function scopeOf(req: Request, res: Response, wanted: unknown): Promise<{ mid: number; cls: string } | null> {
   const u = getAuthUser(req.headers.authorization)!;
   const mid = schoolOf(u);
   if (mid === null) {
     res.status(400).json({ error: "Avval Maktablar bo'limida maktabni 'ko'rish' rejimiga o'tkazing" });
     return null;
   }
-  const cls = MANAGE_ROLES.includes(String(u["role"])) ? String(wanted ?? "").trim() : String(u["class_name"] ?? "").trim();
-  if (!cls) { res.status(400).json({ error: "Sinf tanlanmagan yoki sizga sinf biriktirilmagan" }); return null; }
+  if (MANAGE_ROLES.includes(String(u["role"]))) {
+    const cls = String(wanted ?? "").trim();
+    if (!cls) { res.status(400).json({ error: "Sinfni tanlang" }); return null; }
+    return { mid, cls };
+  }
+  // Token 30 kun yashaydi, rahbarlik esa o'zgarishi mumkin — sinfni bazadan olamiz
+  const me = await queryOne<{ id: string; class_id: string | null }>("SELECT id, class_id FROM staff WHERE id::text = $1", [String(u["id"])]);
+  const cls = me ? (await classOfStaff(me.id, me.class_id))?.name : undefined;
+  if (!cls) { res.status(400).json({ error: "Sizga sinf biriktirilmagan. Maktab ma'muriyatiga ayting." }); return null; }
   return { mid, cls };
 }
 
 // GET /api/auth/student-ids?class_name=7-A
 router.get("/auth/student-ids", guard, async (req, res): Promise<void> => {
-  const s = scopeOf(req, res, req.query["class_name"]);
+  const s = await scopeOf(req, res, req.query["class_name"]);
   if (!s) return;
   const students = await query(
     `SELECT login, full_name, COALESCE(login_id, '') AS login_id, COALESCE(pin_set, false) AS registered
@@ -36,7 +44,7 @@ router.get("/auth/student-ids", guard, async (req, res): Promise<void> => {
 
 // POST /api/auth/student-ids/fill { class_name } — faqat IDsi yo'qlarga beradi, borini o'zgartirmaydi
 router.post("/auth/student-ids/fill", guard, async (req, res): Promise<void> => {
-  const s = scopeOf(req, res, (req.body as { class_name?: unknown } | undefined)?.class_name);
+  const s = await scopeOf(req, res, (req.body as { class_name?: unknown } | undefined)?.class_name);
   if (!s) return;
   const rows = await query<{ id: string }>(
     "SELECT id FROM users WHERE maktab_id = $1 AND class_name = $2 AND COALESCE(login_id, '') = ''", [s.mid, s.cls]
@@ -49,7 +57,7 @@ router.post("/auth/student-ids/fill", guard, async (req, res): Promise<void> => 
 // Eski ID va kod bekor bo'ladi, o'quvchi yangi ID bilan qayta ro'yxatdan o'tadi.
 router.post("/auth/student-ids/regenerate", guard, async (req, res): Promise<void> => {
   const body = (req.body ?? {}) as { login?: unknown; class_name?: unknown };
-  const s = scopeOf(req, res, body.class_name);
+  const s = await scopeOf(req, res, body.class_name);
   if (!s) return;
   const row = await queryOne<{ id: string }>(
     "SELECT id FROM users WHERE login = $1 AND maktab_id = $2 AND class_name = $3", [String(body.login ?? ""), s.mid, s.cls]

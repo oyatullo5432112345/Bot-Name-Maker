@@ -1,20 +1,14 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { ChevronLeft, Loader2, Copy, CheckCheck, Users, X, Plus } from "lucide-react";
+import { ChevronLeft, Loader2, Users, X, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { COMMON_SUBJECTS } from "./staff-common";
+import { StaffCredentials } from "./staff-credentials";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const getToken = () => localStorage.getItem("talim_auth_token");
@@ -24,13 +18,6 @@ const authHeaders = (): HeadersInit => {
     ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }
     : { "Content-Type": "application/json" };
 };
-
-const COMMON_SUBJECTS = [
-  "Matematika", "Ona tili", "Adabiyot", "Ingliz tili", "Rus tili",
-  "Fizika", "Kimyo", "Biologiya", "Geografiya", "Tarix",
-  "Informatika", "Chizmachilik", "Jismoniy tarbiya", "Musiqa",
-  "Texnologiya", "Astronomiya", "Mehnat", "Tarbiya soati",
-];
 
 const TEACHER_ROLES = [
   { value: "teacher", label: "Fan o'qituvchisi" },
@@ -43,16 +30,6 @@ const MANAGER_ROLES = [
   { value: "zavuch", label: "O'quv ishlari mudiri" },
   { value: "kutubxonachi", label: "Kutubxonachi" },
 ];
-
-const roleLabels: Record<string, string> = {
-  director: "Direktor",
-  zam_direktor: "MMTB",
-  zavuch: "O'quv ishlari mudiri",
-  sinf_rahbari: "Sinf rahbari",
-  teacher: "Fan o'qituvchisi",
-  boshlangich_oqituvchi: "Boshlang'ich sinf o'qituvchisi",
-  kutubxonachi: "Kutubxonachi",
-};
 
 interface CreatedStaff {
   full_name: string;
@@ -153,7 +130,6 @@ export default function BulkNewStaff() {
   const [namesText, setNamesText] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<BulkResult | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const isTeacherTab = tab === "teacher";
   // O'qituvchilar uchun faqat F.I.O so'raladi — fanlarni admin keyin dars jadvalidan biriktiradi.
@@ -189,7 +165,12 @@ export default function BulkNewStaff() {
           })),
         }),
       });
-      const data = (await res.json()) as BulkResult;
+      const data = (await res.json()) as BulkResult & { error?: string };
+      if (!res.ok) {
+        toast({ variant: "destructive", title: "Xatolik", description: data.error ?? "Qo'shib bo'lmadi" });
+        setLoading(false);
+        return;
+      }
       setResult(data);
       if (data.created.length > 0) {
         toast({ title: "Muvaffaqiyatli", description: `${data.created.length} ta xodim qo'shildi` });
@@ -198,16 +179,6 @@ export default function BulkNewStaff() {
       toast({ variant: "destructive", title: "Xatolik", description: "Server bilan bog'lanishda xatolik" });
     }
     setLoading(false);
-  };
-
-  const handleCopyAll = () => {
-    if (!result) return;
-    const text = result.created
-      .map((s) => `${s.full_name} | Kirish ID: ${s.login_id} | Lavozim: ${roleLabels[s.role] ?? s.role}`)
-      .join("\n");
-    void navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
   if (result) {
@@ -219,49 +190,11 @@ export default function BulkNewStaff() {
             {result.errors.length > 0 && <Badge variant="destructive">{result.errors.length} ta xatolik</Badge>}
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={handleCopyAll}>
-              {copied ? <CheckCheck className="w-4 h-4 mr-1 text-green-600" /> : <Copy className="w-4 h-4 mr-1" />}
-              {copied ? "Nusxalandi!" : "Hammasini nusxalash"}
-            </Button>
             <Button size="sm" onClick={() => setLocation("/staff")}>Xodimlar ro'yxatiga</Button>
           </div>
         </div>
 
-        {result.created.length > 0 && (
-          <div className="border rounded-md overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>#</TableHead>
-                  <TableHead>F.I.O</TableHead>
-                  <TableHead>Lavozim</TableHead>
-                  <TableHead>Kirish ID</TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {result.created.map((s, i) => (
-                  <TableRow key={i}>
-                    <TableCell className="text-muted-foreground">{i + 1}</TableCell>
-                    <TableCell className="font-medium">{s.full_name}</TableCell>
-                    <TableCell>{roleLabels[s.role] ?? s.role}</TableCell>
-                    <TableCell>
-                      <span className="font-mono font-bold text-primary text-lg tracking-widest">{s.login_id}</span>
-                    </TableCell>
-                    <TableCell>
-                      <Button variant="ghost" size="icon" onClick={() => {
-                        void navigator.clipboard.writeText(`${s.full_name} | Kirish ID: ${s.login_id}`);
-                        toast({ title: "Nusxalandi", description: s.full_name });
-                      }}>
-                        <Copy className="w-3.5 h-3.5" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+        {result.created.length > 0 && <StaffCredentials items={result.created} />}
 
         {result.errors.length > 0 && (
           <div className="border border-destructive/40 rounded-md overflow-hidden">
@@ -413,7 +346,7 @@ export default function BulkNewStaff() {
         </div>
 
         <div className="rounded-md bg-blue-50 border border-blue-200 p-3 text-sm text-blue-800">
-          💡 Har bir xodimga avtomatik ravishda <strong>5 xonali kirish ID</strong> beriladi. Xodim shu ID bilan kiradi.
+          💡 Har bir xodimga avtomatik ravishda <strong>5 xonali kirish ID va parol</strong> beriladi. Ular keyingi oynada ko'rinadi.
         </div>
 
         <div className="flex justify-end gap-3 pt-2 border-t">

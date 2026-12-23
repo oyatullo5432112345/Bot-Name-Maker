@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { query, queryOne } from "../lib/db.js";
-import { requireAuth, requireManager, schoolOf, getAuthUser } from "../modules/auth/session.js";
+import { query, queryOne } from "../../lib/db.js";
+import { requireAuth, requireManager, schoolOf, getAuthUser } from "../auth/session.js";
 
 const router: IRouter = Router();
 
@@ -63,10 +63,16 @@ router.post("/teacher-subjects", requireManager, async (req, res): Promise<void>
   const mid = schoolOf(getAuthUser(req.headers.authorization));
 
   try {
+    // Xodim va sinf bitta maktabniki bo'lishi shart
+    const pair = await queryOne<{ maktab_id: number }>(
+      `SELECT s.maktab_id FROM staff s JOIN classes c ON c.maktab_id = s.maktab_id
+        WHERE s.id::text = $1 AND c.id::text = $2 AND ($3::int IS NULL OR s.maktab_id = $3)`, [teacher_id, class_id, mid]
+    );
+    if (!pair) { res.status(404).json({ error: "Xodim yoki sinf topilmadi" }); return; }
     const data = await queryOne(
       `INSERT INTO teacher_subjects (teacher_id, class_id, subject, maktab_id)
        VALUES ($1, $2, $3, $4) RETURNING *`,
-      [teacher_id, class_id, subject.trim(), mid ?? 3]
+      [teacher_id, class_id, subject.trim(), pair.maktab_id]
     );
     res.status(201).json(data);
   } catch (err) {
@@ -83,7 +89,9 @@ router.post("/teacher-subjects", requireManager, async (req, res): Promise<void>
 router.delete("/teacher-subjects/:id", requireManager, async (req, res): Promise<void> => {
   const { id } = req.params;
   try {
-    await query("DELETE FROM teacher_subjects WHERE id = $1", [id]);
+    const mid = schoolOf(getAuthUser(req.headers.authorization));
+    const row = await queryOne("DELETE FROM teacher_subjects WHERE id::text = $1 AND ($2::int IS NULL OR maktab_id = $2) RETURNING id", [id, mid]);
+    if (!row) { res.status(404).json({ error: "Biriktirish topilmadi" }); return; }
     res.sendStatus(204);
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });

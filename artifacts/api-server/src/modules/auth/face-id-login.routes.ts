@@ -14,6 +14,7 @@ import { Router, type IRouter, type Request } from "express";
 import crypto from "node:crypto";
 import { query, queryOne } from "../../lib/db.js";
 import { adminPasswordOk, getAuthUser, verifyPassword } from "./session.js";
+import { classOfStaff } from "../staff/class-teacher.js";
 import { ensureAdminId, ensureLoginId, getAuthSettings } from "./login-id.js";
 import { isRateLimited, clearRateLimit } from "../../lib/rate-limit.js";
 
@@ -77,14 +78,11 @@ export async function studentPayload(u: { id: string; full_name: string; login: 
   };
 }
 export async function staffPayload(s: { id: string; full_name: string; login: string; role: string; class_id: string | null; telegram_id: number | null; subjects?: string[] | null; can_teach?: boolean; pro_expires_at?: string | null; maktab_id?: number | null }) {
-  let class_name: string | null = null;
-  if (s.class_id) {
-    const c = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [s.class_id]).catch(() => null);
-    class_name = c?.name ?? null;
-  }
+  const cls = await classOfStaff(s.id, s.class_id);
   const teaching = ["teacher", "sinf_rahbari", "boshlangich_oqituvchi"].includes(s.role);
   return {
-    id: s.id, role: s.role, full_name: s.full_name, login: s.login, class_name, class_id: s.class_id,
+    id: s.id, role: s.role, full_name: s.full_name, login: s.login,
+    class_name: cls?.name ?? null, class_id: cls?.id ?? null,
     telegram_id: s.telegram_id, subjects: teaching ? (s.subjects ?? []) : undefined,
     can_teach: s.can_teach ?? false, pro_expires_at: s.pro_expires_at ?? null,
     // admin uchun null; boshqalar uchun o'z maktabi
