@@ -4,13 +4,13 @@ import {
   ArrowLeft, HelpCircle, CheckCircle2, XCircle, RotateCcw, ArrowRight,
   Coins, Lightbulb, MapPin, Loader2,
 } from "lucide-react";
-import { getRegion, REGIONS, isSayohatOpen, type Difficulty } from "./sayohatData";
+import { getRegion, REGIONS, isSayohatOpen, type Difficulty } from "./journey-data";
 import {
   loadState, saveState, fetchQuestions, submitAnswers,
   type SayohatState, type PlayQuestion, type SubmitResult,
-} from "@/lib/sayohat-progress";
-import { Avatar, SceneBg, StarRow, sayohatStyles, LockedScreen } from "./_shared";
-import { playSound } from "@/lib/game-sounds";
+} from "./journey-api";
+import { Avatar, SceneBg, StarRow, sayohatStyles, LockedScreen } from "./journey-shared";
+import { playSound } from "../games/game-sounds";
 import { useAuth } from "@/lib/use-auth";
 
 const SORTED = [...REGIONS].sort((a, b) => a.order - b.order);

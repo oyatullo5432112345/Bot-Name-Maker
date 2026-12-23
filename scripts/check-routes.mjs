@@ -35,6 +35,7 @@ try {
             export const query = async () => [];
             export const queryOne = async () => null;
             export const queryCount = async () => 0;
+            export const inTransaction = async () => null;
             export const pool = { query: async () => ({ rows: [], rowCount: 0 }), on() {},
               connect: async () => ({ query: async () => ({ rows: [], rowCount: 0 }), release() {} }) };`,
         }));

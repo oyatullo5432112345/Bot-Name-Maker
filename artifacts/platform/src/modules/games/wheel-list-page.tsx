@@ -8,16 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { api } from "@/lib/face";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const getToken = () => localStorage.getItem("talim_auth_token");
-const authH = (): HeadersInit => {
-  const t = getToken();
-  const base: Record<string, string> = { "Content-Type": "application/json" };
-  return t ? { ...base, Authorization: `Bearer ${t}` } : base;
-};
 
 interface WheelGame {
   id: string; title: string; segments: { label: string; weight: number; color: string; question?: string }[];
@@ -74,14 +67,12 @@ export default function WheelListPage() {
   const [importMode, setImportMode] = useState(false);
   const [rawText, setRawText] = useState("");
 
-  const { data: wheels = [], isLoading } = useQuery<WheelGame[]>({
+  const { data: wheels = [], isLoading, error } = useQuery<WheelGame[]>({
     queryKey: ["wheel-games", mineOnly],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (mineOnly) params.set("mine", "true");
-      const r = await fetch(`${API_BASE}/wheel-games?${params.toString()}`, { headers: authH() });
-      if (!r.ok) return [];
-      return r.json();
+      return api<WheelGame[]>(`/wheel-games?${params.toString()}`);
     },
   });
 
@@ -110,8 +101,8 @@ export default function WheelListPage() {
     }
     setSaving(true);
     try {
-      const r = await fetch(`${API_BASE}/wheel-games`, {
-        method: "POST", headers: authH(),
+      await api("/wheel-games", {
+        method: "POST",
         body: JSON.stringify({
           title: title.trim(),
           team_count: teamCount,
@@ -124,10 +115,10 @@ export default function WheelListPage() {
           })),
         }),
       });
-      const json = await r.json();
-      if (!r.ok) { toast({ variant: "destructive", title: "Xatolik", description: json.error }); return; }
       resetForm(); setDialogOpen(false);
       qc.invalidateQueries({ queryKey: ["wheel-games"] });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Saqlanmadi", description: (e as Error).message });
     } finally {
       setSaving(false);
     }
@@ -135,12 +126,8 @@ export default function WheelListPage() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("O'chirilsinmi?")) return;
-    const r = await fetch(`${API_BASE}/wheel-games/${id}`, { method: "DELETE", headers: authH() });
-    const json = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      toast({ variant: "destructive", title: "Xatolik", description: json.error ?? "O'chirib bo'lmadi" });
-      return;
-    }
+    try { await api(`/wheel-games/${id}`, { method: "DELETE" }); }
+    catch (e) { toast({ variant: "destructive", title: "O'chirib bo'lmadi", description: (e as Error).message }); return; }
     qc.invalidateQueries({ queryKey: ["wheel-games"] });
   };
 
@@ -184,6 +171,8 @@ export default function WheelListPage() {
 
       {isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-7 h-7 animate-spin text-rose-500" /></div>
+      ) : error ? (
+        <Card className="border-dashed"><CardContent className="py-10 text-center text-destructive text-sm">{error.message}</CardContent></Card>
       ) : wheels.length === 0 ? (
         <Card className="border-dashed border-2 rounded-2xl"><CardContent className="py-12 text-center text-muted-foreground text-sm font-semibold">{mineOnly ? "Siz hali charxpalak yaratmagansiz" : "Hali charxpalak yaratilmagan"}</CardContent></Card>
       ) : (

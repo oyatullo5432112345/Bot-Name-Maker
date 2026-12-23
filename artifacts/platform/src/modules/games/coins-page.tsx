@@ -4,15 +4,9 @@ import { useAuth } from "@/lib/use-auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Trophy, ShoppingBag, History, Crown } from "lucide-react";
+import { api } from "@/lib/face";
 import { useToast } from "@/hooks/use-toast";
-import { UnvonSummary, UnvonlarList } from "@/components/unvonlar";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const getToken = () => localStorage.getItem("talim_auth_token");
-const authH = (): HeadersInit => {
-  const t = getToken();
-  return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
-};
+import { UnvonSummary, UnvonlarList } from "./coin-ranks";
 
 interface Unvon {
   id: string; title: string; emoji: string; min_tanga: number;
@@ -47,38 +41,26 @@ export default function TangaPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<Tab>("mening");
   const isStudent = user?.role === "student";
+  const [tab, setTab] = useState<Tab>(isStudent ? "mening" : "reyting");
 
   const { data: myData, isLoading: myLoading } = useQuery<MyTanga>({
     queryKey: ["tanga-my"],
-    queryFn: async () => {
-      const r = await fetch(`${API_BASE}/tanga/my`, { headers: authH() });
-      if (!r.ok) throw new Error("Yuklab bo'lmadi");
-      return r.json() as Promise<MyTanga>;
-    },
+    queryFn: () => api("/tanga/my"),
     enabled: isStudent && tab === "mening",
     staleTime: 60_000,
   });
 
-  const { data: leaderboard = [], isLoading: lbLoading } = useQuery<LeaderEntry[]>({
+  const { data: leaderboard = [], isLoading: lbLoading, error: lbError } = useQuery<LeaderEntry[]>({
     queryKey: ["tanga-leaderboard"],
-    queryFn: async () => {
-      const r = await fetch(`${API_BASE}/tanga/leaderboard`, { headers: authH() });
-      if (!r.ok) return [];
-      return r.json() as Promise<LeaderEntry[]>;
-    },
+    queryFn: () => api("/tanga/leaderboard"),
     enabled: tab === "reyting",
     staleTime: 2 * 60_000,
   });
 
   const { data: shopItems = [], isLoading: shopLoading } = useQuery<ShopItem[]>({
     queryKey: ["tanga-shop"],
-    queryFn: async () => {
-      const r = await fetch(`${API_BASE}/tanga/shop`, { headers: authH() });
-      if (!r.ok) return [];
-      return r.json() as Promise<ShopItem[]>;
-    },
+    queryFn: () => api("/tanga/shop"),
     enabled: isStudent && tab === "dokon",
     staleTime: 60_000,
   });
@@ -86,9 +68,8 @@ export default function TangaPage() {
   // Kunlik login bonusi — sahifa ochilganda avtomatik
   useEffect(() => {
     if (!isStudent) return;
-    fetch(`${API_BASE}/tanga/daily-login`, { method: "POST", headers: authH() })
-      .then(r => r.json())
-      .then((d: { ok: boolean; message?: string }) => {
+    api<{ ok: boolean; message?: string }>("/tanga/daily-login", { method: "POST" })
+      .then((d) => {
         if (d.ok && d.message) {
           toast({ title: "🪙 " + d.message });
           void qc.invalidateQueries({ queryKey: ["tanga-my"] });
@@ -98,16 +79,8 @@ export default function TangaPage() {
   }, [isStudent]);
 
   const buyMutation = useMutation({
-    mutationFn: async (item_id: string) => {
-      const r = await fetch(`${API_BASE}/tanga/shop/buy`, {
-        method: "POST",
-        headers: authH(),
-        body: JSON.stringify({ item_id }),
-      });
-      const d = await r.json() as { ok?: boolean; message?: string; error?: string };
-      if (!r.ok) throw new Error(d.error ?? "Xatolik");
-      return d;
-    },
+    mutationFn: (item_id: string) =>
+      api<{ message?: string }>("/tanga/shop/buy", { method: "POST", body: JSON.stringify({ item_id }) }),
     onSuccess: (d) => {
       toast({ title: "✅ " + (d.message ?? "Muvaffaqiyatli!") });
       void qc.invalidateQueries({ queryKey: ["tanga-shop"] });
@@ -286,7 +259,7 @@ export default function TangaPage() {
         lbLoading ? (
           <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
         ) : leaderboard.length === 0 ? (
-          <Card><CardContent className="py-12 text-center text-muted-foreground">Hali ma'lumot yo'q</CardContent></Card>
+          <Card><CardContent className="py-12 text-center text-muted-foreground">{lbError ? lbError.message : "Hali ma'lumot yo'q"}</CardContent></Card>
         ) : (
           <div className="space-y-2">
             {leaderboard.map(s => (

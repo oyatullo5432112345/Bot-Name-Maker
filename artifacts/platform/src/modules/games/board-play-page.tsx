@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { GameMissing, winnerText } from "./team-game-shared";
 import { useParams, Link } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -7,21 +8,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { playSound } from "@/lib/game-sounds";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-
-const getToken = () => 
-  localStorage.getItem("talim_auth_token") || 
-  localStorage.getItem("token") || 
-  localStorage.getItem("auth_token") || 
-  "";
-
-const authH = (): HeadersInit => {
-  const t = getToken();
-  const base: Record<string, string> = { "Content-Type": "application/json" };
-  return t ? { ...base, Authorization: `Bearer ${t}` } : base;
-};
+import { api } from "@/lib/face";
+import { useToast } from "@/hooks/use-toast";
+import { playSound } from "./game-sounds";
 
 interface Cell {
   id: string; position: number; type: "question"|"bonus"|"penalty"|"lose"|"steal";
@@ -45,18 +34,16 @@ const TEAM_COLORS = ["#3b82f6", "#ec4899", "#22c55e"];
 export default function BoardGamePlayPage() {
   const params = useParams<{ id: string }>();
   const qc = useQueryClient();
+  const { toast } = useToast();
+  const fail = (e: unknown) => toast({ variant: "destructive", title: "Bajarilmadi", description: (e as Error).message });
   const [activeCell, setActiveCell] = useState<Cell | null>(null);
   const [resolving, setResolving] = useState(false);
   const [stealTarget, setStealTarget] = useState<number | null>(null);
   const [showAnswer, setShowAnswer] = useState(false);
 
-  const { data, isLoading } = useQuery<{ game: Game; cells: Cell[] }>({
+  const { data, isLoading, error } = useQuery<{ game: Game; cells: Cell[] }>({
     queryKey: ["board-game", params.id],
-    queryFn: async () => {
-      const r = await fetch(`${API_BASE}/board-games/${params.id}`, { headers: authH() });
-      if (!r.ok) throw new Error("Xatolik");
-      return r.json();
-    },
+    queryFn: () => api(`/board-games/${params.id}`),
     refetchInterval: 4000,
   });
 
@@ -73,15 +60,15 @@ export default function BoardGamePlayPage() {
   }, [data?.game.session_status]);
 
   const startSession = async () => {
-    await fetch(`${API_BASE}/board-games/${params.id}/session/start`, { method: "POST", headers: authH() });
+    try { await api(`/board-games/${params.id}/session/start`, { method: "POST" }); }
+    catch (e) { fail(e); }
     qc.invalidateQueries({ queryKey: ["board-game", params.id] });
   };
 
   const openCell = async (cell: Cell) => {
     if (cell.claimed_by_team !== null || data?.game.session_status !== "playing") return;
-    const r = await fetch(`${API_BASE}/board-games/${params.id}/cells/${cell.id}/reveal`, { method: "POST", headers: authH() });
-    const full = await r.json();
-    setActiveCell(full);
+    try { setActiveCell(await api<Cell>(`/board-games/${params.id}/cells/${cell.id}/reveal`, { method: "POST" })); }
+    catch (e) { fail(e); return; }
     setStealTarget(null);
     setShowAnswer(false);
     qc.invalidateQueries({ queryKey: ["board-game", params.id] });
@@ -91,6 +78,9 @@ export default function BoardGamePlayPage() {
     if (!activeCell) return;
     setResolving(true);
     try {
+      await api(`/board-games/${params.id}/cells/${activeCell.id}/resolve`, {
+        method: "POST", body: JSON.stringify({ outcome, target_team: targetTeam }),
+      });
       if (outcome === "correct") playSound("correct");
       else if (outcome === "incorrect") playSound("wrong");
       else if (outcome === "steal") playSound("steal");
@@ -98,16 +88,16 @@ export default function BoardGamePlayPage() {
       else if (activeCell.type === "bonus") playSound("win");
       else playSound("click");
 
-      await fetch(`${API_BASE}/board-games/${params.id}/cells/${activeCell.id}/resolve`, {
-        method: "POST", headers: authH(), body: JSON.stringify({ outcome, target_team: targetTeam }),
-      });
       setActiveCell(null);
       qc.invalidateQueries({ queryKey: ["board-game", params.id] });
+    } catch (e) {
+      fail(e);
     } finally {
       setResolving(false);
     }
   };
 
+  if (error && !data) return <GameMissing message={error.message} back="/games/board" />;
   if (isLoading || !data) {
     return <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
   }
@@ -116,11 +106,10 @@ export default function BoardGamePlayPage() {
   const cols = Math.ceil(Math.sqrt(game.cell_count));
 
   if (game.session_status === "finished") {
-    const winner = [...game.team_scores].sort((a, b) => b.score - a.score)[0];
     return (
       <div className="max-w-lg mx-auto text-center py-16 space-y-4 animate-in fade-in zoom-in-95 duration-500">
         <Trophy className="w-16 h-16 mx-auto text-amber-500 animate-bounce" />
-        <h1 className="text-2xl font-black">🎉 {winner?.name} g'olib bo'ldi!</h1>
+        <h1 className="text-2xl font-black">{winnerText(game.team_scores)}</h1>
         <div className="space-y-2 max-w-xs mx-auto">
           {[...game.team_scores].sort((a, b) => b.score - a.score).map((t, i) => (
             <div key={t.name} className="flex items-center justify-between rounded-lg border px-4 py-2 bg-card">

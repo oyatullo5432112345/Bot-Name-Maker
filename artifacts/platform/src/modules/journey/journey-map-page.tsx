@@ -4,13 +4,13 @@ import { Sparkles, Settings, Check, Lock, Clock3, Coins, Trophy, Pencil, Calenda
 import {
   REGIONS, CHARACTERS, DIFFICULTIES, isSayohatOpen,
   type Difficulty, type Souvenir,
-} from "./sayohatData";
+} from "./journey-data";
 import {
   loadState, saveState, loadRegions, DEFAULT_STATE,
   type SayohatState, type RegionInfo,
-} from "@/lib/sayohat-progress";
-import { Avatar, SceneBg, StarRow, sayohatStyles, LockedScreen } from "./_shared";
-import { playSound } from "@/lib/game-sounds";
+} from "./journey-api";
+import { Avatar, SceneBg, StarRow, sayohatStyles, LockedScreen } from "./journey-shared";
+import { playSound } from "../games/game-sounds";
 import { useAuth } from "@/lib/use-auth";
 
 const MGMT_ROLES = ["admin", "director", "zam_direktor", "zavuch"];

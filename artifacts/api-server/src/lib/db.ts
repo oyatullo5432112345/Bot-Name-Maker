@@ -50,3 +50,23 @@ export async function queryCount(text: string, params?: unknown[]): Promise<numb
   const row = result.rows[0] as { count?: string } | undefined;
   return parseInt(row?.count ?? "0", 10);
 }
+
+export type Db = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
+
+/** Bir nechta so'rovni bitta tranzaksiyada bajaradi: xato bo'lsa hammasi bekor bo'ladi. */
+export async function inTransaction<R>(fn: (db: Db) => Promise<R>): Promise<R> {
+  const client = await pool.connect();
+  let broken: Error | undefined;
+  try {
+    await client.query("BEGIN");
+    const db: Db = async <T>(text: string, params?: unknown[]) => (await client.query(text, params)).rows as T[];
+    const result = await fn(db);
+    await client.query("COMMIT");
+    return result;
+  } catch (err) {
+    await client.query("ROLLBACK").catch((e: Error) => { broken = e; });
+    throw err;
+  } finally {
+    client.release(broken);
+  }
+}

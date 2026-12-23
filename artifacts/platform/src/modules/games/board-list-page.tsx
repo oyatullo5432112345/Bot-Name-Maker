@@ -6,20 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/use-auth";
+import { api } from "@/lib/face";
 import { useToast } from "@/hooks/use-toast";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-
-const getToken = () => 
-  localStorage.getItem("talim_auth_token") || 
-  localStorage.getItem("token") || 
-  localStorage.getItem("auth_token") || 
-  "";
-
-const authH = (): HeadersInit => {
-  const t = getToken();
-  return t ? { Authorization: `Bearer ${t}` } : {};
-};
 
 interface BoardGameRow {
   id: string; title: string; subject: string | null; class_name: string | null;
@@ -35,15 +23,13 @@ export default function BoardGameListPage() {
   const [mineOnly, setMineOnly] = useState(false);
   const [statsOpenId, setStatsOpenId] = useState<string | null>(null);
 
-  const { data: games = [], isLoading } = useQuery<BoardGameRow[]>({
+  const { data: games = [], isLoading, error } = useQuery<BoardGameRow[]>({
     queryKey: ["board-games", search, mineOnly],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (search) params.set("search", search);
       if (mineOnly) params.set("mine", "true");
-      const r = await fetch(`${API_BASE}/board-games?${params.toString()}`, { headers: authH() });
-      if (!r.ok) return [];
-      return r.json();
+      return api<BoardGameRow[]>(`/board-games?${params.toString()}`);
     },
   });
 
@@ -51,12 +37,8 @@ export default function BoardGameListPage() {
     e.preventDefault();
     e.stopPropagation();
     if (!confirm("Bu o'yinni butunlay o'chirasizmi?")) return;
-    const r = await fetch(`${API_BASE}/board-games/${id}`, { method: "DELETE", headers: authH() });
-    const json = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      toast({ variant: "destructive", title: "Xatolik", description: json.error ?? "O'chirib bo'lmadi" });
-      return;
-    }
+    try { await api(`/board-games/${id}`, { method: "DELETE" }); }
+    catch (e) { toast({ variant: "destructive", title: "O'chirib bo'lmadi", description: (e as Error).message }); return; }
     qc.invalidateQueries({ queryKey: ["board-games"] });
   };
 
@@ -102,6 +84,8 @@ export default function BoardGameListPage() {
 
       {isLoading ? (
         <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
+      ) : error ? (
+        <Card className="border-dashed"><CardContent className="py-10 text-center text-destructive text-sm">{error.message}</CardContent></Card>
       ) : games.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-10 text-center text-muted-foreground text-sm">

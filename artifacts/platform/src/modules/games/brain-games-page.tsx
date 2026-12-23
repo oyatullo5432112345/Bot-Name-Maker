@@ -55,7 +55,7 @@ export default function IntellektualPage() {
           <span className="text-sm font-extrabold">Reyting</span>
         </Link>
         <Link
-          href="/reyting"
+          href="/reyting?tab=sovgalar"
           className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-sky-300/40 bg-gradient-to-b from-[#1b2550] to-[#0e1530] py-5 text-white shadow-md transition active:scale-95"
         >
           <Gift className="h-7 w-7 text-sky-300" />

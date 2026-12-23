@@ -11,21 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useListClasses } from "@workspace/api-client-react";
+import { api } from "@/lib/face";
 import { useToast } from "@/hooks/use-toast";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-
-const getToken = () => 
-  localStorage.getItem("talim_auth_token") || 
-  localStorage.getItem("token") || 
-  localStorage.getItem("auth_token") || 
-  "";
-
-const authH = (): HeadersInit => {
-  const t = getToken();
-  const base: Record<string, string> = { "Content-Type": "application/json" };
-  return t ? { ...base, Authorization: `Bearer ${t}` } : base;
-};
 
 type CellType = "question" | "bonus" | "penalty" | "lose" | "steal";
 type QuestionVariant = "choice" | "open";
@@ -228,13 +215,10 @@ Javob: A`;
         reader.readAsDataURL(file);
       });
       const questionCellCount = cells.filter(c => c.type === "question").length || cellCount;
-      const r = await fetch(`${API_BASE}/board-games/import`, {
-        method: "POST", headers: authH(),
+      const { questions: imported } = await api<{ questions: { question: string; options: string[]; correct_index: number; difficulty: "oson"|"orta"|"qiyin" }[] }>("/board-games/import", {
+        method: "POST",
         body: JSON.stringify({ file_base64: base64, media_type: file.type, count: questionCellCount }),
       });
-      const json = await r.json();
-      if (!r.ok) { toast({ variant: "destructive", title: "Xatolik", description: json.error }); return; }
-      const imported = json.questions as { question: string; options: string[]; correct_index: number; difficulty: "oson"|"orta"|"qiyin" }[];
       let qi = 0;
       setCells(cs => cs.map(c => {
         if (c.type !== "question" || qi >= imported.length) return c;
@@ -242,6 +226,8 @@ Javob: A`;
         return { ...c, question: q.question, variant: "choice", options: q.options, correct_index: q.correct_index, difficulty: q.difficulty, points: DEFAULT_POINTS[q.difficulty] };
       }));
       toast({ title: "Import qilindi", description: `${Math.min(qi, imported.length)} ta savol to'ldirildi` });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Import qilinmadi", description: (e as Error).message });
     } finally {
       setImporting(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -257,8 +243,8 @@ Javob: A`;
 
     setSaving(true);
     try {
-      const r = await fetch(`${API_BASE}/board-games`, {
-        method: "POST", headers: authH(),
+      const { id } = await api<{ id: string }>("/board-games", {
+        method: "POST",
         body: JSON.stringify({
           title: title.trim(), subject: subject.trim() || undefined,
           class_name: className === "__all__" ? null : className,
@@ -274,10 +260,10 @@ Javob: A`;
           })),
         }),
       });
-      const json = await r.json();
-      if (!r.ok) { toast({ variant: "destructive", title: "Xatolik", description: json.error }); return; }
       toast({ title: "O'yin yaratildi!" });
-      setLocation(`/games/board/${json.id}`);
+      setLocation(`/games/board/${id}`);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Saqlanmadi", description: (e as Error).message });
     } finally {
       setSaving(false);
     }

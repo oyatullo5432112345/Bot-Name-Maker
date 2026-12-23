@@ -23,9 +23,11 @@ const ACCENT: Record<string, string> = {
   maktab: GOLD, kutubxona: TEAL, ingliz: "#4759C4",
   matematika: "#C0392B", milliy_kiyim: "#C2487E", qahramon: "#1F9D6B",
 };
+// 3D rasmli binolar
+const PHOTOS: Record<string, string> = { maktab: "/imagine/maktab-karta.jpg", kutubxona: "/imagine/kutubxona-karta.jpg" };
 const accentOf = (k: string) => ACCENT[k] ?? GOLD;
 
-// Tepadagi muz sumalaklari (Kutubxona va boshqa ochiq binolar uchun)
+// Tepadagi muz sumalaklari
 function IcicleHeader() {
   return (
     <svg viewBox="0 0 360 55" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-0 z-20 h-9 w-full" aria-hidden>
@@ -40,136 +42,6 @@ function IcicleHeader() {
         d="M0,0 L360,0 L360,18 Q345,22 338,48 Q332,20 322,22 Q314,52 306,20 Q292,16 284,38 Q278,16 260,12 Q220,6 180,10 Q140,14 95,12 Q78,14 70,44 Q64,16 52,18 Q44,54 36,22 Q24,20 14,42 Q6,20 0,18 Z"
         fill="url(#iceGrad)"
       />
-    </svg>
-  );
-}
-
-// Qishki girlyanda chiroqlari (Maktab kartasi tepasi uchun)
-function GarlandHeader() {
-  const bulbs = [
-    { x: 25, y: 18, c: "#fb7185" },
-    { x: 65, y: 26, c: "#facc15" },
-    { x: 108, y: 31, c: "#38bdf8" },
-    { x: 152, y: 33, c: "#fb7185" },
-    { x: 198, y: 32, c: "#facc15" },
-    { x: 242, y: 29, c: "#38bdf8" },
-    { x: 286, y: 23, c: "#fb7185" },
-    { x: 330, y: 15, c: "#facc15" },
-  ];
-  return (
-    <svg viewBox="0 0 360 48" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-0 z-20 h-9 w-full" aria-hidden>
-      <path d="M-5,10 Q175,45 365,8" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
-      {bulbs.map((b, i) => (
-        <g key={i}>
-          <circle cx={b.x} cy={b.y} r="7" fill={b.c} opacity="0.28" />
-          <ellipse cx={b.x} cy={b.y} rx="3.2" ry="5" fill={b.c} />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-// 1-rasmdagi Qorli 3D Kutubxona javoni
-function SnowyLibraryIllustration() {
-  return (
-    <svg viewBox="0 0 260 220" className="mx-auto h-32 w-36 drop-shadow-[0_12px_20px_rgba(0,0,0,0.55)]" aria-hidden>
-      <defs>
-        <linearGradient id="woodBody" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#b46936" />
-          <stop offset="50%" stopColor="#85441e" />
-          <stop offset="100%" stopColor="#52260e" />
-        </linearGradient>
-        <linearGradient id="woodInner" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#3b1908" />
-          <stop offset="100%" stopColor="#5e2c12" />
-        </linearGradient>
-        <linearGradient id="goldBook" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#fde047" />
-          <stop offset="55%" stopColor="#eab308" />
-          <stop offset="100%" stopColor="#a16207" />
-        </linearGradient>
-        <linearGradient id="brownBook" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#d97706" />
-          <stop offset="60%" stopColor="#92400e" />
-          <stop offset="100%" stopColor="#451a03" />
-        </linearGradient>
-      </defs>
-      <circle cx="130" cy="115" r="82" fill="rgba(253, 224, 71, 0.16)" />
-      <rect x="46" y="34" width="168" height="162" rx="14" fill="url(#woodBody)" stroke="#d98a4e" strokeWidth="2" />
-      <rect x="60" y="48" width="140" height="58" rx="6" fill="url(#woodInner)" />
-      <rect x="60" y="122" width="140" height="58" rx="6" fill="url(#woodInner)" />
-      <rect x="68" y="60" width="15" height="46" rx="2" fill="url(#brownBook)" />
-      <rect x="85" y="58" width="15" height="48" rx="2" fill="url(#goldBook)" />
-      <rect x="108" y="61" width="14" height="45" rx="2" transform="rotate(-14 108 106)" fill="url(#brownBook)" />
-      <rect x="144" y="56" width="18" height="50" rx="2" fill="url(#goldBook)" />
-      <rect x="164" y="60" width="15" height="46" rx="2" fill="url(#brownBook)" />
-      <rect x="181" y="57" width="15" height="49" rx="2" fill="url(#goldBook)" />
-      <rect x="68" y="134" width="14" height="46" rx="2" fill="url(#brownBook)" />
-      <rect x="84" y="132" width="15" height="48" rx="2" fill="url(#goldBook)" />
-      <rect x="101" y="135" width="15" height="45" rx="2" fill="url(#goldBook)" />
-      <rect x="118" y="170" width="44" height="10" rx="2" fill="url(#goldBook)" />
-      <rect x="122" y="138" width="13" height="36" rx="2" transform="rotate(-32 122 174)" fill="url(#goldBook)" />
-      <rect x="164" y="134" width="15" height="46" rx="2" fill="url(#brownBook)" />
-      <rect x="181" y="132" width="15" height="48" rx="2" fill="url(#goldBook)" />
-      <path
-        d="M36,36 Q38,14 68,18 Q98,10 130,18 Q165,8 196,18 Q224,14 224,36 Q216,44 202,40 L198,64 L193,40 L72,40 L67,68 L62,40 Q42,44 36,36 Z"
-        fill="#f8fafc"
-      />
-      <path d="M40,186 Q58,176 78,188 Q62,198 40,194 Z" fill="#f1f5f9" />
-      <path d="M182,188 Q202,176 220,186 Q218,196 182,194 Z" fill="#f1f5f9" />
-    </svg>
-  );
-}
-
-// 2-rasmdagi Zanjirlangan va muz qulfli 3D Maktab binosi
-function LockedSnowSchoolIllustration({ unlocked = false }: { unlocked?: boolean }) {
-  return (
-    <svg viewBox="0 0 280 220" className="mx-auto h-32 w-40 drop-shadow-[0_12px_20px_rgba(0,0,0,0.6)]" aria-hidden>
-      <defs>
-        <linearGradient id="stoneWall" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#64748b" />
-          <stop offset="100%" stopColor="#334155" />
-        </linearGradient>
-        <linearGradient id="roofWood" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#7c4a2d" />
-          <stop offset="100%" stopColor="#451a03" />
-        </linearGradient>
-        <linearGradient id="iceLock" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#e0f2fe" />
-          <stop offset="50%" stopColor="#7dd3fc" />
-          <stop offset="100%" stopColor="#0284c7" />
-        </linearGradient>
-      </defs>
-      <rect x="44" y="88" width="192" height="106" rx="10" fill="url(#stoneWall)" stroke="#475569" strokeWidth="2" />
-      <g stroke="#1e293b" strokeWidth="2" opacity="0.65">
-        <line x1="44" y1="114" x2="236" y2="114" />
-        <line x1="44" y1="140" x2="236" y2="140" />
-        <line x1="44" y1="166" x2="236" y2="166" />
-        <line x1="92" y1="88" x2="92" y2="114" />
-        <line x1="140" y1="88" x2="140" y2="114" />
-        <line x1="188" y1="88" x2="188" y2="114" />
-        <line x1="70" y1="114" x2="70" y2="140" />
-        <line x1="118" y1="114" x2="118" y2="140" />
-        <line x1="166" y1="114" x2="166" y2="140" />
-        <line x1="212" y1="114" x2="212" y2="140" />
-      </g>
-      <polygon points="140,26 26,88 254,88" fill="url(#roofWood)" />
-      <path
-        d="M140,12 Q165,24 264,78 Q272,92 254,96 L246,126 L239,95 L230,118 L224,92 L56,92 L48,124 L41,94 L32,116 L25,94 Q8,90 16,78 Q115,24 140,12 Z"
-        fill="#f8fafc"
-      />
-      {!unlocked && (
-        <g>
-          <line x1="36" y1="104" x2="244" y2="178" stroke="#cbd5e1" strokeWidth="9" strokeDasharray="12 6" strokeLinecap="round" />
-          <line x1="244" y1="104" x2="36" y2="178" stroke="#94a3b8" strokeWidth="9" strokeDasharray="12 6" strokeLinecap="round" />
-          <line x1="36" y1="104" x2="244" y2="178" stroke="#475569" strokeWidth="3" strokeDasharray="12 6" strokeLinecap="round" />
-          <path d="M122,126 L122,110 A18,18 0 0,1 158,110 L158,126" fill="none" stroke="#e2e8f0" strokeWidth="8" strokeLinecap="round" />
-          <rect x="114" y="124" width="52" height="44" rx="8" fill="url(#iceLock)" stroke="#ffffff" strokeWidth="2" />
-          <circle cx="140" cy="142" r="5" fill="#0f172a" />
-          <polygon points="137,144 143,144 145,156 135,156" fill="#0f172a" />
-          <path d="M112,124 Q140,118 168,124 Q164,132 156,129 L154,138 L150,129 L126,129 L122,138 L119,129 Q114,131 112,124 Z" fill="#ffffff" />
-        </g>
-      )}
     </svg>
   );
 }
@@ -326,51 +198,36 @@ export default function MaktabOlami() {
                 const afford = b.next_cost != null && st.total >= b.next_cost;
                 const pct = Math.min(100, Math.round((b.level / b.max) * 100));
 
-                if (b.key === "kutubxona" || b.key === "maktab") {
-                  const src = b.key === "kutubxona" ? "/imagine/kutubxona-karta.jpg" : "/imagine/maktab-karta.jpg";
-                  return (
-                    <button
-                      key={b.key}
-                      type="button"
-                      onClick={() => void upgrade(b)}
-                      disabled={!!busy || maxed}
-                      className="relative block w-full overflow-hidden rounded-[22px] transition-transform active:scale-[0.98] disabled:opacity-90"
-                    >
-                      <img src={src} alt={b.name} className="block h-auto w-full" />
-                    </button>
-                  );
-                }
+                const photo = PHOTOS[b.key];
 
                 return (
                   <div
                     key={b.key}
                     className="relative overflow-hidden rounded-[26px] border border-sky-300/30 bg-gradient-to-b from-[#211d52] via-[#17193b] to-[#0e152b] p-4 pt-8 text-white shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
                   >
-                    {/* Tepada qishki bezak: Maktabda girlyanda, qolganlarida muz sumalaklari */}
-                    {b.key === "maktab" ? <GarlandHeader /> : <IcicleHeader />}
+                    {/* Tepadagi muz sumalaklari (3D rasmlarda bezak rasmning o'zida bor) */}
+                    {!photo && <IcicleHeader />}
 
                     {/* Orqa fondagi qor parchalari */}
                     <Snowflake className="pointer-events-none absolute top-10 left-4 h-4 w-4 text-sky-200/40" />
                     <Snowflake className="pointer-events-none absolute top-14 right-5 h-5 w-5 text-sky-200/40" />
 
-                    {/* 3D Bino tasviri */}
-                    <div className={`relative z-10 flex h-36 items-center justify-center ${pop === b.key ? "mo-rise" : ""}`}>
-                      {b.key === "kutubxona" ? (
-                        <SnowyLibraryIllustration />
-                      ) : b.key === "maktab" ? (
-                        <LockedSnowSchoolIllustration unlocked={b.level > 0} />
-                      ) : (
+                    {/* Rasmning pastki qismida o'zgarmas "0/10" va narx chizilgan, shuning uchun faqat tepasi ko'rsatiladi */}
+                    {photo ? (
+                      <img src={photo} alt="" className={`relative z-10 -mx-4 -mt-8 aspect-[7/6] w-[calc(100%+2rem)] max-w-none object-cover object-top ${pop === b.key ? "mo-rise" : ""}`} />
+                    ) : (
+                      <div className={`relative z-10 flex h-36 items-center justify-center ${pop === b.key ? "mo-rise" : ""}`}>
                         <SnowyFacade level={b.level} max={b.max} color={col} />
-                      )}
-                    </div>
+                      </div>
+                    )}
 
                     {/* Bino nomi va daraja (0/10) */}
-                    <div className="relative z-10 mt-1 flex items-baseline justify-between gap-2 px-0.5">
-                      <span className="truncate text-lg font-extrabold tracking-tight text-amber-50 drop-shadow">
+                    <div className="relative z-10 mt-1 px-0.5">
+                      <span className="block truncate text-base font-extrabold tracking-tight text-amber-50 drop-shadow">
                         {b.name}
                       </span>
-                      <span className="shrink-0 text-sm font-extrabold tabular-nums text-sky-200">
-                        {b.income > 0 ? `🪙${b.income}/s · ` : ""}
+                      <span className="block text-sm font-extrabold tabular-nums text-sky-200">
+                        {b.income > 0 ? `🪙${b.income}/soat · ` : ""}
                         {b.level}/{b.max}
                       </span>
                     </div>
@@ -408,7 +265,7 @@ export default function MaktabOlami() {
                       <span className="pointer-events-none absolute -bottom-1 right-1.5 h-2 w-16 rounded-full bg-white/90 shadow" />
 
                       {/* Chap tarafdagi qor kristalli */}
-                      <Snowflake className="pointer-events-none absolute top-1.5 left-2.5 h-5 w-5 text-sky-100/90" />
+                      <Snowflake className="pointer-events-none absolute top-1 left-1 h-3.5 w-3.5 text-sky-100/90" />
 
                       <div className="relative flex flex-col items-center justify-center leading-tight">
                         <span className="text-sm font-extrabold tracking-wide drop-shadow">
@@ -416,7 +273,7 @@ export default function MaktabOlami() {
                             ? "…"
                             : maxed
                               ? "Eng yuqori ✓"
-                              : "Kuchaytirish •"}
+                              : "Kuchaytirish"}
                         </span>
                         {!maxed && (
                           <span className="mt-0.5 inline-flex items-center gap-1 text-base font-black text-amber-300 drop-shadow">
@@ -429,15 +286,6 @@ export default function MaktabOlami() {
                       </div>
                     </button>
 
-                    {/* Kutubxona uchun mavjud ochish havolasi */}
-                    {b.key === "kutubxona" && (
-                      <Link
-                        href="/kutubxona"
-                        className="relative z-10 mt-2.5 block text-center text-xs font-bold text-teal-300 hover:text-teal-200"
-                      >
-                        📖 Kutubxonani ochish →
-                      </Link>
-                    )}
                   </div>
                 );
               })}

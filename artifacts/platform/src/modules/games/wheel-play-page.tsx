@@ -4,17 +4,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, Sparkles, Clock, CheckCircle2, XCircle, Trophy, RotateCcw, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { playSound } from "@/lib/game-sounds";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const getToken = () => localStorage.getItem("talim_auth_token");
-const authH = (): HeadersInit => {
-  const t = getToken();
-  const base: Record<string, string> = { "Content-Type": "application/json" };
-  return t ? { ...base, Authorization: `Bearer ${t}` } : base;
-};
-
-// Web Audio API yordamida dinamik sound effektlar
+import { api } from "@/lib/face";
+import { useToast } from "@/hooks/use-toast";
+import { GameMissing, winnerText } from "./team-game-shared";
+import { playSound } from "./game-sounds";
 
 interface Segment { label: string; weight: number; color: string; question?: string; correct_answer?: string; points?: number }
 interface WheelGame {
@@ -29,6 +22,10 @@ type Phase = "idle" | "spinning" | "revealed" | "answering" | "judging";
 export default function WheelSpinPage() {
   const params = useParams<{ id: string }>();
   const qc = useQueryClient();
+  const { toast } = useToast();
+  const fail = (e: unknown) => toast({ variant: "destructive", title: "Bajarilmadi", description: (e as Error).message });
+  const reload = () => qc.invalidateQueries({ queryKey: ["wheel-game", params.id] });
+  const [judging, setJudging] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
   const [winner, setWinner] = useState<Segment | null>(null);
@@ -38,13 +35,9 @@ export default function WheelSpinPage() {
   const [showConfetti, setShowConfetti] = useState(false);
   const spinCountRef = useRef(0);
 
-  const { data: game, isLoading } = useQuery<WheelGame>({
+  const { data: game, isLoading, error } = useQuery<WheelGame>({
     queryKey: ["wheel-game", params.id],
-    queryFn: async () => {
-      const r = await fetch(`${API_BASE}/wheel-games/${params.id}`, { headers: authH() });
-      if (!r.ok) throw new Error("Xatolik");
-      return r.json();
-    },
+    queryFn: () => api(`/wheel-games/${params.id}`),
     refetchInterval: phase === "idle" ? 5000 : false,
   });
 
@@ -59,9 +52,11 @@ export default function WheelSpinPage() {
   }, [timeLeft, phase]);
 
   const startSession = async () => {
-    await fetch(`${API_BASE}/wheel-games/${params.id}/session/start`, { method: "POST", headers: authH() });
+    try { await api(`/wheel-games/${params.id}/session/start`, { method: "POST" }); }
+    catch (e) { fail(e); }
     setPhase("idle");
-    qc.invalidateQueries({ queryKey: ["wheel-game", params.id] });
+    setWinner(null);
+    reload();
   };
 
   const handleSpin = async () => {
@@ -80,9 +75,8 @@ export default function WheelSpinPage() {
     }, 3800);
 
     try {
-      const r = await fetch(`${API_BASE}/wheel-games/${params.id}/spin`, { method: "POST", headers: authH() });
-      const json = await r.json();
-      const idx = json.winner_index as number;
+      const json = await api<{ winner_index: number; winner: Segment }>(`/wheel-games/${params.id}/spin`, { method: "POST" });
+      const idx = json.winner_index;
 
       const segAngle = 360 / game.segments.length;
       const targetAngle = 360 - (idx * segAngle + segAngle / 2);
@@ -92,7 +86,7 @@ export default function WheelSpinPage() {
       setRotation(finalRotation);
 
       setTimeout(() => {
-        const w = json.winner as Segment;
+        const w = json.winner;
         setWinner(w);
         setJudgePoints(w.points ?? 10);
         playSound("correct");
@@ -101,10 +95,15 @@ export default function WheelSpinPage() {
           setPhase("revealed");
           if (game.time_limit_seconds) setTimeLeft(game.time_limit_seconds);
         } else {
+          // Savolsiz bo'lim baholanmaydi: navbat darhol keyingi jamoaga o'tadi
           setPhase("idle");
+          void judge("skip").catch(fail);
         }
       }, 4200);
-    } catch {
+    } catch (e) {
+      clearInterval(audioInterval);
+      fail(e);
+      reload();
       setPhase("idle");
     }
   };
@@ -119,7 +118,23 @@ export default function WheelSpinPage() {
     setPhase("judging");
   };
 
+  const judge = async (outcome: "correct" | "incorrect" | "skip") => {
+    await api(`/wheel-games/${params.id}/judge`, {
+      method: "POST", body: JSON.stringify({ outcome, points: outcome === "skip" ? 0 : judgePoints }),
+    });
+    reload();
+  };
+
   const applyJudgement = async (outcome: "correct" | "incorrect" | "skip") => {
+    if (judging) return;
+    setJudging(true);
+    try { await judge(outcome); }
+    catch (e) {
+      fail(e);
+      return;
+    } finally {
+      setJudging(false);
+    }
     if (outcome === "correct") {
       playSound("win");
       setShowConfetti(true);
@@ -128,22 +143,18 @@ export default function WheelSpinPage() {
       playSound("wrong");
     }
 
-    await fetch(`${API_BASE}/wheel-games/${params.id}/judge`, {
-      method: "POST",
-      headers: authH(),
-      body: JSON.stringify({ outcome, points: outcome === "skip" ? 0 : judgePoints }),
-    });
     setPhase("idle");
     setWinner(null);
-    qc.invalidateQueries({ queryKey: ["wheel-game", params.id] });
   };
 
   const finishGame = async () => {
-    await fetch(`${API_BASE}/wheel-games/${params.id}/session/finish`, { method: "POST", headers: authH() });
+    try { await api(`/wheel-games/${params.id}/session/finish`, { method: "POST" }); }
+    catch (e) { fail(e); return; }
     playSound("win");
-    qc.invalidateQueries({ queryKey: ["wheel-game", params.id] });
+    reload();
   };
 
+  if (error && !game) return <GameMissing message={error.message} back="/games/wheel" />;
   if (isLoading || !game) {
     return <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-rose-500" /></div>;
   }
@@ -157,7 +168,7 @@ export default function WheelSpinPage() {
           <Trophy className="w-20 h-20 mx-auto text-amber-400 relative z-10 animate-bounce" />
         </div>
         <h1 className="text-3xl font-black bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
-          🎉 {sorted[0]?.name} g'olib bo'ldi!
+          {winnerText(game.team_scores)}
         </h1>
         <div className="space-y-2.5 max-w-xs mx-auto">
           {sorted.map((t, i) => (
@@ -264,7 +275,9 @@ export default function WheelSpinPage() {
                 const ly = r + (r * 0.62) * Math.sin(mid);
                 return (
                   <g key={i}>
-                    <path d={slicePath(i)} fill={s.color} stroke="#1e293b" strokeWidth={2.5} />
+                    {n === 1
+                      ? <circle cx={r} cy={r} r={r} fill={s.color} />
+                      : <path d={slicePath(i)} fill={s.color} stroke="#1e293b" strokeWidth={2.5} />}
                     {s.question && (
                       <circle cx={r + (r * 0.85) * Math.cos(mid)} cy={r + (r * 0.85) * Math.sin(mid)} r={5} fill="white" className="animate-pulse" />
                     )}
@@ -286,11 +299,11 @@ export default function WheelSpinPage() {
           <Button
             size="lg"
             onClick={handleSpin}
-            disabled={phase === "spinning" || game.session_status !== "playing"}
+            disabled={phase === "spinning" || n === 0 || game.session_status !== "playing"}
             className="w-full py-6 text-base font-black gap-2 bg-gradient-to-r from-rose-500 via-pink-500 to-purple-600 hover:from-rose-600 hover:to-purple-700 shadow-xl shadow-rose-500/25 rounded-2xl active:scale-95 transition-all"
           >
             {phase === "spinning" ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
-            {phase === "spinning" ? "Charxpalak aylanmoqda..." : "Aylantirish!"}
+            {phase === "spinning" ? "Charxpalak aylanmoqda..." : n === 0 ? "Savollar tugadi, o'yinni yakunlang" : "Aylantirish!"}
           </Button>
 
           {winner && phase === "idle" && (
@@ -362,15 +375,15 @@ export default function WheelSpinPage() {
               </div>
 
               <div className="flex gap-2 pt-1">
-                <Button className="flex-1 gap-1.5 bg-emerald-600 hover:bg-emerald-700 font-bold rounded-xl py-5 shadow-lg shadow-emerald-600/20" onClick={() => applyJudgement("correct")}>
+                <Button className="flex-1 gap-1.5 bg-emerald-600 hover:bg-emerald-700 font-bold rounded-xl py-5 shadow-lg shadow-emerald-600/20" disabled={judging} onClick={() => applyJudgement("correct")}>
                   <CheckCircle2 className="w-4 h-4" /> To'g'ri (+{judgePoints})
                 </Button>
-                <Button className="flex-1 gap-1.5 font-bold rounded-xl py-5" variant="destructive" onClick={() => applyJudgement("incorrect")}>
+                <Button className="flex-1 gap-1.5 font-bold rounded-xl py-5" variant="destructive" disabled={judging} onClick={() => applyJudgement("incorrect")}>
                   <XCircle className="w-4 h-4" /> Xato (-{judgePoints})
                 </Button>
               </div>
 
-              <button onClick={() => applyJudgement("skip")} className="text-xs font-semibold text-muted-foreground w-full text-center hover:underline pt-1">
+              <button disabled={judging} onClick={() => applyJudgement("skip")} className="text-xs font-semibold text-muted-foreground w-full text-center hover:underline pt-1">
                 O'tkazib yuborish (0 ball)
               </button>
             </div>
