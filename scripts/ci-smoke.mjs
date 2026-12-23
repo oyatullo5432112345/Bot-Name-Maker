@@ -1,0 +1,41 @@
+// CI tekshiruvi: build natijasi va muhim fayllar to'liqmi.
+// Ishga tushirish: node scripts/ci-smoke.mjs   (build'dan keyin)
+import fs from "node:fs";
+import path from "node:path";
+
+const root = path.resolve(import.meta.dirname, "..");
+const fails = [];
+const ok = (msg) => console.log("✅ " + msg);
+const bad = (msg) => { console.error("❌ " + msg); fails.push(msg); };
+
+// 1) Migratsiya ro'yxatidagi har bir fayl repoda bo'lishi shart (019 kabi yo'qolish xatosi takrorlanmasin)
+const migrateSrc = fs.readFileSync(path.join(root, "artifacts/api-server/migrate.mjs"), "utf-8");
+const listMatch = migrateSrc.match(/const SQL_FILES = \[([\s\S]*?)\];/);
+if (!listMatch) bad("migrate.mjs ichida SQL_FILES ro'yxati topilmadi");
+else {
+  const files = [...listMatch[1].matchAll(/"([^"]+\.sql)"/g)].map((m) => m[1]);
+  for (const f of files) {
+    if (fs.existsSync(path.join(root, "migrations", f))) ok(`migratsiya bor: ${f}`);
+    else bad(`migratsiya fayli yo'q: migrations/${f}`);
+  }
+}
+
+// 2) Platforma build natijasi va Face ID modellari
+const pub = path.join(root, "artifacts/platform/dist/public");
+if (fs.existsSync(path.join(pub, "index.html"))) ok("platforma build: index.html bor");
+else bad("platforma build topilmadi (artifacts/platform/dist/public/index.html)");
+for (const m of [
+  "tiny_face_detector_model.bin", "face_landmark_68_model.bin",
+  "face_recognition_model.bin", "ssd_mobilenetv1_model.bin",
+]) {
+  const p = path.join(pub, "models", m);
+  if (fs.existsSync(p) && fs.statSync(p).size > 0) ok(`Face ID model: ${m}`);
+  else bad(`Face ID model yo'q yoki bo'sh: ${m}`);
+}
+
+// 3) API build natijasi
+if (fs.existsSync(path.join(root, "artifacts/api-server/dist/index.mjs"))) ok("API build: index.mjs bor");
+else bad("API build topilmadi (artifacts/api-server/dist/index.mjs)");
+
+if (fails.length) { console.error(`\n${fails.length} ta tekshiruv muvaffaqiyatsiz.`); process.exit(1); }
+console.log("\nHammasi o'tdi.");
