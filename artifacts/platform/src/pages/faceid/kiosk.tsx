@@ -305,6 +305,7 @@ export default function FaceKioskPage() {
   const settingsRef = useRef<Settings>({ late_after: "08:00", notify: true, threshold: 0.48, min_stay: 20, open_from: "06:00", close_after: "14:30", late_until: "10:00" });
   const skewRef = useRef(0); // server soati − qurilma soati
   const startsRef = useRef<Record<string, string>>({}); // sinf → birinchi dars boshlanishi (2 smena uchun)
+  const outFromRef = useRef<Record<string, string> | null>(null); // 2 smenali maktab: sinf → "ketdi" yoziladigan vaqt
   const modeRef = useRef<Mode>(readMode());
   const tracksRef = useRef<Track[]>([]);
   const warmStartRef = useRef<number>(0); // kamera ochilgan vaqt — warm-up hisobi uchun
@@ -396,10 +397,11 @@ export default function FaceKioskPage() {
   // light=true — faqat holat (yuz izlarini qayta yuklamaymiz); to'liq yuklash — ro'yxat o'zgarganda
   const loadPeople = useCallback(async (light = false) => {
     const t0 = Date.now();
-    const data = await api<{ now: number; settings: Settings; starts?: Record<string, string>; people: KPerson[] }>(
+    const data = await api<{ now: number; settings: Settings; starts?: Record<string, string>; out_from?: Record<string, string> | null; people: KPerson[] }>(
       `/faceid/descriptors${light ? "?light=1" : ""}`
     );
     startsRef.current = data.starts ?? {};
+    outFromRef.current = data.out_from ?? null;
     skewRef.current = data.now - Math.round((t0 + Date.now()) / 2);
     // Kiosk ichida belgilangan (hali serverga yetmagan) holatni yo'qotmaymiz
     const old = new Map(peopleRef.current.map((p) => [p.login, p]));
@@ -626,6 +628,12 @@ export default function FaceKioskPage() {
   const decide = (p: KPerson): Action => {
     const now = Date.now() + skewRef.current;
     const m = modeRef.current;
+    const outs = outFromRef.current;
+    if (outs) {
+      if (!p.arrived) return "in";
+      if (p.left) return "already_out";
+      return uzClock() >= (outs[p.class_name] ?? outs["*"] ?? "00:00") ? "out" : "already_in";
+    }
     if (m === "in") return p.arrived ? "already_in" : "in";
     if (m === "out") return p.left_ms && now - p.left_ms < 10 * 60_000 ? "already_out" : "out";
     if (!p.arrived) return "in";
@@ -691,6 +699,13 @@ export default function FaceKioskPage() {
             setToasts((list) => list.map((t) => (t.login === p.login && t.kind === "out" ? { ...t, kind: "early", end: r.lessons_end } : t)));
             setEvents((list) => list.map((e) => (e.name === p.name && e.kind === "out" ? { ...e, kind: "early" } : e)));
           }
+        } else if (action === "out" && r.event === "already_in") {
+          // Server "ketdi" ni yozmadi — ekrandagi belgini ham qaytaramiz
+          p.left = null;
+          p.left_ms = null;
+          setToasts((list) => list.map((t) => (t.login === p.login && t.kind === "out" ? { ...t, kind: "already_in", time: r.time } : t)));
+          setEvents((list) => list.filter((e) => !(e.name === p.name && e.kind === "out" && e.time === time)));
+          recount();
         }
       })
       .catch((e) => {
