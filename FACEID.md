@@ -93,7 +93,12 @@ keldi / ketdi · internet uzilsa ham ishlaydi.
 - O'rta darajadagi telefon (2020+) Aniq rejimda ~6–12 kadr/s beradi; eski telefon avtomatik Tez rejimga o'tadi
 
 ## Fayllar
-- `artifacts/api-server/src/routes/faceid.ts` — API (ro'yxatga olish, kiosk, davomat, sozlamalar)
+- `artifacts/api-server/src/modules/faceid/` — API:
+  - `*.routes.ts` — endpointlar (kiosk, ro'yxatga olish, qo'lda belgilash, so'rovlar, hisobot, sozlama, bayram kunlari)
+  - `checkins.ts` — "keldi/ketdi" yozuvi; kiosk ham, qo'lda belgilash ham shundan foydalanadi
+  - `excuses.ts` — sababli kelmaslik va ketishga ruxsat; `hours.ts` — sababsiz soatlar
+  - `morning-messages.ts`, `departure-messages.ts`, `daily-report.ts`, `hour-limits.ts` — Telegram xabarlari
+  - `jobs.ts` — bot jadvali chaqiradigan ishlar (pauza va tatil shu yerda tekshiriladi)
 - `artifacts/platform/src/lib/face.ts` — kamera, face-api yuklash, ko'p yuzni aniqlash, tez qidiruv
 - `artifacts/platform/src/lib/face-track.ts` — yuzlarni kadrdan kadrga kuzatish va ovoz berish (tez harakat uchun)
 - `artifacts/platform/src/pages/faceid/index.tsx` — boshqaruv sahifasi

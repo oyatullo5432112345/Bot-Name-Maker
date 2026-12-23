@@ -4,7 +4,8 @@ import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft } from "lucide-react";
-import { API_BASE, authHeaders } from "@/lib/face";
+import { api } from "@/lib/face";
+import { addDays, uzToday } from "@/lib/uz-date";
 
 interface ProfileRow {
   date: string;
@@ -26,16 +27,11 @@ interface ProfileResponse {
   rows: ProfileRow[];
 }
 
-const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const PERIOD_DAYS = { kun: 1, hafta: 7, oy: 30, yil: 365 };
 
-function rangeFor(preset: "kun" | "hafta" | "oy" | "yil" | "hammasi"): { from: string; to: string } {
-  const now = new Date();
-  const to = fmt(now);
-  if (preset === "kun") return { from: to, to };
-  if (preset === "hafta") { const d = new Date(now); d.setDate(d.getDate() - 6); return { from: fmt(d), to }; }
-  if (preset === "oy") { const d = new Date(now); d.setDate(d.getDate() - 29); return { from: fmt(d), to }; }
-  if (preset === "yil") { const d = new Date(now); d.setFullYear(d.getFullYear() - 1); return { from: fmt(d), to }; }
-  return { from: "2000-01-01", to };
+function rangeFor(preset: keyof typeof PERIOD_DAYS | "hammasi"): { from: string; to: string } {
+  const to = uzToday();
+  return { from: preset === "hammasi" ? "2000-01-01" : addDays(to, 1 - PERIOD_DAYS[preset]), to };
 }
 
 export default function FaceOquvchiPage() {
@@ -51,12 +47,7 @@ export default function FaceOquvchiPage() {
     const { from, to } = rangeFor(preset);
     setLoading(true);
     setError("");
-    fetch(`${API_BASE}/faceid/oquvchi?login=${encodeURIComponent(login)}&from=${from}&to=${to}`, { headers: authHeaders() })
-      .then(async (r) => {
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error((j as { error?: string }).error ?? `Xatolik (${r.status})`);
-        return j as ProfileResponse;
-      })
+    api<ProfileResponse>(`/faceid/oquvchi?login=${encodeURIComponent(login)}&from=${from}&to=${to}`)
       .then((j) => { if (!cancelled) setData(j); })
       .catch((e: Error) => { if (!cancelled) { setData(null); setError(e.message); } })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -127,7 +118,7 @@ export default function FaceOquvchiPage() {
                           <td className="py-2 tabular-nums">{r.date}</td>
                           <td className="tabular-nums">{r.arrived_time ?? "—"}</td>
                           <td className="tabular-nums">{r.left_time ?? "—"}</td>
-                          <td>{!r.arrived_time ? (r.excused ? "Sababli" : "Sababsiz") : r.left_early ? "Erta ketdi" : r.status === "late" ? "Kech" : "Keldi"}</td>
+                          <td>{!r.arrived_time ? (r.excused ? "Sababli" : "Sababsiz") : r.left_early && r.excused ? "Ruxsat bilan ketdi" : r.left_early ? "Erta ketdi" : r.status === "late" ? "Kech" : "Keldi"}</td>
                           <td className="text-xs text-muted-foreground">{r.excuse_reason ? `${r.excuse_reason}${r.excused_by ? ` (${r.excused_by})` : ""}` : ""}</td>
                         </tr>
                       ))}

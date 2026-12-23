@@ -1,0 +1,168 @@
+// Face ID hisobotlari: Word/Excel fayl, bir kunlik jadval va o'quvchi tarixi.
+// Kunlik jadval va tarix arxivdan (face_checkins_arxiv) o'qiladi.
+import { Router, type IRouter, type Response } from "express";
+import { query, queryOne } from "../../lib/db.js";
+import { Refusal } from "../../lib/reply-error.js";
+import { holidaysBetween } from "../../lib/tatil.js";
+import { uzDateStr } from "../../lib/tg-shared.js";
+import { CLASS_AND_MANAGE, MANAGE, allow, assertClass, chosenSchool, isManager } from "./access.js";
+import { DATE_RE, addDays, dateOrToday } from "./clock.js";
+import { dailyReport } from "./daily-report.js";
+import { excusedSql, exitApprovedSql, reasonSql } from "./excuses.js";
+import { dailyReportDoc, dailyReportXlsx } from "./report-files.js";
+
+const router: IRouter = Router();
+
+function sendFile(res: Response, name: string, type: string, body: string | Buffer): void {
+  res.setHeader("Content-Type", type);
+  res.setHeader("Content-Disposition", `attachment; filename="${name}"`);
+  res.send(body);
+}
+
+// GET /faceid/archive.xlsx?date=
+router.get("/faceid/archive.xlsx", allow(MANAGE, async (u, req, res) => {
+  const date = dateOrToday(req.query["date"]);
+  sendFile(res, `davomat-${date}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    dailyReportXlsx(await dailyReport(chosenSchool(u), date)));
+}));
+
+// GET /faceid/archive?date= — Word
+router.get("/faceid/archive", allow(MANAGE, async (u, req, res) => {
+  const date = dateOrToday(req.query["date"]);
+  sendFile(res, `davomat-${date}.doc`, "application/msword; charset=utf-8",
+    dailyReportDoc(await dailyReport(chosenSchool(u), date)));
+}));
+
+interface DayRow {
+  login: string; full_name: string; class_name: string;
+  arrived_time: string | null; left_time: string | null; status: string;
+  left_early: boolean; excused: boolean; excuse_reason: string; excused_by: string; exit_approved: boolean;
+}
+
+const percent = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
+const HHMM = (col: string) => `to_char(${col} AT TIME ZONE 'Asia/Tashkent', 'HH24:MI')`;
+const excusedBySql = (login: string, date: string) =>
+  `COALESCE(NULLIF(fa.excused_by, ''),
+     (SELECT an.created_by FROM absence_notices an WHERE an.student_login = ${login} AND an.date = ${date}), '')`;
+
+// GET /faceid/hisobot?date= — rahbariyatga butun maktab, sinf rahbariga o'z sinfi
+router.get("/faceid/hisobot", allow(CLASS_AND_MANAGE, async (u, req) => {
+  const date = dateOrToday(req.query["date"]);
+  const mid = chosenSchool(u);
+  const [students, holidays] = await Promise.all([
+    query<DayRow>(
+      `SELECT u.login, u.full_name, u.class_name,
+              ${HHMM("fa.checked_at")} AS arrived_time, ${HHMM("fa.left_at")} AS left_time,
+              COALESCE(fa.status, '') AS status,
+              COALESCE(fa.left_early, FALSE) AS left_early,
+              ${excusedSql("u.login", "$1::date", "fa")} AS excused,
+              ${reasonSql("u.login", "$1::date", "fa")} AS excuse_reason,
+              ${excusedBySql("u.login", "$1::date")} AS excused_by,
+              ${exitApprovedSql("u.login", "$1::date")} AS exit_approved
+         FROM users u
+         LEFT JOIN face_checkins_arxiv fa ON fa.student_login = u.login AND fa.date = $1::date
+        WHERE u.maktab_id = $2 AND u.class_name <> '' AND ($3::text IS NULL OR u.class_name = $3)
+        ORDER BY u.class_name, u.full_name`,
+      [date, mid, isManager(u) ? null : String(u.class_name ?? "")],
+    ),
+    holidaysBetween(mid, date, date),
+  ]);
+
+  const count = (rows: DayRow[], test: (r: DayRow) => unknown) => rows.filter(test).length;
+  const arrived = count(students, (r) => r.arrived_time);
+  const left = count(students, (r) => r.left_time);
+  const classes = [...new Set(students.map((r) => r.class_name))].map((class_name) => {
+    const rows = students.filter((r) => r.class_name === class_name);
+    const c = { total: rows.length, arrived: count(rows, (r) => r.arrived_time), left: count(rows, (r) => r.left_time) };
+    return { class_name, ...c, percent: percent(c.arrived, c.total), left_percent: percent(c.left, c.total) };
+  });
+  classes.sort((a, b) => a.class_name.localeCompare(b.class_name, "uz", { numeric: true }));
+  return {
+    date, holiday: holidays.has(date),
+    summary: {
+      total: students.length, arrived, left,
+      percent: percent(arrived, students.length),
+      left_percent: percent(left, students.length),
+      late: count(students, (r) => r.arrived_time && r.status === "late"),
+      left_early: count(students, (r) => r.left_early && !r.excused && !r.exit_approved),
+      excused_absent: count(students, (r) => !r.arrived_time && r.excused),
+      unexcused_absent: count(students, (r) => !r.arrived_time && !r.excused),
+      exit_approved: count(students, (r) => r.exit_approved),
+    },
+    classes, students,
+  };
+}));
+
+type HistoryRow = Omit<DayRow, "login" | "full_name" | "class_name" | "exit_approved"> & { date: string };
+
+// GET /faceid/oquvchi?login=&from=&to= — bitta o'quvchining kunlari va qoldirgan soatlari
+router.get("/faceid/oquvchi", allow(CLASS_AND_MANAGE, async (u, req) => {
+  const login = String(req.query["login"] ?? "");
+  if (!login) throw new Refusal(400, "login kerak");
+  const mid = chosenSchool(u);
+  const student = await queryOne<{ full_name: string; class_name: string }>(
+    "SELECT full_name, class_name FROM users WHERE login = $1 AND maktab_id = $2", [login, mid]);
+  if (!student) throw new Refusal(404, "O'quvchi topilmadi");
+  assertClass(u, student.class_name, "Bu o'quvchi sizning sinfingizda emas");
+
+  const from = DATE_RE.test(String(req.query["from"] ?? "")) ? String(req.query["from"]) : "2000-01-01";
+  const to = dateOrToday(req.query["to"]);
+  const range = [login, from, to];
+  const [rows, lessons, exits, holidays, firstUse] = await Promise.all([
+    // Arxivdagi kunlar va yozuvi yo'q, lekin oldindan sababli belgilangan kunlar
+    query<HistoryRow>(
+      `SELECT to_char(d.date, 'YYYY-MM-DD') AS date,
+              ${HHMM("fa.checked_at")} AS arrived_time, ${HHMM("fa.left_at")} AS left_time,
+              COALESCE(fa.status, '') AS status, COALESCE(fa.left_early, FALSE) AS left_early,
+              ${excusedSql("$1", "d.date", "fa")} AS excused,
+              ${reasonSql("$1", "d.date", "fa")} AS excuse_reason,
+              ${excusedBySql("$1", "d.date")} AS excused_by
+         FROM (SELECT date FROM face_checkins_arxiv WHERE student_login = $1
+               UNION SELECT date FROM absence_notices WHERE student_login = $1) d
+         LEFT JOIN face_checkins_arxiv fa ON fa.student_login = $1 AND fa.date = d.date
+        WHERE d.date BETWEEN $2::date AND $3::date
+        ORDER BY d.date DESC`, range),
+    query<{ dow: number; n: number }>(
+      `SELECT t.day_of_week AS dow, COUNT(DISTINCT t.period)::int AS n
+         FROM timetable t JOIN classes c ON c.id = t.class_id
+        WHERE c.name = $1 AND c.maktab_id = $2 GROUP BY t.day_of_week`, [student.class_name, mid]),
+    queryOne<{ n: number }>(
+      `SELECT COUNT(DISTINCT date)::int AS n FROM exit_requests
+        WHERE student_login = $1 AND status = 'approved' AND date BETWEEN $2::date AND $3::date`, range),
+    holidaysBetween(mid, from, to),
+    // Maktab Face ID'dan foydalana boshlagan kun: undan oldingi kunlar "belgilanmagan" emas
+    queryOne<{ day: string | null }>("SELECT MIN(date)::text AS day FROM face_checkins_arxiv WHERE maktab_id = $1", [mid]),
+  ]);
+
+  const perDay = new Map(lessons.map((l) => [l.dow, l.n]));
+  const lessonsOn = (d: string) => (holidays.has(d) ? 0 : perDay.get(new Date(Date.parse(d)).getUTCDay()) ?? 0);
+  const absent = rows.filter((r) => !r.arrived_time && !holidays.has(r.date));
+  const hours = (list: HistoryRow[]) => list.reduce((n, r) => n + lessonsOn(r.date), 0);
+  const missed = hours(absent);
+  const excusedHours = hours(absent.filter((r) => r.excused));
+
+  // Dars bo'lgan, lekin hech qanday yozuv yo'q kunlar
+  let unrecorded = 0;
+  const known = new Set(rows.map((r) => r.date));
+  const today = uzDateStr();
+  const last = to < today ? to : today;
+  const first = firstUse?.day ? (from > firstUse.day ? from : firstUse.day) : null;
+  for (let d = first; d && d <= last; d = addDays(d, 1)) if (!known.has(d) && lessonsOn(d)) unrecorded++;
+
+  return {
+    login, ...student, from, to, rows,
+    summary: {
+      days: rows.length,
+      arrived: rows.filter((r) => r.arrived_time).length,
+      late: rows.filter((r) => r.arrived_time && r.status === "late").length,
+      left_early: rows.filter((r) => r.left_early && !r.excused).length,
+      excused_absent: absent.filter((r) => r.excused).length,
+      unexcused_absent: absent.filter((r) => !r.excused).length,
+      hours_missed: missed, hours_excused: excusedHours, hours_unexcused: missed - excusedHours,
+      unrecorded_school_days: unrecorded,
+      exit_approved: exits?.n ?? 0,
+    },
+  };
+}));
+
+export default router;

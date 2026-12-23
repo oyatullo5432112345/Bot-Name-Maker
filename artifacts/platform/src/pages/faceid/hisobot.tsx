@@ -6,7 +6,8 @@ import { Loader2, ArrowLeft, CalendarDays, ClipboardList } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { API_BASE, authHeaders } from "@/lib/face";
+import { api } from "@/lib/face";
+import { uzToday } from "@/lib/uz-date";
 
 interface HisobotStudent {
   login: string;
@@ -33,13 +34,9 @@ interface HisobotResponse {
 }
 
 const fmtDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const todayStr = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
 
 export default function FaceHisobotPage() {
-  const [date, setDate] = useState(todayStr);
+  const [date, setDate] = useState(uzToday);
   const [data, setData] = useState<HisobotResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -48,12 +45,7 @@ export default function FaceHisobotPage() {
     let cancelled = false;
     setLoading(true);
     setError("");
-    fetch(`${API_BASE}/faceid/hisobot?date=${date}`, { headers: authHeaders() })
-      .then(async (r) => {
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error((j as { error?: string }).error ?? `Xatolik (${r.status})`);
-        return j as HisobotResponse;
-      })
+    api<HisobotResponse>(`/faceid/hisobot?date=${date}`)
       .then((j) => { if (!cancelled) setData(j); })
       .catch((e: Error) => { if (!cancelled) { setData(null); setError(e.message); } })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -74,7 +66,7 @@ export default function FaceHisobotPage() {
           <p className="text-sm text-muted-foreground mt-1">Har qanday kunni tanlang — ma'lumot arxivda saqlanadi.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" onClick={() => setDate(todayStr())}>Bugun</Button>
+          <Button size="sm" variant="outline" onClick={() => setDate(uzToday())}>Bugun</Button>
           <Popover>
             <PopoverTrigger asChild>
               <Button size="sm" variant="outline" className="gap-2">
@@ -84,9 +76,9 @@ export default function FaceHisobotPage() {
             <PopoverContent className="w-auto p-0" align="end">
               <Calendar
                 mode="single"
-                selected={new Date(date + "T00:00:00")}
+                selected={new Date(`${date}T00:00:00`)}
                 onSelect={(d) => d && setDate(fmtDate(d))}
-                disabled={(d) => d > new Date()}
+                disabled={(d) => fmtDate(d) > uzToday()}
               />
             </PopoverContent>
           </Popover>
@@ -145,7 +137,7 @@ export default function FaceHisobotPage() {
                         <td className="tabular-nums">{st.arrived_time ?? "—"}</td>
                         <td className="tabular-nums">{st.left_time ?? "—"}</td>
                         <td>
-                          {st.exit_approved ? "Ruxsat bilan ketdi" : !st.arrived_time ? (st.excused ? "Sababli" : "Sababsiz") : st.left_early ? "Erta ketdi" : st.status === "late" ? "Kech" : "Keldi"}
+                          {st.left_time && (st.exit_approved || st.excused) ? "Ruxsat bilan ketdi" : !st.arrived_time ? (st.excused ? "Sababli" : "Sababsiz") : st.left_early ? "Erta ketdi" : st.status === "late" ? "Kech" : "Keldi"}
                         </td>
                         <td className="text-xs text-muted-foreground">
                           {st.excuse_reason ? `${st.excuse_reason}${st.excused_by ? ` (${st.excused_by})` : ""}` : ""}

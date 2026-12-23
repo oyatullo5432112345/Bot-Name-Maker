@@ -22,8 +22,9 @@ export function HolidayManager() {
   const yuklash = async () => {
     try {
       const res = await fetch(`${API_BASE}/kurs/tatillar`, { headers: authHeaders() });
-      if (!res.ok) throw new Error("Bayram kunlari yuklanmadi");
-      setItems(await res.json());
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Bayram kunlari yuklanmadi");
+      setItems(data);
     } catch (e) {
       xato(e instanceof Error ? e.message : "Xatolik");
     }
