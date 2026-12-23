@@ -1,10 +1,10 @@
 // O'zbek lotin alifbosi: eski yozuvni yangi (Ç, Ş, Ö, Ğ) ko'rinishga o'tkazish.
 // Ma'lumot bazasiga yozilmaydi — faqat chiqish (Excel, hisobot) uchun ishlatiladi.
 const RULES: [RegExp, string][] = [
-  [/ch/g, "Ç"], [/Ch/g, "Ç"], [/CH/g, "Ç"],
-  [/sh/g, "Ş"], [/Sh/g, "Ş"], [/SH/g, "Ş"],
-  [/o['ʻ’`]/g, "Ö"], [/O['ʻ’`]/g, "Ö"],
-  [/g['ʻ’`]/g, "Ğ"], [/G['ʻ’`]/g, "Ğ"],
+  [/Ch/g, "Ç"], [/CH/g, "Ç"], [/ch/g, "ç"],
+  [/Sh/g, "Ş"], [/SH/g, "Ş"], [/sh/g, "ş"],
+  [/O['ʻ’`]/g, "Ö"], [/o['ʻ’`]/g, "ö"],
+  [/G['ʻ’`]/g, "Ğ"], [/g['ʻ’`]/g, "ğ"],
 ];
 
 /** Eski yozuvni yangi alifboga o'tkazadi. "Ch"→"Ç", "Sh"→"Ş", "O'"→"Ö", "G'"→"Ğ". */

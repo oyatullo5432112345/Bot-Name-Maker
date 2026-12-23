@@ -11,10 +11,10 @@ if (!url) { console.error("DATABASE_URL kerak"); process.exit(1); }
 
 // Alifbo qoidalari (lib/alifbo.ts bilan bir xil)
 const RULES = [
-  [/ch/g, "Ç"], [/Ch/g, "Ç"], [/CH/g, "Ç"],
-  [/sh/g, "Ş"], [/Sh/g, "Ş"], [/SH/g, "Ş"],
-  [/o['ʻ’`]/g, "Ö"], [/O['ʻ’`]/g, "Ö"],
-  [/g['ʻ’`]/g, "Ğ"], [/G['ʻ’`]/g, "Ğ"],
+  [/Ch/g, "Ç"], [/CH/g, "Ç"], [/ch/g, "ç"],
+  [/Sh/g, "Ş"], [/SH/g, "Ş"], [/sh/g, "ş"],
+  [/O['ʻ’`]/g, "Ö"], [/o['ʻ’`]/g, "ö"],
+  [/G['ʻ’`]/g, "Ğ"], [/g['ʻ’`]/g, "ğ"],
 ];
 const convert = (t) => { let o = t; for (const [re, to] of RULES) o = o.replace(re, to); return o; };
 
