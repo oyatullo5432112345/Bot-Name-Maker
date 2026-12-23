@@ -391,9 +391,12 @@ export default function FaceKioskPage() {
   };
 
   // ── Yuz izlari va bugungi holat
-  const loadPeople = useCallback(async () => {
+  // light=true — faqat holat (yuz izlarini qayta yuklamaymiz); to'liq yuklash — ro'yxat o'zgarganda
+  const loadPeople = useCallback(async (light = false) => {
     const t0 = Date.now();
-    const data = await api<{ now: number; settings: Settings; starts?: Record<string, string>; people: KPerson[] }>("/faceid/descriptors");
+    const data = await api<{ now: number; settings: Settings; starts?: Record<string, string>; people: KPerson[] }>(
+      `/faceid/descriptors${light ? "?light=1" : ""}`
+    );
     startsRef.current = data.starts ?? {};
     skewRef.current = data.now - Math.round((t0 + Date.now()) / 2);
     // Kiosk ichida belgilangan (hali serverga yetmagan) holatni yo'qotmaymiz
@@ -410,8 +413,25 @@ export default function FaceKioskPage() {
         p.left_ms = o.left_ms;
       }
     }
-    peopleRef.current = data.people;
-    indexRef.current = buildIndex(data.people);
+    if (light) {
+      // Yuz izlari saqlanadi: har bir odamga eski d ni qaytaramiz (yangi odam bo'lsa — keyingi to'liq yuklashda)
+      const oldD = new Map(peopleRef.current.map((p) => [p.login, p.d]));
+      for (const p of data.people) p.d = oldD.get(p.login) ?? [];
+      const known = data.people.filter((p) => (p.d?.length ?? 0) > 0);
+      if (known.length === data.people.length) {
+        peopleRef.current = data.people;
+      } else {
+        // Yangi ro'yxat — to'liq yuklash kerak; hozircha faqat holatni yangilaymiz
+        const byLogin = new Map(data.people.map((p) => [p.login, p]));
+        for (const p of peopleRef.current) {
+          const n = byLogin.get(p.login);
+          if (n) { p.arrived = n.arrived; p.arrived_ms = n.arrived_ms; p.left = n.left; }
+        }
+      }
+    } else {
+      peopleRef.current = data.people;
+      indexRef.current = buildIndex(data.people);
+    }
     settingsRef.current = data.settings;
     recount();
   }, []);
@@ -458,7 +478,9 @@ export default function FaceKioskPage() {
     };
     tick();
     const t = setInterval(tick, 1000);
-    const refresh = setInterval(() => void loadPeople().catch(() => {}), 5 * 60 * 1000);
+    // Holat (kelgan/ketgan) har 5 daqiqada — yengil; yuz izlari to'liq har 30 daqiqada
+    const refresh = setInterval(() => void loadPeople(true).catch(() => {}), 5 * 60 * 1000);
+    const fullRefresh = setInterval(() => void loadPeople(false).catch(() => {}), 30 * 60 * 1000);
     const on = () => setOnline(true);
     const off = () => setOnline(false);
     window.addEventListener("online", on);
@@ -467,6 +489,7 @@ export default function FaceKioskPage() {
       alive = false;
       clearInterval(t);
       clearInterval(refresh);
+      clearInterval(fullRefresh);
       window.removeEventListener("online", on);
       window.removeEventListener("offline", off);
       runningRef.current = false;
