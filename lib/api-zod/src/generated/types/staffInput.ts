@@ -12,4 +12,6 @@ export interface StaffInput {
   role: StaffInputRole;
   /** @nullable */
   class_id?: string | null;
+  subjects?: string[];
+  can_teach?: boolean;
 }

@@ -1,10 +1,11 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocation } from "wouter";
 import {
-  useCreateStaff,
+  useCreateStaff, getListStaffQueryKey,
   useListClasses,
   getListClassesQueryKey,
   StaffInputRole
@@ -30,13 +31,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-
-const COMMON_SUBJECTS = [
-  "Matematika", "Ona tili", "Adabiyot", "Ingliz tili", "Rus tili",
-  "Fizika", "Kimyo", "Biologiya", "Geografiya", "Tarix",
-  "Informatika", "Chizmachilik", "Jismoniy tarbiya", "Musiqa",
-  "Texnologiya", "Astronomiya", "Mehnat", "Tarbiya soati",
-];
+import { COMMON_SUBJECTS } from "./staff-common";
+import { StaffCredentials, type Credentials } from "./staff-credentials";
 
 const staffSchema = z.object({
   full_name: z.string().min(2, "F.I.O ni kiriting"),
@@ -47,6 +43,7 @@ const staffSchema = z.object({
     StaffInputRole.zavuch,
     StaffInputRole.sinf_rahbari,
     StaffInputRole.teacher,
+    StaffInputRole.boshlangich_oqituvchi,
     StaffInputRole.kutubxonachi,
   ], { required_error: "Lavozimni tanlang" }),
   class_id: z.string().nullable().optional(),
@@ -54,7 +51,7 @@ const staffSchema = z.object({
 
 type StaffFormValues = z.infer<typeof staffSchema>;
 
-const rolesWithClass = [StaffInputRole.sinf_rahbari, StaffInputRole.teacher];
+const rolesWithClass = [StaffInputRole.sinf_rahbari, StaffInputRole.teacher, StaffInputRole.boshlangich_oqituvchi];
 const managerRoles = [StaffInputRole.director, StaffInputRole.zam_direktor, StaffInputRole.zavuch];
 
 export default function NewStaff() {
@@ -62,8 +59,10 @@ export default function NewStaff() {
   const { toast } = useToast();
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
   const [canTeach, setCanTeach] = useState(false);
+  const [created, setCreated] = useState<(Credentials & { id: string; teaches: boolean }) | null>(null);
 
   const createMutation = useCreateStaff();
+  const queryClient = useQueryClient();
 
   const { data: classes } = useListClasses({
     query: { queryKey: getListClassesQueryKey() }
@@ -76,7 +75,7 @@ export default function NewStaff() {
 
   const roleValue = form.watch("role");
   const showClassField = rolesWithClass.includes(roleValue as typeof rolesWithClass[number]);
-  const isTeacherRole = roleValue === StaffInputRole.teacher || roleValue === StaffInputRole.sinf_rahbari;
+  const isTeacherRole = showClassField;
   const isManagerRole = managerRoles.includes(roleValue as typeof managerRoles[number]);
   const showSubjects = isTeacherRole || (isManagerRole && canTeach);
 
@@ -95,34 +94,36 @@ export default function NewStaff() {
     };
 
     createMutation.mutate(
-      { data: payload as Parameters<typeof createMutation.mutate>[0]["data"] },
+      { data: payload },
       {
         onSuccess: (result: unknown) => {
-          const newId = (result as { id?: string }).id;
-          if ((isTeacherRole || (isManagerRole && canTeach)) && newId) {
-            toast({
-              title: roleValue === StaffInputRole.sinf_rahbari ? "Sinf rahbari qo'shildi" : "Xodim qo'shildi",
-              description: "Endi fanlarni biriktiring",
-            });
-            setLocation(`/staff/${newId}/subjects`);
-          } else {
-            toast({
-              title: "Muvaffaqiyatli",
-              description: "Yangi xodim qo'shildi",
-            });
-            setLocation("/staff");
-          }
+          queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() });
+          setCreated({ ...(result as Credentials & { id: string }), teaches: showSubjects });
         },
-        onError: () => {
+        onError: (err: unknown) => {
           toast({
             variant: "destructive",
-            title: "Xatolik",
-            description: "Xodimni qo'shishda xatolik yuz berdi",
+            title: "Xodimni qo'shib bo'lmadi",
+            description: (err as { data?: { error?: string } }).data?.error ?? "Qayta urinib ko'ring",
           });
         },
       }
     );
   };
+
+  if (created) {
+    return (
+      <div className="max-w-2xl mx-auto space-y-5">
+        <h1 className="text-2xl font-bold">{created.full_name} qo'shildi</h1>
+        <StaffCredentials items={[created]} />
+        <div className="flex flex-wrap gap-2 border-t pt-4">
+          {created.teaches && <Button onClick={() => setLocation(`/staff/${created.id}/subjects`)}>Fanlarni sinflarga biriktirish</Button>}
+          <Button variant="outline" onClick={() => { form.reset(); setSelectedSubjects([]); setCanTeach(false); setCreated(null); }}>Yana qo'shish</Button>
+          <Button variant="outline" onClick={() => setLocation("/staff")}>Xodimlar ro'yxati</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -177,6 +178,7 @@ export default function NewStaff() {
                         <SelectItem value={StaffInputRole.zavuch}>O'quv ishlari mudiri</SelectItem>
                         <SelectItem value={StaffInputRole.sinf_rahbari}>Sinf rahbari</SelectItem>
                         <SelectItem value={StaffInputRole.teacher}>Fan o'qituvchisi</SelectItem>
+                        <SelectItem value={StaffInputRole.boshlangich_oqituvchi}>Boshlang'ich sinf o'qituvchisi</SelectItem>
                         <SelectItem value={StaffInputRole.kutubxonachi}>Kutubxonachi</SelectItem>
                       </SelectContent>
                     </Select>
@@ -278,7 +280,7 @@ export default function NewStaff() {
                   </div>
                 )}
                 <div className="rounded-md bg-blue-50 border border-blue-200 p-3 text-sm text-muted-foreground">
-                  💡 Qo'shilgandan so'ng avtomatik ravishda <strong>fanlarni biriktirish sahifasiga</strong> o'tasiz.
+                  Qo'shilgandan so'ng ID va parol ko'rinadi, keyin fanlarni sinflarga biriktirasiz.
                 </div>
               </div>
             )}
@@ -296,7 +298,7 @@ export default function NewStaff() {
                 {createMutation.isPending ? (
                   <Loader2 className="w-4 h-4 animate-spin mr-2" />
                 ) : null}
-                {isTeacherRole ? "Qo'shish va fanlarni biriktirish →" : "Saqlash"}
+                {isTeacherRole ? "Qo'shish" : "Saqlash"}
               </Button>
             </div>
           </form>

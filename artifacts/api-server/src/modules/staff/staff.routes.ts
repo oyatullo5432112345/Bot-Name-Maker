@@ -1,33 +1,53 @@
-import { Router, type IRouter } from "express";
-import { query, queryOne } from "../lib/db.js";
+import { Router, type IRouter, type Request } from "express";
+import crypto from "node:crypto";
+import { query, queryOne } from "../../lib/db.js";
 import {
-  ListStaffResponse,
   CreateStaffBody,
   UpdateStaffParams,
   UpdateStaffBody,
-  UpdateStaffResponse,
   DeleteStaffParams,
 } from "@workspace/api-zod";
-import { requireAuth, requireManager, hashPassword, getAuthUser, schoolOf } from "../modules/auth/session.js";
-import { genUniqueLoginId } from "../modules/auth/login-id.js";
+import { MANAGE_ROLES, requireAuth, requireManager, hashPassword, getAuthUser, schoolOf } from "../auth/session.js";
+import { ensureLoginId, genUniqueLoginId } from "../auth/login-id.js";
+import { classOfStaff, clearStaffClass, setClassTeacher } from "./class-teacher.js";
 
 const router: IRouter = Router();
 
-const SELECT = "id, full_name, role, class_id, login, '' AS password, telegram_id::float8 AS telegram_id, subjects, can_teach";
-// Ro'yxatda parol JO'NATILMAYDI (xavfsizlik) — '' bilan almashtiriladi
-const LIST_SELECT = "id, full_name, role, class_id, login, '' AS password, telegram_id::float8 AS telegram_id, subjects, can_teach";
+// Parol hech qachon o'qilmaydi — '' bilan almashtiriladi
+const SELECT = `id, full_name, role, class_id, login, '' AS password, telegram_id::float8 AS telegram_id,
+  subjects, can_teach, birthday, created_at, login_id`;
 
-async function enrichStaff(staff: {
-  id: string; full_name: string; role: string; class_id?: string | null;
-  login: string; telegram_id?: number | null;
-  subjects?: string[] | null; can_teach?: boolean | null;
-}) {
-  let class_name: string | null = null;
-  if (staff.class_id) {
-    const cls = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [staff.class_id]);
-    class_name = cls?.name ?? null;
-  }
-  return { ...staff, class_name, subjects: staff.subjects ?? [], can_teach: staff.can_teach ?? false };
+interface StaffRow {
+  id: string; full_name: string; role: string; class_id: string | null; login: string; password: string;
+  telegram_id: number | null; subjects: string[] | null; can_teach: boolean | null;
+  birthday: string | null; created_at: string; login_id: string;
+}
+
+/** Kirish ID va tug'ilgan sana faqat rahbariyatga ko'rinadi */
+async function present(row: StaffRow, req: Request) {
+  const role = String(getAuthUser(req.headers.authorization)?.["role"] ?? "");
+  const cls = await classOfStaff(row.id, row.class_id);
+  const { login_id, birthday, ...rest } = row;
+  return {
+    ...rest, class_id: cls?.id ?? null, class_name: cls?.name ?? null,
+    subjects: row.subjects ?? [], can_teach: row.can_teach ?? false,
+    ...(MANAGE_ROLES.includes(role) ? { login_id, birthday } : {}),
+  };
+}
+
+const newPassword = () => String(crypto.randomInt(100000, 1000000));
+
+/** Direktor hisobining login/parolini faqat admin yoki direktor, mudirnikini faqat admin almashtiradi */
+function mayChangeAccess(req: Request, targetRole: string): boolean {
+  const role = getAuthUser(req.headers.authorization)?.["role"];
+  if (role === "admin") return true;
+  if (targetRole === "mudir" || targetRole === "admin") return false;
+  return targetRole !== "director" || role === "director";
+}
+
+/** Sinf shu maktabniki ekanini tekshiradi (mid = null — admin, istalgan maktab) */
+async function classAllowed(classId: string, mid: number | null): Promise<boolean> {
+  return !!(await queryOne("SELECT 1 FROM classes WHERE id::text = $1 AND ($2::int IS NULL OR maktab_id = $2)", [classId, mid]));
 }
 
 // GET /api/staff/:id
@@ -35,14 +55,13 @@ router.get("/staff/:id", requireAuth, async (req, res): Promise<void> => {
   const { id } = req.params;
   const mid = schoolOf(getAuthUser(req.headers.authorization));
   const data = mid !== null
-    ? await queryOne<Parameters<typeof enrichStaff>[0]>(`SELECT ${SELECT} FROM staff WHERE id = $1 AND maktab_id = $2`, [id, mid])
-    : await queryOne<Parameters<typeof enrichStaff>[0]>(`SELECT ${SELECT} FROM staff WHERE id = $1`, [id]);
+    ? await queryOne<StaffRow>(`SELECT ${SELECT} FROM staff WHERE id = $1 AND maktab_id = $2`, [id, mid])
+    : await queryOne<StaffRow>(`SELECT ${SELECT} FROM staff WHERE id = $1`, [id]);
   if (!data) {
     res.status(404).json({ error: "Xodim topilmadi" });
     return;
   }
-  const enriched = await enrichStaff(data);
-  res.json(enriched);
+  res.json(await present(data, req));
 });
 
 // GET /api/staff — faqat o'z maktabi (admin → barcha)
@@ -51,10 +70,10 @@ router.get("/staff", requireAuth, async (req, res): Promise<void> => {
     const mid = schoolOf(getAuthUser(req.headers.authorization));
     const wsql = mid !== null ? "WHERE maktab_id = $1" : "";
     const vals = mid !== null ? [mid] : [];
-    const rows = await query<Parameters<typeof enrichStaff>[0]>(`SELECT ${LIST_SELECT} FROM staff ${wsql} ORDER BY full_name`, vals);
-    const enriched = await Promise.all(rows.map(d => enrichStaff(d)));
-    res.json(ListStaffResponse.parse(enriched));
-  } catch {
+    const rows = await query<StaffRow>(`SELECT ${SELECT} FROM staff ${wsql} ORDER BY full_name`, vals);
+    res.json(await Promise.all(rows.map((d) => present(d, req))));
+  } catch (err) {
+    req.log.error({ err }, "xodimlar ro'yxati");
     res.status(500).json({ error: "Ma'lumotlarni olishda xatolik" });
   }
 });
@@ -77,7 +96,7 @@ router.post("/staff/bulk", requireManager, async (req, res): Promise<void> => {
     const parts = (s.full_name ?? "").trim().toLowerCase().split(" ");
     const base = parts[0] ?? "staff";
     const login = `${base}${Math.floor(100 + Math.random() * 900)}`;
-    const password = Math.floor(10000 + Math.random() * 90000).toString();
+    const password = newPassword();
     const can_teach = s.can_teach ?? (s.role === "teacher" || s.role === "sinf_rahbari" || s.role === "boshlangich_oqituvchi");
     try {
       const login_id = await genUniqueLoginId(mid);
@@ -108,25 +127,27 @@ router.post("/staff", requireManager, async (req, res): Promise<void> => {
   const parts = parsed.data.full_name.trim().toLowerCase().split(" ");
   const base = parts[0] ?? "staff";
   const login = `${base}${Math.floor(100 + Math.random() * 900)}`;
-  const password = Math.floor(100000 + Math.random() * 900000).toString();
+  const password = newPassword();
   const mid = schoolOf(getAuthUser(req.headers.authorization)) ?? 3; // yaratuvchining maktabi
+  const classId = parsed.data.class_id ?? null;
+  if (classId && !(await classAllowed(classId, mid))) { res.status(400).json({ error: "Sinf topilmadi" }); return; }
 
   try {
     const login_id = await genUniqueLoginId(mid);
     const passwordHash = await hashPassword(password);
-    const data = await queryOne<Parameters<typeof enrichStaff>[0]>(
+    const data = await queryOne<StaffRow>(
       `INSERT INTO staff (full_name, role, class_id, login, password, login_id, telegram_id, subjects, can_teach, maktab_id)
-       VALUES ($1,$2,$3,$4,$5,$6,NULL,'{}',false,$7) RETURNING ${SELECT}`,
-      [parsed.data.full_name, parsed.data.role, parsed.data.class_id ?? null, login, passwordHash, login_id, mid]
+       VALUES ($1,$2,NULL,$3,$4,$5,NULL,$6,$7,$8) RETURNING ${SELECT}`,
+      [parsed.data.full_name.trim(), parsed.data.role, login, passwordHash, login_id, parsed.data.subjects ?? [], parsed.data.can_teach ?? false, mid]
     );
 
     if (!data) {
       res.status(500).json({ error: "Xodim qo'shishda xatolik" });
       return;
     }
-    const enriched = await enrichStaff(data);
+    if (classId) await setClassTeacher(classId, data.id);
     // parolning ASL (ochiq) ko'rinishini bir marta qaytaramiz — bazada esa xeshlangan
-    res.status(201).json({ ...enriched, password, login_id });
+    res.status(201).json({ ...(await present(data, req)), password, login_id });
   } catch (err) {
     const msg = (err as Error).message ?? "";
     if (msg.includes("unique") || msg.includes("duplicate")) {
@@ -158,7 +179,6 @@ router.patch("/staff/:id", requireManager, async (req, res): Promise<void> => {
 
   if (raw["full_name"] != null) { setClauses.push(`full_name = $${idx++}`); values.push(raw["full_name"]); }
   if (raw["role"] != null) { setClauses.push(`role = $${idx++}`); values.push(raw["role"]); }
-  if (raw["class_id"] !== undefined) { setClauses.push(`class_id = $${idx++}`); values.push(raw["class_id"]); }
   if (raw["login"] != null) { setClauses.push(`login = $${idx++}`); values.push(raw["login"]); }
   if (raw["password"] != null && String(raw["password"]).trim()) {
     setClauses.push(`password = $${idx++}`);
@@ -168,32 +188,51 @@ router.patch("/staff/:id", requireManager, async (req, res): Promise<void> => {
   if (raw["subjects"] !== undefined) { setClauses.push(`subjects = $${idx++}`); values.push(Array.isArray(raw["subjects"]) ? raw["subjects"] : []); }
   if (raw["birthday"] !== undefined) { setClauses.push(`birthday = $${idx++}`); values.push(raw["birthday"] || null); }
 
-  if (setClauses.length === 0) {
+  const classId = raw["class_id"] as string | null | undefined; // undefined — o'zgarmaydi, null — bo'shatish
+  if (setClauses.length === 0 && classId === undefined) {
     res.status(400).json({ error: "Yangilanadigan maydon yo'q" });
     return;
   }
-  const mid = schoolOf(getAuthUser(req.headers.authorization));
-  values.push(params.data.id);
-  const idParam = idx++;
-  let scope = "";
-  if (mid !== null) { scope = ` AND maktab_id = $${idx++}`; values.push(mid); }
 
   try {
-    const data = await queryOne<Parameters<typeof enrichStaff>[0]>(
-      `UPDATE staff SET ${setClauses.join(", ")} WHERE id = $${idParam}${scope} RETURNING ${SELECT}`,
-      values
+    const mid = schoolOf(getAuthUser(req.headers.authorization));
+    const target = await queryOne<{ id: string; role: string; login: string; maktab_id: number }>(
+      "SELECT id, role, login, maktab_id FROM staff WHERE id::text = $1 AND ($2::int IS NULL OR maktab_id = $2)", [params.data.id, mid]
     );
-
-    if (!data) {
-      res.status(404).json({ error: "Xodim topilmadi" });
+    if (!target) { res.status(404).json({ error: "Xodim topilmadi" }); return; }
+    const changesAccess = !!String(raw["password"] ?? "").trim() || (raw["login"] != null && raw["login"] !== target.login);
+    if (changesAccess && !mayChangeAccess(req, target.role)) {
+      res.status(403).json({ error: "Bu xodimning login va parolini almashtirishga ruxsatingiz yo'q" });
       return;
     }
+    if (classId && !(await classAllowed(classId, target.maktab_id))) { res.status(400).json({ error: "Sinf topilmadi" }); return; }
 
-    const enriched = await enrichStaff(data);
-    res.json(UpdateStaffResponse.parse({ ...enriched, password: "" })); // xeshni qaytarmaymiz
+    if (setClauses.length > 0) await query(`UPDATE staff SET ${setClauses.join(", ")} WHERE id = $${idx}`, [...values, target.id]);
+    const current = await classOfStaff(target.id, (await queryOne<{ class_id: string | null }>("SELECT class_id FROM staff WHERE id = $1", [target.id]))?.class_id);
+    if (classId !== undefined && classId !== (current?.id ?? null)) {
+      await clearStaffClass(target.id);
+      if (classId) await setClassTeacher(classId, target.id);
+    }
+    const data = await queryOne<StaffRow>(`SELECT ${SELECT} FROM staff WHERE id = $1`, [target.id]);
+    res.json(await present(data!, req));
   } catch (err) {
-    res.status(500).json({ error: "Xodimni yangilashda xatolik: " + (err as Error).message });
+    if ((err as { code?: string }).code === "23505") { res.status(409).json({ error: "Bu login band, boshqasini yozing" }); return; }
+    req.log.error({ err }, "xodimni yangilash");
+    res.status(500).json({ error: "Xodimni yangilashda xatolik" });
   }
+});
+
+// POST /api/staff/:id/new-password — yangi parol beradi va bir marta ko'rsatadi
+router.post("/staff/:id/new-password", requireManager, async (req, res): Promise<void> => {
+  const mid = schoolOf(getAuthUser(req.headers.authorization));
+  const s = await queryOne<{ id: string; role: string; full_name: string }>(
+    "SELECT id, role, full_name FROM staff WHERE id::text = $1 AND ($2::int IS NULL OR maktab_id = $2)", [req.params["id"], mid]
+  );
+  if (!s) { res.status(404).json({ error: "Xodim topilmadi" }); return; }
+  if (!mayChangeAccess(req, s.role)) { res.status(403).json({ error: "Bu xodimning parolini almashtirishga ruxsatingiz yo'q" }); return; }
+  const password = newPassword();
+  await query("UPDATE staff SET password = $1 WHERE id = $2", [await hashPassword(password), s.id]);
+  res.json({ full_name: s.full_name, login_id: await ensureLoginId("staff", s.id), password });
 });
 
 // DELETE /api/staff/:id

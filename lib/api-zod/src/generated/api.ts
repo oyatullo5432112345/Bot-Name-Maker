@@ -228,7 +228,11 @@ export const ListStaffResponseItem = zod.object({
   "login": zod.string(),
   "password": zod.string(),
   "telegram_id": zod.number().nullish(),
-  "created_at": zod.string()
+  "created_at": zod.string(),
+  "subjects": zod.array(zod.string()).optional(),
+  "can_teach": zod.boolean().optional(),
+  "login_id": zod.string().optional(),
+  "birthday": zod.string().nullish()
 })
 export const ListStaffResponse = zod.array(ListStaffResponseItem)
 
@@ -239,7 +243,9 @@ export const ListStaffResponse = zod.array(ListStaffResponseItem)
 export const CreateStaffBody = zod.object({
   "full_name": zod.string(),
   "role": zod.enum(['director', 'mudir', 'zam_direktor', 'zavuch', 'teacher', 'sinf_rahbari', 'boshlangich_oqituvchi', 'kutubxonachi']),
-  "class_id": zod.string().nullish()
+  "class_id": zod.string().nullish(),
+  "subjects": zod.array(zod.string()).optional(),
+  "can_teach": zod.boolean().optional()
 })
 
 
@@ -254,7 +260,11 @@ export const UpdateStaffBody = zod.object({
   "full_name": zod.string().optional(),
   "role": zod.enum(['director', 'mudir', 'zam_direktor', 'zavuch', 'teacher', 'sinf_rahbari', 'boshlangich_oqituvchi', 'kutubxonachi']).optional(),
   "class_id": zod.string().nullish(),
-  "password": zod.string().optional()
+  "login": zod.string().optional(),
+  "password": zod.string().optional(),
+  "subjects": zod.array(zod.string()).optional(),
+  "can_teach": zod.boolean().optional(),
+  "birthday": zod.string().nullish()
 })
 
 export const UpdateStaffResponse = zod.object({
@@ -266,7 +276,11 @@ export const UpdateStaffResponse = zod.object({
   "login": zod.string(),
   "password": zod.string(),
   "telegram_id": zod.number().nullish(),
-  "created_at": zod.string()
+  "created_at": zod.string(),
+  "subjects": zod.array(zod.string()).optional(),
+  "can_teach": zod.boolean().optional(),
+  "login_id": zod.string().optional(),
+  "birthday": zod.string().nullish()
 })
 
 

@@ -12,5 +12,10 @@ export interface StaffUpdate {
   role?: StaffUpdateRole;
   /** @nullable */
   class_id?: string | null;
+  login?: string;
   password?: string;
+  subjects?: string[];
+  can_teach?: boolean;
+  /** @nullable */
+  birthday?: string | null;
 }

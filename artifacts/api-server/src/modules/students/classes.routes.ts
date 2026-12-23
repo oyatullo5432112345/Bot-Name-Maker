@@ -9,6 +9,7 @@ import {
   AssignTeacherResponse,
 } from "@workspace/api-zod";
 import { requireAuth, requireManager, getAuthUser, schoolOf } from "../auth/session.js";
+import { setClassTeacher } from "../staff/class-teacher.js";
 
 const router: IRouter = Router();
 
@@ -159,13 +160,16 @@ router.patch("/classes/:id/assign-teacher", requireManager, async (req, res): Pr
   }
 
   const mid = schoolOf(getAuthUser(req.headers.authorization));
-  const data = mid !== null
-    ? await queryOne<{ id: string; name: string; teacher_id: string | null; created_at: string }>(
-        "UPDATE classes SET teacher_id = $1 WHERE id = $2 AND maktab_id = $3 RETURNING id, name, teacher_id, created_at",
-        [body.data.staff_id, params.data.id, mid])
-    : await queryOne<{ id: string; name: string; teacher_id: string | null; created_at: string }>(
-        "UPDATE classes SET teacher_id = $1 WHERE id = $2 RETURNING id, name, teacher_id, created_at",
-        [body.data.staff_id, params.data.id]);
+  const pair = await queryOne<{ class_id: string; staff_id: string }>(
+    `SELECT c.id AS class_id, s.id AS staff_id FROM classes c JOIN staff s ON s.maktab_id = c.maktab_id
+      WHERE c.id::text = $1 AND s.id::text = $2 AND ($3::int IS NULL OR c.maktab_id = $3)`,
+    [params.data.id, body.data.staff_id, mid]
+  );
+  if (!pair) { res.status(404).json({ error: "Sinf yoki xodim topilmadi" }); return; }
+  await setClassTeacher(pair.class_id, pair.staff_id);
+  const data = await queryOne<{ id: string; name: string; teacher_id: string | null; created_at: string }>(
+    "SELECT id, name, teacher_id, created_at FROM classes WHERE id = $1", [pair.class_id]
+  );
 
   if (!data) {
     res.status(404).json({ error: "Sinf topilmadi" });

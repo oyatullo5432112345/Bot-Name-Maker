@@ -132,6 +132,11 @@ export interface StaffMember {
   /** @nullable */
   telegram_id?: number | null;
   created_at: string;
+  subjects?: string[];
+  can_teach?: boolean;
+  login_id?: string;
+  /** @nullable */
+  birthday?: string | null;
 }
 
 export type StaffInputRole = typeof StaffInputRole[keyof typeof StaffInputRole];
@@ -153,6 +158,8 @@ export interface StaffInput {
   role: StaffInputRole;
   /** @nullable */
   class_id?: string | null;
+  subjects?: string[];
+  can_teach?: boolean;
 }
 
 export type StaffUpdateRole = typeof StaffUpdateRole[keyof typeof StaffUpdateRole];
@@ -174,7 +181,12 @@ export interface StaffUpdate {
   role?: StaffUpdateRole;
   /** @nullable */
   class_id?: string | null;
+  login?: string;
   password?: string;
+  subjects?: string[];
+  can_teach?: boolean;
+  /** @nullable */
+  birthday?: string | null;
 }
 
 export interface ClassCount {

@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, Plus, Search, Trash2, UserPlus, BookOpen, X, Users, ChevronRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { ROLE_LABELS } from "@/modules/staff/staff-common";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -571,7 +572,7 @@ export default function ClassesList() {
                   {sinfRahbarlari?.map(t => (
                     <SelectItem key={t.id} value={t.id}>
                       {t.full_name}
-                      {t.role === "sinf_rahbari" ? " (Sinf rahbari)" : " (O'qituvchi)"}
+                      {` (${ROLE_LABELS[t.role] ?? t.role})`}
                     </SelectItem>
                   ))}
                   {(!sinfRahbarlari || sinfRahbarlari.length === 0) && (

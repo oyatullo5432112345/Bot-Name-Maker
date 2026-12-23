@@ -20,4 +20,9 @@ export interface StaffMember {
   /** @nullable */
   telegram_id?: number | null;
   created_at: string;
+  subjects?: string[];
+  can_teach?: boolean;
+  login_id?: string;
+  /** @nullable */
+  birthday?: string | null;
 }

@@ -148,8 +148,8 @@ PATCH /staff/:id  requireRole
 PATCH /students/:id  requireRole
 POST /admin/grant-pro  -
 POST /admin/reset/:category  -
-POST /admin/staff-ids/regenerate  -
-POST /admin/staff-ids/regenerate-all  -
+POST /admin/staff-ids/regenerate  requireRole
+POST /admin/staff-ids/regenerate-all  requireRole
 POST /announcements  requireAuth
 POST /auth/face-login  -
 POST /auth/id-password-login  -
@@ -230,6 +230,7 @@ POST /sayohat/admin/regions/:id  -
 POST /sayohat/progress  -
 POST /sayohat/submit  -
 POST /staff  requireRole
+POST /staff/:id/new-password  requireRole
 POST /staff/bulk  requireRole
 POST /students  requireRole
 POST /students/bulk  requireRole
