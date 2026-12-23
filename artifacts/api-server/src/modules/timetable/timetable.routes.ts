@@ -1,11 +1,23 @@
-import { periodTimesFor } from "../lib/period-times.js";
 import { Router, type IRouter } from "express";
-import { query, queryOne } from "../lib/db.js";
-import { requireAuth, requireManager, schoolOf, getAuthUser } from "../modules/auth/session.js";
+import { periodTimesFor } from "../../lib/period-times.js";
+import { query, queryOne } from "../../lib/db.js";
+import { requireAuth, requireManager, schoolOf, getAuthUser } from "../auth/session.js";
 
 const router: IRouter = Router();
 
-export const DAY_NAMES: Record<number, string> = {
+/** Sinf (va o'qituvchi) shu maktabniki bo'lsa — maktab raqami, aks holda null. mid = null — admin, istalgan maktab. */
+async function schoolOfLesson(classId: string, teacherId: string | null, mid: number | null): Promise<number | null> {
+  const row = await queryOne<{ maktab_id: number }>(
+    `SELECT c.maktab_id FROM classes c
+      WHERE c.id::text = $1 AND ($3::int IS NULL OR c.maktab_id = $3)
+        AND ($2::text IS NULL OR EXISTS (SELECT 1 FROM staff s WHERE s.id::text = $2 AND s.maktab_id = c.maktab_id))`,
+    [classId, teacherId, mid]
+  );
+  return row?.maktab_id ?? null;
+}
+const NOT_FOUND = "Sinf yoki o'qituvchi topilmadi";
+
+const DAY_NAMES: Record<number, string> = {
   1: "Dushanba", 2: "Seshanba", 3: "Chorshanba",
   4: "Payshanba", 5: "Juma", 6: "Shanba",
 };
@@ -82,6 +94,8 @@ router.post("/timetable", requireManager, async (req, res): Promise<void> => {
   const mid = schoolOf(getAuthUser(req.headers.authorization));
 
   try {
+    const maktabId = await schoolOfLesson(class_id, teacher_id ?? null, mid);
+    if (maktabId === null) { res.status(404).json({ error: NOT_FOUND }); return; }
     const data = await queryOne<{
       id: string; class_id: string; day_of_week: number;
       period: number; subject: string; teacher_id: string | null; created_at: string;
@@ -91,7 +105,7 @@ router.post("/timetable", requireManager, async (req, res): Promise<void> => {
        ON CONFLICT (class_id, day_of_week, period)
        DO UPDATE SET subject = EXCLUDED.subject, teacher_id = EXCLUDED.teacher_id
        RETURNING *`,
-      [class_id, day_of_week, period, subject.trim(), teacher_id ?? null, mid ?? 3]
+      [class_id, day_of_week, period, subject.trim(), teacher_id ?? null, maktabId]
     );
 
     const enriched = await enrichEntry(data!);
@@ -118,6 +132,11 @@ router.put("/timetable/:id", requireManager, async (req, res): Promise<void> => 
     return;
   }
 
+  const mid = schoolOf(getAuthUser(req.headers.authorization));
+  const lesson = await queryOne<{ class_id: string }>("SELECT class_id FROM timetable WHERE id::text = $1", [id]);
+  if (!lesson) { res.status(404).json({ error: "Yozuv topilmadi" }); return; }
+  if (await schoolOfLesson(lesson.class_id, teacher_id ?? null, mid) === null) { res.status(404).json({ error: NOT_FOUND }); return; }
+
   values.push(id);
   const data = await queryOne<{
     id: string; class_id: string; day_of_week: number;
@@ -140,7 +159,12 @@ router.put("/timetable/:id", requireManager, async (req, res): Promise<void> => 
 router.delete("/timetable/:id", requireManager, async (req, res): Promise<void> => {
   const { id } = req.params;
   try {
-    await query("DELETE FROM timetable WHERE id = $1", [id]);
+    const mid = schoolOf(getAuthUser(req.headers.authorization));
+    const row = await queryOne(
+      `DELETE FROM timetable t USING classes c
+        WHERE t.id::text = $1 AND c.id = t.class_id AND ($2::int IS NULL OR c.maktab_id = $2) RETURNING t.id`, [id, mid]
+    );
+    if (!row) { res.status(404).json({ error: "Yozuv topilmadi" }); return; }
     res.sendStatus(204);
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });

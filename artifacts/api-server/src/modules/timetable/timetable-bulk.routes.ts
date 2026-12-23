@@ -2,8 +2,8 @@
 // Qator: sinf, kun, dars raqami, fan, o'qituvchi. Mavjud dars yangilanadi, takror qo'shilmaydi.
 
 import { Router, type IRouter, type Request } from "express";
-import { query } from "../lib/db.js";
-import { getAuthUser, schoolOf } from "../modules/auth/session.js";
+import { query } from "../../lib/db.js";
+import { getAuthUser, schoolOf } from "../auth/session.js";
 
 const router: IRouter = Router();
 

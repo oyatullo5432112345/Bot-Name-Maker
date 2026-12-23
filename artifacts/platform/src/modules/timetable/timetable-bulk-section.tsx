@@ -11,7 +11,7 @@ import {
   CalendarDays, Upload, Download, Loader2, CheckCircle2, RotateCcw, AlertTriangle, UserX,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { parseTimetableWorkbook, type TimetableRow } from "@/lib/timetable-grid";
+import { parseTimetableWorkbook, type TimetableRow } from "./timetable-file";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 
@@ -46,7 +46,7 @@ const STATUS_STYLE: Record<Analyzed["status"], { label: string; cls: string }> =
   rejected: { label: "Rad etildi", cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30" },
 };
 
-export function TimetableBulkSection() {
+export function TimetableBulkSection({ onSaved }: { onSaved: () => void }) {
   const qc = useQueryClient();
   const [fileName, setFileName] = useState("");
   const [parsing, setParsing] = useState(false);
@@ -111,6 +111,7 @@ export function TimetableBulkSection() {
       setPreview(null);
       toast({ title: "Dars jadvali saqlandi", description: `${r.saved} ta dars` });
       await qc.invalidateQueries();
+      onSaved();
     } catch (e) {
       toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
     } finally {

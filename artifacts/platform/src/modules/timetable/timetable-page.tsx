@@ -3,7 +3,7 @@ import { useAuth } from "@/lib/use-auth";
 import { useListClasses, getListClassesQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Plus, Pencil, Trash2, CalendarDays, BookOpen, Upload, AlertTriangle, CheckCircle2, X } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, CalendarDays, Upload, AlertTriangle, CheckCircle2, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
@@ -13,12 +13,13 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { TimetableBulkSection } from "@/components/timetable-bulk-section";
-import { PeriodsSettingsCard } from "@/components/periods-settings-card";
-import { usePeriodTimes } from "@/lib/use-period-times";
-import { TiltCard } from "@/components/tilt-card";
+import { DEFAULT_PERIOD_TIMES, usePeriodTimes } from "@/lib/use-period-times";
+import { COMMON_SUBJECTS, TEACHING_ROLES } from "@/modules/staff/staff-common";
+import { PeriodsSettingsCard } from "./periods-settings-card";
+import { TeacherView } from "./teacher-timetable";
+import { TimetableBulkSection } from "./timetable-bulk-section";
+import { DAYS, subjectColor, type StaffItem, type TimetableEntry } from "./timetable-shared";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const getToken = () => localStorage.getItem("talim_auth_token");
@@ -27,16 +28,7 @@ const authHeaders = (): HeadersInit => {
   return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
 };
 
-const DAYS = [
-  { id: 1, name: "Dushanba" },
-  { id: 2, name: "Seshanba" },
-  { id: 3, name: "Chorshanba" },
-  { id: 4, name: "Payshanba" },
-  { id: 5, name: "Juma" },
-  { id: 6, name: "Shanba" },
-];
-
-// ── TUZATILDI #1: matchDay endi aniq moslikni tekshiradi.
+// matchDay endi aniq moslikni tekshiradi.
 // Avval "shanba" → "Seshanba" ni ham topardi (includes tufayli).
 // Endi: avval to'liq moslik, keyin boshidan moslik — lekin faqat bitta nomzod bo'lsa.
 function matchDay(raw: string): number | null {
@@ -57,73 +49,10 @@ function matchDay(raw: string): number | null {
   return null;
 }
 
-const PERIOD_TIMES: Record<number, string> = {
-  1: "08:00–08:45", 2: "08:55–09:40", 3: "09:50–10:35",
-  4: "10:45–11:30", 5: "11:50–12:35", 6: "12:45–13:20",
-  7: "13:30–14:15", 8: "14:25–15:10",
-};
+// Kunlik darslar soni
+const PERIOD_COUNT = Object.keys(DEFAULT_PERIOD_TIMES).length;
 
-// ── TUZATILDI #6: darslar soni endi dinamik (7 ta bo'lsa ham ishlaydi)
-const PERIOD_COUNT = Object.keys(PERIOD_TIMES).length;
-
-const COMMON_SUBJECTS = [
-  "Matematika", "Ona tili", "Adabiyot", "Ingliz tili", "Rus tili",
-  "Fizika", "Kimyo", "Biologiya", "Geografiya", "Tarix",
-  "Informatika", "Chizmachilik", "Jismoniy tarbiya", "Musiqa",
-  "Texnologiya", "Astronomiya", "Mehnat", "Tarbiya soati",
-];
-
-// Fan bo'yicha rang — dars kartalarida chap chiziq uchun
-const SUBJECT_COLORS: Record<string, string> = {
-  "Matematika": "from-blue-500 to-indigo-500",
-  "Ona tili": "from-rose-500 to-pink-500",
-  "Adabiyot": "from-fuchsia-500 to-purple-500",
-  "Ingliz tili": "from-cyan-500 to-teal-500",
-  "Rus tili": "from-sky-500 to-blue-500",
-  "Fizika": "from-violet-500 to-indigo-500",
-  "Kimyo": "from-emerald-500 to-green-500",
-  "Biologiya": "from-lime-500 to-emerald-500",
-  "Geografiya": "from-amber-500 to-orange-500",
-  "Tarix": "from-yellow-500 to-amber-500",
-  "Informatika": "from-slate-500 to-gray-500",
-  "Chizmachilik": "from-stone-500 to-neutral-500",
-  "Jismoniy tarbiya": "from-red-500 to-rose-500",
-  "Musiqa": "from-pink-500 to-rose-500",
-  "Texnologiya": "from-teal-500 to-cyan-500",
-};
-function subjectColor(subject: string): string {
-  return SUBJECT_COLORS[subject] ?? "from-primary to-primary/70";
-}
-
-interface TimetableEntry {
-  id: string;
-  class_id: string;
-  day_of_week: number;
-  period: number;
-  subject: string;
-  teacher_id: string | null;
-  teacher_name: string | null;
-  class_name: string | null;
-  day_name: string;
-  period_time: string;
-}
-
-interface StaffItem {
-  id: string;
-  full_name: string;
-  role: string;
-  can_teach?: boolean;
-}
-
-interface TeacherSubjectItem {
-  id: string;
-  teacher_id: string;
-  class_id: string;
-  subject: string;
-  class_name: string | null;
-}
-
-// ── TUZATILDI #2: o'qituvchi ismini solishtirish — faqat includes emas, so'z chegarasi bilan
+// o'qituvchi ismini solishtirish — faqat includes emas, so'z chegarasi bilan
 function matchTeacher(raw: string, staff: StaffItem[]): string | null {
   const q = raw.trim().toLowerCase().replace(/\s+/g, " ");
   if (!q) return null;
@@ -153,201 +82,10 @@ function matchTeacher(raw: string, staff: StaffItem[]): string | null {
   return null;
 }
 
-// ── TEACHER VIEW ─────────────────────────────────────────────────────────────
-
-// Dars hozir davom etayaptimi (vaqt oralig'i "HH:MM–HH:MM" formatida)
-function isPeriodNow(range: string | undefined, now: Date): boolean {
-  if (!range) return false;
-  const m = range.match(/(\d{1,2}):(\d{2})\D+(\d{1,2}):(\d{2})/);
-  if (!m) return false;
-  const cur = now.getHours() * 60 + now.getMinutes();
-  const start = Number(m[1]) * 60 + Number(m[2]);
-  const end = Number(m[3]) * 60 + Number(m[4]);
-  return cur >= start && cur < end;
-}
-
-function TeacherView({ userId }: { userId: string }) {
-  const PERIOD_TIMES = usePeriodTimes();
-  // ── TUZATILDI #4: yakshanba (0) → dushanba (1), shanba (6) saqlanadi
-  const todayDow = new Date().getDay();
-  const initDay = todayDow === 0 ? 1 : todayDow;
-  const [selectedDay, setSelectedDay] = useState<number>(initDay);
-  const [timetable, setTimetable] = useState<TimetableEntry[]>([]);
-  const [assignments, setAssignments] = useState<TeacherSubjectItem[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    setLoading(true);
-    Promise.all([
-      fetch(`${API_BASE}/timetable?teacher_id=${userId}`, { headers: authHeaders() }),
-      fetch(`${API_BASE}/teacher-subjects?teacher_id=${userId}`, { headers: authHeaders() }),
-    ]).then(async ([ttRes, tsRes]) => {
-      if (ttRes.ok) setTimetable(await ttRes.json() as TimetableEntry[]);
-      if (tsRes.ok) setAssignments(await tsRes.json() as TeacherSubjectItem[]);
-      setLoading(false);
-    }).catch(() => setLoading(false));
-  }, [userId]);
-
-  const isTodayEntry = selectedDay === todayDow || (todayDow === 0 && selectedDay === 1);
-  const dayEntries = timetable
-    .filter(e => e.day_of_week === selectedDay)
-    .sort((a, b) => a.period - b.period);
-
-  const scheduledPairs = new Set(timetable.map(e => `${e.class_id}::${e.subject}`));
-  const unscheduledAssignments = assignments.filter(
-    a => !scheduledPairs.has(`${a.class_id}::${a.subject}`)
-  );
-
-  const assignmentsBySubject = assignments.reduce<Record<string, TeacherSubjectItem[]>>((acc, a) => {
-    if (!acc[a.subject]) acc[a.subject] = [];
-    acc[a.subject]!.push(a);
-    return acc;
-  }, {});
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Mening dars jadvalim</h1>
-        <p className="text-muted-foreground mt-1">Haftalik dars jadvali va biriktirilgan sinflar</p>
-      </div>
-
-      {/* ── TUZATILDI #9: bugungi kun alohida belgilanadi */}
-      <div className="flex flex-wrap gap-2">
-        {DAYS.map(day => {
-          const isToday = day.id === initDay;
-          return (
-            <Button
-              key={day.id}
-              variant={selectedDay === day.id ? "default" : "outline"}
-              size="sm"
-              onClick={() => setSelectedDay(day.id)}
-              className={isToday && selectedDay !== day.id ? "border-primary/60" : ""}
-            >
-              {day.name}
-              {isToday && <span className="ml-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500" />}
-            </Button>
-          );
-        })}
-      </div>
-
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">
-            {DAYS.find(d => d.id === selectedDay)?.name} — Darslar
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="w-5 h-5 animate-spin text-primary" />
-            </div>
-          ) : dayEntries.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground text-sm">
-              Bu kunda dars yo'q
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {dayEntries.map(entry => (
-                // ── TUZATILDI #8: rangli chap chiziq + yaxshi dizayn
-                <TiltCard
-                  key={entry.id}
-                  className={`relative flex items-center gap-4 rounded-lg border bg-card px-4 py-3 overflow-hidden ${
-                    isTodayEntry && isPeriodNow(PERIOD_TIMES[entry.period], new Date())
-                      ? "ring-2 ring-primary border-primary"
-                      : ""
-                  }`}
-                >
-                  <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${subjectColor(entry.subject)}`} />
-                  <div className="text-center min-w-[2.5rem]">
-                    <div className="text-lg font-bold text-primary">{entry.period}</div>
-                    <div className="text-xs text-muted-foreground">dars</div>
-                  </div>
-                  <div className="border-l pl-4 flex-1 min-w-0">
-                    <div className="font-medium truncate flex items-center gap-2">
-                      {entry.subject}
-                      {isTodayEntry && isPeriodNow(PERIOD_TIMES[entry.period], new Date()) && (
-                        <Badge className="text-[10px] px-1.5 py-0">hozir</Badge>
-                      )}
-                    </div>
-                    <div className="text-xs text-muted-foreground truncate">
-                      {PERIOD_TIMES[entry.period]} · {entry.class_name ?? "—"}
-                    </div>
-                  </div>
-                </TiltCard>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {assignments.length > 0 && (
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
-              <BookOpen className="w-4 h-4" />
-              Biriktirilgan sinflar ({assignments.length} ta)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {Object.entries(assignmentsBySubject).map(([subject, rows]) => (
-                <div key={subject}>
-                  <div className="text-sm font-semibold mb-1.5">📚 {subject}</div>
-                  <div className="flex flex-wrap gap-2">
-                    {rows.map(row => {
-                      const hasSchedule = timetable.some(
-                        t => t.class_id === row.class_id && t.subject === row.subject
-                      );
-                      // ── TUZATILDI #12: "jadval yo'q" alohida rangli belgi
-                      return (
-                        <Badge
-                          key={row.id}
-                          variant={hasSchedule ? "default" : "outline"}
-                          className={`text-xs ${!hasSchedule ? "border-amber-400 text-amber-700 dark:text-amber-300" : ""}`}
-                        >
-                          {row.class_name ?? row.class_id}
-                          {!hasSchedule && (
-                            <span className="ml-1.5 inline-flex items-center gap-1">
-                              <AlertTriangle className="w-3 h-3" />
-                              jadval yo'q
-                            </span>
-                          )}
-                        </Badge>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-            {unscheduledAssignments.length > 0 && (
-              <div className="mt-4 rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>
-                  {unscheduledAssignments.length} ta sinf-fan uchun hali dars jadvali tuzilmagan.
-                  Jadval tuzilgach bu yerda soatlar ko'rinadi.
-                </span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {assignments.length === 0 && !loading && (
-        <Card>
-          <CardContent className="py-10 text-center text-muted-foreground text-sm">
-            <BookOpen className="w-8 h-8 mx-auto mb-3 opacity-30" />
-            Sizga hali sinf-fan biriktirilmagan. Admin tomonidan biriktirilgach bu yerda ko'rinadi.
-          </CardContent>
-        </Card>
-      )}
-    </div>
-  );
-}
-
 // ─── ADMIN/EDITOR VIEW ────────────────────────────────────────────────────────
 export default function DarsJadvaliPage() {
   const { user } = useAuth();
-  const isTeacher = ["teacher", "sinf_rahbari"].includes(user?.role ?? "");
+  const isTeacher = TEACHING_ROLES.includes(user?.role ?? "");
   if (isTeacher && user?.id) {
     return <TeacherView userId={user.id} />;
   }
@@ -364,7 +102,7 @@ function AdminScheduleView() {
   const { data: classes } = useListClasses({ query: { queryKey: getListClassesQueryKey() } });
 
   const [selectedClassId, setSelectedClassId] = useState<string>("");
-  const [selectedDay, setSelectedDay] = useState<number>(1);
+  const [selectedDay, setSelectedDay] = useState<number>(() => new Date().getDay() || 1);
   const [timetable, setTimetable] = useState<TimetableEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [staff, setStaff] = useState<StaffItem[]>([]);
@@ -416,6 +154,7 @@ function AdminScheduleView() {
   const classLetter = (c: string): string => c.replace(/^\s*\d{1,2}\s*-?\s*/, "");
 
   useEffect(() => {
+    if (!isEditor) return; // ro'yxat faqat dars qo'shishda kerak
     void (async () => {
       const res = await fetch(`${API_BASE}/staff`, { headers: authHeaders() });
       if (res.ok) {
@@ -423,7 +162,14 @@ function AdminScheduleView() {
         setStaff(data);
       }
     })();
-  }, []);
+  }, [isEditor]);
+
+  // O'quvchi sahifani ochganda o'z sinfi darhol ko'rinadi
+  const ownClass = user?.role === "student" ? user.class_name : null;
+  useEffect(() => {
+    const own = ownClass && (classes as { id: string; name: string }[] | undefined)?.find((c) => c.name === ownClass);
+    if (own) setSelectedClassId((cur) => cur || own.id);
+  }, [classes, ownClass]);
 
   const loadTimetable = useCallback(async (classId: string) => {
     if (!classId) return;
@@ -433,7 +179,7 @@ function AdminScheduleView() {
       if (res.ok) {
         const data = await res.json() as TimetableEntry[];
         setTimetable(data);
-        return data; // ── TUZATILDI #5: yangi ma'lumotni qaytaramiz
+        return data; // yangi ma'lumotni qaytaramiz
       }
     } catch { /* ignore */ }
     finally { setLoading(false); }
@@ -504,7 +250,7 @@ function AdminScheduleView() {
         } else {
           toast({ title: "Qo'shildi" });
           const justAdded = Number(formPeriod);
-          // ── TUZATILDI #5: yangi ma'lumotni await bilan olamiz
+          // yangi ma'lumotni await bilan olamiz
           const fresh = await loadTimetable(selectedClassId);
           if (keepOpen) {
             const used = new Set((fresh ?? []).filter(e => e.day_of_week === selectedDay).map(e => e.period));
@@ -557,7 +303,7 @@ function AdminScheduleView() {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  // ── TUZATILDI #7: o'chirishdan oldin tasdiqlash
+  // o'chirishdan oldin tasdiqlash
   const handleDelete = async (id: string) => {
     if (!confirm("Bu darsni o'chirishni tasdiqlaysizmi?")) return;
     try {
@@ -568,11 +314,15 @@ function AdminScheduleView() {
       if (res.ok) {
         toast({ title: "O'chirildi" });
         await loadTimetable(selectedClassId);
+      } else {
+        toast({ variant: "destructive", title: "O'chirib bo'lmadi" });
       }
-    } catch { /* ignore */ }
+    } catch {
+      toast({ variant: "destructive", title: "Server bilan bog'lanib bo'lmadi" });
+    }
   };
 
-  // ── TUZATILDI #3: matndan yuklash — parallel so'rovlar (sekinlik tuzatildi)
+  // matndan yuklash — parallel so'rovlar (sekinlik tuzatildi)
   const handleTextImport = async () => {
     if (!selectedClassId || !scheduleText.trim()) return;
     setTextImporting(true);
@@ -657,13 +407,13 @@ function AdminScheduleView() {
   });
 
   const teacherStaff = staff.filter(s =>
-    ["teacher", "sinf_rahbari"].includes(s.role) ||
+    TEACHING_ROLES.includes(s.role) ||
     (["director", "zam_direktor", "zavuch"].includes(s.role) && s.can_teach === true)
   );
 
   return (
     <div className="space-y-6">
-      <TimetableBulkSection />
+      {isEditor && <TimetableBulkSection onSaved={() => void loadTimetable(selectedClassId)} />}
       <PeriodsSettingsCard />
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Dars jadvali</h1>
@@ -744,7 +494,7 @@ function AdminScheduleView() {
                 </Button>
               </div>
             </div>
-            {/* ── TUZATILDI #11: yuklash natijasi yaxshiroq ko'rsatiladi */}
+            {/* ── yuklash natijasi yaxshiroq ko'rsatiladi */}
             {importResult && (
               <div className="mt-3 text-sm rounded-lg bg-secondary/50 p-3">         
                 <div className="flex items-start justify-between gap-2">
