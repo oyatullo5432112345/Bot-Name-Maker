@@ -79,10 +79,14 @@ async function idTaken(code: string): Promise<boolean> {
 // Kod formati: 3-maktab — eski (prefiks siz) 5 xonali. Boshqa maktablar:
 // maktab raqami + 5 xona (1-maktab → 1xxxxx, 7-maktab → 7xxxxx). Kodlar
 // butun tuman bo'yicha yagona (idTaken global tekshiradi).
-export async function genUniqueLoginId(schoolId: number = 3): Promise<string> {
-  const prefix = schoolId === 3 ? "" : String(schoolId);
-  for (let i = 0; i < 80; i++) {
-    const code = prefix + String(crypto.randomInt(10000, 100000));
+// O'quvchi: 4 xonali (1000–9999, tuman bo'yicha yagona). Xodim/o'qituvchi: 5 xonali.
+export async function genUniqueLoginId(schoolId: number = 3, kind: "student" | "staff" = "staff"): Promise<string> {
+  const isStudent = kind === "student";
+  const prefix = isStudent || schoolId === 3 ? "" : String(schoolId);
+  for (let i = 0; i < 200; i++) {
+    const code = isStudent
+      ? String(crypto.randomInt(1000, 10000))
+      : prefix + String(crypto.randomInt(10000, 100000));
     if (!(await idTaken(code))) return code;
   }
   throw new Error("Bo'sh ID topilmadi");
@@ -91,7 +95,7 @@ export async function genUniqueLoginId(schoolId: number = 3): Promise<string> {
 export async function ensureLoginId(table: "users" | "staff", id: string): Promise<string> {
   const row = await queryOne<{ login_id: string; maktab_id: number }>(`SELECT login_id, maktab_id FROM ${table} WHERE id = $1`, [id]);
   if (row?.login_id) return row.login_id;
-  const code = await genUniqueLoginId(row?.maktab_id ?? 3);
+  const code = await genUniqueLoginId(row?.maktab_id ?? 3, table === "users" ? "student" : "staff");
   await query(`UPDATE ${table} SET login_id = $1 WHERE id = $2`, [code, id]);
   return code;
 }
@@ -388,7 +392,7 @@ router.post("/auth/regen-id", async (req, res): Promise<void> => {
   const row = await queryOne<{ maktab_id: number }>(`SELECT maktab_id FROM ${table} WHERE id = $1`, [id]);
   if (!row) { res.status(404).json({ error: "Topilmadi" }); return; }
   if (mid !== null && row.maktab_id !== mid) { res.status(403).json({ error: "Boshqa maktab" }); return; }
-  const code = await genUniqueLoginId(row.maktab_id);
+  const code = await genUniqueLoginId(row.maktab_id, table === "users" ? "student" : "staff");
   await query(`UPDATE ${table} SET login_id = $1 WHERE id = $2`, [code, id]);
   res.json({ ok: true, login_id: code });
 });
