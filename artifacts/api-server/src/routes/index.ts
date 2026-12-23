@@ -46,7 +46,9 @@ import confirmRouter from "./confirm.js";
 import libraryBooksRouter from "../modules/library/books.routes.js";
 import libraryReadingRouter from "../modules/library/reading.routes.js";
 import libraryReportsRouter from "../modules/library/reports.routes.js";
-import kursRouter from "./kurs.js";
+import courseLearnerRouter from "../modules/courses/learner.routes.js";
+import courseReportRouter from "../modules/courses/report.routes.js";
+import tatillarRouter from "./tatillar.js";
 // 🔴 YANGI: login sahifasi uchun ochiq (public) ma'lumotlar
 import publicRouter from "../modules/auth/public-lists.routes.js";
 
@@ -105,6 +107,8 @@ router.use(confirmRouter);
 router.use(libraryBooksRouter);
 router.use(libraryReadingRouter);
 router.use(libraryReportsRouter);
-router.use(kursRouter);
+router.use(courseLearnerRouter);
+router.use(courseReportRouter);
+router.use(tatillarRouter);
 
 export default router;

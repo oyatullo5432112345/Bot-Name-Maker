@@ -112,7 +112,7 @@ export default function QollanmalarPage() {
       description: "Darslik yuklash, jadval ko'rish, baholash va sertifikat olish",
       icon: Users2,
       badge: "O'qituvchi",
-      roles: ["teacher", "admin", "director", "zam_direktor", "zavuch"],
+      roles: ["teacher", "boshlangich_oqituvchi", "admin", "director", "zam_direktor", "zavuch"],
     },
     {
       key: "sinfRahbari" as const,

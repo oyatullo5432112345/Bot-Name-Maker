@@ -2,16 +2,9 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Download, Trash2 } from "lucide-react";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const getToken = () => {
-  try {
-    return localStorage.getItem("talim_auth_token") ?? "";
-  } catch {
-    return "";
-  }
-};
+import { Download, RotateCcw } from "lucide-react";
+import { HolidayManager } from "@/components/holiday-manager";
+import { api } from "@/lib/face";
 
 const ROL_OPTIONS: [string, string][] = [
   ["", "Barchasi"],
@@ -33,44 +26,21 @@ interface Qator {
   sertifikat_sana: string | null;
 }
 interface Hisobot { jami: number; sertifikatli: number; sertifikatsiz: number; qatorlar: Qator[] }
-interface Tatil { id: string; sana: string; izoh: string }
 
-const authHeaders = (json = false): Record<string, string> => {
-  const h: Record<string, string> = { Authorization: `Bearer ${getToken()}` };
-  if (json) h["Content-Type"] = "application/json";
-  return h;
-};
+const MAX_URINISH = 3;
 
 export default function KursHisobotPage() {
   const { toast } = useToast();
   const [rol, setRol] = useState("");
   const [hisobot, setHisobot] = useState<Hisobot | null>(null);
-  const [tatillar, setTatillar] = useState<Tatil[]>([]);
-  const [dan, setDan] = useState("");
-  const [gacha, setGacha] = useState("");
-  const [izoh, setIzoh] = useState("");
   const [band, setBand] = useState(false);
 
   const xatolik = (matn: string) => toast({ variant: "destructive", title: "Xatolik", description: matn });
-  const muvaffaqiyat = (matn: string) => toast({ title: matn });
 
   const hisobotniYuklash = async () => {
     try {
       const q = rol ? `?rol=${encodeURIComponent(rol)}` : "";
-      const res = await fetch(`${API_BASE}/kurs/hisobot${q}`, { headers: authHeaders() });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Hisobot yuklanmadi");
-      setHisobot(data);
-    } catch (e) {
-      xatolik(e instanceof Error ? e.message : "Xatolik");
-    }
-  };
-
-  const tatillarniYuklash = async () => {
-    try {
-      const res = await fetch(`${API_BASE}/kurs/tatillar`, { headers: authHeaders() });
-      if (!res.ok) throw new Error("Tatil sanalari yuklanmadi");
-      setTatillar(await res.json());
+      setHisobot(await api<Hisobot>(`/kurs/hisobot${q}`));
     } catch (e) {
       xatolik(e instanceof Error ? e.message : "Xatolik");
     }
@@ -80,43 +50,17 @@ export default function KursHisobotPage() {
     void hisobotniYuklash();
   }, [rol]);
 
-  useEffect(() => {
-    void tatillarniYuklash();
-  }, []);
-
-  const tatilQoshish = async () => {
-    if (!dan) {
-      xatolik("Boshlanish sanasini tanlang");
-      return;
-    }
+  const qaytaRuxsat = async (q: Qator) => {
+    if (!window.confirm(`${q.full_name} testni yana ${MAX_URINISH} marta topshira oladi. Eski urinishlari o'chadi. Davom etamizmi?`)) return;
     setBand(true);
     try {
-      const res = await fetch(`${API_BASE}/kurs/tatillar`, {
-        method: "POST",
-        headers: authHeaders(true),
-        body: JSON.stringify({ dan, gacha: gacha || dan, izoh }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Saqlanmadi");
-      muvaffaqiyat(`Tatil sanasi saqlandi (${data.kunlar} kun)`);
-      setDan("");
-      setGacha("");
-      setIzoh("");
-      await tatillarniYuklash();
+      await api("/kurs/qayta-ruxsat", { method: "POST", body: JSON.stringify({ login: q.login, kurs_rol: q.kurs_rol }) });
+      toast({ title: "Test qaytadan ochildi" });
+      await hisobotniYuklash();
     } catch (e) {
       xatolik(e instanceof Error ? e.message : "Xatolik");
     } finally {
       setBand(false);
-    }
-  };
-
-  const tatilOchirish = async (id: string) => {
-    try {
-      const res = await fetch(`${API_BASE}/kurs/tatillar/${id}`, { method: "DELETE", headers: authHeaders() });
-      if (!res.ok) throw new Error("O'chirilmadi");
-      await tatillarniYuklash();
-    } catch (e) {
-      xatolik(e instanceof Error ? e.message : "Xatolik");
     }
   };
 
@@ -197,6 +141,11 @@ export default function KursHisobotPage() {
                     ) : (
                       <span className="text-red-600">Yo'q</span>
                     )}
+                    {!q.sertifikat && q.urinish >= MAX_URINISH && (
+                      <Button variant="outline" size="sm" className="ml-2" disabled={band} onClick={() => qaytaRuxsat(q)}>
+                        <RotateCcw className="mr-1 h-3 w-3" />Qayta ochish
+                      </Button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -210,39 +159,9 @@ export default function KursHisobotPage() {
 
       {/* Tatil sanalari */}
       <Card>
-        <CardContent className="space-y-4 p-4">
-          <h2 className="font-semibold">Tatil sanalari</h2>
-          <p className="text-sm text-muted-foreground">
-            Tatil kunlarida Face ID kechikishni belgilamaydi. Bitta kun uchun faqat "Boshlanish" sanasini kiriting.
-          </p>
-          <div className="grid gap-3 sm:grid-cols-4">
-            <label className="flex flex-col gap-1 text-sm">
-              Boshlanish
-              <input type="date" className="rounded-md border bg-background px-2 py-1.5" value={dan} onChange={(e) => setDan(e.target.value)} />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              Tugash (ixtiyoriy)
-              <input type="date" className="rounded-md border bg-background px-2 py-1.5" value={gacha} onChange={(e) => setGacha(e.target.value)} />
-            </label>
-            <label className="flex flex-col gap-1 text-sm sm:col-span-2">
-              Izoh
-              <input type="text" className="rounded-md border bg-background px-2 py-1.5" placeholder="Masalan: Yangi yil tatili" value={izoh} onChange={(e) => setIzoh(e.target.value)} />
-            </label>
-          </div>
-          <Button onClick={tatilQoshish} disabled={band}>Saqlash</Button>
-
-          {tatillar.length > 0 && (
-            <ul className="divide-y text-sm">
-              {tatillar.map((t) => (
-                <li key={t.id} className="flex items-center justify-between py-2">
-                  <span>{t.sana}{t.izoh ? ` — ${t.izoh}` : ""}</span>
-                  <Button variant="ghost" size="sm" onClick={() => tatilOchirish(t.id)} aria-label="O'chirish">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
+        <CardContent className="space-y-3 p-4">
+          <h2 className="font-semibold">Bayram va tatil kunlari</h2>
+          <HolidayManager />
         </CardContent>
       </Card>
     </div>
