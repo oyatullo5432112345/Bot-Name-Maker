@@ -68,15 +68,16 @@ export function loadFaceApi(onProgress?: (msg: string) => void): Promise<any> {
     let done = 0;
     const step = (name: string) => () => {
       done++;
-      onProgress?.(`Modellar: ${done}/4 · ${name}`);
+      onProgress?.(`Modellar: ${done}/3 · ${name}`);
     };
+    // Sekin internet uchun: faqat kerakli kichik modellarni kutamiz (~6.7 MB).
+    // SSD (~5.6 MB) fonda yuklanadi — tayyor bo'lgach hasSsd() o'zi yoqiladi.
     await Promise.all([
       faceapi.nets.tinyFaceDetector.load(MODEL_URL).then(step("tez aniqlash")),
       faceapi.nets.faceLandmark68Net.load(MODEL_URL).then(step("yuz nuqtalari")),
       faceapi.nets.faceRecognitionNet.load(MODEL_URL).then(step("yuzni tanish")),
-      // SSD bo'lmasa ham ishlaymiz (Tiny bilan) — xatoni yutamiz
-      faceapi.nets.ssdMobilenetv1.load(MODEL_URL).then(step("ko'p yuz / profil"), () => step("ko'p yuz — o'tkazib yuborildi")()),
     ]);
+    faceapi.nets.ssdMobilenetv1.load(MODEL_URL).catch(() => { /* SSD bo'lmasa ham Tiny bilan ishlaymiz */ });
     onProgress?.("Tayyor");
     return faceapi;
   })().catch((e) => {

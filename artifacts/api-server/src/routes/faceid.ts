@@ -11,6 +11,7 @@
 //    + o'quvchiga Telegram xabar.
 // ═══════════════════════════════════════════════════════════════════════════
 
+import zlib from "zlib";
 import { Router, type IRouter, type Request } from "express";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
@@ -740,8 +741,19 @@ router.get("/faceid/descriptors", async (req, res): Promise<void> => {
         [today]
       );
   const [settings, starts] = await Promise.all([getSettings(mid), classStarts(mid)]);
+  // Sekin internetda hajmni kamaytiramiz: yuz izlari 4 xonagacha (tanish sifatiga ta'siri ~0),
+  // javob esa gzip bilan siqiladi (brauzer o'zi ochadi).
+  const people = rows.map((r) => ({
+    ...r,
+    d: (r.d ?? []).map((v) => (Array.isArray(v) ? v.map((x) => Math.round(Number(x) * 1e4) / 1e4) : v)),
+  }));
+  const body = Buffer.from(JSON.stringify({ date: today, now: Date.now(), settings, starts, people }));
+  const gz = zlib.gzipSync(body, { level: 6 });
   res.setHeader("Cache-Control", "no-store");
-  res.json({ date: today, now: Date.now(), settings, starts, people: rows });
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Content-Encoding", "gzip");
+  res.setHeader("Content-Length", String(gz.length));
+  res.end(gz);
 });
 
 /** Bugun har bir sinfning birinchi darsi boshlanish vaqti — kechikish shundan hisoblanadi (2 smena uchun ham) */
