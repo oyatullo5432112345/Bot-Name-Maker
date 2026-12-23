@@ -124,8 +124,8 @@ function isDescriptor(x: unknown): x is number[] {
 }
 async function faceThreshold(): Promise<number> {
   const row = await queryOne<{ data: { threshold?: number } }>("SELECT data FROM face_settings WHERE id = 1").catch(() => null);
-  const t = row?.data?.threshold ?? 0.48;
-  return Math.min(0.46, t); // kirishда biroz qat'iyroq
+  const t = row?.data?.threshold ?? 0.52;
+  return Math.min(0.52, t); // kirish: kioskdagi "Standart" (0.56) dan biroz qat'iyroq, tez tanish uchun 0.52
 }
 
 // ─── Oddiy tezlik cheklovi (xotirada) ────────────────────────────────────────

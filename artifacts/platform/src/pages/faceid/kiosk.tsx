@@ -108,7 +108,7 @@ type Precision = "yumshoq" | "standart" | "qattiq";
 interface PrecisionProfile { threshold: number; margin: number; votes: number; inputSize: number; label: string; note: string }
 const PRECISION: Record<Precision, PrecisionProfile> = {
   yumshoq:  { threshold: 0.60, margin: 0.04, votes: 2, inputSize: 320, label: "Yumshoq",  note: "Eng oson taniydi — 1-3 o'quvchi, sinov uchun" },
-  standart: { threshold: 0.56, margin: 0.06, votes: 2, inputSize: 320, label: "Standart", note: "Tavsiya — tez va ishonchli (maktab eshigi)" },
+  standart: { threshold: 0.56, margin: 0.06, votes: 2, inputSize: 416, label: "Standart", note: "Tavsiya — tez va ishonchli (maktab eshigi)" },
   qattiq:   { threshold: 0.50, margin: 0.10, votes: 3, inputSize: 448, label: "Qattiq",   note: "Eng aniq — ko'p o'quvchi, xato taniyishni minimal qiladi" },
 };
 const PRECISION_KEY = "faceid_precision";
@@ -687,7 +687,7 @@ export default function FaceKioskPage() {
     // (eski kadr, yarim ochilgan yuz — noto'g'ri "keldi"/"ketdi" shu yerdan kelardi).
     if (!warmStartRef.current) warmStartRef.current = now;
     if (now - warmStartRef.current < 1200) return;
-    const minFace = Math.max(56, Math.min(video.videoWidth, video.videoHeight) * 0.08);
+    const minFace = Math.max(40, Math.min(video.videoWidth, video.videoHeight) * 0.05);
     const usable = faces.filter((f) => f.box.width >= minFace);
     const { tracks, pairs, expired } = associate(tracksRef.current, usable, now, TRACK_TTL_MS);
     tracksRef.current = tracks;
