@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
-import { query, queryOne } from "../lib/db.js";
-import { getAuthUser } from "../modules/auth/session.js";
+import { query, queryOne } from "../../lib/db.js";
+import { getAuthUser, schoolOf } from "../auth/session.js";
+import { addCoins, withWallet } from "./coins.js";
 import { z } from "zod";
 
 const router: IRouter = Router();
@@ -66,6 +67,9 @@ interface QuestionRow {
   is_active: boolean;
 }
 
+// Safari "2026-12-23 10:00:00+00" ko'rinishini o'qiy olmaydi, shuning uchun ISO qilib yuboramiz
+const toIso = (ts: string | null) => (ts ? new Date(ts).toISOString() : null);
+
 // Viloyat ochiqmi? (vaqt darvozasi) — rahbariyat uchun har doim ochiq
 function regionTimeOpen(unlockAt: string | null, user: AuthUser): boolean {
   if (isMgmt(user)) return true;
@@ -100,7 +104,7 @@ router.get("/sayohat/regions", async (req, res): Promise<void> => {
       id: r.id,
       title: r.title,
       order_index: r.order_index,
-      unlock_at: r.unlock_at,
+      unlock_at: toIso(r.unlock_at),
       counts: { oson: Number(r.oson), orta: Number(r.orta), qiyin: Number(r.qiyin) },
     })));
   } catch (err) {
@@ -206,8 +210,8 @@ router.post("/sayohat/submit", async (req, res): Promise<void> => {
 
     // ─── Tanga (anti-cheat: viloyatdan bir marta; yaxshilansa farqi) ───
     let coinsDelta = 0;
-    if (stars >= 1) {
-      const prev = await queryOne<{ stars: number; coins_awarded: number }>(
+    if (stars >= 1) await withWallet(login, async (db) => {
+      const [prev] = await db<{ stars: number; coins_awarded: number }>(
         "SELECT stars, coins_awarded FROM sayohat_awards WHERE user_id = $1 AND region_id = $2",
         [login, region_id],
       );
@@ -217,7 +221,7 @@ router.post("/sayohat/submit", async (req, res): Promise<void> => {
       const newCoins = Math.max(prevCoins, earned);
       const newStars = Math.max(prevStars, stars);
 
-      await query(
+      await db(
         `INSERT INTO sayohat_awards (user_id, region_id, stars, coins_awarded, updated_at)
          VALUES ($1, $2, $3, $4, NOW())
          ON CONFLICT (user_id, region_id)
@@ -227,22 +231,19 @@ router.post("/sayohat/submit", async (req, res): Promise<void> => {
 
       // Haqiqiy tanga logiga — faqat o'quvchiga (tanga tizimi o'quvchiniki)
       if (coinsDelta > 0 && (user["role"] as string) === "student") {
-        await query(
-          "INSERT INTO tanga_logs (user_login, amount, reason, source) VALUES ($1, $2, $3, 'sayohat')",
-          [login, coinsDelta, `Sayohat: ${region_id} (${stars}⭐)`],
-        );
+        await addCoins(db, login, coinsDelta, `Sayohat: ${region_id} (${stars}⭐)`, "sayohat", schoolOf(user));
       }
 
       // Umumiy ball + yakunlangan viloyatlar (serverda hisoblanadi)
-      const agg = await queryOne<{ total: number }>(
+      const [agg] = await db<{ total: number }>(
         "SELECT COALESCE(SUM(coins_awarded),0)::int AS total FROM sayohat_awards WHERE user_id = $1",
         [login],
       );
-      const done = await query<{ region_id: string }>(
+      const done = await db<{ region_id: string }>(
         "SELECT region_id FROM sayohat_awards WHERE user_id = $1 AND stars >= 1",
         [login],
       );
-      await query(
+      await db(
         `INSERT INTO sayohat_user_progress (user_id, total_score, completed_regions, updated_at)
          VALUES ($1, $2, $3::jsonb, NOW())
          ON CONFLICT (user_id)
@@ -251,7 +252,7 @@ router.post("/sayohat/submit", async (req, res): Promise<void> => {
                        updated_at = NOW()`,
         [login, agg?.total ?? 0, JSON.stringify(done.map((d) => d.region_id))],
       );
-    }
+    });
 
     res.json({
       ok: true,
@@ -334,7 +335,7 @@ router.get("/sayohat/admin/regions", async (req, res): Promise<void> => {
     );
     res.json(rows.map((r) => ({
       id: r.id, title: r.title, order_index: r.order_index,
-      unlock_at: r.unlock_at, is_active: r.is_active, questions: Number(r.total),
+      unlock_at: toIso(r.unlock_at), is_active: r.is_active, questions: Number(r.total),
     })));
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });

@@ -7,7 +7,8 @@ import {
 import {
   loadAdminRegions, setRegion, loadStats,
   type AdminRegion, type SayohatStats,
-} from "@/lib/sayohat-progress";
+} from "./journey-api";
+import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
 
 const MGMT_ROLES = ["admin", "director", "zam_direktor", "zavuch"];
@@ -27,6 +28,7 @@ function fmt(iso: string): string {
 
 export default function SayohatAdmin() {
   const { user } = useAuth();
+  const { toast } = useToast();
   const allowed = !!user && MGMT_ROLES.includes(user.role);
 
   const [regions, setRegions] = useState<AdminRegion[]>([]);
@@ -53,25 +55,27 @@ export default function SayohatAdmin() {
     window.setTimeout(() => setOkId((c) => (c === id ? null : c)), 1800);
   }
 
+  const sayFailed = () => toast({ variant: "destructive", title: "Saqlanmadi", description: "Internetni tekshirib, qayta urining" });
+
   async function saveTime(id: string) {
     const v = vals[id];
     if (!v) return;
     setBusy(id);
     const ok = await setRegion(id, { unlock_at: new Date(v).toISOString() });
     setBusy(null);
-    if (ok) { await refresh(); flashOk(id); }
+    if (ok) { await refresh(); flashOk(id); } else sayFailed();
   }
   async function clearTime(id: string) {
     setBusy(id);
     const ok = await setRegion(id, { unlock_at: null });
     setBusy(null);
-    if (ok) { await refresh(); flashOk(id); }
+    if (ok) { await refresh(); flashOk(id); } else sayFailed();
   }
   async function toggleActive(id: string, next: boolean) {
     setBusy(id);
     const ok = await setRegion(id, { is_active: next });
     setBusy(null);
-    if (ok) { await refresh(); flashOk(id); }
+    if (ok) { await refresh(); flashOk(id); } else sayFailed();
   }
 
   if (!allowed) {

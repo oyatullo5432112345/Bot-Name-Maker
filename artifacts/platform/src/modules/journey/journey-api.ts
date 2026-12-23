@@ -5,7 +5,7 @@
 //  O'yinchi holati (qahramon/ism/daraja/yulduz) serverda saqlanadi,
 //  internet bo'lmasa localStorage zaxira sifatida ishlaydi.
 // ============================================================
-import type { Difficulty } from "@/pages/sayohat/sayohatData";
+import type { Difficulty } from "./journey-data";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const LS_KEY = "sayohat_state_v2";

@@ -3,11 +3,11 @@ import { Link } from "wouter";
 import {
   ArrowLeft, Plus, Pencil, Trash2, Loader2, Check, X, Save, ListChecks,
 } from "lucide-react";
-import { REGIONS, DIFFICULTIES, type Difficulty } from "./sayohatData";
+import { REGIONS, DIFFICULTIES, type Difficulty } from "./journey-data";
 import {
   loadAdminQuestions, createQuestion, updateQuestion, deleteQuestion,
   type AdminQuestion, type QuestionInput,
-} from "@/lib/sayohat-progress";
+} from "./journey-api";
 import { useAuth } from "@/lib/use-auth";
 import { toast } from "@/hooks/use-toast";
 

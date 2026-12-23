@@ -71,9 +71,31 @@ export default function MergeGame() {
     })();
   }, [toast]);
 
-  const queueSave = (board: Cell[]) => {
+  const unsaved = useRef<Cell[] | null>(null);
+  const saving = useRef<Promise<void>>(Promise.resolve());
+
+  /** Kutib turgan taxtani hoziroq saqlaydi. Sotib olish va mukofotdan oldin shart: server o'z taxtasiga qaraydi. */
+  const flushSave = () => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => { void api("/tanga/merge/save", { method: "POST", body: JSON.stringify({ board }) }).catch(() => {}); }, 450);
+    saving.current = saving.current.catch(() => {}).then(async () => {
+      const board = unsaved.current;
+      if (!board) return;
+      unsaved.current = null;
+      await api("/tanga/merge/save", { method: "POST", body: JSON.stringify({ board }) });
+    });
+    return saving.current;
+  };
+
+  const queueSave = (board: Cell[]) => {
+    unsaved.current = board;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      flushSave().catch(async (e: Error) => {
+        toast({ variant: "destructive", title: "Saqlanmadi", description: e.message });
+        const fresh = await api<MergeState>("/tanga/merge").catch(() => null);
+        if (fresh && !unsaved.current) { setSt(fresh); setSel(-1); }
+      });
+    }, 450);
   };
 
   const buy = async (chain: string) => {
@@ -81,6 +103,7 @@ export default function MergeGame() {
     setBusy(true);
     try {
       const prev = st.board;
+      await flushSave();
       const r = await api<{ board: Cell[]; total: number }>("/tanga/merge/buy", { method: "POST", body: JSON.stringify({ chain }) });
       const idx = r.board.findIndex((c, i) => c && !prev[i]);
       setSt({ ...st, board: r.board, total: r.total });
@@ -90,7 +113,7 @@ export default function MergeGame() {
   };
 
   const tapCell = (i: number) => {
-    if (!st) return;
+    if (!st || busy) return;
     const cell = st.board[i];
     if (sel === -1) { if (cell) setSel(i); return; }
     if (sel === i) { setSel(-1); return; }
@@ -116,6 +139,7 @@ export default function MergeGame() {
     if (busy) return;
     setBusy(true);
     try {
+      await flushSave();
       const r = await api<{ reward: number; total: number; claimed: Record<string, boolean> }>("/tanga/merge/claim", { method: "POST", body: JSON.stringify({ chain }) });
       setSt((s) => s ? { ...s, total: r.total, claimed: r.claimed } : s);
       toast({ title: `+${r.reward} 🪙`, description: "Milliy xazina to'ldi — mukofot qo'shildi!" });

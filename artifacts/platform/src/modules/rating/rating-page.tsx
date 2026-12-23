@@ -12,7 +12,11 @@ interface MyTanga { total: number; unvon: Unvon }
 
 export default function ReytingPage() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<"reyting" | "sovgalar">("reyting");
+  const isStudent = user?.role === "student";
+  const [error, setError] = useState("");
+  const [activeTab, setActiveTab] = useState<"reyting" | "sovgalar">(
+    () => new URLSearchParams(window.location.search).get("tab") === "sovgalar" ? "sovgalar" : "reyting",
+  );
   const [list, setList] = useState<LeaderEntry[]>([]);
   const [myTotal, setMyTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -23,19 +27,19 @@ export default function ReytingPage() {
       try {
         const [board, my] = await Promise.all([
           api<LeaderEntry[]>("/tanga/leaderboard"),
-          api<MyTanga>("/tanga/my"),
+          isStudent ? api<MyTanga>("/tanga/my") : null, // tanga balansi faqat o'quvchida bor
         ]);
         if (cancelled) return;
         setList(Array.isArray(board) ? board : []);
         setMyTotal(my?.total ?? 0);
-      } catch {
-        if (!cancelled) setList([]);
+      } catch (e) {
+        if (!cancelled) { setList([]); setError((e as Error).message); }
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [isStudent]);
 
   const me = list.find((e) => e.login === user?.login);
 
@@ -60,7 +64,7 @@ export default function ReytingPage() {
 
       {activeTab === "reyting" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between rounded-2xl border border-amber-300/40 bg-gradient-to-r from-amber-500/20 via-[#152347] to-[#0f1b38] p-4 shadow-md">
+          {isStudent && <div className="flex items-center justify-between rounded-2xl border border-amber-300/40 bg-gradient-to-r from-amber-500/20 via-[#152347] to-[#0f1b38] p-4 shadow-md">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-amber-200/80">Sizning natijangiz</div>
               <div className="mt-0.5 text-lg font-extrabold text-white">
@@ -71,13 +75,13 @@ export default function ReytingPage() {
               <div className="text-[11px] text-slate-300">Tangangiz</div>
               <div className="text-base font-black text-amber-300 tabular-nums">🪙 {myTotal}</div>
             </div>
-          </div>
+          </div>}
 
           {loading ? (
             <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin text-amber-400" /></div>
           ) : list.length === 0 ? (
             <div className="rounded-2xl border border-white/10 bg-[#0d1834]/80 p-8 text-center text-sm text-slate-400">
-              Hozircha reyting bo'sh
+              {error || "Hozircha reyting bo'sh"}
             </div>
           ) : (
             <div className="space-y-2">

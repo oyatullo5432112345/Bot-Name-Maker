@@ -1,7 +1,7 @@
 // O'yinlar — yagona kirish sahifasi.
 // Hamma uchun: Intelektual o'yinlar. O'qituvchi/rahbariyat uchun: guruh o'yinlari.
 import { Link } from "wouter";
-import { Users, Trophy, Zap, Play } from "lucide-react";
+import { Compass, Users, Trophy, Zap, Play } from "lucide-react";
 import { useAuth } from "@/lib/use-auth";
 
 const STAFF_ROLES = ["admin", "director", "zam_direktor", "zavuch", "teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
@@ -69,6 +69,22 @@ export default function GamesPage() {
           </div>
         </section>
       )}
+
+      {/* Hamma uchun */}
+      <section className="space-y-3">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+          <Compass className="w-4 h-4" /> Tanga o'yinlari
+        </h2>
+        <Link href="/intellektual" className="flex items-center gap-4 rounded-3xl border bg-card p-5 shadow-sm hover:shadow-xl transition-shadow">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center shadow-md">
+            <Compass className="w-7 h-7 text-white" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-base font-bold">Intelektual o'yinlar</h3>
+            <p className="text-sm text-muted-foreground">Maktab olami, Merge, reyting va sovg'alar</p>
+          </div>
+        </Link>
+      </section>
     </div>
   );
 }
