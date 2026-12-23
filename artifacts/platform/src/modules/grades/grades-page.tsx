@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/table";
 import { Star, Plus, Trash2, Search, ClipboardList } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { COMMON_SUBJECTS, TEACHING_ROLES } from "@/modules/staff/staff-common";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const TOKEN_KEY = "talim_auth_token";
@@ -53,15 +54,11 @@ type Grade = {
 type Student = {
   login: string;
   full_name: string;
-  class_name: string;
+  class_name: string | null;
 };
 
-const SUBJECTS = [
-  "Matematika", "Ona tili", "Adabiyot", "Ingliz tili", "Rus tili",
-  "Tarix", "Geografiya", "Biologiya", "Fizika", "Kimyo",
-  "Informatika", "Jismoniy tarbiya", "Musiqa", "Tasviriy san'at",
-  "Texnologiya", "Boshqa",
-];
+const SUBJECTS = [...COMMON_SUBJECTS, "Tasviriy san'at", "Boshqa"];
+const GRADING_ROLES = ["admin", "director", "zam_direktor", "zavuch", ...TEACHING_ROLES];
 
 const GRADE_COLORS: Record<number, string> = {
   5: "bg-green-100 text-green-700 border-green-200",
@@ -105,7 +102,7 @@ function AddGradeDialog({ onAdded }: { onAdded: () => void }) {
 
   const filteredStudents = students.filter((s) =>
     s.full_name.toLowerCase().includes(studentSearch.toLowerCase()) ||
-    s.class_name.toLowerCase().includes(studentSearch.toLowerCase())
+    (s.class_name ?? "").toLowerCase().includes(studentSearch.toLowerCase())
   );
 
   const mutation = useMutation({
@@ -136,6 +133,7 @@ function AddGradeDialog({ onAdded }: { onAdded: () => void }) {
       setOpen(false);
       setStudentLogin("");
       setStudentName("");
+      setStudentSearch("");
       setGrade("");
       setSubject("");
       setComment("");
@@ -164,9 +162,12 @@ function AddGradeDialog({ onAdded }: { onAdded: () => void }) {
             <Input
               placeholder="Ism bo'yicha qidirish..."
               value={studentSearch}
-              onChange={(e) => setStudentSearch(e.target.value)}
+              onChange={(e) => {
+                setStudentSearch(e.target.value);
+                setStudentLogin(""); // ism o'zgarsa, eski tanlov bekor: baho boshqa o'quvchiga ketmasin
+              }}
             />
-            {studentSearch && filteredStudents.length > 0 && (
+            {studentSearch && !studentLogin && filteredStudents.length > 0 && (
               <div className="border rounded-md max-h-40 overflow-y-auto">
                 {filteredStudents.slice(0, 10).map((s) => (
                   <button
@@ -176,7 +177,7 @@ function AddGradeDialog({ onAdded }: { onAdded: () => void }) {
                     onClick={() => {
                       setStudentLogin(s.login);
                       setStudentName(s.full_name);
-                      setClassName(s.class_name);
+                      setClassName(s.class_name ?? "");
                       setStudentSearch(s.full_name);
                     }}
                   >
@@ -252,7 +253,7 @@ export default function BaholashPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
 
-  const isTeacher = user && ["admin", "director", "zam_direktor", "zavuch", "teacher", "sinf_rahbari"].includes(user.role);
+  const isTeacher = !!user && GRADING_ROLES.includes(user.role);
   const isStudent = user?.role === "student";
 
   const { data: grades = [], isLoading } = useQuery<Grade[]>({
@@ -400,7 +401,7 @@ export default function BaholashPage() {
               {filtered.map((g) => {
                 const canDelete =
                   isTeacher &&
-                  (user?.role === "admin" || user?.role === "director" || g.teacher_login === user?.login);
+                  (user?.role === "admin" || g.teacher_login === user?.login);
                 return (
                   <TableRow key={g.id}>
                     <TableCell className="font-medium">{g.student_name}</TableCell>

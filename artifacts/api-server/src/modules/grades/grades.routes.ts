@@ -1,10 +1,13 @@
 import { Router, type IRouter } from "express";
-import { query, queryOne } from "../lib/db.js";
-import { getAuthUser, schoolOf } from "../modules/auth/session.js";
-import { notifyUser, gradeNotificationText } from "../lib/notify.js";
+import { query, queryOne } from "../../lib/db.js";
+import { getAuthUser, schoolOf } from "../auth/session.js";
+import { notifyUser, gradeNotificationText } from "../../lib/notify.js";
 import { z } from "zod";
 
 const router: IRouter = Router();
+
+// Baho qo'yadigan lavozimlar. Tahrirlash va o'chirish — faqat o'zi qo'ygan bahoni (admin — hammasini).
+const GRADING_ROLES = ["admin", "director", "zavuch", "zam_direktor", "teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
 
 const CreateGradeBody = z.object({
   student_login: z.string().min(1),
@@ -64,8 +67,7 @@ router.post("/grades", async (req, res): Promise<void> => {
   }
 
   const role = user["role"] as string;
-  const allowedRoles = ["admin", "director", "zavuch", "zam_direktor", "teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
-  if (!allowedRoles.includes(role)) {
+  if (!GRADING_ROLES.includes(role)) {
     res.status(403).json({ error: "Ruxsat yo'q" });
     return;
   }
@@ -76,15 +78,20 @@ router.post("/grades", async (req, res): Promise<void> => {
     return;
   }
 
-  const { student_login, student_name, class_name, subject, grade, comment } = parsed.data;
-  const mid = schoolOf(user) ?? 3;
+  const { student_login, subject, grade, comment } = parsed.data;
 
   try {
+    // Ism, sinf va maktab bazadan olinadi — so'rovdagi qiymatga ishonilmaydi
+    const target = await queryOne<{ full_name: string; class_name: string | null; maktab_id: number }>(
+      "SELECT full_name, class_name, maktab_id FROM users WHERE login = $1 AND ($2::int IS NULL OR maktab_id = $2)",
+      [student_login, schoolOf(user)]
+    );
+    if (!target) { res.status(404).json({ error: "O'quvchi topilmadi" }); return; }
     const data = await queryOne(
       `INSERT INTO grades (student_login, student_name, class_name, subject, grade, comment, teacher_login, teacher_name, maktab_id, created_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
-      [student_login, student_name, class_name, subject, grade, comment ?? "",
-       user["login"] as string, user["full_name"] as string, mid, new Date().toISOString()]
+      [student_login, target.full_name, target.class_name ?? parsed.data.class_name, subject, grade, comment ?? "",
+       user["login"] as string, user["full_name"] as string, target.maktab_id, new Date().toISOString()]
     );
     res.status(201).json(data);
 
@@ -111,8 +118,7 @@ router.put("/grades/:id", async (req, res): Promise<void> => {
   }
 
   const role = user["role"] as string;
-  const allowedRoles = ["admin", "director", "teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
-  if (!allowedRoles.includes(role)) {
+  if (!GRADING_ROLES.includes(role)) {
     res.status(403).json({ error: "Ruxsat yo'q" });
     return;
   }
@@ -125,7 +131,7 @@ router.put("/grades/:id", async (req, res): Promise<void> => {
 
   const { id } = req.params as { id: string };
   const existing = await queryOne<{ teacher_login: string }>(
-    "SELECT teacher_login FROM grades WHERE id = $1", [id]
+    "SELECT teacher_login FROM grades WHERE id::text = $1", [id]
   );
 
   if (!existing) {
@@ -170,15 +176,14 @@ router.delete("/grades/:id", async (req, res): Promise<void> => {
   }
 
   const role = user["role"] as string;
-  const allowedRoles = ["admin", "director", "teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
-  if (!allowedRoles.includes(role)) {
+  if (!GRADING_ROLES.includes(role)) {
     res.status(403).json({ error: "Ruxsat yo'q" });
     return;
   }
 
   const { id } = req.params as { id: string };
   const existing = await queryOne<{ teacher_login: string }>(
-    "SELECT teacher_login FROM grades WHERE id = $1", [id]
+    "SELECT teacher_login FROM grades WHERE id::text = $1", [id]
   );
 
   if (!existing) {
