@@ -66,7 +66,7 @@ const FaceTodayPage = lazy(() => import("@/pages/faceid/today"));
 const FaceHisobotPage = lazy(() => import("@/pages/faceid/hisobot"));
 const FaceOquvchiPage = lazy(() => import("@/pages/faceid/oquvchi"));
 const FaceSorovPage = lazy(() => import("@/pages/faceid/sorov"));
-const LoginIdsPage = lazy(() => import("@/pages/admin/login-ids"));
+const LoginIdsPage = lazy(() => import("@/modules/auth/login-ids-page"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 const queryClient = new QueryClient({
@@ -129,9 +129,9 @@ function Router() {
           <Suspense fallback={<LoadingSpinner />}><Login /></Suspense>
         )}
       </Route>
-      {/* Mahfiy kod bilan ro'yxatdan o'tish bekor qilindi — kirish sahifasiga yo'naltiramiz */}
+      {/* Ro'yxatdan o'tish oynasi kirish sahifasining ichida */}
       <Route path="/register">
-        <Redirect to={user ? "/dashboard" : "/login"} />
+        <Redirect to={user ? "/dashboard" : "/login?register=1"} />
       </Route>
       <Route path="/">
         {user

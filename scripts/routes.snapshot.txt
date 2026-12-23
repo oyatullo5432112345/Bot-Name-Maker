@@ -3,7 +3,7 @@
 ## API endpointlari (metod, yo'l, himoya middleware'i; "-" — tekshiruv handler ichida yoki ochiq)
 DELETE /announcements/:id  requireAuth
 DELETE /board-games/:id  -
-DELETE /classes/:id  requireRole2
+DELETE /classes/:id  requireRole
 DELETE /elib/books/:id  -
 DELETE /faceid/enroll/:login  -
 DELETE /grades/:id  -
@@ -20,19 +20,20 @@ DELETE /olimpiada/maktablar/:id  -
 DELETE /olimpiada/zakovat/:id  -
 DELETE /olimpiada/zakovat/teams/:id  -
 DELETE /sayohat/admin/questions/:id  -
-DELETE /staff/:id  requireRole2
-DELETE /students/:id  requireRole2
-DELETE /teacher-subjects/:id  requireRole2
-DELETE /timetable/:id  requireRole2
+DELETE /staff/:id  requireRole
+DELETE /students/:id  requireRole
+DELETE /teacher-subjects/:id  requireRole
+DELETE /timetable/:id  requireRole
 DELETE /wheel-games/:id  -
 GET /admin/reset/counts  -
-GET /admin/staff-ids  -
+GET /admin/staff-ids  requireRole
 GET /analytics/activity  -
 GET /analytics/confirm  -
 GET /announcements  requireAuth
 GET /auth/bot-login  -
 GET /auth/me  -
 GET /auth/my-id  -
+GET /auth/student-ids  requireRole
 GET /birthdays/today  -
 GET /board-games  -
 GET /board-games/:id  -
@@ -132,8 +133,8 @@ GET /timetable  requireAuth
 GET /wheel-games  -
 GET /wheel-games/:id  -
 PATCH /announcements/:id/pin  requireAuth
-PATCH /classes/:id/assign-teacher  requireRole2
-PATCH /classes/:id/smena  requireRole2
+PATCH /classes/:id/assign-teacher  requireRole
+PATCH /classes/:id/smena  requireRole
 PATCH /lab/computers/:id  -
 PATCH /lab/rooms/:id  -
 PATCH /monitoring/tests/:id/status  -
@@ -143,8 +144,8 @@ PATCH /olimpiada/ishtirokchilar/:id  -
 PATCH /olimpiada/maktablar/:id  -
 PATCH /olimpiada/zakovat/:id  -
 PATCH /olimpiada/zakovat/teams/:id  -
-PATCH /staff/:id  requireRole2
-PATCH /students/:id  requireRole2
+PATCH /staff/:id  requireRole
+PATCH /students/:id  requireRole
 POST /admin/grant-pro  -
 POST /admin/reset/:category  -
 POST /admin/staff-ids/regenerate  -
@@ -156,6 +157,8 @@ POST /auth/login  -
 POST /auth/logout  -
 POST /auth/pin-login  -
 POST /auth/register  -
+POST /auth/student-ids/fill  requireRole
+POST /auth/student-ids/regenerate  requireRole
 POST /auth/telegram-link  -
 POST /auth/telegram-webapp  -
 POST /auth/view-school  -
@@ -166,8 +169,8 @@ POST /board-games/:id/session/start  -
 POST /board-games/import  -
 POST /bulk/commit  -
 POST /bulk/preview  -
-POST /classes  requireRole2
-POST /classes/bulk  requireRole2
+POST /classes  requireRole
+POST /classes/bulk  requireRole
 POST /confirm  -
 POST /consent/accept  -
 POST /consent/face  -
@@ -226,10 +229,10 @@ POST /sayohat/admin/questions  -
 POST /sayohat/admin/regions/:id  -
 POST /sayohat/progress  -
 POST /sayohat/submit  -
-POST /staff  requireRole2
-POST /staff/bulk  requireRole2
-POST /students  requireRole2
-POST /students/bulk  requireRole2
+POST /staff  requireRole
+POST /staff/bulk  requireRole
+POST /students  requireRole
+POST /students/bulk  requireRole
 POST /support/chats/:userId/reply  -
 POST /support/messages  -
 POST /tanga/daily-login  -
@@ -239,8 +242,8 @@ POST /tanga/merge/buy  -
 POST /tanga/merge/claim  -
 POST /tanga/merge/save  -
 POST /tanga/shop/buy  -
-POST /teacher-subjects  requireRole2
-POST /timetable  requireRole2
+POST /teacher-subjects  requireRole
+POST /timetable  requireRole
 POST /timetable/bulk/commit  -
 POST /timetable/bulk/preview  -
 POST /timetable/import  -
@@ -254,14 +257,14 @@ PUT /maktab-periods  -
 PUT /maktablar/:id  -
 PUT /monitoring/tests/:id  -
 PUT /sayohat/admin/questions/:id  -
-PUT /timetable/:id  requireRole2
+PUT /timetable/:id  requireRole
 
 ## Tartibi muhim endpointlar (chapdagisi oldin turadi)
 GET /students/public  <  /students/:id
 
 ## Sahifalar (tartibi bilan)
 /login  {user ? <Redirect to="/dashboard" /> : ( <Suspense fallback={<LoadingSpinner />}><Login /></Suspense> )}
-/register  <Redirect to={user ? "/dashboard" : "/login"} />
+/register  <Redirect to={user ? "/dashboard" : "/login?register=1"} />
 /  {user ? (user.role === "mudir" ? <Redirect to="/olimpiada" /> : <Redirect to="/dashboard" />) : <Redirect to="/login" />}
 /dashboard  {user?.role === "mudir" ? <Redirect to="/olimpiada" /> : <ProtectedRoute component={Dashboard} />}
 /students  <ProtectedRoute component={StudentsList} roles={["admin","director","mudir","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />

@@ -187,7 +187,7 @@ export default function BulkNewStudents() {
                     <TableHead>#</TableHead>
                     <TableHead>F.I.O</TableHead>
                     <TableHead>Sinf</TableHead>
-                    <TableHead>Kirish ID (5 xonali)</TableHead>
+                    <TableHead>Kirish ID (4 xonali)</TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>

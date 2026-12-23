@@ -18,7 +18,7 @@ void query(AUTH_SCHEMA_SQL)
   .catch((err) => logger.error({ err }, "auth login_id sxemasini yaratishda xato"));
 
 interface AuthSettings { admin_login_id?: string }
-async function getAuthSettings(): Promise<AuthSettings> {
+export async function getAuthSettings(): Promise<AuthSettings> {
   const row = await queryOne<{ data: AuthSettings }>("SELECT data FROM auth_settings WHERE id = 1").catch(() => null);
   return row?.data ?? {};
 }

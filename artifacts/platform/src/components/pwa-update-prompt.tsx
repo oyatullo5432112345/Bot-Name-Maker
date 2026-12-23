@@ -24,7 +24,11 @@ export function PwaUpdatePrompt() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
     let reloaded = false;
+    // Birinchi tashrifda Service Worker endi o'rnatiladi — bu yangilanish emas. Qayta yuklasak,
+    // odam kirish oynasida tanlagan maktab/sinf/ismi o'chib ketadi.
+    let hadController = !!navigator.serviceWorker.controller;
     const onControllerChange = () => {
+      if (!hadController) { hadController = true; return; }
       if (reloaded) return;
       reloaded = true;
       window.location.reload();

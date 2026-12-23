@@ -30,6 +30,8 @@ import faceidTodayRouter from "./faceid-today.js";
 import faceidHisobotRouter from "./faceid-hisobot.js";
 import faceidSorovRouter from "./faceid-sorov.js";
 import labRouter from "./lab.js";
+import studentLoginRouter from "../modules/auth/student-login.routes.js";
+import studentIdsRouter from "../modules/auth/student-ids.routes.js";
 import authLoginRouter from "../modules/auth/face-id-login.routes.js";
 import sayohatRouter from "./sayohat.js";
 import maktablarRouter from "./maktablar.js";
@@ -50,6 +52,8 @@ router.use(publicRouter);
 
 router.use(healthRouter);
 router.use(authRouter);
+router.use(studentLoginRouter);
+router.use(studentIdsRouter);
 router.use(authLoginRouter);
 router.use(telegramWebappRouter);
 router.use(supportRouter);

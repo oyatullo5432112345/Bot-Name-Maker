@@ -52,7 +52,7 @@ const walk = (stack) => {
   for (const layer of stack) {
     if (layer.route) {
       for (const method of Object.keys(layer.route.methods)) {
-        routes.push({ method: method.toUpperCase(), path: layer.route.path, guards: layer.route.stack.map((l) => l.name).filter((n) => /^require/.test(n)).join(",") });
+        routes.push({ method: method.toUpperCase(), path: layer.route.path, guards: layer.route.stack.map((l) => l.name.replace(/\d+$/, "")).filter((n) => /^require/.test(n)).join(",") });
       }
     } else if (layer.handle?.stack) walk(layer.handle.stack);
   }
