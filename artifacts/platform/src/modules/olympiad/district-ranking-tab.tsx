@@ -10,16 +10,12 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { downloadIshtirokchiTemplate, ishtirokchiFileToText } from "@/lib/olimpiada-natija-file";
+import { downloadIshtirokchiTemplate, ishtirokchiFileToText } from "./results-file";
 import { FileSpreadsheet, Upload } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-
-const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const authH = (): HeadersInit => {
-  const t = localStorage.getItem("talim_auth_token");
-  return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
-};
+import { api } from "@/lib/face";
+import { failToast, send } from "./olympiad-api";
 
 interface Maktab { id: string; nomi: string; tuman: string; jami_ball: number; yil: number; }
 interface Ishtirokchi {
@@ -88,15 +84,12 @@ export default function TumanReyting() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [mRes, iRes] = await Promise.all([
-        fetch(`${API}/olimpiada/maktablar`, { headers: authH() }),
-        fetch(`${API}/olimpiada/ishtirokchilar`, { headers: authH() }),
+      const [m, i] = await Promise.all([
+        api<Maktab[]>("/olimpiada/maktablar"),
+        api<Ishtirokchi[]>("/olimpiada/ishtirokchilar"),
       ]);
-      const mData = await mRes.json() as unknown;
-      const iData = await iRes.json() as unknown;
-      setMaktablar(Array.isArray(mData) ? mData as Maktab[] : []);
-      setIshtirokchilar(Array.isArray(iData) ? iData as Ishtirokchi[] : []);
-    } catch { toast({ variant: "destructive", title: "Ma'lumot yuklanmadi" }); }
+      setMaktablar(m); setIshtirokchilar(i);
+    } catch (e) { toast(failToast("Ma'lumot yuklanmadi", e)); }
     finally { setLoading(false); }
   }, [toast]);
 
@@ -136,19 +129,20 @@ export default function TumanReyting() {
     setMSaving(true);
     try {
       if (maktabEdit) {
-        await fetch(`${API}/olimpiada/maktablar/${maktabEdit.id}`, { method:"PATCH", headers:authH(), body:JSON.stringify({nomi:mNomi,tuman:TUMAN}) });
+        await send(`/maktablar/${maktabEdit.id}`, "PATCH", {nomi:mNomi,tuman:TUMAN});
       } else {
-        await fetch(`${API}/olimpiada/maktablar`, { method:"POST", headers:authH(), body:JSON.stringify({nomi:mNomi,tuman:TUMAN}) });
+        await send(`/maktablar`, "POST", {nomi:mNomi,tuman:TUMAN});
       }
       toast({ title: maktabEdit ? "Yangilandi" : "Maktab qo'shildi" });
       setMaktabDialog(false); void loadData();
-    } catch { toast({ variant:"destructive", title:"Xatolik" }); }
+    } catch (e) { toast(failToast("Saqlab bo'lmadi", e)); }
     finally { setMSaving(false); }
   }
 
   async function deleteMaktab(m: Maktab) {
     if (!confirm(`"${m.nomi}" maktabini o'chirasizmi?`)) return;
-    await fetch(`${API}/olimpiada/maktablar/${m.id}`, { method:"DELETE", headers:authH() });
+    try { await send(`/maktablar/${m.id}`, "DELETE"); }
+    catch (e) { toast(failToast("O'chirib bo'lmadi", e)); return; }
     toast({ title:"O'chirildi" });
     if (selectedMaktab?.id===m.id) { setSelectedMaktab(null); setView("reyting"); }
     void loadData();
@@ -166,15 +160,12 @@ export default function TumanReyting() {
     setFanSaving(true);
     try {
       for (const s of valid) {
-        await fetch(`${API}/olimpiada/ishtirokchilar`, {
-          method:"POST", headers:authH(),
-          body:JSON.stringify({ maktab_id:selectedMaktab.id, maktab_nomi:selectedMaktab.nomi,
-            ism:s.ism.trim(), fan:fanNomi.trim(), ball:Number(s.ball)||0, orin:s.orin?Number(s.orin):null }),
-        });
+        await send(`/ishtirokchilar`, "POST", { maktab_id:selectedMaktab.id, maktab_nomi:selectedMaktab.nomi,
+            ism:s.ism.trim(), fan:fanNomi.trim(), ball:Number(s.ball)||0, orin:s.orin?Number(s.orin):null });
       }
       toast({ title:`${valid.length} ta ishtirokchi qo'shildi` });
       setFanDialog(false); void loadData();
-    } catch { toast({ variant:"destructive", title:"Xatolik" }); }
+    } catch (e) { toast(failToast("Saqlab bo'lmadi", e)); }
     finally { setFanSaving(false); }
   }
 
@@ -187,26 +178,21 @@ export default function TumanReyting() {
     setISaving(true);
     try {
       if (ishEdit) {
-        await fetch(`${API}/olimpiada/ishtirokchilar/${ishEdit.id}`, {
-          method:"PATCH", headers:authH(),
-          body:JSON.stringify({ ism:iIsm, fan:iFan, ball:Number(iBall), orin:iOrin?Number(iOrin):null }),
-        });
+        await send(`/ishtirokchilar/${ishEdit.id}`, "PATCH", { ism:iIsm, fan:iFan, ball:Number(iBall), orin:iOrin?Number(iOrin):null });
       } else {
-        await fetch(`${API}/olimpiada/ishtirokchilar`, {
-          method:"POST", headers:authH(),
-          body:JSON.stringify({ maktab_id:selectedMaktab!.id, maktab_nomi:selectedMaktab!.nomi,
-            ism:iIsm, fan:iFan, ball:Number(iBall), orin:iOrin?Number(iOrin):null }),
-        });
+        await send(`/ishtirokchilar`, "POST", { maktab_id:selectedMaktab!.id, maktab_nomi:selectedMaktab!.nomi,
+            ism:iIsm, fan:iFan, ball:Number(iBall), orin:iOrin?Number(iOrin):null });
       }
       toast({ title: ishEdit?"Yangilandi":"Qo'shildi" });
       setIshDialog(false); void loadData();
-    } catch { toast({ variant:"destructive", title:"Xatolik" }); }
+    } catch (e) { toast(failToast("Saqlab bo'lmadi", e)); }
     finally { setISaving(false); }
   }
 
   async function deleteIsh(i: Ishtirokchi) {
     if (!confirm(`"${i.ism}" ni o'chirasizmi?`)) return;
-    await fetch(`${API}/olimpiada/ishtirokchilar/${i.id}`, { method:"DELETE", headers:authH() });
+    try { await send(`/ishtirokchilar/${i.id}`, "DELETE"); }
+    catch (e) { toast(failToast("O'chirib bo'lmadi", e)); return; }
     toast({ title:"O'chirildi" }); void loadData();
   }
 
@@ -220,14 +206,10 @@ export default function TumanReyting() {
     });
     setBulkSaving(true);
     try {
-      const r = await fetch(`${API}/olimpiada/ishtirokchilar/bulk`, {
-        method:"POST", headers:authH(),
-        body:JSON.stringify({ maktab_id:selectedMaktab.id, maktab_nomi:selectedMaktab.nomi, ishtirokchilar:items }),
-      });
-      const d = await r.json() as { inserted:number; errors:string[] };
+      const d = await send("/ishtirokchilar/bulk", "POST", { maktab_id:selectedMaktab.id, maktab_nomi:selectedMaktab.nomi, ishtirokchilar:items }) as { inserted:number; errors:string[] };
       if (d.inserted>0) { toast({ title:`✅ ${d.inserted} ta qo'shildi` }); setBulkDialog(false); setBulkText(""); void loadData(); }
       if (d.errors?.length) toast({ variant:"destructive", title:`${d.errors.length} ta xato`, description:d.errors.slice(0,3).join(", ") });
-    } catch { toast({ variant:"destructive", title:"Xatolik" }); }
+    } catch (e) { toast(failToast("Saqlab bo'lmadi", e)); }
     finally { setBulkSaving(false); }
   }
 

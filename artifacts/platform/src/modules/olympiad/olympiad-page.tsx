@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Trophy, CalendarDays, Medal, Swords, BarChart3, School, Megaphone, LayoutGrid } from "lucide-react";
 import { useAuth } from "@/lib/use-auth";
-import EventsTab from "./_events";
-import GoliblarTab from "./_goliblar";
-import ZakovatTab from "./_zakovat";
-import StatsTab from "./_stats";
-import TumanReyting from "./_tuman-reyting";
-import ElonTab from "./_elon";
+import EventsTab from "./events-tab";
+import GoliblarTab from "./winners-tab";
+import ZakovatTab from "./zakovat-tab";
+import StatsTab from "./stats-tab";
+import TumanReyting from "./district-ranking-tab";
+import ElonTab from "./announcements-tab";
 
 type Section = "tanlovlar" | "reyting" | "boshqaruv";
 type SubTab = "tanlovlar" | "zakovat" | "reyting" | "goliblar" | "statistika" | "elon";
