@@ -10,7 +10,8 @@
 
 const VERSION = "1.7.15";
 const LIB_URL = `https://cdn.jsdelivr.net/npm/@vladmandic/face-api@${VERSION}/dist/face-api.js`;
-const MODEL_URL = `https://cdn.jsdelivr.net/npm/@vladmandic/face-api@${VERSION}/model/`;
+// Modellar o'z serverimizdan (public/models) — CDN'ga bog'liq emas, sekin internetda tezroq
+const MODEL_URL = import.meta.env.BASE_URL.replace(/\/$/, "") + "/models/";
 
 export const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 
