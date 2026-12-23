@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/use-auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Loader2, Trophy, ShoppingBag, History, Crown } from "lucide-react";
 import { api } from "@/lib/face";
-import { useToast } from "@/hooks/use-toast";
+import { CoinShop } from "./coin-shop";
+import { backgroundStyle, frameStyle, type Look } from "./player-look";
 import { UnvonSummary, UnvonlarList } from "./coin-ranks";
 
 interface Unvon {
@@ -19,18 +19,14 @@ interface MyTanga {
 }
 interface LeaderEntry {
   rank: number; login: string; name: string; class_name: string;
-  total: number; unvon: Unvon;
+  total: number; unvon: Unvon; look: Look;
 }
-interface ShopItem {
-  id: string; name: string; cost: number; emoji: string; purchased: boolean;
-}
-
 type Tab = "mening" | "reyting" | "dokon" | "unvonlar";
 
 const SOURCES: Record<string, string> = {
   grade: "📝 Baho", olimpiada: "🏟️ Olimpiada", attendance: "✅ Davomat",
   birthday: "🎂 Tug'ilgan kun", daily_login: "🔑 Kunlik kirish",
-  game: "🎮 O'yin", shop: "🛍️ Do'kon", manual: "👤 Admin",
+  elib: "📚 Kutubxona", game_idle: "🏫 Maktab Olami", sayohat: "🗺️ Sayohat", new_year: "🎁 Yangi yil", merge: "🧩 Merge", game: "🎮 O'yin", shop: "🛍️ Do'kon", manual: "👤 Admin",
 };
 
 function formatDate(iso: string) {
@@ -39,8 +35,6 @@ function formatDate(iso: string) {
 
 export default function TangaPage() {
   const { user } = useAuth();
-  const { toast } = useToast();
-  const qc = useQueryClient();
   const isStudent = user?.role === "student";
   const [tab, setTab] = useState<Tab>(isStudent ? "mening" : "reyting");
 
@@ -56,39 +50,6 @@ export default function TangaPage() {
     queryFn: () => api("/tanga/leaderboard"),
     enabled: tab === "reyting",
     staleTime: 2 * 60_000,
-  });
-
-  const { data: shopItems = [], isLoading: shopLoading } = useQuery<ShopItem[]>({
-    queryKey: ["tanga-shop"],
-    queryFn: () => api("/tanga/shop"),
-    enabled: isStudent && tab === "dokon",
-    staleTime: 60_000,
-  });
-
-  // Kunlik login bonusi — sahifa ochilganda avtomatik
-  useEffect(() => {
-    if (!isStudent) return;
-    api<{ ok: boolean; message?: string }>("/tanga/daily-login", { method: "POST" })
-      .then((d) => {
-        if (d.ok && d.message) {
-          toast({ title: "🪙 " + d.message });
-          void qc.invalidateQueries({ queryKey: ["tanga-my"] });
-        }
-      })
-      .catch(() => {});
-  }, [isStudent]);
-
-  const buyMutation = useMutation({
-    mutationFn: (item_id: string) =>
-      api<{ message?: string }>("/tanga/shop/buy", { method: "POST", body: JSON.stringify({ item_id }) }),
-    onSuccess: (d) => {
-      toast({ title: "✅ " + (d.message ?? "Muvaffaqiyatli!") });
-      void qc.invalidateQueries({ queryKey: ["tanga-shop"] });
-      void qc.invalidateQueries({ queryKey: ["tanga-my"] });
-    },
-    onError: (e: Error) => {
-      toast({ title: "❌ " + e.message, variant: "destructive" });
-    },
   });
 
   const tabs: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
@@ -211,9 +172,10 @@ export default function TangaPage() {
                     ["Olimpiadada 3-o'rin", "+30 🪙"],
                     ["Olimpiadada 2-o'rin", "+50 🪙"],
                     ["Olimpiadada 1-o'rin", "+100 🪙"],
-                    ["Bir hafta ketma-ket kelish", "+10 🪙"],
-                    ["Bir oy davomida qolmaslik", "+30 🪙"],
+                    ["Bir hafta qoldirmay kelish (Face ID)", "+10 🪙"],
+                    ["Bir oy qoldirmay kelish (Face ID)", "+30 🪙"],
                     ["Saytga har kuni kirish", "+2 🪙"],
+                    ["Kitob o'qib, testdan o'tish", "+25 🪙"],
                     ["Tug'ilgan kunda sovg'a", "+20 🪙"],
                   ].map(([label, val]) => (
                     <div key={label} className="flex items-center justify-between">
@@ -265,11 +227,12 @@ export default function TangaPage() {
             {leaderboard.map(s => (
               <Card
                 key={s.login}
+                style={backgroundStyle(s.look.bg)}
                 className={s.login === myLogin ? "border-amber-400/60 bg-amber-50/50 dark:bg-amber-900/10 ring-1 ring-amber-400/30" : ""}
               >
                 <CardContent className="py-3 px-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 flex items-center justify-center shrink-0 rounded-full" style={frameStyle(s.look.frame)}>
                       {MEDAL[s.rank] ? (
                         <span className="text-xl">{MEDAL[s.rank]}</span>
                       ) : (
@@ -280,11 +243,11 @@ export default function TangaPage() {
                       <div className="flex items-center gap-2">
                         <span className="text-base">{s.unvon.emoji}</span>
                         <p className={`font-semibold text-sm truncate ${s.login === myLogin ? "text-amber-600 dark:text-amber-400" : ""}`}>
-                          {s.name}
+                          {s.name} {s.look.emoji}
                           {s.login === myLogin && <span className="text-[10px] ml-1 text-amber-500">(Sen)</span>}
                         </p>
                       </div>
-                      <p className="text-xs text-muted-foreground">{s.class_name} · {s.unvon.title}</p>
+                      <p className="text-xs text-muted-foreground">{s.class_name} · {s.unvon.title}{s.look.boost_until && " · 📈 Ro'yxat boshida"}</p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-lg font-black text-amber-600 dark:text-amber-400 tabular-nums">{s.total}</p>
@@ -300,43 +263,7 @@ export default function TangaPage() {
 
       {/* ===================== DO'KON ===================== */}
       {tab === "dokon" && isStudent && (
-        shopLoading ? (
-          <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-        ) : (
-          <div className="space-y-3">
-            <div className="rounded-xl bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 border border-amber-200 dark:border-amber-800 p-4">
-              <p className="text-xs text-amber-700 dark:text-amber-400">
-                💡 Tangalaringizni maxsus imtiyozlarga almashtiring! Sotib olingan narsalar profilingizda ko'rinadi.
-              </p>
-            </div>
-            <div className="grid gap-3">
-              {shopItems.map(item => (
-                <Card key={item.id} className={item.purchased ? "opacity-70" : ""}>
-                  <CardContent className="py-3 px-4">
-                    <div className="flex items-center gap-3">
-                      <span className="text-3xl">{item.emoji}</span>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-sm">{item.name}</p>
-                        <p className="text-xs text-amber-600 dark:text-amber-400 font-bold">{item.cost} 🪙</p>
-                      </div>
-                      {item.purchased ? (
-                        <Badge variant="outline" className="text-green-600 border-green-300 text-xs">✅ Sotib olingan</Badge>
-                      ) : (
-                        <button
-                          onClick={() => buyMutation.mutate(item.id)}
-                          disabled={buyMutation.isPending}
-                          className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition-colors disabled:opacity-50"
-                        >
-                          Sotib ol
-                        </button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )
+        <CoinShop />
       )}
 
       {/* ===================== UNVONLAR ===================== */}

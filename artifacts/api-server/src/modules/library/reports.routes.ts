@@ -2,8 +2,9 @@
 //   Maktab tanlanmagan admin barcha maktablarni ko'radi.
 import { Router, type IRouter } from "express";
 import { query } from "../../lib/db.js";
+import { isoUtc } from "../../lib/iso-utc.js";
 import { replyError } from "../../lib/reply-error.js";
-import { currentReader, isoUtc, requireLibrarian } from "./library.js";
+import { currentReader, requireLibrarian } from "./library.js";
 
 const router: IRouter = Router();
 

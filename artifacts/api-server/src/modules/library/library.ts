@@ -14,9 +14,6 @@ export const READ_REWARD = 25;
 /** Testdan o'tish: savollarning yarmidan ko'pi to'g'ri bo'lishi kerak (10 tadan 6 ta) */
 export const passScore = (total: number) => Math.floor(total / 2) + 1;
 
-/** Sana ISO ko'rinishida: Safari Postgres yozuvini o'qiy olmaydi */
-export const isoUtc = (column: string) => `to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')`;
-
 export interface Reader { login: string; name: string; className: string; school: number | null; canManage: boolean }
 
 export function readerOf(authHeader: string | undefined): Reader {

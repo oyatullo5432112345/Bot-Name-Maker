@@ -2,6 +2,8 @@
 // Faqat qish rejimi yoqilganda ko'rinadi (useSeason).
 
 import { useEffect, useMemo, useState, type ReactElement } from "react";
+import { useLocation } from "wouter";
+import { useAuth } from "@/lib/use-auth";
 import { useSeason } from "@/lib/season";
 
 const GIFT_TEXT = "Sizning sovg'angiz bor! Yangi yil bilan — platforma jamoasi nomidan eng yaxshi tilaklar. 🎁";
@@ -74,10 +76,12 @@ export function WinterScene() {
   );
 }
 
+const giftYear = (d = new Date()) => d.getFullYear() + (d.getMonth() === 11 ? 1 : 0);
+
 export function openGift(force = false) {
   const now = new Date();
-  const key = GIFT_KEY + now.getFullYear();
-  const isNewYear = now.getMonth() === 0 && now.getDate() === 1;
+  const key = GIFT_KEY + giftYear(now);
+  const isNewYear = (now.getMonth() === 11 && now.getDate() === 31) || (now.getMonth() === 0 && now.getDate() === 1);
   if (!force && (!isNewYear || localStorage.getItem(key))) return false;
   window.dispatchEvent(new CustomEvent("talim:gift"));
   return true;
@@ -86,6 +90,8 @@ export function openGift(force = false) {
 export function GiftSurprise() {
   const [open, setOpen] = useState(false);
   const [reveal, setReveal] = useState(false);
+  const { user } = useAuth();
+  const [, navigate] = useLocation();
   useEffect(() => {
     const onGift = () => setOpen(true);
     window.addEventListener("talim:gift", onGift);
@@ -94,7 +100,7 @@ export function GiftSurprise() {
   }, []);
   if (!open) return null;
   const close = () => {
-    localStorage.setItem(GIFT_KEY + new Date().getFullYear(), "1");
+    localStorage.setItem(GIFT_KEY + giftYear(), "1");
     setOpen(false);
     setReveal(false);
   };
@@ -106,7 +112,7 @@ export function GiftSurprise() {
             <div className="text-5xl mb-3">🎁</div>
             <div className="text-xl font-extrabold">Sizning sovg'angiz bor!</div>
             <p className="text-sm text-blue-100/80 mt-2">Yangi yil muborak bo'lsin.</p>
-            <button onClick={() => setReveal(true)} className="mt-5 w-full rounded-xl bg-gradient-to-r from-amber-300 to-rose-400 py-3 font-bold text-[#1f1300]">Ochish</button>
+            <button onClick={() => { if (user?.role === "student") { close(); navigate("/reyting?tab=sovgalar"); } else setReveal(true); }} className="mt-5 w-full rounded-xl bg-gradient-to-r from-amber-300 to-rose-400 py-3 font-bold text-[#1f1300]">Ochish</button>
           </>
         ) : (
           <>
