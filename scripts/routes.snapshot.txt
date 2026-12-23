@@ -62,6 +62,7 @@ GET /faceid/classes  -
 GET /faceid/descriptors  -
 GET /faceid/exit-requests  -
 GET /faceid/hisobot  -
+GET /faceid/msg-pause  -
 GET /faceid/my  -
 GET /faceid/oquvchi  -
 GET /faceid/overview  -
@@ -189,6 +190,8 @@ POST /faceid/exit-request  -
 POST /faceid/exit-request/:id/decide  -
 POST /faceid/group-summary  -
 POST /faceid/manual  -
+POST /faceid/match-check  -
+POST /faceid/msg-pause  -
 POST /faceid/notify-absent  -
 POST /faceid/notify-unexcused  -
 POST /faceid/reset  -

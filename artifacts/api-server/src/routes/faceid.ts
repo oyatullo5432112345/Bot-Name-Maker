@@ -12,7 +12,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import zlib from "zlib";
-import { Router, type IRouter, type Request } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
 import { getAuthUser, schoolOf } from "./auth.js";
@@ -105,6 +105,7 @@ void query(FACE_SCHEMA_SQL)
 
 export interface FaceSettings {
   late_after: string; // "08:00" — shundan keyin kelsa "kech qoldi"
+  paused?: boolean; // davomat xabarlari pauzada (global yoki shu maktab)
   notify: boolean; // o'quvchiga (ota-onasiga) shaxsiy Telegram xabar
   notify_group: boolean; // har bir o'quvchi kir/chiqishini O'Z SINF GURUHIGA darhol, alohida post qilish (vaqti bilan)
   threshold: number; // moslik chegarasi (kichik = qat'iyroq)
@@ -124,6 +125,20 @@ const DEFAULT_SETTINGS: FaceSettings = {
   open_from: "06:00", close_after: "14:30", late_until: "10:00", quarter_start: "", quarter_end: "", hour_limit: 36, turniket_url: "",
 };
 
+// ── Davomat xabarlarini pauza qilish: maktab_id=0 → barcha maktablar (global, faqat admin)
+void query(`CREATE TABLE IF NOT EXISTS face_msg_pause (
+  maktab_id  INT PRIMARY KEY,
+  paused     BOOLEAN NOT NULL DEFAULT FALSE,
+  by_name    TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);`).catch(() => { /* migratsiya */ });
+
+export async function isMsgPaused(mid: number | null | undefined): Promise<boolean> {
+  const rows = await query<{ paused: boolean }>(
+    "SELECT paused FROM face_msg_pause WHERE maktab_id IN (0, $1)", [mid ?? -1]).catch(() => [] as { paused: boolean }[]);
+  return rows.some((r) => r.paused);
+}
+
 // Sozlamalar: DEFAULT → global(id=1) → maktab(smena=0) → maktab(smena).
 // maktabId berilmasa — faqat global (orqaga mos: eski chaqiruvlar o'zgarmaydi).
 async function getSettings(maktabId?: number | null, smena = 0): Promise<FaceSettings> {
@@ -139,6 +154,7 @@ async function getSettings(maktabId?: number | null, smena = 0): Promise<FaceSet
       if (schS?.data) merged = { ...merged, ...schS.data };
     }
   }
+  merged = { ...merged, paused: await isMsgPaused(maktabId ?? null) };
   return merged;
 }
 
@@ -171,6 +187,7 @@ function uzTime(): string {
  * xabar/post ketmaydi — guruhlar va ota-onalar bezovta bo'lmaydi.
  */
 function messagingAllowed(s: FaceSettings): boolean {
+  if (s.paused) return false;
   const day = uzDay(); // 0=Yakshanba ... 6=Shanba
   if (day === 0) return false; // Yakshanba — dam olish, xabar yo'q
   const hm = uzTime();
@@ -406,11 +423,70 @@ router.post("/faceid/settings", async (req, res): Promise<void> => {
   res.json(next);
 });
 
+/** Hisobot uchun maktab. Admin maktab tanlamagan bo'lsa — 400 qaytaradi va null beradi. */
+function chosenSchool(u: AuthUser, res: Response): number | null {
+  const mid = schoolOf(u);
+  if (mid === null) res.status(400).json({ error: "Avval maktabni tanlang" });
+  return mid;
+}
+/** Guruhlarga xabar yuborishdan oldin: maktab tanlanganmi va xabarlar pauzada emasmi */
+async function schoolForMessages(u: AuthUser, res: Response): Promise<number | null> {
+  const mid = chosenSchool(u, res);
+  if (mid === null) return null;
+  if (await isMsgPaused(mid)) {
+    res.status(409).json({ error: "Davomat xabarlari pauzada. Avval pauzani o'chiring" });
+    return null;
+  }
+  return mid;
+}
+
+// ── Davomat xabarlari pauzasi: holatini olish va o'zgartirish
+router.get("/faceid/msg-pause", async (req, res): Promise<void> => {
+  const au = authAs(req, MANAGE);
+  if (!au) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
+  const a = au as Record<string, unknown>;
+  const mid = schoolOf(au);
+  const g = await queryOne<{ paused: boolean }>("SELECT paused FROM face_msg_pause WHERE maktab_id = 0", []).catch(() => null);
+  const sc = mid === null ? null : await queryOne<{ paused: boolean }>("SELECT paused FROM face_msg_pause WHERE maktab_id = $1", [mid]).catch(() => null);
+  res.json({ global: !!g?.paused, school: !!sc?.paused, can_global: a["role"] === "admin", has_school: mid !== null });
+});
+
+router.post("/faceid/msg-pause", async (req, res): Promise<void> => {
+  const au = authAs(req, MANAGE);
+  if (!au) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
+  const a = au as Record<string, unknown>;
+  const { scope, paused } = req.body as { scope?: string; paused?: boolean };
+  if (typeof paused !== "boolean") { res.status(400).json({ error: "paused (true/false) kerak" }); return; }
+  const by = String(a["full_name"] ?? a["login"] ?? "");
+  try {
+    if (scope === "global") {
+      if (a["role"] !== "admin") { res.status(403).json({ error: "Umumiy pauzani faqat admin qila oladi" }); return; }
+      await query(
+        `INSERT INTO face_msg_pause (maktab_id, paused, by_name, updated_at) VALUES (0, $1, $2, NOW())
+         ON CONFLICT (maktab_id) DO UPDATE SET paused = EXCLUDED.paused, by_name = EXCLUDED.by_name, updated_at = NOW()`,
+        [paused, by]);
+    } else if (scope === "school") {
+      const mid = schoolOf(au);
+      if (mid === null) { res.status(400).json({ error: "Maktab tanlanmagan. Admin: avval maktabni 'ko'rish' rejimiga o'tkazing" }); return; }
+      await query(
+        `INSERT INTO face_msg_pause (maktab_id, paused, by_name, updated_at) VALUES ($1, $2, $3, NOW())
+         ON CONFLICT (maktab_id) DO UPDATE SET paused = EXCLUDED.paused, by_name = EXCLUDED.by_name, updated_at = NOW()`,
+        [mid, paused, by]);
+    } else {
+      res.status(400).json({ error: "scope: 'global' yoki 'school' bo'lsin" }); return;
+    }
+    res.json({ ok: true, paused });
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message });
+  }
+});
+
 // POST /api/faceid/notify-absent — kelmaganlar ro'yxatini sinf rahbarlariga (Telegram)
 router.post("/faceid/notify-absent", async (req, res): Promise<void> => {
   const u = authAs(req, MANAGE);
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
-  const mid = schoolOf(u);
+  const mid = await schoolForMessages(u, res);
+  if (mid === null) return;
   try {
     const today = uzDateStr();
     const rows = mid !== null
@@ -585,6 +661,59 @@ router.get("/faceid/classes", async (req, res): Promise<void> => {
   res.json(list);
 });
 
+// ── Boshqa o'quvchiga o'xshashlik (ro'yxatga olish va jonli tekshiruv uchun) ──
+type SimilarHit = { name: string; class_name: string; distance: number };
+async function findSimilar(login: string, mid: number | null, ds: number[][]): Promise<SimilarHit | null> {
+  // Faqat to'g'ri va biroz burilgan (birinchi 3 ta) namunalar solishtiriladi — yon namunalar
+  // har xil odamlarda ham bir-biriga yaqinroq bo'ladi va keraksiz ogohlantirish beradi.
+  const front = ds.slice(0, 3);
+  type Other = { student_login: string; descriptors: number[][]; full_name: string; class_name: string };
+  const others = mid !== null
+    ? await query<Other>(
+        `SELECT fp.student_login, fp.descriptors, u.full_name, u.class_name
+           FROM face_profiles fp JOIN users u ON u.login = fp.student_login
+          WHERE fp.student_login <> $1 AND fp.consent AND fp.maktab_id = $2`,
+        [login, mid]
+      )
+    : await query<Other>(
+        `SELECT fp.student_login, fp.descriptors, u.full_name, u.class_name
+           FROM face_profiles fp JOIN users u ON u.login = fp.student_login
+          WHERE fp.student_login <> $1 AND fp.consent`,
+        [login]
+      );
+  let best: { name: string; class_name: string; d: number } | null = null;
+  for (const o of others) {
+    for (const od of (o.descriptors ?? []).slice(0, 3)) {
+      if (!isDescriptor(od)) continue;
+      for (const d of front) {
+        const v = dist(d, od);
+        if (!best || v < best.d) best = { name: o.full_name, class_name: o.class_name, d: v };
+      }
+    }
+  }
+  if (best && best.d < 0.4) {
+    return { name: best.name, class_name: best.class_name, distance: Number(best.d.toFixed(3)) };
+  }
+  return null;
+}
+
+// POST /api/faceid/match-check { student_login, descriptors } — ro'yxatga olish paytida jonli o'xshashlik
+router.post("/faceid/match-check", async (req, res): Promise<void> => {
+  const u = authAs(req, ENROLL);
+  if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
+  const { student_login, descriptors } = req.body as { student_login?: string; descriptors?: unknown };
+  if (!student_login) { res.status(400).json({ error: "student_login kerak" }); return; }
+  if (!Array.isArray(descriptors) || descriptors.length < 1 || descriptors.length > 8 || !descriptors.every(isDescriptor)) {
+    res.status(400).json({ error: "Yuz namunalari noto'g'ri" }); return;
+  }
+  try {
+    const similar = await findSimilar(student_login, schoolOf(u), descriptors as number[][]);
+    res.json({ similar });
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message });
+  }
+});
+
 // POST /api/faceid/enroll { student_login, descriptors: number[][], consent: true, force?: boolean }
 router.post("/faceid/enroll", async (req, res): Promise<void> => {
   const u = authAs(req, ENROLL);
@@ -619,41 +748,9 @@ router.post("/faceid/enroll", async (req, res): Promise<void> => {
     }
   }
 
-  // Boshqa o'quvchiga juda o'xshashmi (xato odamni ro'yxatga olish / egizaklar).
-  // Faqat to'g'ri va biroz burilgan (birinchi 3 ta) namunalar solishtiriladi — yon namunalar
-  // har xil odamlarda ham bir-biriga yaqinroq bo'ladi va keraksiz ogohlantirish beradi.
   if (!force) {
-    const front = ds.slice(0, 3);
-    const others = mid !== null
-      ? await query<{ student_login: string; descriptors: number[][]; full_name: string; class_name: string }>(
-          `SELECT fp.student_login, fp.descriptors, u.full_name, u.class_name
-             FROM face_profiles fp JOIN users u ON u.login = fp.student_login
-            WHERE fp.student_login <> $1 AND fp.consent AND fp.maktab_id = $2`,
-          [student_login, mid]
-        )
-      : await query<{ student_login: string; descriptors: number[][]; full_name: string; class_name: string }>(
-          `SELECT fp.student_login, fp.descriptors, u.full_name, u.class_name
-             FROM face_profiles fp JOIN users u ON u.login = fp.student_login
-            WHERE fp.student_login <> $1 AND fp.consent`,
-          [student_login]
-        );
-    let best: { name: string; class_name: string; d: number } | null = null;
-    for (const o of others) {
-      for (const od of (o.descriptors ?? []).slice(0, 3)) {
-        if (!isDescriptor(od)) continue;
-        for (const d of front) {
-          const v = dist(d, od);
-          if (!best || v < best.d) best = { name: o.full_name, class_name: o.class_name, d: v };
-        }
-      }
-    }
-    if (best && best.d < 0.4) {
-      res.status(409).json({
-        error: "similar",
-        similar: { name: best.name, class_name: best.class_name, distance: Number(best.d.toFixed(3)) },
-      });
-      return;
-    }
+    const sim = await findSimilar(student_login, mid, ds);
+    if (sim) { res.status(409).json({ error: "similar", similar: sim }); return; }
   }
 
   const rounded = ds.map((d) => d.map((v) => Math.round(v * 1e5) / 1e5));
@@ -740,7 +837,7 @@ router.get("/faceid/descriptors", async (req, res): Promise<void> => {
           WHERE fp.consent AND (u.login IS NOT NULL OR s.login IS NOT NULL)`,
         [today]
       );
-  const [settings, starts] = await Promise.all([getSettings(mid), classStarts(mid)]);
+  const [settings, starts, out_from] = await Promise.all([getSettings(mid), classStarts(mid), outTimes(mid)]);
   // Sekin internetda hajmni kamaytiramiz: yuz izlari 4 xonagacha (tanish sifatiga ta'siri ~0),
   // javob esa gzip bilan siqiladi (brauzer o'zi ochadi).
   // light=1 — faqat holat (kelgan/ketgan vaqt), yuz izisiz: tez-tez yangilash uchun arzon
@@ -749,7 +846,7 @@ router.get("/faceid/descriptors", async (req, res): Promise<void> => {
     ...r,
     d: light ? [] : (r.d ?? []).map((v) => (Array.isArray(v) ? v.map((x) => Math.round(Number(x) * 1e4) / 1e4) : v)),
   }));
-  const body = Buffer.from(JSON.stringify({ date: today, now: Date.now(), settings, starts, people }));
+  const body = Buffer.from(JSON.stringify({ date: today, now: Date.now(), settings, starts, out_from, people }));
   const gz = zlib.gzipSync(body, { level: 6 });
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -765,8 +862,8 @@ async function classStarts(mid: number | null): Promise<Record<string, string>> 
   const PERIOD_TIMES = await periodTimesFor(mid);
   const rows = await query<{ class_name: string; p: number }>(
     `SELECT c.name AS class_name, MIN(t.period)::int AS p FROM timetable t JOIN classes c ON c.id = t.class_id
-      WHERE t.day_of_week = $1 GROUP BY c.name`,
-    [day]
+      WHERE t.day_of_week = $1 AND ($2::int IS NULL OR c.maktab_id = $2) GROUP BY c.name`,
+    [day, mid]
   ).catch(() => [] as { class_name: string; p: number }[]);
   const out: Record<string, string> = {};
   for (const r of rows) {
@@ -798,8 +895,8 @@ async function lessonsEnd(className: string, fallback: string, mid: number | nul
   const PERIOD_TIMES = await periodTimesFor(mid);
   const r = await queryOne<{ p: number | null }>(
     `SELECT MAX(t.period)::int AS p FROM timetable t JOIN classes c ON c.id = t.class_id
-      WHERE c.name = $1 AND t.day_of_week = $2`,
-    [className, day]
+      WHERE c.name = $1 AND t.day_of_week = $2 AND ($3::int IS NULL OR c.maktab_id = $3)`,
+    [className, day, mid]
   ).catch(() => null);
   const range = r?.p ? PERIOD_TIMES[r.p] : undefined;
   const end = range ? range.split("–")[1] : undefined;
@@ -905,6 +1002,33 @@ async function postClassGroupClub(
   }
 }
 
+// 2 smena: ketish faqat smena tugashiga yaqin yoziladi (daqiqa)
+const OUT_LEAD_MIN = 15;
+async function isTwoShift(mid: number | null): Promise<boolean> {
+  if (mid === null) return false;
+  const row = await queryOne<{ ikki: boolean }>(
+    "SELECT COALESCE(ikki_smena, false) AS ikki FROM maktablar WHERE id = $1", [mid]).catch(() => null);
+  return !!row?.ikki;
+}
+/** 2 smenali maktabda "ketdi" shu vaqtdan boshlab yoziladi ("HH:MM") */
+function outFrom(s: FaceSettings): string {
+  const [h, m] = String(s.default_end || "13:30").split(":").map(Number);
+  const t = Math.max(0, (h || 0) * 60 + (m || 0) - OUT_LEAD_MIN);
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+/** Kiosk uchun: sinf → "ketdi" yoziladigan vaqt. "*" — qolganlar. 1 smenali maktabda null. */
+async function outTimes(mid: number | null): Promise<Record<string, string> | null> {
+  if (mid === null || !(await isTwoShift(mid))) return null;
+  const [s0, s1, s2, classes] = await Promise.all([
+    getSettings(mid, 0), getSettings(mid, 1), getSettings(mid, 2),
+    query<{ name: string; smena: number }>(
+      "SELECT name, smena FROM classes WHERE maktab_id = $1 AND smena IN (1, 2)", [mid]),
+  ]);
+  const out: Record<string, string> = { "*": outFrom(s0) };
+  for (const c of classes) out[c.name] = outFrom(c.smena === 2 ? s2 : s1);
+  return out;
+}
+
 async function handleScan(
   login: string,
   mode: ScanMode,
@@ -936,10 +1060,24 @@ async function handleScan(
   // tasodifiy darhol qayta skanni "ketdi" deb hisoblamaslik uchun qisqa (1 daqiqa) himoya.
   const RESCAN_GUARD_MS = 60_000;
 
+  // Maktab 2 smenali bo'lsa — ikki smena bir vaqtda almashsa ham har kim o'z smenasi bo'yicha yoziladi
+  const twoShift = await isTwoShift(mid);
+
   // ── Qaror: keldi yoki ketdi
   let action: "in" | "out";
-  if (mode === "in") {
+  if (twoShift) {
+    if (!row?.arrived) action = "in";
+    else if (row.left) return { ...base, event: "already_out", time: row.left };
+    else if (row.arrived_ms && Date.now() - row.arrived_ms < RESCAN_GUARD_MS) {
+      return { ...base, event: "already_in", time: row.arrived, status: row.status };
+    } else if (time >= outFrom(settings)) action = "out";
+    else return { ...base, event: "already_in", time: row.arrived, status: row.status };
+  } else if (mode === "in") {
     if (row?.arrived) return { ...base, event: "already_in", time: row.arrived, status: row.status };
+    action = "in";
+  } else if (mode === "out" && !row?.arrived) {
+    // Kiosk "ketdi" deb yuborgan, lekin bu o'quvchi bugun hali kelmagan (birinchi ko'rinish).
+    // Kelish yozuvisiz "ketdi" yozilmasligi uchun — bu holda "keldi" deb hisoblanadi.
     action = "in";
   } else if (mode === "out") {
     if (row?.left_ms && Date.now() - row.left_ms < 10 * 60_000) return { ...base, event: "already_out", time: row.left ?? time };
@@ -969,7 +1107,7 @@ async function handleScan(
     // Davomat (sinf jurnali) faqat O'QUVCHILAR uchun. Xodimlar (o'qituvchi) —
     // faqat eshik davomati (face_checkins), sinf jurnaliga yozilmaydi.
     if (st.kind === "student") {
-      const cls = await queryOne<{ id: string }>("SELECT id FROM classes WHERE name = $1", [st.class_name]);
+      const cls = await queryOne<{ id: string }>("SELECT id FROM classes WHERE name = $1 AND maktab_id = $2", [st.class_name, mid ?? 3]);
       await query(
         `INSERT INTO attendance (class_id, class_name, student_login, student_name, date, status, note, teacher_login, maktab_id)
          VALUES ($1, $2, $3, $4, $5::date, $6, $7, 'faceid', $8)
@@ -1321,6 +1459,7 @@ async function dailyAttendanceChats(mid: number | null) {
 //  08:00 — MAKTAB GURUHIGA: shu paytgacha kelganlar soni (qisqa snapshot)
 // ═══════════════════════════════════════════════════════════════════════════
 export async function faceidArrivedCount(mid: number): Promise<{ sent: number; arrived: number; total: number }> {
+  if (await isMsgPaused(mid)) return { sent: 0, arrived: 0, total: 0 };
   const today = uzDateStr();
   const dateStr = today.split("-").reverse().join(".");
   const agg = await queryOne<{ total: number; arrived: number; late: number }>(
@@ -1351,6 +1490,7 @@ export async function faceidArrivedCount(mid: number): Promise<{ sent: number; a
 //  Har bir o'quvchiga (ota-onasiga) alohida xabar handleScan ichida darhol boradi.
 // ═══════════════════════════════════════════════════════════════════════════
 export async function faceidGroupSummary(mid: number): Promise<{ classes: number; sent: number }> {
+  if (await isMsgPaused(mid)) return { classes: 0, sent: 0 };
   const today = uzDateStr();
   const dateStr = today.split("-").reverse().join(".");
   const classes = await query<{ id: string; name: string }>("SELECT id, name FROM classes WHERE name <> '' AND maktab_id = $1 ORDER BY name", [mid]);
@@ -1423,6 +1563,7 @@ export async function faceidGroupSummary(mid: number): Promise<{ classes: number
 //  10:00 — "MUNTAZAM KELMAYDIGAN" o'quvchilar har kuni sinf guruhiga eslatiladi
 // ═══════════════════════════════════════════════════════════════════════════
 export async function faceidChronicNotify(mid: number): Promise<{ classes: number; sent: number }> {
+  if (await isMsgPaused(mid)) return { classes: 0, sent: 0 };
   const today = uzDateStr();
   const classes = await query<{ id: string; name: string }>("SELECT id, name FROM classes WHERE name <> '' AND maktab_id = $1 ORDER BY name", [mid]);
   let sent = 0, done = 0;
@@ -1450,8 +1591,10 @@ export async function faceidChronicNotify(mid: number): Promise<{ classes: numbe
 router.post("/faceid/group-summary", async (req, res): Promise<void> => {
   const u = authAs(req, MANAGE);
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
+  const mid = await schoolForMessages(u, res);
+  if (mid === null) return;
   try {
-    const r = await faceidGroupSummary(schoolOf(u) ?? 3);
+    const r = await faceidGroupSummary(mid);
     res.json({ ok: true, ...r });
   } catch (err) {
     logger.error({ err }, "faceid/group-summary");
@@ -1469,6 +1612,7 @@ router.post("/faceid/group-summary", async (req, res): Promise<void> => {
 //   • Shundan so'ng kunlik faoliyat yopiladi (14:30 dan keyin Face ID ishlamaydi).
 // ═══════════════════════════════════════════════════════════════════════════
 export async function faceidDepartureSummary(mid: number): Promise<{ classes: number; sent: number; truants: number }> {
+  if (await isMsgPaused(mid)) return { classes: 0, sent: 0, truants: 0 };
   const today = uzDateStr();
   const dateStr = today.split("-").reverse().join(".");
 
@@ -1617,6 +1761,7 @@ async function mgmtRecipients(mid: number): Promise<number[]> {
 }
 
 export async function faceidUnexcusedNotify(mid: number): Promise<{ classes: number; recipients: number }> {
+  if (await isMsgPaused(mid)) return { classes: 0, recipients: 0 };
   const today = uzDateStr();
   const dateStr = today.split("-").reverse().join(".");
   const classes = await query<{ name: string }>(
@@ -1666,8 +1811,10 @@ export async function faceidUnexcusedNotify(mid: number): Promise<{ classes: num
 router.post("/faceid/notify-unexcused", async (req, res): Promise<void> => {
   const u = authAs(req, MANAGE);
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
+  const mid = await schoolForMessages(u, res);
+  if (mid === null) return;
   try {
-    const r = await faceidUnexcusedNotify(schoolOf(u) ?? 3);
+    const r = await faceidUnexcusedNotify(mid);
     res.json({ ok: true, ...r });
   } catch (err) {
     logger.error({ err }, "faceid/notify-unexcused");
@@ -1941,8 +2088,10 @@ router.get("/faceid/archive.xlsx", async (req, res): Promise<void> => {
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
   const q = String(req.query["date"] ?? "");
   const date = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : uzDateStr();
+  const mid = chosenSchool(u, res);
+  if (mid === null) return;
   try {
-    const data = await collectArchive(date, schoolOf(u) ?? 3);
+    const data = await collectArchive(date, mid);
     const buf = renderArchiveXlsx(data);
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     res.setHeader("Content-Disposition", `attachment; filename="davomat-${date}.xlsx"`);
@@ -1958,8 +2107,10 @@ router.get("/faceid/archive", async (req, res): Promise<void> => {
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
   const q = String(req.query["date"] ?? "");
   const date = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : uzDateStr();
+  const mid = chosenSchool(u, res);
+  if (mid === null) return;
   try {
-    const data = await collectArchive(date, schoolOf(u) ?? 3);
+    const data = await collectArchive(date, mid);
     const html = renderArchiveDoc(data);
     res.setHeader("Content-Type", "application/msword; charset=utf-8");
     res.setHeader("Content-Disposition", `attachment; filename="davomat-${date}.doc"`);
@@ -1972,6 +2123,7 @@ router.get("/faceid/archive", async (req, res): Promise<void> => {
 
 /** 14:30 da — kunlik arxivni Telegramga (maktab guruhi + rahbariyat) hujjat sifatida yuboradi. */
 export async function faceidArchiveToTelegram(mid: number, date = uzDateStr()): Promise<{ sent: number }> {
+  if (await isMsgPaused(mid)) return { sent: 0 };
   const data = await collectArchive(date, mid);
   const buf = Buffer.from(renderArchiveDoc(data), "utf-8");
   const fname = `davomat-${date}.doc`;
@@ -2011,6 +2163,7 @@ async function quarterOffenders(mid: number, quarterStart: string, quarterEnd: s
 }
 
 export async function checkHourLimits(mid: number): Promise<{ newly: number }> {
+  if (await isMsgPaused(mid)) return { newly: 0 };
   const settings = await getSettings(mid);
   const today = uzDateStr();
   const quarterStart = autoQuarterStart(today, settings.quarter_start);
