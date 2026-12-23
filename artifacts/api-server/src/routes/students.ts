@@ -56,7 +56,7 @@ router.post("/students/bulk", requireAuth, async (req, res): Promise<void> => {
     const password = Math.floor(10000 + Math.random() * 90000).toString();
     const telegram_id = Date.now() + Math.floor(Math.random() * 10000);
     try {
-      const login_id = await genUniqueLoginId(mid);
+      const login_id = await genUniqueLoginId(mid, "student");
       const passwordHash = await hashPassword(password);
       await query(
         "INSERT INTO users (telegram_id, full_name, phone_number, class_name, login, password, login_id, maktab_id, registration_date) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
@@ -88,7 +88,7 @@ router.post("/students", requireAuth, async (req, res): Promise<void> => {
   const telegram_id = Date.now();
 
   try {
-    const login_id = await genUniqueLoginId(mid);
+    const login_id = await genUniqueLoginId(mid, "student");
     const passwordHash = await hashPassword(password);
     const data = await queryOne(
       `INSERT INTO users (telegram_id, full_name, phone_number, class_name, login, password, login_id, maktab_id, registration_date)

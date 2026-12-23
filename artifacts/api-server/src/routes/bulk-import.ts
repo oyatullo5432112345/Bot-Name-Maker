@@ -172,7 +172,7 @@ router.post("/bulk/commit", async (req, res): Promise<void> => {
         const login = await makeLogin(a.full_name);
         const password = String(Math.floor(10000 + Math.random() * 90000));
         const passwordHash = await hashPassword(password);
-        const login_id = await genUniqueLoginId(mid);
+        const login_id = await genUniqueLoginId(mid, "student");
         await query(
           `INSERT INTO users (telegram_id, full_name, phone_number, class_name, login, password, login_id, maktab_id, registration_date)
            VALUES ($1, $2, '', $3, $4, $5, $6, $7, $8)`,
