@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/use-auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,22 +10,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Megaphone, Plus, Trash2, Pin, Loader2, AlertCircle, Zap, Star, Bell } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { api } from "@/lib/face";
 import { formatDistanceToNow } from "date-fns";
 import { uz } from "date-fns/locale";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const getToken = () => localStorage.getItem("talim_auth_token");
-const authH = (): HeadersInit => {
-  const t = getToken();
-  return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
-};
 
 type Priority = "normal" | "important" | "urgent";
 
 type Announcement = {
   id: string; title: string; content: string;
   author_name: string; role_filter: string | null;
-  pinned: boolean; priority: Priority; created_at: string;
+  pinned: boolean; priority: Priority; created_at: string; can_delete: boolean;
 };
 
 const ROLE_FILTER_OPTIONS = [
@@ -55,37 +49,28 @@ export default function AnnouncementsPage() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ title: "", content: "", role_filter: "all", priority: "normal" as Priority, publish_telegram: true });
 
-  const canPost = user && ["admin", "director", "zam_direktor", "zavuch", "teacher", "sinf_rahbari"].includes(user.role);
-  const canDelete = user && ["admin", "director"].includes(user.role);
+  const canPost = user && ["admin", "director", "zam_direktor", "zavuch", "teacher", "sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role);
   const canPin = user && ["admin", "director"].includes(user.role);
 
-  const { data: announcements = [], isLoading, isError } = useQuery<Announcement[]>({
+  const { data: announcements = [], isLoading, isError, isSuccess } = useQuery<Announcement[]>({
     queryKey: ["announcements"],
-    queryFn: async () => {
-      const r = await fetch(`${API_BASE}/announcements`, { headers: authH() });
-      if (!r.ok) throw new Error("Xatolik");
-      const items = await r.json() as Announcement[];
-      localStorage.setItem("announcements_last_seen", String(Date.now()));
-      return items;
-    },
+    queryFn: () => api<Announcement[]>("/announcements"),
   });
 
+  // Ro'yxat ochildi: menyudagi yangi e'lonlar soni nolga tushadi
+  useEffect(() => {
+    if (!isSuccess) return;
+    localStorage.setItem("announcements_last_seen", String(Date.now()));
+    void qc.invalidateQueries({ queryKey: ["announcements-unread-count"] });
+  }, [isSuccess, announcements.length, qc]);
+
+  const showError = (e: Error) => toast({ variant: "destructive", title: "Xatolik", description: e.message });
+
   const createMutation = useMutation({
-    mutationFn: async (data: typeof form) => {
-      const r = await fetch(`${API_BASE}/announcements`, {
-        method: "POST",
-        headers: authH(),
-        body: JSON.stringify({
-          title: data.title,
-          content: data.content,
-          priority: data.priority,
-          role_filter: data.role_filter === "all" ? null : data.role_filter,
-          publish_telegram: data.publish_telegram,
-        }),
-      });
-      if (!r.ok) throw new Error("Xatolik");
-      return r.json();
-    },
+    mutationFn: ({ role_filter, ...data }: typeof form) => api("/announcements", {
+      method: "POST",
+      body: JSON.stringify({ ...data, role_filter: role_filter === "all" ? null : role_filter }),
+    }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["announcements"] });
       void qc.invalidateQueries({ queryKey: ["announcements-unread-count"] });
@@ -93,14 +78,12 @@ export default function AnnouncementsPage() {
       setForm({ title: "", content: "", role_filter: "all", priority: "normal", publish_telegram: true });
       toast({ title: "✅ E'lon joylashtirildi" });
     },
-    onError: () => toast({ variant: "destructive", title: "Xatolik", description: "E'lon joylashtirishda muammo yuz berdi" }),
+    onError: showError,
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const r = await fetch(`${API_BASE}/announcements/${id}`, { method: "DELETE", headers: authH() });
-      if (!r.ok) throw new Error("Xatolik");
-    },
+    mutationFn: (id: string) => api(`/announcements/${id}`, { method: "DELETE" }),
+    onError: showError,
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["announcements"] });
       toast({ title: "E'lon o'chirildi" });
@@ -108,12 +91,9 @@ export default function AnnouncementsPage() {
   });
 
   const pinMutation = useMutation({
-    mutationFn: async ({ id, pinned }: { id: string; pinned: boolean }) => {
-      const r = await fetch(`${API_BASE}/announcements/${id}/pin`, {
-        method: "PATCH", headers: authH(), body: JSON.stringify({ pinned }),
-      });
-      if (!r.ok) throw new Error("Xatolik");
-    },
+    mutationFn: ({ id, pinned }: { id: string; pinned: boolean }) =>
+      api(`/announcements/${id}/pin`, { method: "PATCH", body: JSON.stringify({ pinned }) }),
+    onError: showError,
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["announcements"] }),
   });
 
@@ -247,9 +227,10 @@ export default function AnnouncementsPage() {
                         <Pin className={`w-3.5 h-3.5 ${a.pinned ? "text-primary" : "text-muted-foreground"}`} />
                       </Button>
                     )}
-                    {canDelete && (
+                    {a.can_delete && (
                       <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                        onClick={() => deleteMutation.mutate(a.id)}>
+                        aria-label="E'lonni o'chirish"
+                        onClick={() => { if (window.confirm(`"${a.title}" e'loni o'chirilsinmi?`)) deleteMutation.mutate(a.id); }}>
                         <Trash2 className="w-3.5 h-3.5" />
                       </Button>
                     )}

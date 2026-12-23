@@ -3,10 +3,9 @@ import { useAuth } from "@/lib/use-auth";
 import { Send, MessageSquare, ArrowLeft, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/hooks/use-toast";
+import { api } from "@/lib/face";
 import { cn } from "@/lib/utils";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const getToken = () => localStorage.getItem("talim_auth_token");
 
 interface Msg {
   id: string;
@@ -31,8 +30,12 @@ interface ChatUser {
 const ROLE_LABELS: Record<string, string> = {
   admin: "Admin", director: "Direktor", zam_direktor: "MMTB",
   zavuch: "O'quv ishlari mudiri", teacher: "O'qituvchi", sinf_rahbari: "Sinf rahbari",
+  boshlangich_oqituvchi: "Boshlang'ich o'qituvchi",
   student: "O'quvchi", kutubxonachi: "Kutubxonachi", mudir: "Obidov Boburjon",
 };
+
+const showError = (e: unknown) =>
+  toast({ variant: "destructive", title: "Xabar yuborilmadi", description: e instanceof Error ? e.message : "Internetni tekshirib, qayta urinib ko'ring" });
 
 function formatTime(iso: string) {
   const d = new Date(iso);
@@ -66,20 +69,16 @@ function MessageBubble({ msg, isMe }: { msg: Msg; isMe: boolean }) {
 }
 
 // ─── User Chat View ───────────────────────────────────────────────────────────
-function UserChat({ userId }: { userId: string }) {
+function UserChat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const fetchMessages = useCallback(async () => {
-    const r = await fetch(`${API_BASE}/support/messages`, {
-      headers: { Authorization: `Bearer ${getToken()}` },
-    });
-    if (r.ok) {
-      const data = await r.json() as Msg[];
-      setMessages(data);
-    }
+    // Internet uzilsa, ekrandagi suhbat o'chib ketmaydi
+    const data = await api<Msg[]>("/support/messages").catch(() => null);
+    if (data) setMessages(data);
   }, []);
 
   useEffect(() => {
@@ -90,22 +89,17 @@ function UserChat({ userId }: { userId: string }) {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages.length]);
 
   const send = async () => {
     if (!text.trim() || sending) return;
     setSending(true);
     try {
-      await fetch(`${API_BASE}/support/messages`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify({ message: text.trim() }),
-      });
+      await api("/support/messages", { method: "POST", body: JSON.stringify({ message: text.trim() }) });
       setText("");
       await fetchMessages();
+    } catch (e) {
+      showError(e);
     } finally {
       setSending(false);
     }
@@ -124,7 +118,7 @@ function UserChat({ userId }: { userId: string }) {
         </div>
         <div>
           <p className="font-semibold text-sm">Admin</p>
-          <p className="text-xs text-muted-foreground">Toshloq tuman 3-maktab</p>
+          <p className="text-xs text-muted-foreground">Platforma ma'muriyati</p>
         </div>
       </div>
 
@@ -170,28 +164,19 @@ function AdminChat() {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const openChat = useRef<string | null>(null);
   const [mobileShowChat, setMobileShowChat] = useState(false);
 
   const fetchUsers = useCallback(async () => {
-    const r = await fetch(`${API_BASE}/support/chats`, {
-      headers: { Authorization: `Bearer ${getToken()}` },
-    });
-    if (r.ok) {
-      const data = await r.json() as ChatUser[];
-      setChatUsers(data);
-    }
+    const data = await api<ChatUser[]>("/support/chats").catch(() => null);
+    if (data) setChatUsers(data);
   }, []);
 
   const fetchMessages = useCallback(async (uid: string) => {
-    const r = await fetch(`${API_BASE}/support/chats/${uid}`, {
-      headers: { Authorization: `Bearer ${getToken()}` },
-    });
-    if (r.ok) {
-      const data = await r.json() as Msg[];
-      setMessages(data);
-      // O'qilgan deb belgilash — unread count yangilash
-      setChatUsers(prev => prev.map(u => u.user_id === uid ? { ...u, unread_count: 0 } : u));
-    }
+    const data = await api<Msg[]>(`/support/chats/${uid}`).catch(() => null);
+    if (!data || openChat.current !== uid) return; // javob kelguncha boshqa suhbat ochilgan bo'lishi mumkin
+    setMessages(data);
+    setChatUsers(prev => prev.map(u => u.user_id === uid ? { ...u, unread_count: 0 } : u));
   }, []);
 
   useEffect(() => {
@@ -209,29 +194,24 @@ function AdminChat() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages.length]);
 
   const selectUser = (u: ChatUser) => {
+    openChat.current = u.user_id;
     setSelectedUser(u);
     setMessages([]);
     setMobileShowChat(true);
-    fetchMessages(u.user_id);
   };
 
   const send = async () => {
     if (!text.trim() || !selectedUser || sending) return;
     setSending(true);
     try {
-      await fetch(`${API_BASE}/support/chats/${selectedUser.user_id}/reply`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify({ message: text.trim() }),
-      });
+      await api(`/support/chats/${selectedUser.user_id}/reply`, { method: "POST", body: JSON.stringify({ message: text.trim() }) });
       setText("");
       await fetchMessages(selectedUser.user_id);
+    } catch (e) {
+      showError(e);
     } finally {
       setSending(false);
     }
@@ -369,7 +349,7 @@ export default function ChatPage() {
       </div>
 
       <div className="flex-1 min-h-0">
-        {isAdmin ? <AdminChat /> : <UserChat userId={String(user.id)} />}
+        {isAdmin ? <AdminChat /> : <UserChat />}
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/use-auth";
-import { mApi, fmtDateTime, scoreTone, type StudentHome, type StudentItem } from "./api";
+import { mApi, fmtDateTime, scoreTone, type StudentHome, type StudentItem } from "./monitoring-api";
 
 function useCountdown(target: string | null) {
   const [text, setText] = useState("");

@@ -7,7 +7,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, School, GraduationCap, Loader2, Megaphone, Pin, ChevronRight, Trophy } from "lucide-react";
 import { Link } from "wouter";
-import { ConfirmCard } from "@/components/confirm-card";
+import { ConfirmCard } from "@/modules/activity/confirm-card";
 import { DashboardHero } from "@/components/dashboard-hero";
 import { API_BASE } from "./dashboard-shared";
 import { StudentDashboard } from "./student-dashboard";

@@ -321,14 +321,16 @@ export async function publishAnnouncement(a: {
   authorName: string;
   roleFilter: string | null;
   websiteUrl?: string;
+  /** Faqat shu maktabning chatlariga yuboriladi */
+  maktabId: number;
 }): Promise<number> {
   if (!tgApi) return 0;
   const filter = a.roleFilter && a.roleFilter !== "all" ? a.roleFilter : null;
 
   const targets: LinkedChat[] = [];
-  if (!filter || filter === "student") targets.push(...(await getChatsByPurpose("school")));
-  if (!filter || STAFF_FILTERS.has(filter)) targets.push(...(await getChatsByPurpose("teachers")));
-  if (filter === "student") targets.push(...(await getChatsByPurpose("class")));
+  if (!filter || filter === "student") targets.push(...(await getChatsByPurpose("school", a.maktabId)));
+  if (!filter || STAFF_FILTERS.has(filter)) targets.push(...(await getChatsByPurpose("teachers", a.maktabId)));
+  if (filter === "student") targets.push(...(await getChatsByPurpose("class", a.maktabId)));
 
   const text =
     `📢 <b>${esc(a.title)}</b>\n\n` +

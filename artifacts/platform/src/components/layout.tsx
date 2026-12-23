@@ -131,9 +131,9 @@ function useUnreadAnnouncements() {
         headers: t ? { Authorization: `Bearer ${t}` } : {},
       });
       if (!r.ok) return { count: 0 };
-      const items = await r.json() as Array<{ created_at: string }>;
+      const items = await r.json() as Array<{ created_at: string; mine: boolean }>;
       const lastSeen = localStorage.getItem("announcements_last_seen") ?? "0";
-      const unread = items.filter(a => new Date(a.created_at).getTime() > Number(lastSeen));
+      const unread = items.filter(a => !a.mine && new Date(a.created_at).getTime() > Number(lastSeen));
       return { count: unread.length };
     },
     staleTime: 60_000,

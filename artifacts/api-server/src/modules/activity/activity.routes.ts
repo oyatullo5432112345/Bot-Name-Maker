@@ -6,10 +6,10 @@
 // Jonli davomat (face_checkins) va boshqa tizimlarga TEGMAYDI — faqat qo'shimcha yozuv.
 
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
-import { query } from "../lib/db.js";
-import { getAuthUser, schoolOf } from "../modules/auth/session.js";
-import { uzDateStr } from "../lib/tg-shared.js";
-import { logger } from "../lib/logger.js";
+import { query } from "../../lib/db.js";
+import { getAuthUser, schoolOf } from "../auth/session.js";
+import { uzDateStr } from "../../lib/tg-shared.js";
+import { logger } from "../../lib/logger.js";
 
 const ACTIVITY_SCHEMA = `
 CREATE TABLE IF NOT EXISTS user_activity (
@@ -103,7 +103,7 @@ router.get("/analytics/activity", async (req, res): Promise<void> => {
       `WITH pa AS (
          SELECT a.login, a.last_seen, a.hits,
                 COALESCE(u.full_name, s.full_name, a.login) AS full_name,
-                COALESCE(u.role, s.role, '') AS role,
+                CASE WHEN u.login IS NOT NULL THEN 'student' ELSE COALESCE(s.role, '') END AS role,
                 COALESCE(NULLIF(u.class_name, ''), '') AS class_name,
                 COALESCE(u.maktab_id, s.maktab_id) AS maktab_id
            FROM user_activity a

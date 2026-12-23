@@ -6,7 +6,7 @@
 //   Javob: b          ← faqat testda (so'rovnomada kerak emas)
 //
 // Savollar bo'sh qator bilan yoki raqamli qator ("2.") bilan ajratiladi.
-import { DIFFICULTY_TIME, newKey, type DraftQuestion } from "./api";
+import { DIFFICULTY_TIME, newKey, type DraftQuestion } from "./monitoring-api";
 
 export type ImportMode = "survey" | "test-options" | "test-text";
 

@@ -5,10 +5,10 @@
 // Mavjud user_activity jadvallariga TEGMAYDI — alohida jadval.
 
 import { Router, type IRouter } from "express";
-import { query, queryOne } from "../lib/db.js";
-import { getAuthUser, schoolOf } from "../modules/auth/session.js";
-import { uzDateStr } from "../lib/tg-shared.js";
-import { logger } from "../lib/logger.js";
+import { query, queryOne } from "../../lib/db.js";
+import { getAuthUser, schoolOf } from "../auth/session.js";
+import { uzDateStr } from "../../lib/tg-shared.js";
+import { logger } from "../../lib/logger.js";
 
 const router: IRouter = Router();
 
