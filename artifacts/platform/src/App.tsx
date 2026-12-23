@@ -39,7 +39,7 @@ const SayohatAdmin = lazy(() => import("@/pages/sayohat/admin"));
 const SayohatAdminQuestions = lazy(() => import("@/pages/sayohat/admin-questions"));
 const ProPage = lazy(() => import("@/pages/pro"));
 const BaholashPage = lazy(() => import("@/pages/baholash/index"));
-const DarsJadvaliPage = lazy(() => import("@/pages/dars-jadvali/index"));
+const DarsJadvaliPage = lazy(() => import("@/modules/timetable/timetable-page"));
 const AnalyticsPage = lazy(() => import("@/pages/analytics/index"));
 const RozilikPage = lazy(() => import("@/pages/rozilik/index"));
 const Kutubxona = lazy(() => import("@/pages/kutubxona/index"));

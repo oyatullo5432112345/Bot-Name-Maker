@@ -2,9 +2,9 @@
 // O'qish: barcha kirgan foydalanuvchi. Tahrirlash: admin, direktor, zavuch, MMTB (faqat o'z maktabi).
 
 import { Router, type IRouter } from "express";
-import { query } from "../lib/db.js";
-import { getAuthUser, schoolOf } from "../modules/auth/session.js";
-import { invalidatePeriodTimes } from "../lib/period-times.js";
+import { query } from "../../lib/db.js";
+import { getAuthUser, schoolOf } from "../auth/session.js";
+import { invalidatePeriodTimes } from "../../lib/period-times.js";
 
 const router: IRouter = Router();
 

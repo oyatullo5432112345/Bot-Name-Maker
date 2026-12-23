@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
-import { query, queryOne } from "../lib/db.js";
-import { getAuthUser, schoolOf } from "../modules/auth/session.js";
-import { enrichEntry } from "./timetable.js";
+import { query, queryOne } from "../../lib/db.js";
+import { getAuthUser, schoolOf } from "../auth/session.js";
+import { enrichEntry } from "./timetable.routes.js";
 
 const router: IRouter = Router();
 
@@ -61,10 +61,10 @@ router.post("/timetable/import", async (req, res): Promise<void> => {
     : await query<{ id: string; name: string }>("SELECT id, name FROM classes");
   const staff = mid !== null
     ? await query<{ id: string; full_name: string; can_teach: boolean }>(
-        "SELECT id, full_name, can_teach FROM staff WHERE can_teach = true AND maktab_id = $1", [mid]
+        "SELECT id, full_name, can_teach FROM staff WHERE (can_teach = true OR role IN ('teacher', 'sinf_rahbari', 'boshlangich_oqituvchi')) AND maktab_id = $1", [mid]
       )
     : await query<{ id: string; full_name: string; can_teach: boolean }>(
-        "SELECT id, full_name, can_teach FROM staff WHERE can_teach = true"
+        "SELECT id, full_name, can_teach FROM staff WHERE (can_teach = true OR role IN ('teacher', 'sinf_rahbari', 'boshlangich_oqituvchi'))"
       );
 
   const classNames = classes.map((c) => c.name).join(", ");
