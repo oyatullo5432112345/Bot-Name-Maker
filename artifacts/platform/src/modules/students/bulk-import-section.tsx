@@ -10,7 +10,7 @@ import {
   FileSpreadsheet, Upload, Download, Loader2, CheckCircle2, AlertTriangle, Info, RotateCcw,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { parseImportFile, type ImportRow } from "@/lib/bulk-import";
+import { parseImportFile, type ImportRow } from "./bulk-import-file";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 

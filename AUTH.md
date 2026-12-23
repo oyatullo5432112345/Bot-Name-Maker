@@ -65,4 +65,4 @@ Sozlamasangiz standart qiymatlar ishlatiladi — hech narsa qo'shish shart emas.
 - `artifacts/platform/src/modules/auth/login-face.tsx` — yuz bilan kirish oynasi
 - `artifacts/platform/src/modules/auth/id-password-form.tsx` — ID va parol oynasi
 - `artifacts/platform/src/pages/admin/login-ids.tsx` — IDlar ro'yxati (chop etish)
-- `artifacts/platform/src/pages/students/id-card.tsx` — o'quvchi o'z kirish IDsini ko'radi
+- `artifacts/platform/src/modules/students/id-card-page.tsx` — o'quvchi o'z kirish IDsini ko'radi

@@ -3,9 +3,9 @@
 // Maktab aniq tanlangan bo'lishi shart (fallback yo'q) — boshqa maktabga aralashmasin.
 
 import { Router, type IRouter, type Request } from "express";
-import { query, queryOne } from "../lib/db.js";
-import { getAuthUser, hashPassword, schoolOf } from "../modules/auth/session.js";
-import { genUniqueLoginId } from "../modules/auth/login-id.js";
+import { query, queryOne } from "../../lib/db.js";
+import { getAuthUser, hashPassword, schoolOf } from "../auth/session.js";
+import { genUniqueLoginId } from "../auth/login-id.js";
 
 const router: IRouter = Router();
 
