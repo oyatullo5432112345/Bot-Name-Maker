@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearch, useLocation } from "wouter";
 import { useListStudents, getListStudentsQueryKey } from "@workspace/api-client-react";
 import { useAuth } from "@/lib/use-auth";

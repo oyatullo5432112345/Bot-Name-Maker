@@ -184,7 +184,6 @@ router.post("/sayohat/submit", async (req, res): Promise<void> => {
     );
     if (questions.length === 0) { res.status(400).json({ error: "Bu viloyatda savol yo'q" }); return; }
 
-    const byId = new Map(questions.map((q) => [q.id, q]));
     const chosenById = new Map(answers.map((a) => [a.question_id, a.chosen_index]));
 
     // Baholash — jami = viloyatdagi barcha savollar (kam javob yuborib aldab bo'lmaydi)

@@ -18,22 +18,16 @@ import {
   ClipboardCheck,
   CalendarDays,
   MessageSquare,
-  Library,
-  Award,
   KeyRound,
   Megaphone,
   Sun,
   Moon,
-  CalendarCheck,
   X,
   CreditCard,
-  Wallet,
   ChevronRight,
   Settings,
-  Sparkles,
   AlertTriangle,
   ScanFace,
-  Monitor,
   Compass,
   Building2,
   Lock,
@@ -491,7 +485,7 @@ export function FaceLockGuard({ children }: { children: React.ReactNode }) {
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, logout: authLogout } = useAuth();
   const [location] = useLocation();
-  const { theme, toggleTheme, skin, cycleSkin } = useTheme();
+  const { theme, toggleTheme, cycleSkin } = useTheme();
   const logoutMutation = useLogout();
   const unreadCount = useUnreadAnnouncements();
   const supportUnread = useSupportUnread();
@@ -532,12 +526,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const canSeeAnalytics = mgmtSchoolRoles.includes(user.role) || isAdminRole;
   const canViewStaff = !isMudir && (mgmtSchoolRoles.includes(user.role) || adminInSchool);
   const canViewClasses = !isMudir && (mgmtSchoolRoles.includes(user.role) || adminInSchool);
-  const canViewStudents = !isMudir && ["sinf_rahbari","boshlangich_oqituvchi"].includes(user.role);
-  const canViewDavomat = !isMudir && ["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"].includes(user.role);
   const canUseFaceId = !isMudir && !faceLockedForMgmt && (["director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"].includes(user.role) || adminInSchool);
-  const canUseLab = !isMudir && ["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"].includes(user.role);
   const canSeeLoginIds = !isMudir && ["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"].includes(user.role);
-  const canManageLibrary = !isMudir && ["admin","kutubxonachi"].includes(user.role);
   const initials = user.full_name?.[0]?.toUpperCase() ?? "U";
   const isDark = theme === "dark";
 

@@ -5,7 +5,7 @@ import { requireAuth, getAuthUser } from "./auth.js";
 const router: IRouter = Router();
 
 // GET /api/olimpiada-announce — public, returns the ONE currently active announcement
-router.get("/olimpiada-announce", async (req, res): Promise<void> => {
+router.get("/olimpiada-announce", async (_req, res): Promise<void> => {
   try {
     const now = new Date().toISOString();
     const row = await queryOne<{

@@ -7,7 +7,7 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { IdPasswordForm } from "@/components/id-password-form";
 import { LoginFace } from "@/components/login-face";
-import { ChevronRight, X, Loader2, Hash, ScanFace } from "lucide-react";
+import { ChevronRight, X, Loader2, Hash } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const BG = import.meta.env.BASE_URL + "login-bg.jpg";

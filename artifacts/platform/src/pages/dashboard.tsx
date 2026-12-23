@@ -20,8 +20,6 @@ const authHeaders = (): HeadersInit => {
   return t ? { Authorization: `Bearer ${t}` } : {};
 };
 
-const SCHOOL_YEAR_START = new Date("2026-09-02T08:00:00");
-
 const DAY_NAMES: Record<number, string> = {
   1: "Dushanba", 2: "Seshanba", 3: "Chorshanba",
   4: "Payshanba", 5: "Juma", 6: "Shanba",
