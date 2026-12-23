@@ -345,6 +345,9 @@ router.get("/auth/pick/classes", async (req, res): Promise<void> => {
   if (smena === 1 || smena === 2) out = out.filter((r) => r.smena == null || r.smena === smena);
   if (bolim === "boshlangich") out = out.filter((r) => grade(r.name) >= 1 && grade(r.name) <= 4);
   else if (bolim === "yuqori") out = out.filter((r) => grade(r.name) >= 5);
+  // Tartib: sinf raqami bo'yicha (5 → 10 → 11), keyin harf bo'yicha (A, B, …) — matn tartibi emas
+  const letter = (nm: string): string => nm.replace(/^\s*\d{1,2}\s*-?\s*/, "");
+  out = [...out].sort((a, b) => grade(a.name) - grade(b.name) || letter(a.name).localeCompare(letter(b.name), "uz"));
   res.json(out.map((r) => r.name));
 });
 
