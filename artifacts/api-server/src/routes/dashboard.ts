@@ -73,7 +73,7 @@ router.get("/dashboard/my-class", async (req, res): Promise<void> => {
     const students = mid !== null
       ? await query("SELECT * FROM users WHERE class_name = $1 AND maktab_id = $2 ORDER BY full_name", [class_name, mid])
       : await query("SELECT * FROM users WHERE class_name = $1 ORDER BY full_name", [class_name]);
-    res.json(GetMyClassResponse.parse({ class_name, class_id, students }));
+    res.json(GetMyClassResponse.parse({ class_name, class_id, students: students.map((s) => ({ ...s, password: "" })) }));
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
   }

@@ -11,12 +11,12 @@ import {
   UpdateStudentResponse,
   DeleteStudentParams,
 } from "@workspace/api-zod";
-import { requireAuth, hashPassword, getAuthUser, schoolOf } from "../auth/session.js";
+import { requireAuth, requireManager, requireRole, MANAGE_ROLES, hashPassword, getAuthUser, schoolOf } from "../auth/session.js";
 import { genUniqueLoginId } from "../auth/login-id.js";
 
 const router: IRouter = Router();
 
-const SELECT = "telegram_id::float8 AS telegram_id, full_name, phone_number, class_name, login, password, registration_date::text AS registration_date";
+const SELECT = "telegram_id::float8 AS telegram_id, full_name, phone_number, class_name, login, '' AS password, registration_date::text AS registration_date";
 // Ro'yxatda parol JO'NATILMAYDI (xavfsizlik) — '' bilan almashtiriladi
 const LIST_SELECT = "telegram_id::float8 AS telegram_id, full_name, phone_number, class_name, login, '' AS password, registration_date::text AS registration_date";
 
@@ -38,7 +38,7 @@ router.get("/students", requireAuth, async (req, res): Promise<void> => {
 });
 
 // POST /api/students/bulk
-router.post("/students/bulk", requireAuth, async (req, res): Promise<void> => {
+router.post("/students/bulk", requireManager, async (req, res): Promise<void> => {
   const mid = schoolOf(getAuthUser(req.headers.authorization)) ?? 3; // yaratuvchining maktabi
   const { students } = req.body as { students: { full_name: string; phone_number?: string; class_name: string }[] };
   if (!Array.isArray(students) || students.length === 0) {
@@ -72,7 +72,7 @@ router.post("/students/bulk", requireAuth, async (req, res): Promise<void> => {
 });
 
 // POST /api/students
-router.post("/students", requireAuth, async (req, res): Promise<void> => {
+router.post("/students", requireManager, async (req, res): Promise<void> => {
   const parsed = CreateStudentBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -133,7 +133,7 @@ router.get("/students/:id", requireAuth, async (req, res): Promise<void> => {
 });
 
 // PATCH /api/students/:id
-router.patch("/students/:id", requireAuth, async (req, res): Promise<void> => {
+router.patch("/students/:id", requireManager, async (req, res): Promise<void> => {
   const params = UpdateStudentParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -183,7 +183,7 @@ router.patch("/students/:id", requireAuth, async (req, res): Promise<void> => {
 });
 
 // DELETE /api/students/:id
-router.delete("/students/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/students/:id", requireRole(...MANAGE_ROLES, "sinf_rahbari"), async (req, res): Promise<void> => {
   const params = DeleteStudentParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });

@@ -8,12 +8,12 @@ import {
   UpdateStaffResponse,
   DeleteStaffParams,
 } from "@workspace/api-zod";
-import { requireAuth, hashPassword, getAuthUser, schoolOf } from "../modules/auth/session.js";
+import { requireAuth, requireManager, hashPassword, getAuthUser, schoolOf } from "../modules/auth/session.js";
 import { genUniqueLoginId } from "../modules/auth/login-id.js";
 
 const router: IRouter = Router();
 
-const SELECT = "id, full_name, role, class_id, login, password, telegram_id::float8 AS telegram_id, subjects, can_teach";
+const SELECT = "id, full_name, role, class_id, login, '' AS password, telegram_id::float8 AS telegram_id, subjects, can_teach";
 // Ro'yxatda parol JO'NATILMAYDI (xavfsizlik) — '' bilan almashtiriladi
 const LIST_SELECT = "id, full_name, role, class_id, login, '' AS password, telegram_id::float8 AS telegram_id, subjects, can_teach";
 
@@ -60,7 +60,7 @@ router.get("/staff", requireAuth, async (req, res): Promise<void> => {
 });
 
 // POST /api/staff/bulk
-router.post("/staff/bulk", requireAuth, async (req, res): Promise<void> => {
+router.post("/staff/bulk", requireManager, async (req, res): Promise<void> => {
   const mid = schoolOf(getAuthUser(req.headers.authorization)) ?? 3;
   const { staff: items } = req.body as {
     staff: { full_name: string; role: string; subjects?: string[]; can_teach?: boolean }[];
@@ -98,7 +98,7 @@ router.post("/staff/bulk", requireAuth, async (req, res): Promise<void> => {
 });
 
 // POST /api/staff
-router.post("/staff", requireAuth, async (req, res): Promise<void> => {
+router.post("/staff", requireManager, async (req, res): Promise<void> => {
   const parsed = CreateStaffBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -138,7 +138,7 @@ router.post("/staff", requireAuth, async (req, res): Promise<void> => {
 });
 
 // PATCH /api/staff/:id
-router.patch("/staff/:id", requireAuth, async (req, res): Promise<void> => {
+router.patch("/staff/:id", requireManager, async (req, res): Promise<void> => {
   const params = UpdateStaffParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -197,7 +197,7 @@ router.patch("/staff/:id", requireAuth, async (req, res): Promise<void> => {
 });
 
 // DELETE /api/staff/:id
-router.delete("/staff/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/staff/:id", requireManager, async (req, res): Promise<void> => {
   const params = DeleteStaffParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
