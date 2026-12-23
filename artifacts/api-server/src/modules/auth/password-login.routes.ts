@@ -1,6 +1,5 @@
 // Login+parol, PIN, bot havolasi orqali kirish; sessiya (me, view-school, logout).
 import { Router, type IRouter } from "express";
-import { z } from "zod";
 import { isRateLimited } from "../../lib/rate-limit.js";
 import { query, queryOne } from "../../lib/db.js";
 import {
@@ -11,7 +10,7 @@ import {
 } from "@workspace/api-zod";
 import { logger } from "../../lib/logger.js";
 import {
-  createToken, getAuthUser, hashPassword, parseMagicToken, parseTgBindToken, verifyPassword,
+  adminPasswordOk, createToken, getAuthUser, parseMagicToken, verifyPassword,
 } from "./session.js";
 
 const router: IRouter = Router();
@@ -21,9 +20,6 @@ const router: IRouter = Router();
 //   users.pin_set — o'quvchi o'zining 4 xonali / chizma parolini o'rnatganmi.
 void query(`ALTER TABLE classes ADD COLUMN IF NOT EXISTS smena SMALLINT;`).catch(() => { /* migratsiya yaratadi */ });
 void query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS pin_set BOOLEAN NOT NULL DEFAULT FALSE;`).catch(() => { /* migratsiya yaratadi */ });
-
-const ADMIN_ID = process.env["ADMIN_ID"] ?? "";
-const ADMIN_PASSWORD = process.env["ADMIN_PASSWORD"] ?? ADMIN_ID;
 
 // POST /api/auth/login
 router.post("/auth/login", async (req, res): Promise<void> => {
@@ -45,7 +41,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
   }
 
   // Admin paroli bo'sh bo'lsa (env sozlanmagan) — admin login qabul qilinmaydi (xavfsizlik)
-  if (trimmedLogin === "admin" && ADMIN_PASSWORD.trim() !== "" && trimmedPassword === ADMIN_PASSWORD.trim()) {
+  if (trimmedLogin === "admin" && adminPasswordOk(trimmedPassword)) {
     const payload = {
       id: "admin",
       role: "admin",
@@ -136,66 +132,6 @@ router.post("/auth/login", async (req, res): Promise<void> => {
 
   logger.warn({ login }, "Failed login attempt");
   res.status(401).json({ error: "Login yoki parol noto'g'ri" });
-});
-
-// 4) PIN bilan kirish. pin_set=false bo'lsa — birinchi marta o'rnatiladi; aks holda tekshiriladi.
-//    pin — 4 xonali kod YOKI chizma (pattern, masalan "0-1-2-5-8") — ikkisi ham matn sifatida keladi.
-const PinLoginBody = z.object({ login: z.string().min(1), pin: z.string().min(4).max(64), tg: z.string().max(400).optional() });
-router.post("/auth/pin-login", async (req, res): Promise<void> => {
-  const parsed = PinLoginBody.safeParse(req.body);
-  if (!parsed.success) { res.status(400).json({ error: "Noto'g'ri so'rov" }); return; }
-  const login = parsed.data.login.trim();
-  const pin = parsed.data.pin.trim();
-  type Row = { id: string; telegram_id: number; full_name: string; class_name: string; login: string; password: string; pro_expires_at?: string | null; maktab_id?: number | null; pin_set?: boolean };
-  const student = await queryOne<Row>(
-    "SELECT id, telegram_id, full_name, class_name, login, password, pro_expires_at, maktab_id, COALESCE(pin_set,false) AS pin_set FROM users WHERE LOWER(login) = LOWER($1)",
-    [login]
-  );
-  if (!student) { res.status(404).json({ error: "O'quvchi topilmadi" }); return; }
-  if (student.pin_set) {
-    const ok = await verifyPassword(pin, student.password, async (newHash) => {
-      await query("UPDATE users SET password = $1 WHERE id = $2", [newHash, student.id]);
-    });
-    if (!ok) { res.status(401).json({ error: "Parol noto'g'ri" }); return; }
-  } else {
-    const hash = await hashPassword(pin);
-    await query("UPDATE users SET password = $1, pin_set = TRUE WHERE id = $2", [hash, student.id]);
-  }
-  // Bot /start dan kelgan bo'lsa (tg token) va o'quvchiga hali Telegram bog'lanmagan bo'lsa —
-  // telegram_id ni bog'laymiz (davomat bildirishnomalari ishlashi uchun). Best-effort.
-  let boundTg = student.telegram_id;
-  if (parsed.data.tg && (!student.telegram_id || Number(student.telegram_id) === 0)) {
-    const tg = parseTgBindToken(parsed.data.tg);
-    if (tg) {
-      try {
-        await query("UPDATE users SET telegram_id = $1 WHERE id = $2 AND (telegram_id IS NULL OR telegram_id = 0)", [tg, student.id]);
-        boundTg = tg;
-      } catch { /* telegram_id band bo'lishi mumkin — bildirishnomasiz davom etadi */ }
-    }
-  }
-  const cls = await queryOne<{ id: string }>("SELECT id FROM classes WHERE name = $1 AND maktab_id = $2", [student.class_name, student.maktab_id ?? 3]);
-  const payload = {
-    id: student.id ?? String(student.telegram_id),
-    role: "student",
-    full_name: student.full_name,
-    login: student.login,
-    class_name: student.class_name,
-    class_id: cls?.id ?? null,
-    telegram_id: boundTg,
-    pro_expires_at: (student as Record<string, unknown>)["pro_expires_at"] as string | null ?? null,
-    maktab_id: student.maktab_id ?? 3,
-  };
-  const token = createToken(payload);
-  res.setHeader("X-Auth-Token", token);
-  res.json(LoginResponse.parse({ ...payload, token }));
-});
-
-// POST /api/auth/register
-// MAHFIY KOD bilan ro'yxatdan o'tish BEKOR QILINDI.
-// Endi hisobni maktab ma'muriyati ochadi; o'quvchi Face ID yoki 5 xonali ID bilan kiradi.
-router.post("/auth/register", async (_req, res): Promise<void> => {
-  res.status(410).json({ error: "Ro'yxatdan o'tish yopilgan. Hisob maktab ma'muriyati tomonidan beriladi. Face ID yoki 5 xonali ID bilan kiring." });
-  return;
 });
 
 // GET /api/auth/bot-login?token=xxx

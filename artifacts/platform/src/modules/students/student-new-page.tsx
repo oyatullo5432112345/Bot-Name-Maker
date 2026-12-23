@@ -85,8 +85,6 @@ export default function NewStudent() {
   if (created) {
     const rows: { label: string; value: string }[] = [
       { label: "Kirish ID", value: created.login_id },
-      { label: "Login", value: created.login },
-      { label: "Parol", value: created.password },
     ];
     return (
       <div className="max-w-md mx-auto space-y-6">
@@ -96,7 +94,7 @@ export default function NewStudent() {
           </div>
           <div>
             <h2 className="text-lg font-bold">{created.full_name} qo'shildi</h2>
-            <p className="text-sm text-muted-foreground mt-0.5">Quyidagi ma'lumotlarni o'quvchiga bering — keyin ko'rinmaydi.</p>
+            <p className="text-sm text-muted-foreground mt-0.5">Shu ID ni o'quvchiga bering: u kirish sahifasida "Ro'yxatdan o'tish"ni bosib, ID ni yozadi. ID keyin "Kirish IDlari" sahifasida ham ko'rinadi.</p>
           </div>
           <div className="space-y-2 text-left">
             {rows.map((r) => (

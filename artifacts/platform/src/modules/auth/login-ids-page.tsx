@@ -1,4 +1,4 @@
-// Kirish IDlari — xodimlar (o'qituvchi va rahbariyat) uchun 5 xonali ID.
+// Kirish IDlari: o'quvchilar (4 xonali) va xodimlar (5 xonali).
 // Ekranda chiroyli jadval, "Chop etish" esa rasmiy A4 varaqni chiqaradi.
 
 import { useMemo, useState, useEffect, type ReactNode } from "react";
@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { PrintSheet } from "./print-sheet";
+import { StudentIdsSection } from "./student-ids-section";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 
@@ -127,7 +129,33 @@ function StaffTable({
   );
 }
 
+const MANAGERS = ["admin", "director", "zam_direktor", "zavuch"];
+
 export default function LoginIdsPage() {
+  const { user } = useAuth();
+  const isManager = MANAGERS.includes(user?.role ?? "");
+  const hasStudents = isManager || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user?.role ?? "");
+  const [tab, setTab] = useState<"students" | "staff">("students");
+  const active = hasStudents ? tab : "staff";
+
+  return (
+    <div className="space-y-4 max-w-4xl">
+      {hasStudents && (
+        <div className="flex gap-2 no-print">
+          <Button variant={active === "students" ? "default" : "outline"} aria-pressed={active === "students"} onClick={() => setTab("students")}>O'quvchilar</Button>
+          <Button variant={active === "staff" ? "default" : "outline"} aria-pressed={active === "staff"} onClick={() => setTab("staff")}>
+            {isManager ? "Xodimlar" : "Mening ID raqamim"}
+          </Button>
+        </div>
+      )}
+      {active === "students"
+        ? <StudentIdsSection pickClass={isManager} ownClass={user?.class_name ?? null} />
+        : <StaffIds />}
+    </div>
+  );
+}
+
+function StaffIds() {
   const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -135,8 +163,7 @@ export default function LoginIdsPage() {
   const [regenerating, setRegenerating] = useState(false);
 
   const isAdmin = user?.role === "admin";
-  const canSeeAll =
-    !!user && ["admin", "director", "zam_direktor", "zavuch"].includes(user.role);
+  const canSeeAll = MANAGERS.includes(user?.role ?? "");
 
   useEffect(() => {
     api<{ login_id: string }>("/auth/my-id")
@@ -198,22 +225,6 @@ export default function LoginIdsPage() {
 
   return (
     <div className="space-y-4 max-w-4xl">
-      {/* Chop etish uchun uslublar */}
-      <style>{`
-        @page { size: A4; margin: 12mm; }
-        @media print {
-          .no-print { display: none !important; }
-          body * { visibility: hidden; }
-          #print-sheet, #print-sheet * { visibility: visible; }
-          #print-sheet {
-            position: absolute; left: 0; top: 0; width: 100%;
-            background: #fff; color: #0f172a;
-          }
-          #print-sheet thead { display: table-header-group; }
-          #print-sheet tr { page-break-inside: avoid; }
-          * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        }
-      `}</style>
 
       {/* Sarlavha */}
       <div className="flex flex-wrap items-center gap-3 no-print">
@@ -232,17 +243,6 @@ export default function LoginIdsPage() {
           <span className="hidden sm:inline">Chop etish</span>
         </Button>
       </div>
-
-      {/* Ogohlantirish */}
-      <Card className="no-print border-amber-500/30 bg-amber-500/5">
-        <CardContent className="pt-4 text-sm text-amber-700 dark:text-amber-300 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-          <div>
-            <b>Diqqat:</b> O'quvchilar <b>4 xonali kod</b> bilan kiradi (bot orqali). Bu sahifada faqat{" "}
-            <b>xodimlar</b> uchun 5 xonali ID ko'rsatiladi.
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Shaxsiy ID */}
       {myId && (
@@ -346,7 +346,7 @@ export default function LoginIdsPage() {
         </div>
       )}
 
-      {!canSeeAll && !staffList.isLoading && (
+      {!canSeeAll && !myId && !staffList.isLoading && (
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
             <Users className="w-10 h-10 mx-auto mb-3 opacity-30" />
@@ -357,7 +357,7 @@ export default function LoginIdsPage() {
       )}
 
       {/* Chop etish varag'i (faqat chop etishda ko'rinadi) */}
-      <div id="print-sheet" className="hidden print:block">
+      <PrintSheet>
         <div className="flex items-center justify-between gap-4 border-b-4 border-[#1e2a5a] pb-3 mb-4">
           <img src="/tuman-logo.jpg" alt="" className="h-20 w-20 object-contain" />
           <div className="text-center flex-1">
@@ -396,7 +396,7 @@ export default function LoginIdsPage() {
           <b>Diqqat:</b> ushbu kirish IDlari maxfiy. Har bir ID faqat tegishli xodimga beriladi
           va uchinchi shaxslarga berilmaydi.
         </div>
-      </div>
+      </PrintSheet>
     </div>
   );
   }

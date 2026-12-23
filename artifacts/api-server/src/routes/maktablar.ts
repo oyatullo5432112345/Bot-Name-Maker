@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { query, queryOne } from "../lib/db.js";
-import { getAuthUser, hashPassword, schoolOf } from "../modules/auth/session.js";
+import { getAuthUser, hashPassword, requireManager, schoolOf } from "../modules/auth/session.js";
 import { genUniqueLoginId } from "../modules/auth/login-id.js";
 import { z } from "zod";
 
@@ -374,11 +374,9 @@ router.post("/maktablar/:id/subscription", async (req, res): Promise<void> => {
 });
 
 // GET /api/admin/staff-ids — barcha xodimlar (5 xonali ID va fanlari bilan)
-router.get("/admin/staff-ids", async (req, res): Promise<void> => {
+router.get("/admin/staff-ids", requireManager, async (req, res): Promise<void> => {
   try {
-    const u = admin(req);
-    if (!u) { res.status(403).json({ error: "Faqat admin" }); return; }
-    const mid = schoolOf(u);
+    const mid = schoolOf(getAuthUser(req.headers.authorization));
     const cols = "id, full_name, login, role, COALESCE(login_id, '') AS login_id, COALESCE(subjects, '{}') AS subjects";
     const rows = mid !== null
       ? await query<{ id: string; full_name: string; login: string; role: string; login_id: string; subjects: string[] }>(

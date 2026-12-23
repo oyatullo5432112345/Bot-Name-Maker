@@ -1,5 +1,5 @@
 // Kirish sahifasi: maket asosida. Tugmalar bosilganda pastdan panel ochiladi:
-// o'quvchi (maktab → sinf → ism → 4 xonali ID), o'qituvchi (5 xonali ID + parol),
+// o'quvchi va ro'yxatdan o'tish (maktab → sinf → ism → 4 xonali ID), o'qituvchi (5 xonali ID + parol),
 // Face ID (maktab → yuz). Panel faqat tugma bosilganda ko'rinadi.
 
 import { useEffect, useState, type CSSProperties } from "react";
@@ -7,13 +7,13 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { IdPasswordForm } from "./id-password-form";
 import { LoginFace } from "./login-face";
-import { ChevronRight, X, Loader2, Hash } from "lucide-react";
+import { CheckCircle2, ChevronRight, X, Loader2, Hash } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const BG = import.meta.env.BASE_URL + "login-bg.jpg";
 
-type Sheet = null | "student" | "teacher" | "face";
-type StStep = "school" | "class" | "student" | "pin";
+type Sheet = null | "student" | "register" | "teacher" | "face";
+type StStep = "school" | "class" | "student" | "pin" | "done";
 interface School { id: number; nom: string; }
 interface Student { login: string; full_name: string; }
 interface ClassRow { class_name: string; }
@@ -29,6 +29,8 @@ export default function Login() {
   const [stStep, setStStep] = useState<StStep>("school");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [registered, setRegistered] = useState<(Record<string, unknown> & { token: string }) | null>(null);
   const [schools, setSchools] = useState<School[]>([]);
   const [classes, setClasses] = useState<string[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
@@ -46,6 +48,7 @@ export default function Login() {
       l.href = "https://fonts.googleapis.com/css2?family=Rubik:wght@500;600&display=swap";
       document.head.appendChild(l);
     }
+    if (new URLSearchParams(window.location.search).has("register")) setSheet("register");
     fetch(`${API_BASE}/maktablar/public`).then(r => (r.ok ? r.json() : [])).then(setSchools).catch(() => setSchools([]));
   }, []);
 
@@ -56,14 +59,18 @@ export default function Login() {
 
   function openSheet(s: Exclude<Sheet, null>) {
     setError("");
+    setNotice("");
     setPin("");
-    if (s === "student") setStStep("school");
+    if (s === "student" || s === "register") setStStep("school");
+    if (s === "face") setSchool(null);
     setSheet(s);
   }
 
   function closeSheet() {
+    if (registered) { done(registered); return; }
     setSheet(null);
     setError("");
+    setNotice("");
     setPin("");
   }
 
@@ -90,18 +97,23 @@ export default function Login() {
   }
 
   async function submitPin() {
-    if (!student || pin.length < 4) return;
+    if (!student || pin.length < 4 || loading) return;
     setLoading(true);
     setError("");
+    setNotice("");
     try {
-      const r = await fetch(`${API_BASE}/auth/pin-login`, {
+      const r = await fetch(`${API_BASE}/auth/${isRegister ? "register" : "pin-login"}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ login: student.login, pin }),
       });
-      const d = (await r.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; token?: string };
+      const d = (await r.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; code?: string; token?: string };
+      // Boshqa tugmani bosib qo'ygan bo'lsa: ism va ID saqlanadi, faqat amal almashadi
+      if (d.code === "not_registered") { setSheet("register"); setNotice("ID to'g'ri! Endi ro'yxatdan o'tishni tasdiqlang."); return; }
+      if (d.code === "already_registered") { setSheet("student"); setNotice("Siz ro'yxatdan o'tgansiz. Kirish tugmasini bosing."); return; }
       if (!r.ok || !d.token) { setError(d.error || "ID noto'g'ri"); setPin(""); return; }
       localStorage.setItem("talim_auth_token", d.token);
+      if (isRegister) { setRegistered(d as Record<string, unknown> & { token: string }); setStStep("done"); return; }
       done(d as Record<string, unknown> & { token: string });
     } catch {
       setError("Internet aloqasini tekshiring.");
@@ -110,10 +122,13 @@ export default function Login() {
     }
   }
 
+  const isRegister = sheet === "register";
+  const studentFlow = sheet === "student" || isRegister;
   const sheetTitle =
     sheet === "teacher" ? "O'qituvchi kirishi"
     : sheet === "face" ? (school ? "Yuz orqali kirish" : "Maktabingizni tanlang")
-    : stStep === "school" ? "Maktabingizni tanlang"
+    : stStep === "done" ? "Tayyor!"
+    : stStep === "school" ? (isRegister ? "Ro'yxatdan o'tish: maktabingiz" : "Maktabingizni tanlang")
     : stStep === "class" ? (school?.nom ?? "Sinfni tanlang")
     : stStep === "student" ? `${className} sinf`
     : student?.full_name ?? "";
@@ -146,6 +161,7 @@ export default function Login() {
 
         <MainButton top={895} onClick={() => openSheet("student")} label="O‘quvchi" icon="student" />
         <MainButton top={971} onClick={() => openSheet("teacher")} label="O‘qituvchi" icon="teacher" />
+        <MainButton top={1060} onClick={() => openSheet("register")} label="Ro‘yxatdan o‘tish" icon="register" variant="outline" />
         <MainButton top={1136} onClick={() => openSheet("face")} label="Face ID orqali kirish" icon="face" variant="outline" />
 
         {/* Pastdan ochiladigan panel: faqat tugma bosilganda */}
@@ -177,22 +193,26 @@ export default function Login() {
                   <div role="alert" className="mb-3 p-3 rounded-xl text-sm bg-red-500/30 border border-red-300/50">{error}</div>
                 )}
 
-                {sheet === "student" && stStep === "school" && (
+                {notice && (
+                  <div role="status" className="mb-3 p-3 rounded-xl text-sm bg-emerald-400/25 border border-emerald-200/50">{notice}</div>
+                )}
+
+                {studentFlow && stStep === "school" && (
                   <List loading={loading} empty="Maktablar topilmadi"
                     items={schools.map(s => ({ key: String(s.id), label: s.nom, onClick: () => pickSchool(s) }))} />
                 )}
 
-                {sheet === "student" && stStep === "class" && (
+                {studentFlow && stStep === "class" && (
                   <List loading={loading} empty="Sinflar topilmadi"
                     items={classes.map(c => ({ key: c, label: `${c} sinf`, onClick: () => pickClass(c) }))} />
                 )}
 
-                {sheet === "student" && stStep === "student" && (
+                {studentFlow && stStep === "student" && (
                   <List loading={loading} empty="O‘quvchilar topilmadi"
                     items={students.map(s => ({ key: s.login, label: s.full_name, onClick: () => { setStudent(s); setPin(""); setStStep("pin"); } }))} />
                 )}
 
-                {sheet === "student" && stStep === "pin" && (
+                {studentFlow && stStep === "pin" && (
                   <div>
                     <label className="flex items-center gap-1.5 text-white/80 text-sm mb-2"><Hash className="w-3.5 h-3.5" /> 4 xonali ID</label>
                     <input
@@ -209,10 +229,19 @@ export default function Login() {
                     />
                     <button onClick={submitPin} disabled={pin.length < 4 || loading}
                       className="w-full h-14 mt-4 rounded-2xl bg-white text-[#14307f] font-bold disabled:opacity-40 flex items-center justify-center gap-2">
-                      {loading && <Loader2 className="w-5 h-5 animate-spin" />} Kirish
+                      {loading && <Loader2 className="w-5 h-5 animate-spin" />} {isRegister ? "Ro'yxatdan o'tish" : "Kirish"}
                     </button>
-                    <p className="text-white/60 text-xs mt-3">ID ni maktab yoki sinf rahbaringizdan oling.</p>
-                    <button onClick={() => setStStep("student")} className="mt-3 text-white/70 text-sm underline">Ismni qayta tanlash</button>
+                    <p className="text-white/60 text-xs mt-3">{isRegister ? "ID ni sinf rahbaringiz beradi. Keyin har safar shu ID bilan kirasiz." : "ID esingizda yo'qmi? Sinf rahbaringizdan so'rang."}</p>
+                    <button onClick={() => { setError(""); setNotice(""); setStStep("student"); }} className="mt-3 text-white/70 text-sm underline">Ismni qayta tanlash</button>
+                  </div>
+                )}
+
+                {isRegister && stStep === "done" && (
+                  <div className="text-center py-2">
+                    <CheckCircle2 className="w-14 h-14 mx-auto text-emerald-300" />
+                    <p className="font-semibold mt-3">{student?.full_name}, ro‘yxatdan o‘tdingiz</p>
+                    <p className="text-white/70 text-sm mt-2">ID raqamingizni eslab qoling va hech kimga aytmang. Keyingi safar <b>O‘quvchi</b> tugmasini bosib, shu ID bilan kirasiz.</p>
+                    <button onClick={closeSheet} className="w-full h-14 mt-5 rounded-2xl bg-white text-[#14307f] font-bold">Davom etish</button>
                   </div>
                 )}
 
@@ -241,7 +270,7 @@ export default function Login() {
 }
 
 function MainButton({ top, onClick, label, icon, variant }: {
-  top: number; onClick: () => void; label: string; icon: "student" | "teacher" | "face"; variant?: "outline";
+  top: number; onClick: () => void; label: string; icon: "student" | "teacher" | "face" | "register"; variant?: "outline";
 }) {
   const outline = variant === "outline";
   return (
@@ -267,7 +296,7 @@ function MainButton({ top, onClick, label, icon, variant }: {
   );
 }
 
-function Icon({ kind, outline }: { kind: "student" | "teacher" | "face"; outline: boolean }) {
+function Icon({ kind, outline }: { kind: "student" | "teacher" | "face" | "register"; outline: boolean }) {
   const common = { width: "4cqw", height: "4cqw", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, style: { color: outline ? "#7fe0f5" : "#14307f" } };
   if (kind === "student") return (
     <svg {...common} style={{ ...common.style, fill: "currentColor", stroke: "none" }}>
@@ -279,6 +308,9 @@ function Icon({ kind, outline }: { kind: "student" | "teacher" | "face"; outline
       <circle cx="9" cy="6" r="4" /><path d="M2 22v-5c0-3 3-5 7-5l2 1v9z" />
       <path d="M13 15l4 1 5-1v7l-5 1-4-1zM17 16v7" fill="none" stroke="currentColor" strokeWidth={2} />
     </svg>
+  );
+  if (kind === "register") return (
+    <svg {...common}><circle cx="9" cy="7" r="4" /><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6" /></svg>
   );
   return (
     <svg {...common}>

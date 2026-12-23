@@ -197,3 +197,9 @@ export function requireRole(...roles: string[]) {
   };
 }
 export const requireManager = requireRole(...MANAGE_ROLES);
+
+const ADMIN_PASSWORD = (process.env["ADMIN_PASSWORD"] ?? process.env["ADMIN_ID"] ?? "").trim();
+/** Bosh admin paroli. Env'da parol yo'q bo'lsa hech qachon mos kelmaydi. */
+export function adminPasswordOk(password: string): boolean {
+  return ADMIN_PASSWORD !== "" && password.trim() === ADMIN_PASSWORD;
+}

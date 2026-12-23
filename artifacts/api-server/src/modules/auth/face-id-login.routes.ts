@@ -13,8 +13,8 @@
 import { Router, type IRouter, type Request } from "express";
 import crypto from "node:crypto";
 import { query, queryOne } from "../../lib/db.js";
-import { getAuthUser, verifyPassword } from "./session.js";
-import { ensureAdminId, ensureLoginId } from "./login-id.js";
+import { adminPasswordOk, getAuthUser, verifyPassword } from "./session.js";
+import { ensureAdminId, ensureLoginId, getAuthSettings } from "./login-id.js";
 import { isRateLimited, clearRateLimit } from "../../lib/rate-limit.js";
 
 const router: IRouter = Router();
@@ -169,6 +169,18 @@ router.post("/auth/id-password-login", async (req, res): Promise<void> => {
   }
 
   const fail = () => res.status(401).json({ error: "ID yoki parol noto'g'ri" });
+
+  // Bosh admin: "Kirish IDlari" sahifasida ko'rinadigan ID + admin paroli
+  if ((await getAuthSettings()).admin_login_id === loginId) {
+    if (!adminPasswordOk(password)) { fail(); return; }
+    clearRateLimit(`idpw-id:${loginId}`);
+    const payload = {
+      id: "admin", role: "admin", full_name: "Administrator", login: "admin",
+      class_name: null, class_id: null, telegram_id: null, maktab_id: null,
+    };
+    res.json({ ...payload, token: createToken(payload, ID_SESSION_MS) });
+    return;
+  }
 
   const dupCount = await queryOne<{ n: string }>("SELECT COUNT(*)::text AS n FROM users WHERE login_id = $1", [loginId]);
   const ambiguous = Number(dupCount?.n ?? 0) > 1;
