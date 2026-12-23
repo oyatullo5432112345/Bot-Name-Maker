@@ -2,6 +2,7 @@
 // Ishga tushirish: node scripts/ci-smoke.mjs   (build'dan keyin)
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 
 const root = path.resolve(import.meta.dirname, "..");
 const fails = [];
@@ -47,6 +48,10 @@ for (const file of fs.readdirSync(routesDir)) {
   if (imp && new RegExp(`^router\\.use\\(${imp[1]}\\);`, "m").test(routesIndex)) ok(`route ulangan: ${file}`);
   else bad(`route routes/index.ts ga ulanmagan: ${file}`);
 }
+
+// 5) Endpointlar va sahifalar ro'yxati o'zgarmagan bo'lishi shart
+const routesCheck = spawnSync(process.execPath, [path.join(root, "scripts/check-routes.mjs")], { stdio: "inherit" });
+if (routesCheck.status !== 0) bad("route'lar ro'yxati scripts/routes.snapshot.txt bilan mos emas");
 
 if (fails.length) { console.error(`\n${fails.length} ta tekshiruv muvaffaqiyatsiz.`); process.exit(1); }
 console.log("\nHammasi o'tdi.");

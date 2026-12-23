@@ -1,0 +1,317 @@
+# Avtomatik yaratiladi: node scripts/check-routes.mjs --update
+
+## API endpointlari (metod, yo'l, handlerlar soni)
+DELETE /announcements/:id  2
+DELETE /board-games/:id  1
+DELETE /classes/:id  2
+DELETE /elib/books/:id  1
+DELETE /faceid/enroll/:login  1
+DELETE /grades/:id  1
+DELETE /kurs/tatillar/:id  1
+DELETE /lab/computers/:id  1
+DELETE /lab/rooms/:id  1
+DELETE /maktablar/:id  1
+DELETE /monitoring/tests/:id  1
+DELETE /olimpiada-announce/:id  2
+DELETE /olimpiada/events/:id  1
+DELETE /olimpiada/events/:id/unregister/:studentId  1
+DELETE /olimpiada/ishtirokchilar/:id  1
+DELETE /olimpiada/maktablar/:id  1
+DELETE /olimpiada/zakovat/:id  1
+DELETE /olimpiada/zakovat/teams/:id  1
+DELETE /sayohat/admin/questions/:id  1
+DELETE /staff/:id  2
+DELETE /students/:id  2
+DELETE /teacher-subjects/:id  2
+DELETE /timetable/:id  2
+DELETE /wheel-games/:id  1
+GET /admin/reset/counts  1
+GET /admin/staff-ids  1
+GET /analytics/activity  1
+GET /analytics/confirm  1
+GET /announcements  2
+GET /auth/bot-login  1
+GET /auth/me  1
+GET /auth/my-id  1
+GET /birthdays/today  1
+GET /board-games  1
+GET /board-games/:id  1
+GET /classes  1
+GET /classes/public  1
+GET /classes/smenalar  2
+GET /confirm/status  1
+GET /consent/mine  1
+GET /consent/records  1
+GET /consent/status  1
+GET /consent/students  1
+GET /consent/summary  1
+GET /dashboard/my-class  1
+GET /dashboard/stats  1
+GET /elib/books  1
+GET /elib/file/:bookId/:kind  1
+GET /elib/history  1
+GET /elib/leaderboard  1
+GET /elib/messages  1
+GET /elib/my-history  1
+GET /elib/overview  1
+GET /elib/quiz/:book_id  1
+GET /faceid/archive  1
+GET /faceid/archive.xlsx  1
+GET /faceid/classes  1
+GET /faceid/descriptors  1
+GET /faceid/exit-requests  1
+GET /faceid/hisobot  1
+GET /faceid/my  1
+GET /faceid/oquvchi  1
+GET /faceid/overview  1
+GET /faceid/settings  1
+GET /faceid/students  1
+GET /faceid/today  1
+GET /faceid/today-list  1
+GET /grades  1
+GET /healthz  1
+GET /kurs/hisobot  1
+GET /kurs/holat  1
+GET /kurs/sertifikat  1
+GET /kurs/tatillar  1
+GET /lab/agent/poll  1
+GET /lab/events  1
+GET /lab/overview  1
+GET /lab/settings  1
+GET /maktab-periods  1
+GET /maktablar  1
+GET /maktablar/:id/director  1
+GET /maktablar/archive  1
+GET /maktablar/mine  1
+GET /maktablar/public  1
+GET /monitoring/analytics/class/:className  1
+GET /monitoring/analytics/overview  1
+GET /monitoring/student-home  1
+GET /monitoring/tests  1
+GET /monitoring/tests/:id  1
+GET /monitoring/tests/:id/leaderboard  1
+GET /monitoring/tests/:id/results  1
+GET /monitoring/tests/:id/stats  1
+GET /monitoring/tests/:id/take  1
+GET /olimpiada-announce  1
+GET /olimpiada-announce/all  2
+GET /olimpiada/events  1
+GET /olimpiada/events/:id  1
+GET /olimpiada/events/:id/my-registration  1
+GET /olimpiada/events/:id/registrations  1
+GET /olimpiada/events/:id/results  1
+GET /olimpiada/goliblar  1
+GET /olimpiada/ishtirokchilar  1
+GET /olimpiada/maktablar  1
+GET /olimpiada/stats  1
+GET /olimpiada/zakovat  1
+GET /olimpiada/zakovat/:id  1
+GET /sayohat/admin/questions  1
+GET /sayohat/admin/regions  1
+GET /sayohat/admin/stats  1
+GET /sayohat/progress  1
+GET /sayohat/questions  1
+GET /sayohat/regions  1
+GET /settings/role-videos  1
+GET /staff  2
+GET /staff/:id  2
+GET /students  2
+GET /students/:id  2
+GET /students/public  1
+GET /support/chats  1
+GET /support/chats/:userId  1
+GET /support/messages  1
+GET /support/unread  1
+GET /tanga/game  1
+GET /tanga/leaderboard  1
+GET /tanga/merge  1
+GET /tanga/my  1
+GET /tanga/shop  1
+GET /teacher-subjects  2
+GET /timetable  2
+GET /wheel-games  1
+GET /wheel-games/:id  1
+PATCH /announcements/:id/pin  2
+PATCH /classes/:id/assign-teacher  2
+PATCH /classes/:id/smena  2
+PATCH /lab/computers/:id  1
+PATCH /lab/rooms/:id  1
+PATCH /monitoring/tests/:id/status  1
+PATCH /olimpiada-announce/:id  2
+PATCH /olimpiada/events/:id  1
+PATCH /olimpiada/ishtirokchilar/:id  1
+PATCH /olimpiada/maktablar/:id  1
+PATCH /olimpiada/zakovat/:id  1
+PATCH /olimpiada/zakovat/teams/:id  1
+PATCH /staff/:id  2
+PATCH /students/:id  2
+POST /admin/grant-pro  1
+POST /admin/reset/:category  1
+POST /admin/staff-ids/regenerate  1
+POST /admin/staff-ids/regenerate-all  1
+POST /announcements  2
+POST /auth/face-login  1
+POST /auth/id-password-login  1
+POST /auth/login  1
+POST /auth/logout  1
+POST /auth/pin-login  1
+POST /auth/register  1
+POST /auth/telegram-link  1
+POST /auth/telegram-webapp  1
+POST /auth/view-school  1
+POST /board-games  1
+POST /board-games/:id/cells/:cellId/resolve  1
+POST /board-games/:id/cells/:cellId/reveal  1
+POST /board-games/:id/session/start  1
+POST /board-games/import  1
+POST /bulk/commit  1
+POST /bulk/preview  1
+POST /classes  2
+POST /classes/bulk  2
+POST /confirm  1
+POST /consent/accept  1
+POST /consent/face  1
+POST /consent/face-revoke  1
+POST /elib/books  1
+POST /elib/borrow  1
+POST /elib/message  1
+POST /elib/quiz  1
+POST /elib/return  1
+POST /faceid/absence-notice  1
+POST /faceid/checkin  1
+POST /faceid/chronic  1
+POST /faceid/enroll  1
+POST /faceid/exit-request  1
+POST /faceid/exit-request/:id/decide  1
+POST /faceid/group-summary  1
+POST /faceid/manual  1
+POST /faceid/notify-absent  1
+POST /faceid/notify-unexcused  1
+POST /faceid/reset  1
+POST /faceid/scan  1
+POST /faceid/settings  1
+POST /faceid/today-archive  1
+POST /grades  1
+POST /kurs/tatillar  1
+POST /kurs/test/boshlash  1
+POST /kurs/test/topshirish  1
+POST /lab/agent/report  1
+POST /lab/computers  1
+POST /lab/computers/:id/action  1
+POST /lab/computers/:id/code  1
+POST /lab/computers/:id/lock  1
+POST /lab/computers/:id/unlock  1
+POST /lab/rooms  1
+POST /lab/rooms/:id/lock  1
+POST /lab/rooms/:id/unlock  1
+POST /lab/settings  1
+POST /maktablar  1
+POST /maktablar/:id/director  1
+POST /maktablar/:id/restore  1
+POST /maktablar/:id/smena  1
+POST /maktablar/:id/subscription  1
+POST /monitoring/tests  1
+POST /monitoring/tests/:id/submit  1
+POST /olimpiada-announce  2
+POST /olimpiada/events  1
+POST /olimpiada/events/:id/register  1
+POST /olimpiada/events/:id/results  1
+POST /olimpiada/ishtirokchilar  1
+POST /olimpiada/ishtirokchilar/bulk  1
+POST /olimpiada/maktablar  1
+POST /olimpiada/zakovat  1
+POST /olimpiada/zakovat/:id/score  1
+POST /olimpiada/zakovat/:id/teams  1
+POST /sayohat/admin/questions  1
+POST /sayohat/admin/regions/:id  1
+POST /sayohat/progress  1
+POST /sayohat/submit  1
+POST /staff  2
+POST /staff/bulk  2
+POST /students  2
+POST /students/bulk  2
+POST /support/chats/:userId/reply  1
+POST /support/messages  1
+POST /tanga/daily-login  1
+POST /tanga/game/claim  1
+POST /tanga/game/upgrade  1
+POST /tanga/merge/buy  1
+POST /tanga/merge/claim  1
+POST /tanga/merge/save  1
+POST /tanga/shop/buy  1
+POST /teacher-subjects  2
+POST /timetable  2
+POST /timetable/bulk/commit  1
+POST /timetable/bulk/preview  1
+POST /timetable/import  1
+POST /wheel-games  1
+POST /wheel-games/:id/judge  1
+POST /wheel-games/:id/session/finish  1
+POST /wheel-games/:id/session/start  1
+POST /wheel-games/:id/spin  1
+PUT /grades/:id  1
+PUT /maktab-periods  1
+PUT /maktablar/:id  1
+PUT /monitoring/tests/:id  1
+PUT /sayohat/admin/questions/:id  1
+PUT /timetable/:id  2
+
+## Tartibi muhim endpointlar (chapdagisi oldin turadi)
+GET /students/public  <  /students/:id
+
+## Sahifalar (tartibi bilan)
+/login  {user ? <Redirect to="/dashboard" /> : ( <Suspense fallback={<LoadingSpinner />}><Login /></Suspense> )}
+/register  <Redirect to={user ? "/dashboard" : "/login"} />
+/  {user ? (user.role === "mudir" ? <Redirect to="/olimpiada" /> : <Redirect to="/dashboard" />) : <Redirect to="/login" />}
+/dashboard  {user?.role === "mudir" ? <Redirect to="/olimpiada" /> : <ProtectedRoute component={Dashboard} />}
+/students  <ProtectedRoute component={StudentsList} roles={["admin","director","mudir","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
+/students/id-card  <ProtectedRoute component={StudentIdCard} />
+/students/new  <ProtectedRoute component={NewStudent} roles={["admin","director","zam_direktor","zavuch"]} />
+/students/bulk-new  <ProtectedRoute component={BulkNewStudents} roles={["admin","director","zam_direktor","zavuch"]} />
+/classes  <ProtectedRoute component={ClassesList} roles={["admin","director","mudir","zam_direktor","zavuch"]} />
+/staff  <ProtectedRoute component={StaffList} roles={["admin","director","zam_direktor","zavuch"]} />
+/staff/new  <ProtectedRoute component={NewStaff} roles={["admin","director","zam_direktor","zavuch"]} />
+/staff/bulk-new  <ProtectedRoute component={BulkNewStaff} roles={["admin","director","zam_direktor","zavuch"]} />
+/staff/:id/subjects  <ProtectedRoute component={StaffSubjectsPage} roles={["admin","director","zam_direktor","zavuch"]} />
+/baholash  <ProtectedRoute component={BaholashPage} />
+/dars-jadvali  <ProtectedRoute component={DarsJadvaliPage} />
+/rozilik  <ProtectedRoute component={RozilikPage} />
+/analytics  <ProtectedRoute component={AnalyticsPage} roles={["admin","director","zam_direktor","zavuch"]} />
+/kutubxona  <ProtectedRoute component={Kutubxona} />
+/olimpiada  <ProtectedRoute component={OlimpiyadaPage} />
+/kurs  <ProtectedRoute component={KursPage} />
+/kurs/hisobot  <ProtectedRoute component={KursHisobotPage} />
+/admin/codes  <Redirect to="/admin/login-ids" />
+/admin/reset  <ProtectedRoute component={AdminResetPage} roles={["admin"]} />
+/admin/maktablar  <ProtectedRoute component={MaktablarPage} roles={["admin"]} />
+/reyting  <ProtectedRoute component={ReytingPage} />
+/tanga  <ProtectedRoute component={TangaPage} />
+/monitoring/analytics  <ProtectedRoute component={MonitoringAnalytics} roles={["admin","director","zam_direktor","zavuch"]} />
+/monitoring/admin  <ProtectedRoute component={MonitoringAdmin} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
+/monitoring/:id  <ProtectedRoute component={MonitoringTake} />
+/monitoring  <ProtectedRoute component={MonitoringIndex} />
+/qollanmalar  <ProtectedRoute component={QollanmalarPage} />
+/announcements  <ProtectedRoute component={AnnouncementsPage} />
+/faceid/kiosk  <KioskRoute component={FaceKioskPage} roles={["admin","director","zam_direktor","zavuch"]} faceLock />
+/faceid/enroll  <ProtectedRoute component={FaceEnrollPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} faceLock />
+/faceid/today  <ProtectedRoute component={FaceTodayPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} faceLock />
+/faceid/hisobot  <ProtectedRoute component={FaceHisobotPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} faceLock />
+/faceid/oquvchi  <ProtectedRoute component={FaceOquvchiPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} faceLock />
+/faceid/sorov  <ProtectedRoute component={FaceSorovPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} faceLock />
+/faceid  <ProtectedRoute component={FaceIdPage} roles={["admin","director","zam_direktor","zavuch"]} faceLock />
+/admin/login-ids  <ProtectedRoute component={LoginIdsPage} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
+/chat  <ProtectedRoute component={ChatPage} />
+/games/board/new  <ProtectedRoute component={BoardGameNew} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
+/games/board/:id  <ProtectedRoute component={BoardGamePlay} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
+/games/board  <ProtectedRoute component={BoardGameList} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
+/games/wheel/:id  <ProtectedRoute component={WheelSpin} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
+/games/wheel  <ProtectedRoute component={WheelList} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
+/sayohat/admin/savollar  <ProtectedRoute component={SayohatAdminQuestions} roles={["admin","director","zam_direktor","zavuch"]} />
+/sayohat/admin  <ProtectedRoute component={SayohatAdmin} roles={["admin","director","zam_direktor","zavuch"]} />
+/sayohat/:region  <ProtectedRoute component={SayohatPlay} />
+/sayohat  <ProtectedRoute component={SayohatIndex} />
+/pro  <ProtectedRoute component={ProPage} />
+/intellektual  <ProtectedRoute component={Intellektual} />
+/oyin/merge  <ProtectedRoute component={MergeGame} />
+/oyin  <ProtectedRoute component={MaktabOlami} />
+/games  <ProtectedRoute component={GamesPage} />
