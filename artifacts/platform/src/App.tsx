@@ -15,7 +15,7 @@ import { AppLayout, FaceLockGuard } from "@/components/layout";
 import { SkeletonPage } from "@/components/skeleton-page";
 
 const Login = lazy(() => import("@/modules/auth/login-page"));
-const Dashboard = lazy(() => import("@/pages/dashboard"));
+const Dashboard = lazy(() => import("@/modules/dashboard/dashboard-page"));
 const StudentsList = lazy(() => import("@/modules/students/students-page"));
 const NewStudent = lazy(() => import("@/modules/students/student-new-page"));
 const BulkNewStudents = lazy(() => import("@/modules/students/students-bulk-page"));
@@ -38,7 +38,7 @@ const SayohatPlay = lazy(() => import("@/pages/sayohat/play"));
 const SayohatAdmin = lazy(() => import("@/pages/sayohat/admin"));
 const SayohatAdminQuestions = lazy(() => import("@/pages/sayohat/admin-questions"));
 const ProPage = lazy(() => import("@/pages/pro"));
-const BaholashPage = lazy(() => import("@/pages/baholash/index"));
+const BaholashPage = lazy(() => import("@/modules/grades/grades-page"));
 const DarsJadvaliPage = lazy(() => import("@/modules/timetable/timetable-page"));
 const AnalyticsPage = lazy(() => import("@/pages/analytics/index"));
 const RozilikPage = lazy(() => import("@/pages/rozilik/index"));

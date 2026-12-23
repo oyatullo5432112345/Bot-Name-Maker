@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
-import { query, queryCount } from "../lib/db.js";
+import { query, queryCount } from "../../lib/db.js";
 import { GetDashboardStatsResponse, GetMyClassResponse } from "@workspace/api-zod";
-import { getAuthUser, schoolOf } from "../modules/auth/session.js";
+import { getAuthUser, requireAuth, schoolOf } from "../auth/session.js";
 
 const router: IRouter = Router();
 
@@ -13,7 +13,7 @@ function getDaysUntilSeptember(): number {
 }
 
 // GET /api/dashboard/stats
-router.get("/dashboard/stats", async (req, res): Promise<void> => {
+router.get("/dashboard/stats", requireAuth, async (req, res): Promise<void> => {
   try {
     const mid = schoolOf(getAuthUser(req.headers.authorization));
     const [total_students, total_classes, total_staff, classRows] = await Promise.all([
