@@ -85,11 +85,11 @@ async function idTaken(code: string): Promise<boolean> {
 // Xodim kodi esa butun tuman bo'yicha yagona (ID+parol kirishi maktabsiz).
 export async function genUniqueLoginId(schoolId: number = 3, kind: "student" | "staff" = "staff"): Promise<string> {
   const isStudent = kind === "student";
-  const prefix = isStudent || schoolId === 3 ? "" : String(schoolId);
+  // Prefiks ishlatilmaydi: maktab raqami 2 xonali bo'lsa kod 7 xonali bo'lib qolardi (xato edi).
   for (let i = 0; i < 200; i++) {
     const code = isStudent
       ? String(crypto.randomInt(1000, 10000))
-      : prefix + String(crypto.randomInt(10000, 100000));
+      : String(crypto.randomInt(10000, 100000));
     const taken = isStudent
       ? await queryOne("SELECT 1 FROM users WHERE login_id = $1 AND maktab_id = $2", [code, schoolId])
       : await idTaken(code);
