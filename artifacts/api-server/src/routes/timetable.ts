@@ -1,7 +1,7 @@
 import { periodTimesFor } from "../lib/period-times.js";
 import { Router, type IRouter } from "express";
 import { query, queryOne } from "../lib/db.js";
-import { requireAuth, schoolOf, getAuthUser } from "../modules/auth/session.js";
+import { requireAuth, requireManager, schoolOf, getAuthUser } from "../modules/auth/session.js";
 
 const router: IRouter = Router();
 
@@ -64,7 +64,7 @@ router.get("/timetable", requireAuth, async (req, res): Promise<void> => {
 });
 
 // POST /api/timetable
-router.post("/timetable", requireAuth, async (req, res): Promise<void> => {
+router.post("/timetable", requireManager, async (req, res): Promise<void> => {
   const { class_id, day_of_week, period, subject, teacher_id } = req.body as {
     class_id?: string; day_of_week?: number; period?: number;
     subject?: string; teacher_id?: string | null;
@@ -102,7 +102,7 @@ router.post("/timetable", requireAuth, async (req, res): Promise<void> => {
 });
 
 // PUT /api/timetable/:id
-router.put("/timetable/:id", requireAuth, async (req, res): Promise<void> => {
+router.put("/timetable/:id", requireManager, async (req, res): Promise<void> => {
   const { id } = req.params;
   const { subject, teacher_id } = req.body as { subject?: string; teacher_id?: string | null };
 
@@ -137,7 +137,7 @@ router.put("/timetable/:id", requireAuth, async (req, res): Promise<void> => {
 });
 
 // DELETE /api/timetable/:id
-router.delete("/timetable/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/timetable/:id", requireManager, async (req, res): Promise<void> => {
   const { id } = req.params;
   try {
     await query("DELETE FROM timetable WHERE id = $1", [id]);

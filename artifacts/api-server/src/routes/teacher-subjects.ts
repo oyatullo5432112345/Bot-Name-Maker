@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { query, queryOne } from "../lib/db.js";
-import { requireAuth, schoolOf, getAuthUser } from "../modules/auth/session.js";
+import { requireAuth, requireManager, schoolOf, getAuthUser } from "../modules/auth/session.js";
 
 const router: IRouter = Router();
 
@@ -50,7 +50,7 @@ router.get("/teacher-subjects", requireAuth, async (req, res): Promise<void> => 
 });
 
 // POST /api/teacher-subjects
-router.post("/teacher-subjects", requireAuth, async (req, res): Promise<void> => {
+router.post("/teacher-subjects", requireManager, async (req, res): Promise<void> => {
   const { teacher_id, class_id, subject } = req.body as {
     teacher_id?: string; class_id?: string; subject?: string;
   };
@@ -80,7 +80,7 @@ router.post("/teacher-subjects", requireAuth, async (req, res): Promise<void> =>
 });
 
 // DELETE /api/teacher-subjects/:id
-router.delete("/teacher-subjects/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/teacher-subjects/:id", requireManager, async (req, res): Promise<void> => {
   const { id } = req.params;
   try {
     await query("DELETE FROM teacher_subjects WHERE id = $1", [id]);

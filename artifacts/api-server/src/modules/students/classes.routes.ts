@@ -8,7 +8,7 @@ import {
   AssignTeacherBody,
   AssignTeacherResponse,
 } from "@workspace/api-zod";
-import { requireAuth, getAuthUser, schoolOf } from "../auth/session.js";
+import { requireAuth, requireManager, getAuthUser, schoolOf } from "../auth/session.js";
 
 const router: IRouter = Router();
 
@@ -50,7 +50,7 @@ router.get("/classes", async (req, res): Promise<void> => {
 });
 
 // POST /api/classes/bulk
-router.post("/classes/bulk", requireAuth, async (req, res): Promise<void> => {
+router.post("/classes/bulk", requireManager, async (req, res): Promise<void> => {
   const mid = schoolOf(getAuthUser(req.headers.authorization)) ?? 3;
   const { names } = req.body as { names: string[] };
   if (!Array.isArray(names) || names.length === 0) {
@@ -79,7 +79,7 @@ router.post("/classes/bulk", requireAuth, async (req, res): Promise<void> => {
 });
 
 // POST /api/classes
-router.post("/classes", requireAuth, async (req, res): Promise<void> => {
+router.post("/classes", requireManager, async (req, res): Promise<void> => {
   const parsed = CreateClassBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -109,7 +109,7 @@ router.post("/classes", requireAuth, async (req, res): Promise<void> => {
 });
 
 // DELETE /api/classes/:id
-router.delete("/classes/:id", requireAuth, async (req, res): Promise<void> => {
+router.delete("/classes/:id", requireManager, async (req, res): Promise<void> => {
   const params = DeleteClassParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -133,7 +133,7 @@ router.get("/classes/smenalar", requireAuth, async (req, res): Promise<void> => 
 });
 
 // #13: sinf smenasini belgilash (1/2 yoki null). Faqat 2 smenali maktablarda ishlatiladi.
-router.patch("/classes/:id/smena", requireAuth, async (req, res): Promise<void> => {
+router.patch("/classes/:id/smena", requireManager, async (req, res): Promise<void> => {
   const id = String(req.params["id"] ?? "");
   if (!id) { res.status(400).json({ error: "id kerak" }); return; }
   const raw = (req.body as { smena?: number | null }).smena;
@@ -145,7 +145,7 @@ router.patch("/classes/:id/smena", requireAuth, async (req, res): Promise<void> 
 });
 
 // PATCH /api/classes/:id/assign-teacher
-router.patch("/classes/:id/assign-teacher", requireAuth, async (req, res): Promise<void> => {
+router.patch("/classes/:id/assign-teacher", requireManager, async (req, res): Promise<void> => {
   const params = AssignTeacherParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });

@@ -178,3 +178,22 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
   (req as Request & { user: Record<string, unknown> }).user = user;
   next();
 }
+
+// Maktab ma'lumotini (o'quvchi, sinf, xodim, jadval) o'zgartira oladigan rollar
+export const MANAGE_ROLES = ["admin", "director", "zam_direktor", "zavuch"];
+
+/** requireAuth + rol tekshiruvi: ro'yxatda yo'q rolga 403 */
+export function requireRole(...roles: string[]) {
+  // Nomi scripts/check-routes.mjs ro'yxatida ko'rinadi: himoya olib tashlansa CI to'xtaydi
+  return function requireRole(req: Request, res: Response, next: NextFunction): void {
+    requireAuth(req, res, () => {
+      const role = String((req as Request & { user: Record<string, unknown> }).user["role"] ?? "");
+      if (!roles.includes(role)) {
+        res.status(403).json({ error: "Ruxsat yo'q" });
+        return;
+      }
+      next();
+    });
+  };
+}
+export const requireManager = requireRole(...MANAGE_ROLES);

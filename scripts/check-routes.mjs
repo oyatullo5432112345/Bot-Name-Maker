@@ -52,7 +52,7 @@ const walk = (stack) => {
   for (const layer of stack) {
     if (layer.route) {
       for (const method of Object.keys(layer.route.methods)) {
-        routes.push({ method: method.toUpperCase(), path: layer.route.path, handlers: layer.route.stack.length });
+        routes.push({ method: method.toUpperCase(), path: layer.route.path, guards: layer.route.stack.map((l) => l.name).filter((n) => /^require/.test(n)).join(",") });
       }
     } else if (layer.handle?.stack) walk(layer.handle.stack);
   }
@@ -76,8 +76,8 @@ const pages = [...app.matchAll(/<Route path="([^"]+)">([\s\S]*?)<\/Route>/g)]
 
 const text = [
   "# Avtomatik yaratiladi: node scripts/check-routes.mjs --update",
-  "", `## API endpointlari (metod, yo'l, handlerlar soni)`,
-  ...routes.map((r) => `${r.method} ${r.path}  ${r.handlers}`).sort(),
+  "", `## API endpointlari (metod, yo'l, himoya middleware'i; "-" — tekshiruv handler ichida yoki ochiq)`,
+  ...routes.map((r) => `${r.method} ${r.path}  ${r.guards || "-"}`).sort(),
   "", "## Tartibi muhim endpointlar (chapdagisi oldin turadi)", ...order.sort(),
   "", "## Sahifalar (tartibi bilan)", ...pages, "",
 ].join("\n");
