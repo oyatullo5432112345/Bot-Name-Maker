@@ -14,6 +14,7 @@ import { NumbersGame, RiddlesGame } from "./quiz-game";
 import { SudokuGame } from "./sudoku-game";
 import { WaterGame } from "./water-game";
 import { WordsGame } from "./words-game";
+import { useBandlik } from "@/lib/yangilanish";
 
 const PLAY: Record<GameId, ComponentType<PlayProps>> = {
   hisob: MathGame, sonlar: NumbersGame, sudoku: SudokuGame, xotira: MemoryGame, sozlar: WordsGame, suv: WaterGame, zukko: RiddlesGame,
@@ -60,6 +61,7 @@ function BrainGame({ game }: { game: GameInfo }) {
   const [round, setRound] = useState(0); // 0 — o'yin boshlanmagan
   const [end, setEnd] = useState<{ result: Result; record: boolean } | null>(null);
   const Play = PLAY[game.id];
+  useBandlik(round > 0 && !end);
 
   const start = (n: number) => { setLevel(n); setEnd(null); setRound((r) => r + 1); window.scrollTo(0, 0); };
   const toLevels = () => { setRound(0); setEnd(null); setLevel(summary(loadProgress(login), game.id).opened); };

@@ -11,6 +11,7 @@ import { Fold } from "@/components/fold";
 import { CLASS_HEADS } from "./modul-hisobot";
 import { ModullarRoyxat } from "./modullar-royxat";
 import { useYozuv } from "./yozuv";
+import { useBandlik } from "@/lib/yangilanish";
 
 interface Modul { id: string; tartib: number; sarlavha: string; matn: string }
 interface Urinish { raqam: number; ball: number | null; jami: number; otdi: boolean | null; sana: string }
@@ -50,6 +51,7 @@ export default function KursPage() {
   const [javoblar, setJavoblar] = useState<Record<string, string>>({});
   const [natija, setNatija] = useState<Natija | null>(null);
   const [band, setBand] = useState(false);
+  useBandlik(test !== null);
 
   const xatolik = (matn: string) =>
     toast({ variant: "destructive", title: "Xatolik", description: matn });

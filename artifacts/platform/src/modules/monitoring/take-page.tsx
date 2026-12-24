@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/lib/use-auth";
 import { mApi, letter, DIFFICULTY_LABEL, type Difficulty, type Kind } from "./monitoring-api";
+import { useBandlik } from "@/lib/yangilanish";
 
 interface TakeQuestion { id: string; question: string; options: string[] | null; difficulty: Difficulty; time_seconds: number | null }
 interface TakeTest {
@@ -54,6 +55,7 @@ export default function MonitoringTakePage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [result, setResult] = useState<SubmitResult | null>(null);
+  useBandlik(stage === "countdown" || stage === "run");
 
   // Taymer va yuborish eskirgan qiymat bilan ishlamasligi uchun ref'lar
   const answersRef = useRef<Record<string, Answer>>({});

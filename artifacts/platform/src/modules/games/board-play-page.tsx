@@ -12,6 +12,7 @@ import { api } from "@/lib/face";
 import { useToast } from "@/hooks/use-toast";
 import { rasm, tosh } from "./rasm";
 import { playSound } from "./game-sounds";
+import { useBandlik } from "@/lib/yangilanish";
 
 interface Cell {
   id: string; position: number; type: "question"|"bonus"|"penalty"|"lose"|"steal";
@@ -41,6 +42,7 @@ export default function BoardGamePlayPage() {
   const [resolving, setResolving] = useState(false);
   const [stealTarget, setStealTarget] = useState<number | null>(null);
   const [showAnswer, setShowAnswer] = useState(false);
+  useBandlik(activeCell !== null);
 
   const { data, isLoading, error } = useQuery<{ game: Game; cells: Cell[] }>({
     queryKey: ["board-game", params.id],

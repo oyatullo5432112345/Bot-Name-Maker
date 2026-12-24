@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { ASOSIY, Bosh, Pending, Shell, useLoad, type Book } from "./library-shared";
+import { useBandlik } from "@/lib/yangilanish";
 
 interface QuizQ { i: number; q: string; options: string[] }
 
@@ -24,6 +25,7 @@ export function QuizDialog({ book, onClose, onDone }: { book: Book; onClose: () 
   };
 
   const soni = Object.keys(ans).length;
+  useBandlik(soni > 0 && !result);
   return (
     <Shell title={`Test: ${book.title}`} onClose={result ? onDone : onClose} wide>
       {!qs ? <Pending error={error} /> : result ? (
