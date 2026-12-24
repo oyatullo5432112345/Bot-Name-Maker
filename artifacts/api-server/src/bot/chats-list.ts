@@ -50,7 +50,8 @@ interface Section {
   free: ClassRow[];
 }
 
-export async function showChatsGrouped(ctx: Context): Promise<void> {
+/** maktabId: null — bosh admin, barcha maktablar */
+export async function showChatsGrouped(ctx: Context, maktabId: number | null): Promise<void> {
   // Guruhda ro'yxat chiqmaydi — faqat rahbar shaxsiy chatda ko'radi
   if (ctx.chat?.type !== "private") return;
 
@@ -59,14 +60,16 @@ export async function showChatsGrouped(ctx: Context): Promise<void> {
             c.name AS class_name, c.maktab_id, COALESCE(m.nom, '') AS school
        FROM tg_chats t
        LEFT JOIN classes c ON c.id = t.class_id
-       LEFT JOIN maktablar m ON m.id = c.maktab_id`
+       LEFT JOIN maktablar m ON m.id = c.maktab_id
+      WHERE $1::int IS NULL OR t.maktab_id = $1`, [maktabId]
   );
   const free = await query<ClassRow>(
     `SELECT c.id, c.name, c.maktab_id, COALESCE(m.nom, '') AS school
        FROM classes c
        LEFT JOIN maktablar m ON m.id = c.maktab_id
       WHERE c.name <> ''
-        AND NOT EXISTS (SELECT 1 FROM tg_chats t WHERE t.class_id = c.id)`
+        AND NOT EXISTS (SELECT 1 FROM tg_chats t WHERE t.class_id = c.id)
+        AND ($1::int IS NULL OR c.maktab_id = $1)`, [maktabId]
   );
 
   const sections = new Map<number, Section>();

@@ -180,8 +180,8 @@ export function createBot(): Bot {
 
     const waitMsg = await ctx.reply("⏳ Sertifikat tayyorlanmoqda...");
 
-    const staffData = await queryOne<{ full_name: string; role: string; subjects?: string[] | null }>(
-      "SELECT full_name, role, subjects FROM staff WHERE telegram_id = $1",
+    const staffData = await queryOne<{ full_name: string; role: string; subjects?: string[] | null; maktab_id: number | null }>(
+      "SELECT full_name, role, subjects, maktab_id FROM staff WHERE telegram_id = $1",
       [userId]
     );
 
@@ -189,20 +189,23 @@ export function createBot(): Bot {
     let role: string | null = null;
     let className: string | undefined;
     let subjects: string[] | undefined;
+    let maktabId: number | null = null;
 
     if (staffData) {
       fullName = staffData.full_name;
       role = staffData.role;
       subjects = staffData.subjects ?? [];
+      maktabId = staffData.maktab_id;
     } else {
-      const userData = await queryOne<{ full_name: string; class_name?: string }>(
-        "SELECT full_name, class_name FROM users WHERE telegram_id = $1",
+      const userData = await queryOne<{ full_name: string; class_name?: string; maktab_id: number | null }>(
+        "SELECT full_name, class_name, maktab_id FROM users WHERE telegram_id = $1",
         [userId]
       );
       if (userData) {
         fullName = userData.full_name;
         role = "student";
         className = userData.class_name;
+        maktabId = userData.maktab_id;
       }
     }
 
@@ -217,14 +220,16 @@ export function createBot(): Bot {
 
     try {
       const date = todayUzDate();
-      const pngBuffer = await generateCertificatePNG({ fullName, role, className, subjects, date });
+      const row = await queryOne<{ nom: string }>("SELECT nom FROM maktablar WHERE id = $1", [maktabId ?? 3]);
+      const school = `Toshloq tumani ${row?.nom ?? "3-maktab"}`;
+      const pngBuffer = await generateCertificatePNG({ fullName, role, className, subjects, date, school });
       await ctx.api.deleteMessage(ctx.chat.id, waitMsg.message_id).catch(() => {});
       await ctx.replyWithPhoto(
         new InputFile(pngBuffer, `sertifikat.png`),
         {
           caption:
             `🎓 *${fullName}* — Sertifikat\n\n` +
-            `🏫 Toshloq tumani 3-maktab\n` +
+            `🏫 ${school}\n` +
             `📅 ${date}`,
           parse_mode: "Markdown",
           reply_markup: new InlineKeyboard().url("🌐 Platforma", `${WEBSITE_URL}/certificate`),

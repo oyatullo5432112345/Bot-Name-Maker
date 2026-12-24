@@ -28,6 +28,8 @@ export interface CertParams {
   className?: string;
   subjects?: string[];
   date: string;
+  /** Maktab nomi, masalan "Toshloq tumani 4-maktab" */
+  school?: string;
   /** Onlayn kurs sertifikati: maktab nomi va kurs matni shundan olinadi */
   course?: { name: string; school: string; code: string };
 }
@@ -49,13 +51,14 @@ export function generateCertificateSVG(p: CertParams): string {
   const role = esc(roleText);
   const extra = esc(extraLine);
   const date = esc(p.date);
-  const school = p.course ? esc(p.course.school) : "Toshloq tumani 3-maktab";
-  const schoolTitle = p.course ? esc(p.course.school.toUpperCase()) : "TOSHLOQ TUMANI 3-MAKTAB";
-  const intro = p.course ? "ga beriladi" : "ga beriladi. U/Uning Toshloq tumani 3-maktabining";
+  const schoolName = p.course?.school ?? p.school ?? "Toshloq tumani 3-maktab";
+  const school = esc(schoolName);
+  const schoolTitle = esc(schoolName.toUpperCase());
+  const intro = p.course ? "ga beriladi" : `ga beriladi. U/Uning ${school}ining`;
   const mainLine = p.course ? esc(`"${p.course.name}"ni tugatgani uchun`) : role;
   // Uzun ism chetga chiqmasin
   const nameSize = p.course ? Math.min(56, Math.floor(1560 / Math.max(1, p.fullName.length))) : 56;
-  const footer = p.course ? `${school}  •  TALIM PLATFORMASI  •  № ${esc(p.course.code)}` : `Toshloq tumani 3-maktab  •  TALIM PLATFORMASI  •  ${date.slice(-4)}`;
+  const footer = p.course ? `${school}  •  TALIM PLATFORMASI  •  № ${esc(p.course.code)}` : `${school}  •  TALIM PLATFORMASI  •  ${date.slice(-4)}`;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840">

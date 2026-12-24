@@ -5,6 +5,7 @@ export interface Channel {
   id: string;        // @username yoki -100... (getChatMember uchun)
   name: string;
   link?: string;     // qo'shilish havolasi (obuna tugmasi uchun) — t.me/... yoki invite link
+  maktabId?: number; // faqat shu maktab odamlari uchun majburiy; bo'lmasa — hammaga
 }
 
 export interface PhoneMapping {

@@ -6,19 +6,13 @@ import { Refusal, replyError } from "../../lib/reply-error.js";
 import { getWebsiteUrl, publishAnnouncement } from "../../lib/tg-shared.js";
 import { isUuid } from "../../lib/uuid.js";
 import { getAuthUser, requireAuth, schoolOf } from "../auth/session.js";
+import { ANNOUNCEMENT_AUDIENCE as AUDIENCE, ANNOUNCEMENT_MANAGERS as MANAGERS } from "./audience.js";
 
 const router: IRouter = Router();
 
-const MANAGERS = ["admin", "director", "zam_direktor", "zavuch"]; // maktabdagi hamma e'lonni ko'radi
 const AUTHORS = [...MANAGERS, "teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
 const EDITORS = ["admin", "director"]; // pinlaydi, birovning e'lonini o'chiradi
 const PRIORITIES = ["normal", "important", "urgent"];
-
-/** "Faqat o'qituvchilar" e'loni sinf rahbari va boshlang'ich o'qituvchiga ham tegishli. */
-const AUDIENCE: Record<string, string[]> = {
-  sinf_rahbari: ["sinf_rahbari", "teacher"],
-  boshlangich_oqituvchi: ["boshlangich_oqituvchi", "sinf_rahbari", "teacher"],
-};
 
 function currentUser(req: Request, allowed?: string[]) {
   const u = getAuthUser(req.headers.authorization);

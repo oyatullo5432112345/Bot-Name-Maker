@@ -92,12 +92,13 @@ export interface LinkedChat {
   title: string;
   purpose: ChatPurpose;
   class_id: string | null;
+  maktab_id: number;
   settings: ChatSettings;
 }
 
 export async function getLinkedChat(chatId: number): Promise<LinkedChat | null> {
   return queryOne<LinkedChat>(
-    "SELECT chat_id, chat_type, title, purpose, class_id, settings FROM tg_chats WHERE chat_id = $1",
+    "SELECT chat_id, chat_type, title, purpose, class_id, maktab_id, settings FROM tg_chats WHERE chat_id = $1",
     [chatId]
   );
 }
@@ -106,19 +107,19 @@ export async function getChatsByPurpose(purpose: ChatPurpose, maktabId?: number 
   // maktabId berilsa — faqat o'sha maktab chatlari; berilmasa — hammasi (eski xatti-harakat)
   if (maktabId == null) {
     return query<LinkedChat>(
-      "SELECT chat_id, chat_type, title, purpose, class_id, settings FROM tg_chats WHERE purpose = $1",
+      "SELECT chat_id, chat_type, title, purpose, class_id, maktab_id, settings FROM tg_chats WHERE purpose = $1",
       [purpose]
     );
   }
   return query<LinkedChat>(
-    "SELECT chat_id, chat_type, title, purpose, class_id, settings FROM tg_chats WHERE purpose = $1 AND maktab_id = $2",
+    "SELECT chat_id, chat_type, title, purpose, class_id, maktab_id, settings FROM tg_chats WHERE purpose = $1 AND maktab_id = $2",
     [purpose, maktabId]
   );
 }
 
 export async function getClassChats(classId: string): Promise<LinkedChat[]> {
   return query<LinkedChat>(
-    "SELECT chat_id, chat_type, title, purpose, class_id, settings FROM tg_chats WHERE purpose = 'class' AND class_id = $1",
+    "SELECT chat_id, chat_type, title, purpose, class_id, maktab_id, settings FROM tg_chats WHERE purpose = 'class' AND class_id = $1",
     [classId]
   );
 }
