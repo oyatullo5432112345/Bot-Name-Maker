@@ -69,14 +69,6 @@ export function drawFaces(canvas: HTMLCanvasElement, video: HTMLVideoElement, it
       ctx.lineTo(cx + ca * outer, cy + sa * outer);
       ctx.stroke();
     }
-    if (it.state === "reject") {
-      ctx.fillStyle = "#FCA5A5";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = `800 ${Math.max(13, outer * 0.2)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
-      ctx.fillText("Rad etildi", cx, cy);
-      ctx.textAlign = "left";
-    }
     if (it.text) {
       const fs = Math.max(14, Math.min(24, w * 0.14));
       ctx.font = `700 ${fs}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;

@@ -7,6 +7,7 @@ const KEYS = {
   detector: "faceid_detector",
   voice: "faceid_voice",
   precision: "faceid_precision",
+  diag: "faceid_diag",
   announced: "faceid_announced", // 08:00 e'loni oxirgi marta berilgan sana
 } as const;
 
@@ -30,6 +31,7 @@ export function readDetector(): Detector | null {
 }
 
 export const readVoice = () => read("voice") !== "0";
+export const readDiag = () => read("diag") === "1";
 export const readAnnounced = () => read("announced") ?? "";
 
 export function readPrecision(): Precision {

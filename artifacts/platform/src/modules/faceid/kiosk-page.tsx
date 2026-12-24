@@ -7,7 +7,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { Clock, Loader2, WifiOff, XCircle } from "lucide-react";
 import {
   api, beep, speak, stopSpeak, buildIndex, detectFaces, distance, freezeFrame, hasSsd, loadFaceApi, startCamera, stopCamera, warmup, listCameras,
   type Box, type Detector, type FaceIndex, type FaceResult,
@@ -21,9 +20,10 @@ import {
   type LastScan, type MatchInfo, type PrecisionProfile, type RingState, type ScanReply, type Settings, type Toast, type ToastKind,
 } from "./kiosk-model";
 import { drawFaces, lerpBox } from "./kiosk-overlay";
-import { AnnounceScreen, EventStrip, KioskTopBar, StartPanel, type Perf } from "./kiosk-panels";
-import { readAnnounced, readDetector, readMode, readPrecision, readVoice, remember } from "./kiosk-storage";
-import { ToastCard } from "./kiosk-toasts";
+import { AnnounceScreen, Diagnostics, ErrorPanel, KioskCard, KioskCorners, LoadingPanel, OfflineNote, StartPanel, type Perf } from "./kiosk-panels";
+import { KioskSettings } from "./kiosk-settings";
+import { KioskStatus, type Hint, type Settled } from "./kiosk-status";
+import { readAnnounced, readDetector, readDiag, readMode, readPrecision, readVoice, remember } from "./kiosk-storage";
 import { enqueue, flushQueue, isQueued, isRetryable, queueSize, type QueueItem } from "./scan-queue";
 
 const LOOP_GAP_MS = 10; // kadrlar orasidagi pauza (tezlikni aniqlashning o'zi belgilaydi)
@@ -69,7 +69,7 @@ export default function FaceKioskPage() {
   const shownUntilRef = useRef(new Map<string, number>()); // login → shu vaqtgacha qayta ko'rsatilmaydi
   const lastUnknownRef = useRef(0);
   const voiceRef = useRef(readVoice());
-  const hintRef = useRef<"idle" | "closer" | "scan">("idle");
+  const hintRef = useRef<Hint>("idle");
   const runningRef = useRef(false);
   const facingRef = useRef<"user" | "environment">("user");
   const camIdRef = useRef<string | null>(null); // tanlangan kamera (veb-kamera uchun)
@@ -91,7 +91,10 @@ export default function FaceKioskPage() {
   const [cameras, setCameras] = useState<{ deviceId: string; label: string }[]>([]);
   const [camId, setCamId] = useState<string>("");
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [hint, setHint] = useState<"idle" | "closer" | "scan">("idle");
+  const [hint, setHint] = useState<Hint>("idle");
+  const [settled, setSettled] = useState<Settled>(null); // faqat holat matni uchun
+  const [showSettings, setShowSettings] = useState(false);
+  const [diag, setDiag] = useState(readDiag); // masofa, ms va sabab ko'rinsinmi
   const [events, setEvents] = useState<KioskEvent[]>([]);
   const [counts, setCounts] = useState({ arrived: 0, left: 0, enrolled: 0 });
   const [pending, setPending] = useState(queueSize);
@@ -258,13 +261,15 @@ export default function FaceKioskPage() {
     setEvents((list) => [{ ...e, key: `${e.name}-${e.time}-${e.kind}-${Date.now()}-${Math.random()}` }, ...list].slice(0, 16));
   };
 
-  const setHintOnce = (h: "idle" | "closer" | "scan") => {
+  const setHintOnce = (h: Hint) => {
     if (hintRef.current === h) return;
     hintRef.current = h;
     setHint(h);
   };
 
   const draw = (items: DrawItem[]) => {
+    const first = items[0]?.state;
+    setSettled(first && first !== "scan" && items.every((x) => x.state === first) ? first : null);
     if (canvasRef.current && videoRef.current) drawFaces(canvasRef.current, videoRef.current, items, facingRef.current === "user");
   };
 
@@ -617,8 +622,8 @@ export default function FaceKioskPage() {
     } catch (e) {
       setError(
         (e as Error).name === "NotAllowedError"
-          ? "Kameraga ruxsat berilmadi. Brauzer sozlamalarida kameraga ruxsat bering."
-          : (e as Error).message
+          ? "Kameraga ruxsat yo'q. Brauzer sozlamalarida ruxsat bering"
+          : (e as Error).name === "NotFoundError" ? "Kamera topilmadi" : (e as Error).message
       );
       setPhase("error");
     }
@@ -651,6 +656,11 @@ export default function FaceKioskPage() {
     if (next) speak("Ovoz yoqildi"); else stopSpeak();
   };
 
+  const toggleDiag = () => {
+    setDiag(!diag);
+    remember("diag", diag ? "0" : "1");
+  };
+
   const exit = () => {
     if (!confirm("Face ID kioskidan chiqasizmi?")) return;
     runningRef.current = false;
@@ -658,8 +668,6 @@ export default function FaceKioskPage() {
     void document.exitFullscreen?.().catch(() => {});
     navigate("/faceid");
   };
-
-  const compact = toasts.length > 1;
 
   return (
     <div className="fixed inset-0 bg-[#05070F] text-white overflow-hidden select-none">
@@ -671,90 +679,38 @@ export default function FaceKioskPage() {
         playsInline
       />
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/70 via-transparent to-black/80" />
 
-      <KioskTopBar
-        running={phase === "running"}
-        clock={clock} counts={counts} voice={voice} cameras={cameras} camId={camId} mode={mode} perf={perf}
-        onMode={setMode}
-        onToggleVoice={toggleVoice}
-        onPickCamera={(id) => void pickCamera(id)}
-        onSwitchCamera={() => void switchCamera()}
-        onToggleDetector={toggleDetector}
-        onExit={exit}
-      />
+      <KioskCorners onSettings={() => setShowSettings(true)} onExit={exit} />
 
-      {(!online || pending > 0) && (
-        <div className="absolute top-36 sm:top-40 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-amber-500/20 border border-amber-400/40 px-4 py-1.5 text-sm text-amber-200 whitespace-nowrap">
-          <WifiOff className="w-4 h-4" />
-          {online ? `${pending} ta belgi yuborilmoqda…` : `Internet yo'q — ${pending} ta belgi saqlandi, keyin yuboriladi`}
+      {phase === "running" ? (
+        <div className="absolute bottom-0 inset-x-0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="mx-auto max-w-2xl space-y-2">
+            {diag && <Diagnostics perf={perf} />}
+            {(!online || pending > 0) && <OfflineNote online={online} pending={pending} />}
+            <KioskStatus toasts={toasts} hint={hint} settled={settled} diag={diag} />
+          </div>
         </div>
+      ) : (
+        <KioskCard>
+          {phase === "loading" && <LoadingPanel progress={progress} />}
+          {phase === "ready" && <StartPanel enrolled={counts.enrolled} mode={mode} onStart={() => void start()} />}
+          {phase === "error" && <ErrorPanel error={error} />}
+        </KioskCard>
       )}
 
       {phase === "running" && announce && <AnnounceScreen text={announce} />}
 
-      {/* Faol oynadan (06:00–14:30) tashqarida: kamera ishlaydi, lekin Telegram xabar yuborilmaydi (sinov rejimi) */}
-      {phase === "running" && !dayWindow.open && !announce && (
-        <div className="absolute top-28 sm:top-32 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 rounded-full bg-indigo-500/20 border border-indigo-400/40 px-4 py-1.5 text-xs sm:text-sm text-indigo-100 whitespace-nowrap backdrop-blur">
-          <Clock className="w-4 h-4 shrink-0" />
-          Sinov rejimi · kamera ishlaydi, xabar yuborilmaydi
-        </div>
-      )}
-
-      {phase !== "running" && (
-        <div className="absolute inset-0 flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-3xl bg-[#0D1430]/90 border border-white/10 p-8 text-center backdrop-blur">
-            {phase === "loading" && (
-              <>
-                <Loader2 className="w-12 h-12 mx-auto animate-spin text-cyan-400" />
-                <div className="mt-5 text-lg font-semibold">{progress}</div>
-                <div className="mt-2 text-sm text-slate-400">Birinchi marta ~12 MB yuklanadi, keyingi safar tez ochiladi.</div>
-              </>
-            )}
-            {phase === "ready" && (
-              <StartPanel
-                enrolled={counts.enrolled}
-                lateAfter={settingsRef.current.late_after}
-                minStay={settingsRef.current.min_stay}
-                precision={precision}
-                onPrecision={changePrecision}
-                onStart={() => void start()}
-              />
-            )}
-            {phase === "error" && (
-              <>
-                <XCircle className="w-12 h-12 mx-auto text-red-400" />
-                <div className="mt-4 text-lg font-semibold">{error}</div>
-                <button onClick={() => window.location.reload()} className="mt-6 w-full rounded-2xl bg-white/10 py-3 font-semibold">
-                  Qayta urinish
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-
-      {phase === "running" && (
-        <div className="absolute bottom-0 inset-x-0 p-4 sm:p-8">
-          <div className="mx-auto max-w-4xl">
-            {toasts.length === 0 ? (
-              <div className="rounded-3xl border border-white/10 bg-[#0D1430]/70 px-6 py-5 sm:py-7 text-center backdrop-blur">
-                <div className="text-xl sm:text-3xl font-semibold text-slate-200">
-                  {hint === "closer" ? "Yaqinroq keling" : hint === "scan" ? "Aniqlanmoqda…" : "Kameraga qarang"}
-                </div>
-              </div>
-            ) : (
-              <div className={compact ? "grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3" : ""}>
-                {toasts.map((t) => (
-                  <ToastCard key={t.id} t={t} compact={compact} />
-                ))}
-              </div>
-            )}
-          </div>
-
-          {events.length > 0 && <EventStrip events={events} />}
-        </div>
-      )}
+      <KioskSettings
+        open={showSettings} onClose={() => setShowSettings(false)}
+        running={phase === "running"} clock={clock} dayOpen={dayWindow.open} minStay={settingsRef.current.min_stay}
+        counts={counts} events={events}
+        mode={mode} onMode={setMode}
+        precision={precision} onPrecision={changePrecision}
+        detector={perf.det} onToggleDetector={toggleDetector}
+        cameras={cameras} camId={camId} onPickCamera={(id) => void pickCamera(id)} onSwitchCamera={() => void switchCamera()}
+        voice={voice} onToggleVoice={toggleVoice}
+        diag={diag} onToggleDiag={toggleDiag}
+      />
     </div>
   );
 }

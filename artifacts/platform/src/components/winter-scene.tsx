@@ -42,6 +42,7 @@ function Flake({ size = 24, opacity = 0.9 }: { size?: number; opacity?: number }
 
 export function WinterScene() {
   const { winter } = useSeason();
+  const [path] = useLocation();
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
   const flakes = useMemo(() => Array.from({ length: 18 }, (_, i) => ({
@@ -52,7 +53,7 @@ export function WinterScene() {
     dx: ((i % 5) - 2) * 14,
     op: 0.5 + ((i * 3) % 5) / 10,
   })), []);
-  if (!winter || !mounted) return null;
+  if (!winter || !mounted || path === "/faceid/kiosk") return null; // kamera ustida xalaqit beradi
   return (
     <>
       <style>{ANIM}</style>
