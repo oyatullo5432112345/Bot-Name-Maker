@@ -1,11 +1,25 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Trash2 } from "lucide-react";
+import { ChevronDown, Loader2, Trash2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { API_BASE, authHeaders } from "@/lib/face";
+import { addDays } from "@/lib/uz-date";
 
 interface Tatil { id: string; sana: string; izoh: string }
+
+const kun = (sana: string) => sana.split("-").reverse().join(".");
+
+/** Ketma-ket va izohi bir xil kunlar bitta guruhda, sanasi bo'yicha tartiblangan */
+function guruhla(items: Tatil[]): Tatil[][] {
+  const out: Tatil[][] = [];
+  for (const t of [...items].sort((a, b) => a.sana.localeCompare(b.sana))) {
+    const last = out.at(-1)?.at(-1);
+    if (last && last.izoh === t.izoh && addDays(last.sana, 1) === t.sana) out.at(-1)!.push(t);
+    else out.push([t]);
+  }
+  return out;
+}
 
 // Maktab bayram kunlari. Admin va maktab rahbariyati belgilaydi; Face ID kechikish va
 // sababsiz soat hisobida bu kunlar e'tiborga olinmaydi.
@@ -53,15 +67,28 @@ export function HolidayManager() {
     }
   };
 
-  const ochirish = async (id: string) => {
+  const ochirish = async (kunlar: Tatil[]) => {
+    const oraliq = kunlar.length > 1 ? `${kun(kunlar[0]!.sana)} – ${kun(kunlar.at(-1)!.sana)} (${kunlar.length} kun)` : kun(kunlar[0]!.sana);
+    if (!confirm(`${oraliq} bayram ro'yxatidan o'chirilsinmi?`)) return;
+    setBand(true);
     try {
-      const res = await fetch(`${API_BASE}/kurs/tatillar/${id}`, { method: "DELETE", headers: authHeaders() });
-      if (!res.ok) throw new Error("O'chirilmadi");
-      await yuklash();
+      for (const t of kunlar) {
+        const res = await fetch(`${API_BASE}/kurs/tatillar/${t.id}`, { method: "DELETE", headers: authHeaders() });
+        if (!res.ok) throw new Error("Hammasi o'chmadi. Qayta urinib ko'ring.");
+      }
     } catch (e) {
       xato(e instanceof Error ? e.message : "Xatolik");
+    } finally {
+      await yuklash(); // yarmida to'xtasa ham haqiqiy holat ko'rinsin
+      setBand(false);
     }
   };
+
+  const ochirishTugmasi = (kunlar: Tatil[]) => (
+    <Button variant="ghost" size="icon" disabled={band} onClick={() => void ochirish(kunlar)} aria-label={`${kun(kunlar[0]!.sana)} o'chirish`}>
+      {band ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+    </Button>
+  );
 
   return (
     <div className="space-y-3">
@@ -76,14 +103,35 @@ export function HolidayManager() {
       </div>
       {items.length > 0 && (
         <ul className="divide-y rounded-md border">
-          {items.map((t) => (
-            <li key={t.id} className="flex items-center justify-between px-3 py-2 text-sm">
-              <span>{t.sana.split("-").reverse().join(".")}{t.izoh ? ` — ${t.izoh}` : ""}</span>
-              <Button variant="ghost" size="sm" onClick={() => ochirish(t.id)} aria-label="O'chirish">
-                <Trash2 className="w-4 h-4" />
-              </Button>
-            </li>
-          ))}
+          {guruhla(items).map((g) => {
+            const [bosh, oxir] = [g[0]!, g.at(-1)!];
+            const nomi = bosh.izoh || "Dars yo'q";
+            if (g.length === 1) return (
+              <li key={bosh.id} className="flex items-center justify-between gap-2 py-1.5 pl-3 pr-1.5 text-sm">
+                <span className="min-w-0 break-words"><b className="font-medium">{nomi}</b><span className="block text-muted-foreground">{kun(bosh.sana)}</span></span>
+                {ochirishTugmasi(g)}
+              </li>
+            );
+            return (
+              <li key={bosh.id} className="relative text-sm">
+                <details className="group/kun">
+                  <summary className="flex cursor-pointer list-none items-center gap-2 py-2.5 pl-3 pr-14 [&::-webkit-details-marker]:hidden">
+                    <span className="min-w-0 flex-1 break-words">
+                      <b className="font-medium">{nomi}</b>
+                      <span className="block text-muted-foreground">{kun(bosh.sana)} – {kun(oxir.sana)} · {g.length} kun</span>
+                    </span>
+                    <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open/kun:rotate-180" />
+                  </summary>
+                  <ul className="border-t bg-muted/30">
+                    {g.map((t) => (
+                      <li key={t.id} className="flex items-center justify-between py-0.5 pl-6 pr-1.5">{kun(t.sana)}{ochirishTugmasi([t])}</li>
+                    ))}
+                  </ul>
+                </details>
+                <div className="absolute right-1.5 top-2.5">{ochirishTugmasi(g)}</div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>
