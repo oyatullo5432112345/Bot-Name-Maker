@@ -4,6 +4,7 @@ import { siteUrl } from "./lib/site-url.js";
 import { createServer } from "http";
 import { initSettings } from "./bot/settings.js";
 import { startMonitoringScheduler } from "./modules/monitoring/monitoring.js";
+import { startWatchHub } from "./modules/faceid/watch-hub.js";
 import { ensureTelegramSchema } from "./lib/tg-shared.js";
 
 // Bot sozlamalarini bazadan yuklaymiz — bot yoqilmagan bo'lsa ham,
@@ -47,6 +48,7 @@ async function gracefulShutdown(signal: string, stopBot?: () => Promise<void>) {
 }
 
 const server = createServer(app);
+startWatchHub(server);
 
 server.listen(port, () => {
   logger.info({ port }, "Server listening ✅");

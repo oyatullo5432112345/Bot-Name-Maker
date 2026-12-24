@@ -55,6 +55,7 @@ const SQL_FILES = [
   "021_elektron_kutubxona.sql",
   "023_oz_paroli.sql",
   "024_ikki_smena.sql",
+  "025_jonli_kuzatuv.sql",
 ];
 
 // Qo'shimcha ustunlar (agar mavjud bo'lmasa qo'shiladi)
