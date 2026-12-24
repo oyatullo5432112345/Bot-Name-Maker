@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, Image as ImageIcon, Loader2, ShieldCheck, SwitchCamera, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
-import { api, beep, detectFaces, distance, hasSsd, loadFaceApi, startCamera, stopCamera } from "@/lib/face";
+import { api, beep, detectFaces, freezeFrame, distance, hasSsd, loadFaceApi, startCamera, stopCamera } from "@/lib/face";
 import { FaceRingOverlay } from "./face-ring";
 import { CHAIN_MAX, POSES, POSE_NAMES, POSE_WAIT_MS, SAMPLES, SHARP_MIN, faceSharpness, fileToImage, simPct, type PoseCtx } from "./face-samples";
 
@@ -77,11 +77,12 @@ export function CaptureDialog({ student, onClose, onSaved }: { student: StudentR
     try {
       const n = samplesRef.current.length;
       const pose = POSES[n]!;
-      const faces = await detectFaces(fa, video, "tiny", { inputSize: 320, maxFaces: 2, minScore: 0.5 });
+      const frame = freezeFrame(video); // yuz, iz va tiniqlik — hammasi shu bitta kadrdan
+      const faces = await detectFaces(fa, frame, "tiny", { inputSize: 320, maxFaces: 2, minScore: 0.5 });
       const face = faces[0];
       const big = !!face && face.box.width >= video.videoWidth * 0.22;
       const crowd = !!face && faces.length > 1 && faces[1]!.box.width > face.box.width * 0.6;
-      const sharp = face ? faceSharpness(video, face.box) : 0; // #2: xira rasmni rad etish
+      const sharp = face ? faceSharpness(frame, face.box) : 0; // #2: xira rasmni rad etish
       const good = !!face && big && !crowd && sharp >= SHARP_MIN && face.score >= (n === 0 ? 0.75 : 0.55);
       // Shu odammi? (oldingi namunalardan biriga yaqin bo'lishi kerak)
       const same =
