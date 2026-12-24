@@ -6,6 +6,7 @@ import { Link } from "wouter";
 import { ArrowLeft, Loader2, Snowflake } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
+import { rasm } from "./rasm";
 
 const INK = "#0E1230";
 const INK2 = "#161B3C";
@@ -19,13 +20,8 @@ interface Avatar { id: string; name: string; emoji: string }
 interface Unvon { title: string; emoji: string; color: string }
 interface GameState { total: number; buildings: Building[]; avatar: string; avatars: Avatar[]; unvon?: Unvon; income_per_hour: number; accrued: number; cap_hours: number }
 
-const ACCENT: Record<string, string> = {
-  maktab: GOLD, kutubxona: TEAL, ingliz: "#4759C4",
-  matematika: "#C0392B", milliy_kiyim: "#C2487E", qahramon: "#1F9D6B",
-};
 // 3D rasmli binolar
 const PHOTOS: Record<string, string> = { maktab: "/imagine/maktab-karta.jpg", kutubxona: "/imagine/kutubxona-karta.jpg" };
-const accentOf = (k: string) => ACCENT[k] ?? GOLD;
 
 // Tepadagi muz sumalaklari
 function IcicleHeader() {
@@ -47,57 +43,8 @@ function IcicleHeader() {
 }
 
 // Qolgan binolar uchun qorli gumbaz/obida tasviri
-function SnowyFacade({ level, max, color }: { level: number; max: number; color: string }) {
-  const p = level / max;
-  const bodyH = 46 + p * 46;
-  const floors = Math.min(1 + Math.floor(level / 2), 5);
-  const hasDome = level >= 4;
-  const gold = level >= 7;
-  const topY = 118 - bodyH;
-  const windows: React.ReactElement[] = [];
-  for (let f = 0; f < floors; f++) {
-    for (let c = 0; c < 3; c++) {
-      windows.push(
-        <rect
-          key={`${f}-${c}`}
-          x={28 + c * 16}
-          y={topY + 12 + f * ((bodyH - 16) / floors)}
-          width="9"
-          height={Math.max(7, (bodyH - 16) / floors - 6)}
-          rx="2"
-          fill="rgba(255,240,200,0.88)"
-        />
-      );
-    }
-  }
-  return (
-    <svg viewBox="0 0 100 120" className="mx-auto h-32 w-28 drop-shadow-[0_10px_18px_rgba(0,0,0,0.5)]" aria-hidden>
-      <defs>
-        <linearGradient id={`b-${color}-${level}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={color} />
-          <stop offset="1" stopColor="rgba(0,0,0,0.35)" />
-        </linearGradient>
-      </defs>
-      <ellipse cx="50" cy="116" rx="34" ry="5" fill="rgba(240,249,255,0.4)" />
-      <rect x="22" y={topY} width="56" height={bodyH} rx="4" fill={`url(#b-${color}-${level})`} stroke={gold ? GOLD : "rgba(255,255,255,0.22)"} strokeWidth={gold ? 2 : 1} />
-      {windows}
-      {hasDome ? (
-        <>
-          <path d={`M22 ${topY} Q50 ${topY - 26} 78 ${topY} Z`} fill={TEAL} stroke={gold ? GOLD : "#ffffff"} strokeWidth={gold ? 2 : 1.2} />
-          <rect x="48" y={topY - 34} width="4" height="12" fill={GOLD} />
-          <circle cx="50" cy={topY - 35} r="3" fill={GOLD} />
-        </>
-      ) : (
-        <>
-          <path d={`M18 ${topY} L50 ${topY - 16} L82 ${topY} Z`} fill={color} stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
-          {/* Tom ustidagi qor qatlami */}
-          <path d={`M16 ${topY} L50 ${topY - 18} L84 ${topY} Q70 ${topY + 4} 50 ${topY - 12} Q30 ${topY + 4} 16 ${topY} Z`} fill="#f8fafc" />
-        </>
-      )}
-      {gold && <rect x="40" y={118 - 20} width="20" height="20" rx="2" fill="rgba(0,0,0,0.3)" stroke={GOLD} strokeWidth="1.5" />}
-    </svg>
-  );
-}
+/** Bino rasmi 3 bosqichda boyiydi: 4-darajada gumbaz, 7-darajada oltin bezak qo'shiladi */
+const bosqich = (level: number) => (level >= 7 ? 3 : level >= 4 ? 2 : 1);
 
 export default function MaktabOlami() {
   const { toast } = useToast();
@@ -193,7 +140,6 @@ export default function MaktabOlami() {
             {/* Qishki 3D Binolar maydoni (1- va 2-rasmlar uslubida) */}
             <div className="mt-4 grid grid-cols-2 gap-3">
               {st.buildings.map((b) => {
-                const col = accentOf(b.key);
                 const maxed = b.next_cost == null;
                 const afford = b.next_cost != null && st.total >= b.next_cost;
                 const pct = Math.min(100, Math.round((b.level / b.max) * 100));
@@ -216,8 +162,8 @@ export default function MaktabOlami() {
                     {photo ? (
                       <img src={photo} alt="" className={`relative z-10 -mx-4 -mt-8 aspect-[7/6] w-[calc(100%+2rem)] max-w-none object-cover object-top ${pop === b.key ? "mo-rise" : ""}`} />
                     ) : (
-                      <div className={`relative z-10 flex h-36 items-center justify-center ${pop === b.key ? "mo-rise" : ""}`}>
-                        <SnowyFacade level={b.level} max={b.max} color={col} />
+                      <div className={`relative z-10 -mx-2 flex h-40 items-center justify-center ${pop === b.key ? "mo-rise" : ""}`}>
+                        <img src={rasm(`${b.key}${bosqich(b.level)}`)} alt="" loading="lazy" className="h-full w-auto max-w-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.5)]" />
                       </div>
                     )}
 
