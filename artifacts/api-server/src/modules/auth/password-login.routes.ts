@@ -1,5 +1,6 @@
 // Login+parol, PIN, bot havolasi orqali kirish; sessiya (me, view-school, logout).
 import { Router, type IRouter } from "express";
+import { alertAdmin } from "../../lib/admin-alert.js";
 import { isRateLimited } from "../../lib/rate-limit.js";
 import { query } from "../../lib/db.js";
 import {
@@ -36,7 +37,9 @@ router.post("/auth/login", async (req, res): Promise<void> => {
 
   // Brute-force himoyasi: IP bo'yicha va login bo'yicha alohida limit
   const ip = String(req.headers["x-forwarded-for"] ?? req.ip ?? "").split(",")[0]!.trim();
-  if (isRateLimited(`login-ip:${ip}`, 30, 15 * 60_000) || isRateLimited(`login-user:${trimmedLogin}`, 8, 15 * 60_000)) {
+  const ipLimited = isRateLimited(`login-ip:${ip}`, 30, 15 * 60_000);
+  if (ipLimited || isRateLimited(`login-user:${trimmedLogin}`, 8, 15 * 60_000)) {
+    if (ipLimited || trimmedLogin === "admin") alertAdmin("kirish", "Kimdir parolni ketma-ket noto'g'ri kiritdi. Kirish 15 daqiqaga to'xtatildi.");
     res.status(429).json({ error: "Juda ko'p noto'g'ri urinish. 15 daqiqadan keyin qayta urinib ko'ring." });
     return;
   }

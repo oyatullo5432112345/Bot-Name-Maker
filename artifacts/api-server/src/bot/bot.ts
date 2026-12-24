@@ -1,5 +1,6 @@
 // Telegram bot: bo'limlarni yig'adi. Tartib muhim — xabar birinchi mos kelgan bo'limda to'xtaydi.
-import { Bot } from "grammy";
+import { Bot, GrammyError, HttpError } from "grammy";
+import { alertAdmin } from "../lib/admin-alert.js";
 import { logger } from "../lib/logger.js";
 import { telegramClient } from "../lib/telegram-api.js";
 import { replyUnknown, requireRoleAccess } from "./access.js";
@@ -35,6 +36,8 @@ export function createBot(): Bot {
       await next();
     } catch (err) {
       logger.error({ err, updateId: ctx.update.update_id }, "Bot xabarini qayta ishlashda xatolik");
+      // Telegramning o'z javobi (odam botni bloklagan, internet uzilgan) — muhim hodisa emas
+      if (!(err instanceof GrammyError || err instanceof HttpError)) alertAdmin("bot-xato", "Bitta xabarga javob berilmadi. Tafsiloti server logida.");
     }
   });
 

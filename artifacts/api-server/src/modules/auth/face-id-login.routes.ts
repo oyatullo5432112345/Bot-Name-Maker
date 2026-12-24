@@ -16,6 +16,7 @@ import { query, queryOne } from "../../lib/db.js";
 import { adminPasswordOk, getAuthUser, verifyPassword } from "./session.js";
 import { adminPayload, staffByLoginId, staffPayload, studentByLogin, studentByLoginId, studentPayload } from "./account.js";
 import { ensureAdminId, ensureLoginId, getAuthSettings } from "./login-id.js";
+import { alertAdmin } from "../../lib/admin-alert.js";
 import { isRateLimited, clearRateLimit } from "../../lib/rate-limit.js";
 
 const router: IRouter = Router();
@@ -136,7 +137,9 @@ router.post("/auth/id-password-login", async (req, res): Promise<void> => {
     return;
   }
   // Brute-force: IP bo'yicha 30 ta va ID bo'yicha 8 ta urinish, 15 daqiqa
-  if (isRateLimited(`idpw-ip:${ip}`, 30, 15 * 60_000) || isRateLimited(`idpw-id:${loginId}`, 8, 15 * 60_000)) {
+  const ipLimited = isRateLimited(`idpw-ip:${ip}`, 30, 15 * 60_000);
+  if (ipLimited || isRateLimited(`idpw-id:${loginId}`, 8, 15 * 60_000)) {
+    if (ipLimited) alertAdmin("kirish", "Bir joydan ID va parol ketma-ket noto'g'ri kiritildi. Kirish 15 daqiqaga to'xtatildi.");
     res.status(429).json({ error: "Juda ko'p noto'g'ri urinish. 15 daqiqadan keyin qayta urinib ko'ring." });
     return;
   }
