@@ -64,6 +64,7 @@ GET /faceid/classes  -
 GET /faceid/descriptors  -
 GET /faceid/exit-requests  -
 GET /faceid/hisobot  -
+GET /faceid/mening-davomatim  -
 GET /faceid/msg-pause  -
 GET /faceid/my  -
 GET /faceid/oqituvchi-davomat  -
