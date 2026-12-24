@@ -20,6 +20,7 @@ DELETE /olimpiada/ishtirokchilar/:id  requireRole
 DELETE /olimpiada/maktablar/:id  requireRole
 DELETE /olimpiada/zakovat/:id  requireRole
 DELETE /olimpiada/zakovat/teams/:id  requireRole
+DELETE /orinbosar/:id  -
 DELETE /sayohat/admin/questions/:id  -
 DELETE /staff/:id  requireRole
 DELETE /students/:id  requireRole
@@ -129,6 +130,9 @@ GET /olimpiada/maktablar  requireAuth
 GET /olimpiada/stats  requireRole
 GET /olimpiada/zakovat  requireAuth
 GET /olimpiada/zakovat/:id  requireAuth
+GET /orinbosar  -
+GET /orinbosar/:ustoz  -
+GET /orinbosar/mening  -
 GET /ota-ona  -
 GET /ota-ona/havolalar  requireRole
 GET /savollar-banki/:tur  requireRole
@@ -267,6 +271,7 @@ POST /olimpiada/maktablar  requireRole
 POST /olimpiada/zakovat  requireRole
 POST /olimpiada/zakovat/:id/score  requireRole
 POST /olimpiada/zakovat/:id/teams  requireRole
+POST /orinbosar  -
 POST /ota-ona/ariza  -
 POST /ota-ona/ariza/:id/bekor  -
 POST /ota-ona/havolalar  requireRole
@@ -319,6 +324,7 @@ PUT /uy-vazifa/:id  -
 
 ## Tartibi muhim endpointlar (chapdagisi oldin turadi)
 DELETE /kurs/tatillar/hamma  <  /kurs/tatillar/:id
+GET /orinbosar/mening  <  /orinbosar/:ustoz
 GET /students/public  <  /students/:id
 
 ## Sahifalar (tartibi bilan)
@@ -337,6 +343,7 @@ GET /students/public  <  /students/:id
 /staff/new  <ProtectedRoute component={NewStaff} roles={["admin","director","zam_direktor","zavuch"]} />
 /staff/bulk-new  <ProtectedRoute component={BulkNewStaff} roles={["admin","director","zam_direktor","zavuch"]} />
 /staff/:id/subjects  <ProtectedRoute component={StaffSubjectsPage} roles={["admin","director","zam_direktor","zavuch"]} />
+/orinbosar  <ProtectedRoute component={OrinbosarSahifa} roles={["admin","director","zam_direktor","zavuch"]} />
 /chorak  <ProtectedRoute component={ChorakSahifa} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /uy-vazifa  <ProtectedRoute component={UyVazifaSahifa} roles={["student","admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
 /baholash  <ProtectedRoute component={BaholashPage} />

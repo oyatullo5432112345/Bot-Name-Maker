@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/use-auth";
 import { API_BASE, authHeaders, type TeacherSubjectEntry, type TimetableEntry } from "./dashboard-shared";
+import { OrinbosarKarta } from "@/modules/orinbosar/orinbosar-karta";
 import { KunJadvali } from "./kun-jadvali";
 
 export function TeacherDashboard() {
@@ -64,6 +65,7 @@ export function TeacherDashboard() {
 
   return (
     <div className="space-y-4">
+      <OrinbosarKarta />
       <Button asChild variant="outline" className="h-12 w-full justify-start rounded-2xl bg-card text-base"><Link href="/uy-vazifa"><NotebookPen className="h-5 w-5 text-primary" /> Uy vazifasi berish</Link></Button>
       {myClass && (
         <Card>

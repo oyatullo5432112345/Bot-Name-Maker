@@ -63,6 +63,7 @@ const SQL_FILES = [
   "030_ota_ona.sql",
   "031_uy_vazifa.sql",
   "032_ariza.sql",
+  "033_orinbosar.sql",
 ];
 
 // Qo'shimcha ustunlar (agar mavjud bo'lmasa qo'shiladi)

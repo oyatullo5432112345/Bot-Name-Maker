@@ -110,7 +110,7 @@ router.get("/faceid/oquvchi-davomat", studentsPage);
 router.get("/faceid/hisobot", studentsPage); // eski manzil
 
 // GET /faceid/oqituvchi-davomat?date= — faqat rahbariyat
-async function teachersDay(mid: number, date: string) {
+export async function teachersDay(mid: number, date: string) {
   const [rows, holidays] = await Promise.all([staffDay(mid, date), holidaysBetween(mid, date, date)]);
   // Hech kim belgilanmagan kunda (kiosk ishlamagan) "kelmagan" degan hukm chiqarilmaydi
   const working = !holidays.has(date) && rows.some((r) => r.arrived_time);
