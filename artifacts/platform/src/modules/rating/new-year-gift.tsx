@@ -5,9 +5,10 @@ import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
 import { api } from "@/lib/face";
+import { uzToday } from "@/lib/uz-date";
 
 interface Recap { grades: number; average: number | null; books: number; days: number; coins: number }
-interface Gift { year: number; open: boolean; opens_at: string; amount: number | null; recap: Recap | null }
+export interface Gift { year: number; open: boolean; opens_at: string; amount: number | null; recap: Recap | null }
 
 const box = "rounded-3xl border border-white/10 bg-[#0d1834]/75 p-6 text-center backdrop-blur-md";
 
@@ -19,18 +20,34 @@ export function NewYearGift() {
         <div className="text-5xl">🎁</div>
         <h3 className="mt-3 text-lg font-bold">Yangi yil sovg'asi</h3>
         <p className="mx-auto mt-1 max-w-sm text-sm text-slate-300">
-          31-dekabrdan 10-yanvargacha har o'quvchi uchta qutidan bittasini ochadi: 30, 50 yoki 100 tanga va "qor" ramkasi.
+          Sovg'a 31-dekabrda ochiladi. O'sha kuni har o'quvchi uchta qutidan bittasini ochadi: 30, 50 yoki 100 tanga va "qor" ramkasi.
         </p>
       </div>
     );
   }
-  return <StudentGift />;
+  return <StudentGift recap />;
 }
 
-function StudentGift() {
+const SHOWN_KEY = "talim_gift_anim";
+/** Qutilar kunda bir marta silkinadi: sahifaga qayta kirganda takrorlanmaydi */
+function firstToday(): boolean {
+  try {
+    if (localStorage.getItem(SHOWN_KEY) === uzToday()) return false;
+    localStorage.setItem(SHOWN_KEY, uzToday());
+  } catch { /* brauzer xotirasi yopiq */ }
+  return true;
+}
+const SHAKE = `@keyframes gift-shake{0%,100%{transform:rotate(0)}15%,45%{transform:rotate(-9deg) scale(1.06)}30%,60%{transform:rotate(9deg) scale(1.06)}}
+.gift-shake{animation:gift-shake .9s ease-in-out 3}@media(prefers-reduced-motion:reduce){.gift-shake{animation:none}}`;
+
+/** recap — yil yakuni ham ko'rsatilsinmi (Reyting sahifasida) */
+export function StudentGift({ recap = false }: { recap?: boolean }) {
   const { toast } = useToast();
   const qc = useQueryClient();
   const { data: gift, error } = useQuery<Gift>({ queryKey: ["tanga-gift"], queryFn: () => api("/tanga/gift") });
+  const ready = !!gift?.open && gift.amount === null;
+  const [shake, setShake] = useState(false);
+  useEffect(() => { if (ready) setShake(firstToday()); }, [ready]);
   const [picked, setPicked] = useState<number | null>(null);
   const open = useMutation({
     mutationFn: () => api<{ amount: number }>("/tanga/gift/open", { method: "POST" }),
@@ -41,7 +58,7 @@ function StudentGift() {
 
   if (error) return <div className={box}>{error.message}</div>;
   if (!gift) return <div className={box}><Loader2 className="mx-auto h-7 w-7 animate-spin text-sky-300" /></div>;
-  if (!gift.open) return <Countdown gift={gift} onDone={() => void qc.invalidateQueries({ queryKey: ["tanga-gift"] })} />;
+  if (!gift.open && gift.amount === null) return <Countdown gift={gift} onDone={() => void qc.invalidateQueries({ queryKey: ["tanga-gift"] })} />;
 
   return (
     <div className="space-y-4">
@@ -50,10 +67,11 @@ function StudentGift() {
           <>
             <h3 className="text-xl font-extrabold">Yangi {gift.year}-yil muborak!</h3>
             <p className="mt-1 text-sm text-slate-300">Bitta qutini tanlang. Ichida 30, 50 yoki 100 tanga bor.</p>
-            <div className="mt-5 grid grid-cols-3 gap-3">
+            <style>{SHAKE}</style>
+            <div className="mx-auto mt-5 grid max-w-md grid-cols-3 gap-3">
               {["🎁", "🎄", "⛄"].map((icon, i) => (
                 <button key={icon} aria-label={`${i + 1}-quti`} disabled={open.isPending} onClick={() => { setPicked(i); open.mutate(); }}
-                  className="flex aspect-square items-center justify-center rounded-2xl border border-sky-300/40 bg-sky-500/15 text-5xl transition-transform hover:scale-105 disabled:opacity-60">
+                  className={`flex aspect-square items-center justify-center rounded-2xl border border-sky-300/40 bg-sky-500/15 text-5xl transition-transform hover:scale-105 disabled:opacity-60 ${shake ? "gift-shake" : ""}`}>
                   {open.isPending && picked === i ? <Loader2 className="h-8 w-8 animate-spin" /> : icon}
                 </button>
               ))}
@@ -67,7 +85,7 @@ function StudentGift() {
           </>
         )}
       </div>
-      {gift.recap && <YearRecap year={gift.year - 1} recap={gift.recap} />}
+      {recap && gift.recap && <YearRecap year={gift.year - 1} recap={gift.recap} />}
     </div>
   );
 }
@@ -85,7 +103,7 @@ function Countdown({ gift, onDone }: { gift: Gift; onDone: () => void }) {
   return (
     <div className={box}>
       <div className="flex justify-center gap-4 text-5xl opacity-80"><span>🎁</span><span>🎄</span><span>⛄</span></div>
-      <h3 className="mt-4 text-lg font-bold">Yangi yil sovg'asi 31-dekabr kuni ochiladi</h3>
+      <h3 className="mt-4 text-lg font-bold">Sovg'a 31-dekabrda ochiladi</h3>
       <div className="mx-auto mt-4 grid max-w-xs grid-cols-4 gap-2">
         {parts.map(([n, label]) => (
           <div key={label} className="rounded-xl border border-sky-300/25 bg-sky-500/10 py-2">
