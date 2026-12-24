@@ -15,6 +15,7 @@ import { Fold } from "@/components/fold";
 import { ShiftSettingsCard } from "@/modules/timetable/shift-settings-card";
 import { HolidayManager } from "./holiday-manager";
 import { MsgPauseCard } from "./msg-pause-card";
+import { DutyFold } from "./watch/duty-fold";
 
 export interface Settings {
   late_after: string; notify: boolean; threshold: number; min_stay: number; default_end: string;
@@ -200,6 +201,8 @@ export function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
       </Card>
 
       <MsgPauseCard />
+
+      <DutyFold />
 
       <Fold icon={<CalendarOff className="h-5 w-5" />} title="Bayram va ta'til kunlari" hint="Kun qo'shish va o'chirish">
         <HolidayManager />

@@ -1,0 +1,217 @@
+// Jonli kuzatuv: tuman xodimi va maktab kioskini bir-biriga ulaydi.
+// Server faqat ruxsatni tekshiradi, jurnalga yozadi va ulanish xabarlarini uzatadi:
+// video va ovoz ikki brauzer orasida (WebRTC) yuradi, bu yerdan o'tmaydi va saqlanmaydi.
+import type { Server } from "node:http";
+import { WebSocketServer, type WebSocket } from "ws";
+import { query } from "../../lib/db.js";
+import { logger } from "../../lib/logger.js";
+import { isRealTelegramId, sendToChat } from "../../lib/tg-shared.js";
+import { getAuthUser, schoolOf } from "../auth/session.js";
+import { MANAGE, nameOf, type AuthUser } from "./access.js";
+import { dutyOf, logAnswer, logCall, openLog, touchLog, type Answer } from "./watch-log.js";
+
+/** Kim masofadan ko'ra oladi */
+export const WATCHERS = ["admin"];
+
+const PATH = "/api/kuzatuv/ws";
+const HELLO_MS = 10_000; // ulangan zahoti o'zini tanitmasa, uziladi
+const PING_MS = 25_000;
+const LOG_MS = 60_000;
+const MAX_WATCH_MS = 30 * 60_000; // yopish esdan chiqsa, kamera ochiq qolib ketmasin
+const RING_MS = 45_000;
+const TELEGRAM_GAP_MS = 60_000; // qayta-qayta bosilsa ham navbatchiga daqiqada bitta xabar
+const MAX_KIOSKS = 10;
+
+interface Kiosk { id: string; mid: number; ws: WebSocket; camera: boolean; watch: Watch | null }
+interface Watch { ws: WebSocket; kiosk: Kiosk; logId: string; ring: NodeJS.Timeout | null; talking: boolean; timers: NodeJS.Timeout[] }
+type Msg = Record<string, unknown> & { t?: unknown };
+
+const kiosks = new Map<string, Kiosk>(); // "maktab:qurilma"
+const lastTelegram = new Map<number, number>();
+
+const send = (ws: WebSocket, msg: object) => { if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg)); };
+const refuse = (ws: WebSocket, matn: string) => { send(ws, { t: "xato", matn }); ws.close(4001); };
+
+export const kiosksOf = (mid: number) =>
+  [...kiosks.values()].filter((k) => k.mid === mid).map((k) => ({ id: k.id, kamera: k.camera, band: !!k.watch }));
+
+/** To'g'ridan-to'g'ri ulanmaydigan tarmoqlar uchun TURN manzilini Render sozlamasidan berish mumkin */
+function iceServers() {
+  const list: object[] = [{ urls: "stun:stun.l.google.com:19302" }];
+  const urls = process.env["TURN_URL"];
+  if (urls) list.push({ urls, username: process.env["TURN_USER"] ?? "", credential: process.env["TURN_PASSWORD"] ?? "" });
+  return list;
+}
+
+function userOf(msg: Msg): AuthUser | null {
+  return getAuthUser(`Bearer ${String(msg["token"] ?? "")}`) as AuthUser | null;
+}
+
+// ── Kiosk ────────────────────────────────────────────────────────────────────
+function joinKiosk(ws: WebSocket, msg: Msg): Kiosk | null {
+  const u = userOf(msg);
+  const mid = u && schoolOf(u);
+  const id = String(msg["id"] ?? "");
+  if (!u || !MANAGE.includes(u.role) || !mid || !/^[\w-]{8,40}$/.test(id)) { refuse(ws, "Ruxsat yo'q"); return null; }
+  const key = `${mid}:${id}`;
+  const old = kiosks.get(key);
+  if (!old && kiosksOf(mid).length >= MAX_KIOSKS) { refuse(ws, "Qurilmalar juda ko'p"); return null; }
+  if (old) { if (old.watch) stop(old.watch, "Kiosk qayta ulandi. Yana bir marta bosing"); old.ws.close(); }
+  const k: Kiosk = { id, mid, ws, camera: msg["kamera"] === true, watch: null };
+  kiosks.set(key, k);
+  ws.on("close", () => {
+    if (kiosks.get(key) === k) kiosks.delete(key);
+    if (k.watch) stop(k.watch, "Kiosk bilan aloqa uzildi");
+  });
+  return k;
+}
+
+function fromKiosk(k: Kiosk, msg: Msg): void {
+  if (msg.t === "holat") {
+    k.camera = msg["kamera"] === true;
+    if (k.watch) send(k.watch.ws, { t: "holat", kamera: k.camera });
+    return;
+  }
+  const w = k.watch;
+  if (!w) return;
+  if (msg.t === "signal") send(w.ws, { t: "signal", data: msg["data"] });
+  if (msg.t === "javob" && w.ring) {
+    const tur = msg["tur"];
+    if (tur === "ovoz" || tur === "tugma" || tur === "rad") answered(w, tur);
+  }
+  if (msg.t === "tamom") hangUp(w);
+}
+
+// ── Kuzatuvchi ───────────────────────────────────────────────────────────────
+async function joinWatcher(ws: WebSocket, msg: Msg): Promise<Watch | null> {
+  const u = userOf(msg);
+  if (!u || !WATCHERS.includes(u.role)) {
+    logger.warn({ role: u?.role ?? null, maktab: msg["maktab_id"] }, "Jonli kuzatuvga ruxsatsiz urinish");
+    refuse(ws, "Jonli ko'rishga ruxsatingiz yo'q");
+    return null;
+  }
+  const mid = Number(msg["maktab_id"]);
+  const kiosk = kiosks.get(`${mid}:${String(msg["kiosk"] ?? "")}`);
+  if (!kiosk) { refuse(ws, "Kiosk ulanmagan. Maktabda Face ID sahifasi ochiq bo'lishi kerak"); return null; }
+  if (kiosk.watch) { refuse(ws, "Bu kioskni hozir boshqa odam ko'ryapti"); return null; }
+
+  // Jurnalga yozilmasa, kuzatuv ham boshlanmaydi. Joy oldindan band qilinadi: ikki kishi birga kirmasin
+  const w: Watch = { ws, kiosk, logId: "", ring: null, talking: false, timers: [] };
+  kiosk.watch = w;
+  ws.on("close", () => stop(w));
+  let duty: string | null;
+  try {
+    const [school] = await query("SELECT 1 FROM maktablar WHERE id = $1 AND deleted_at IS NULL", [mid]);
+    if (!school) { stop(w, "Maktab topilmadi"); return null; }
+    duty = (await dutyOf(mid))?.full_name ?? null;
+    w.logId = await openLog(mid, nameOf(u) || u.role);
+  } catch (err) {
+    logger.error({ err }, "Kuzatuv boshlanmadi");
+    stop(w, "Kuzatuv jurnaliga yozib bo'lmadi, shuning uchun ulanmadi");
+    return null;
+  }
+  if (kiosk.watch !== w) { touchLog(w.logId); return null; } // shu orada uzildi
+  w.timers = [
+    setInterval(() => touchLog(w.logId), LOG_MS),
+    setTimeout(() => stop(w, "30 daqiqa bo'ldi, kuzatuv to'xtadi. Kerak bo'lsa, qayta oching"), MAX_WATCH_MS),
+  ];
+  const ice = iceServers();
+  send(ws, { t: "ulandi", kamera: kiosk.camera, navbatchi: duty, ice });
+  send(kiosk.ws, { t: "boshla", ice });
+  return w;
+}
+
+function fromWatcher(w: Watch, msg: Msg): void {
+  if (w.kiosk.watch !== w) return;
+  if (msg.t === "signal") send(w.kiosk.ws, { t: "signal", data: msg["data"] });
+  if (msg.t === "korinish") send(w.kiosk.ws, { t: "korinish", ekran: msg["ekran"] === true });
+  if (msg.t === "chaqir" && !w.ring && !w.talking) void call(w);
+  if (msg.t === "tamom") hangUp(w);
+}
+
+/** Kuzatuv tugadi: sabab berilsa, kuzatuvchiga ko'rsatiladi */
+function stop(w: Watch, sabab?: string): void {
+  if (w.kiosk.watch !== w) return;
+  hangUp(w);
+  w.kiosk.watch = null;
+  for (const t of w.timers) clearTimeout(t);
+  if (w.logId) touchLog(w.logId);
+  send(w.kiosk.ws, { t: "tugat" });
+  if (sabab) { send(w.ws, { t: "xato", matn: sabab }); w.ws.close(4000); }
+}
+
+// ── Chaqiruv ─────────────────────────────────────────────────────────────────
+async function call(w: Watch): Promise<void> {
+  w.ring = setTimeout(() => answered(w, "javobsiz"), RING_MS);
+  send(w.kiosk.ws, { t: "chaqiruv" });
+  const { mid } = w.kiosk;
+  const duty = await dutyOf(mid).catch(() => null);
+  logCall(w.logId, duty?.full_name ?? "");
+  const chat = Number(duty?.telegram_id);
+  let telegram = !!duty && isRealTelegramId(chat);
+  if (telegram && Date.now() - (lastTelegram.get(mid) ?? 0) >= TELEGRAM_GAP_MS) {
+    lastTelegram.set(mid, Date.now());
+    telegram = await sendToChat(chat, "🔔 <b>Tuman boshqaruvi sizni chaqiryapti</b>\n\nMaktabdagi Face ID qurilmasiga boring va <b>Javob berish</b> tugmasini bosing.");
+    if (!telegram) lastTelegram.delete(mid);
+  }
+  send(w.ws, { t: "jiringlayapti", telegram });
+}
+
+function answered(w: Watch, tur: Answer): void {
+  if (!w.ring) return;
+  clearTimeout(w.ring);
+  w.ring = null;
+  w.talking = tur === "ovoz";
+  logAnswer(w.logId, tur);
+  send(w.ws, { t: "javob", tur });
+  send(w.kiosk.ws, { t: "javob", tur });
+}
+
+/** Chaqiruv yoki suhbat tugadi, ko'rish davom etadi */
+function hangUp(w: Watch): void {
+  if (!w.ring && !w.talking) return;
+  if (w.ring) { clearTimeout(w.ring); w.ring = null; logAnswer(w.logId, "javobsiz"); }
+  w.talking = false;
+  send(w.ws, { t: "tamom" });
+  send(w.kiosk.ws, { t: "tamom" });
+}
+
+// ── Ulanish ──────────────────────────────────────────────────────────────────
+function onConnection(ws: WebSocket): void {
+  let handle: ((msg: Msg) => void) | null = null;
+  let greeted = false;
+  let alive = true;
+  const hello = setTimeout(() => ws.terminate(), HELLO_MS);
+  const ping = setInterval(() => {
+    if (!alive) { ws.terminate(); return; }
+    alive = false;
+    ws.ping();
+  }, PING_MS);
+  ws.on("pong", () => { alive = true; });
+  ws.on("error", () => ws.terminate());
+  ws.on("close", () => { clearTimeout(hello); clearInterval(ping); });
+  ws.on("message", (raw) => {
+    let msg: Msg;
+    try { msg = JSON.parse(String(raw)) as Msg; } catch { return; }
+    if (!msg || typeof msg !== "object") return;
+    if (handle) { handle(msg); return; }
+    if (greeted) return;
+    greeted = true;
+    clearTimeout(hello);
+    if (msg.t === "kiosk") {
+      const k = joinKiosk(ws, msg);
+      if (k) handle = (m) => fromKiosk(k, m);
+    } else if (msg.t === "kor") {
+      void joinWatcher(ws, msg).then((w) => { if (w) handle = (m) => fromWatcher(w, m); });
+    } else ws.terminate();
+  });
+}
+
+export function startWatchHub(server: Server): void {
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
+  wss.on("connection", onConnection);
+  server.on("upgrade", (req, socket, head) => {
+    if (req.url?.split("?")[0] !== PATH) { socket.destroy(); return; }
+    wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req));
+  });
+}

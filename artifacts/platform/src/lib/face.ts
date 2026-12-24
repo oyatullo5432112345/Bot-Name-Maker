@@ -486,7 +486,7 @@ export function stopSpeak(): void {
 
 let audioCtx: AudioContext | null = null;
 let lastBeep = 0;
-export function beep(kind: "ok" | "late" | "error" | "again"): void {
+export function beep(kind: "ok" | "late" | "error" | "again" | "ring"): void {
   try {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
@@ -499,6 +499,7 @@ export function beep(kind: "ok" | "late" | "error" | "again"): void {
       late: [660, 520],
       error: [220],
       again: [990],
+      ring: [784, 988, 784, 988, 784, 988],
     };
     tones[kind].forEach((f, i) => {
       const o = ctx.createOscillator();
