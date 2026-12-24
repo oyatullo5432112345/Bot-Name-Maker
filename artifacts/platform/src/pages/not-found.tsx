@@ -1,21 +1,13 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle } from "lucide-react";
+import { Link } from "wouter";
+import { Compass } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md mx-4">
-        <CardContent className="pt-6">
-          <div className="flex mb-4 gap-2">
-            <AlertCircle className="h-8 w-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-gray-900">404 Page Not Found</h1>
-          </div>
-
-          <p className="mt-4 text-sm text-gray-600">
-            Did you forget to add the page to the router?
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+    <main className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 bg-background px-6 text-center text-foreground">
+      <Compass className="h-14 w-14 text-primary" />
+      <h1 className="text-2xl font-bold">Sahifa topilmadi</h1>
+      <p className="max-w-sm text-muted-foreground">Havola eskirgan yoki noto‘g‘ri yozilgan bo‘lishi mumkin.</p>
+      <Link href="/" className="mt-3 inline-flex h-12 items-center rounded-xl bg-primary px-6 font-semibold text-primary-foreground">Bosh sahifaga qaytish</Link>
+    </main>
   );
 }

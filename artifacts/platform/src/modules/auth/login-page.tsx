@@ -1,28 +1,26 @@
-// Kirish sahifasi: maket asosida. Tugmalar bosilganda pastdan panel ochiladi:
+// Kirish sahifasi: 3D sahna (scripts/blender/kirish.py) va kim kirishini tanlash. Tugma bosilsa panel ochiladi:
 // o'quvchi va ro'yxatdan o'tish (maktab → sinf → ism → 4 xonali ID), o'qituvchi (5 xonali ID + parol),
 // Ro'yxatdan o'tishda avval kim ekani so'raladi: o'quvchi yoki o'qituvchi (staff-signup.tsx).
 // Face ID (maktab → yuz). Panel faqat tugma bosilganda ko'rinadi.
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { IdPasswordForm } from "./id-password-form";
 import { KodKataklar, TogriMuhr, togriKutish, type KodNatija } from "./kod-kataklar";
 import { LoginFace } from "./login-face";
 import { StaffSignup } from "./staff-signup";
-import { CheckCircle2, ChevronRight, X, Loader2, Hash, Eye, EyeOff } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, X, Loader2, Hash, Eye, EyeOff, ScanFace, Search, UserPlus } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const BG = import.meta.env.BASE_URL + "login-bg.jpg";
+const RASM = import.meta.env.BASE_URL + "imagine/kirish/";
+const QADAM: StStep[] = ["school", "class", "student", "pin"];
 
 type Sheet = null | "student" | "register" | "teacher" | "teacher-signup" | "face";
 type StStep = "role" | "school" | "class" | "student" | "pin" | "done";
 interface School { id: number; nom: string; }
 interface Student { login: string; full_name: string; }
 interface ClassRow { class_name: string; }
-
-// Maketdagi o'lchamlar (746 x 1217 px asosida, konteyner eniga nisbatan %)
-const pct = (px: number) => `calc(${px} / 746 * 100cqw)`;
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -106,7 +104,7 @@ export default function Login() {
     setLoading(true);
     const r = await fetch(`${API_BASE}/classes/public?maktab_id=${s.id}`).catch(() => null);
     const data = r && r.ok ? ((await r.json()) as ClassRow[]) : [];
-    setClasses(data.map(c => c.class_name));
+    setClasses(data.map(c => c.class_name).sort((a, b) => a.localeCompare(b, "uz", { numeric: true })));
     setLoading(false);
     setStStep("class");
   }
@@ -163,70 +161,71 @@ export default function Login() {
     : stStep === "student" ? `${className} sinf`
     : student?.full_name ?? "";
 
+  const qadam = studentFlow ? QADAM.indexOf(stStep) : -1;
+  function orqaga() {
+    setError("");
+    setNotice("");
+    setNatija(null);
+    if (sheet === "face") setSchool(null);
+    else setStStep(QADAM[qadam - 1]!);
+  }
+
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center" style={{ background: "linear-gradient(#152d83, #1a3a9f)" }}>
-      <main
-        className="relative overflow-hidden"
-        style={{
-          width: "min(100vw, calc(100dvh * 746 / 1217))",
-          aspectRatio: "746 / 1217",
-          minHeight: "100dvh", // uzun telefonda tugmalar kattaroq, bo'sh joy qolmaydi
-          containerType: "inline-size",
-          background: "linear-gradient(#152d83 65.7%, #18318e 72.3%, #173396 88.7%, #1a3a9f 99.8%)",
-          color: "#fff",
-          fontFamily: "Rubik, sans-serif",
-        } as CSSProperties}
-      >
-        {/* Fon: kesilgan maket rasmi (logotip, globus, kitoblar) */}
-        <img
-          src={BG}
-          alt=""
-          className="absolute top-0 left-0 w-full"
-          style={{ WebkitMaskImage: "linear-gradient(#000 92%, transparent)", maskImage: "linear-gradient(#000 92%, transparent)" }}
-        />
+    <div className="relative min-h-[100dvh] overflow-hidden bg-[linear-gradient(#0b1a55,#17359a_60%,#1d45b8)] text-white" style={{ fontFamily: "Rubik, Inter, sans-serif" }}>
+      <main className="relative mx-auto flex h-[100dvh] min-h-[540px] max-w-md flex-col px-4 pb-5 pt-4 md:max-w-xl lg:grid lg:max-w-6xl lg:grid-cols-[1.25fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:px-10 lg:py-8">
+        <header className="flex items-center gap-3 lg:col-span-2">
+          <img src={import.meta.env.BASE_URL + "imagine/belgi.webp"} alt="" className="h-12 w-12 rounded-xl" />
+          <span className="text-lg font-semibold leading-tight">Ta‘lim <span className="block text-sm font-medium text-cyan-200">Platforma</span></span>
+        </header>
 
-        <h1 className="absolute w-full text-center font-semibold"
-          style={{ top: pct(830), fontSize: "max(3.7cqw, 18px)" }}>
-          Avtorizatsiya
-        </h1>
-
-        {linkNotice && (
-          <p role="status" className="absolute inset-x-[5%] top-[4%] rounded-2xl bg-white/95 text-[#14307f] text-center text-sm font-medium px-4 py-3">
-            {linkNotice}
-          </p>
-        )}
-
-        {/* Tugmalar qolgan joyga cho'ziladi: uzun telefonda balandroq */}
-        <div className="absolute flex flex-col" style={{ top: pct(895), left: "2.55%", width: "96.1%", bottom: "1.2%", gap: "max(1.2cqw, 6px)" }}>
-          <MainButton onClick={() => openSheet("student")} label="O‘quvchi" icon="student" />
-          <MainButton onClick={() => openSheet("teacher")} label="O‘qituvchi" icon="teacher" />
-          <MainButton onClick={() => openSheet("register")} label="Ro‘yxatdan o‘tish" icon="register" variant="outline" />
-          <MainButton onClick={() => openSheet("face")} label="Face ID orqali kirish" icon="face" variant="outline" />
+        <div className="relative flex min-h-0 flex-1 items-center justify-center lg:h-full">
+          <div aria-hidden className="absolute aspect-square w-[115%] rounded-full bg-[radial-gradient(closest-side,rgba(92,170,255,.5),transparent)]" />
+          <img src={RASM + "sahna.webp"} alt="" className="kirish-suzish relative max-h-full w-full object-contain py-2" />
         </div>
 
-        {/* Pastdan ochiladigan panel: faqat tugma bosilganda */}
+        <div className="lg:self-center">
+          <h1 className="mb-3 text-center text-2xl font-semibold lg:mb-6 lg:text-left lg:text-4xl">Kim bo‘lib kirasiz?</h1>
+          {linkNotice && (
+            <p role="status" className="mb-3 rounded-2xl bg-white/95 px-4 py-3 text-center text-sm font-medium text-[#14307f]">{linkNotice}</p>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <KimKarta onClick={() => openSheet("student")} label="O‘quvchi" izoh="4 xonali ID bilan" rasm="sumka" />
+            <KimKarta onClick={() => openSheet("teacher")} label="O‘qituvchi" izoh="ID va parol bilan" rasm="doska" />
+          </div>
+          <div className="mt-3 overflow-hidden rounded-3xl border border-white/20 bg-white/10">
+            <Qator onClick={() => openSheet("register")} label="Ro‘yxatdan o‘tish" izoh="Birinchi marta kirayotganlar uchun" Belgi={UserPlus} />
+            <div className="mx-4 h-px bg-white/15" />
+            <Qator onClick={() => openSheet("face")} label="Face ID orqali kirish" izoh="Yuzingizni kameraga ko‘rsating" Belgi={ScanFace} />
+          </div>
+        </div>
+      </main>
+
+      {/* Tugma bosilganda ochiladigan panel: telefonda pastdan, kompyuterda o'rtada */}
         {sheet && (
-          <>
-            <div className="absolute inset-0" style={{ background: "rgba(5,12,40,0.45)" }} onClick={closeSheet} />
+          <div className="fixed inset-0 z-40 flex items-end justify-center lg:items-center">
+            <div className="absolute inset-0 bg-[#050c28]/60" onClick={closeSheet} />
             <section
-              className="absolute left-0 right-0 bottom-0 flex flex-col rounded-t-[5cqw] shadow-2xl"
-              style={{
-                maxHeight: "78%",
-                background: "linear-gradient(#1a3a9f, #142f86)",
-                borderTop: "0.3cqw solid rgba(127,224,245,0.55)",
-                padding: "5cqw 5cqw 7cqw",
-                animation: "talimSheetUp .28s ease-out",
-              }}
+              className="relative flex max-h-[86dvh] w-full max-w-md flex-col rounded-t-[28px] border-t border-cyan-200/50 bg-[linear-gradient(#1a3a9f,#142f86)] px-5 pb-7 pt-5 shadow-2xl lg:rounded-[28px] lg:border"
+              style={{ animation: "talimSheetUp .28s ease-out" }}
               role="dialog"
               aria-label={sheetTitle}
             >
-              <div className="flex items-center justify-between mb-[3cqw]">
-                <h2 className="font-semibold" style={{ fontSize: "max(4.2cqw, 17px)" }}>{sheetTitle}</h2>
-                <button onClick={closeSheet} aria-label="Yopish"
-                  className="w-[9cqw] h-[9cqw] rounded-full flex items-center justify-center" style={{ background: "rgba(255,255,255,0.12)" }}>
-                  <X className="w-5 h-5" />
+              <div className="mb-3 flex items-center gap-3">
+                {(qadam > 0 || (sheet === "face" && school)) && (
+                  <button onClick={orqaga} aria-label="Orqaga" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10">
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                )}
+                <h2 className="min-w-0 flex-1 break-words text-lg font-semibold leading-snug">{sheetTitle}</h2>
+                <button onClick={closeSheet} aria-label="Yopish" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10">
+                  <X className="h-5 w-5" />
                 </button>
               </div>
+              {qadam >= 0 && (
+                <div role="img" aria-label={`${qadam + 1}-qadam, jami 4 ta`} className="mb-4 grid grid-cols-4 gap-1.5">
+                  {QADAM.map((q, i) => <span key={q} className={`h-1.5 rounded-full transition-colors ${i <= qadam ? "bg-cyan-300" : "bg-white/20"}`} />)}
+                </div>
+              )}
 
               <div className="overflow-y-auto overflow-x-hidden" style={{ minHeight: 0 }}>
                 {error && (
@@ -255,12 +254,18 @@ export default function Login() {
                 )}
 
                 {studentFlow && stStep === "class" && (
-                  <List loading={loading} empty="Sinflar topilmadi"
-                    items={classes.map(c => ({ key: c, label: `${c} sinf`, onClick: () => pickClass(c) }))} />
+                  loading || !classes.length ? <List loading={loading} empty="Sinflar topilmadi" items={[]} /> : (
+                    <div className="grid grid-cols-3 gap-2">
+                      {classes.map(c => (
+                        <button key={c} onClick={() => pickClass(c)} aria-label={`${c} sinf`}
+                          className="min-h-14 rounded-2xl bg-white px-1 text-lg font-semibold text-[#14307f] transition active:scale-[0.97]">{c}</button>
+                      ))}
+                    </div>
+                  )
                 )}
 
                 {studentFlow && stStep === "student" && (
-                  <List loading={loading} empty="O‘quvchilar topilmadi"
+                  <List qidirish loading={loading} empty="O‘quvchilar topilmadi"
                     items={students.map(s => ({ key: s.login, label: s.full_name, onClick: () => { setStudent(s); setPin(""); setNatija(null); setStStep("pin"); } }))} />
                 )}
 
@@ -309,68 +314,58 @@ export default function Login() {
                 )}
               </div>
             </section>
-          </>
+          </div>
         )}
-      </main>
 
-      <style>{`@keyframes talimSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-        @media (prefers-reduced-motion: reduce) { [role="dialog"] { animation: none !important; } }`}</style>
+      <style>{`@keyframes talimSheetUp { from { transform: translateY(60%); opacity: 0; } }
+        @keyframes kirishSuzish { 50% { transform: translateY(-10px); } }
+        .kirish-suzish { animation: kirishSuzish 6s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { [role="dialog"] { animation: none !important; } .kirish-suzish { animation: none; } }`}</style>
     </div>
   );
 }
 
-function MainButton({ onClick, label, icon, variant }: {
-  onClick: () => void; label: string; icon: "student" | "teacher" | "face" | "register"; variant?: "outline";
-}) {
-  const outline = variant === "outline";
+function KimKarta({ onClick, label, izoh, rasm }: { onClick: () => void; label: string; izoh: string; rasm: "sumka" | "doska" }) {
   return (
-    <button
-      onClick={onClick}
-      className="flex-1 max-h-14 w-full flex items-center justify-center font-semibold active:opacity-80"
-      style={{
-        borderRadius: "max(1.6cqw, 10px)",
-        border: outline ? "0.28cqw solid #4bb4e0" : "0",
-        background: outline ? "rgba(70,130,220,0.18)" : "#fff",
-        color: outline ? "#fff" : "#14307f",
-        fontSize: "max(2.65cqw, 16px)",
-        gap: "1.6cqw",
-      }}
-    >
-      <Icon kind={icon} outline={outline} />
-      {label}
+    <button onClick={onClick} aria-label={label}
+      className="flex flex-col items-center rounded-3xl bg-white px-2 pb-3 pt-3 text-[#14307f] shadow-[0_6px_0_#a9c1f5] transition active:translate-y-1 active:shadow-[0_2px_0_#a9c1f5]">
+      <img src={`${RASM}${rasm}.webp`} alt="" className="h-[clamp(64px,11dvh,104px)] w-auto" />
+      <span className="mt-2 text-lg font-semibold">{label}</span>
+      <span className="text-sm text-[#14307f]/75">{izoh}</span>
     </button>
   );
 }
 
-function Icon({ kind, outline }: { kind: "student" | "teacher" | "face" | "register"; outline: boolean }) {
-  const common = { width: "max(4cqw, 22px)", height: "max(4cqw, 22px)", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, style: { color: outline ? "#7fe0f5" : "#14307f" } };
-  if (kind === "student") return (
-    <svg {...common} style={{ ...common.style, fill: "currentColor", stroke: "none" }}>
-      <path d="M2 6l10-4 10 4-10 4zM7 9h10v2a5 5 0 01-10 0zM3 23c0-5 3-7 6-7l3 3 3-3c3 0 6 2 6 7z" />
-    </svg>
-  );
-  if (kind === "teacher") return (
-    <svg {...common} style={{ ...common.style, fill: "currentColor", stroke: "none" }}>
-      <circle cx="9" cy="6" r="4" /><path d="M2 22v-5c0-3 3-5 7-5l2 1v9z" />
-      <path d="M13 15l4 1 5-1v7l-5 1-4-1zM17 16v7" fill="none" stroke="currentColor" strokeWidth={2} />
-    </svg>
-  );
-  if (kind === "register") return (
-    <svg {...common}><circle cx="9" cy="7" r="4" /><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6" /></svg>
-  );
+function Qator({ onClick, label, izoh, Belgi }: { onClick: () => void; label: string; izoh: string; Belgi: typeof UserPlus }) {
   return (
-    <svg {...common}>
-      <path d="M2 7V3q0-1 1-1h4M17 2h4q1 0 1 1v4M22 17v4q0 1-1 1h-4M7 22H3q-1 0-1-1v-4M8 8v2M16 8v2M12 8v5h-1M8 16q4 3 8 0" />
-    </svg>
+    <button onClick={onClick} aria-label={label} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition active:bg-white/10">
+      <Belgi className="h-6 w-6 shrink-0 text-cyan-200" />
+      <span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className="block text-xs text-white/75">{izoh}</span></span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-white/60" />
+    </button>
   );
 }
 
-export function List({ items, empty, loading }: { items: { key: string; label: string; onClick: () => void }[]; empty: string; loading: boolean }) {
+export function List({ items, empty, loading, qidirish }: {
+  items: { key: string; label: string; onClick: () => void }[]; empty: string; loading: boolean;
+  /** Ro'yxat uzun bo'lsa ism bo'yicha qidiruv chiqadi */
+  qidirish?: boolean;
+}) {
+  const [q, setQ] = useState("");
   if (loading) return <div className="flex justify-center py-10"><Loader2 className="w-7 h-7 animate-spin" /></div>;
   if (!items.length) return <p className="text-white/70 py-6">{empty}</p>;
+  const topildi = items.filter(i => i.label.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <div className="space-y-2">
-      {items.map(i => (
+      {qidirish && items.length > 8 && (
+        <label className="relative block">
+          <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/70" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ismingizni yozing" aria-label="Ism bo‘yicha qidirish"
+            className="h-12 w-full rounded-2xl border border-white/30 bg-[#0b1c5c] pl-12 pr-4 text-base text-white outline-none placeholder:text-white/60 focus:ring-2 focus:ring-cyan-300/60" />
+        </label>
+      )}
+      {!topildi.length && <p className="py-4 text-white/70">Bunday ism topilmadi</p>}
+      {topildi.map(i => (
         <button key={i.key} onClick={i.onClick}
           className="w-full min-h-14 py-3 rounded-2xl bg-white text-[#14307f] font-semibold text-left px-5 flex items-center justify-between active:scale-[0.98] transition">
           <span className="break-words">{i.label}</span>
