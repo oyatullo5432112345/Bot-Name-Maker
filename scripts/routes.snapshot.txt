@@ -47,6 +47,7 @@ GET /consent/status  -
 GET /consent/students  -
 GET /consent/summary  -
 GET /dashboard/my-class  -
+GET /dashboard/overview  requireRole
 GET /dashboard/stats  requireAuth
 GET /elib/books  requireAuth
 GET /elib/file/:bookId/:kind  -
