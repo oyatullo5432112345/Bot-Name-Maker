@@ -74,9 +74,31 @@ export function dailyReportDoc(a: DailyReport): string {
 </body></html>`;
 }
 
-/** Kunlik davomat — Excel */
-export function dailyReportXlsx(a: DailyReport): Buffer {
+export interface AttendanceLine {
+  shift: string; group: string; name: string; arrived: string | null; left: string | null; state: string;
+}
+
+/**
+ * Davomat — Excel. Birinchi varaqda hamma bir qatordan; report berilsa (o'quvchilar), xulosa va ro'yxatlar ham qo'shiladi.
+ * Smena ustuni faqat ikki smenali maktabda to'ladi.
+ */
+export function attendanceXlsx(date: string, groupTitle: string, lines: AttendanceLine[], report?: DailyReport): Buffer {
   const wb = XLSX.utils.book_new();
+  const table = [["Sana", "Smena", groupTitle, "F.I.O", "Kelgan vaqt", "Ketgan vaqt", "Holat"],
+    ...lines.map((l) => [dotDate(date), l.shift, alifbo(l.group), alifbo(l.name), l.arrived ?? "", l.left ?? "", l.state])];
+  const main = XLSX.utils.aoa_to_sheet(table);
+  if (report) addSummarySheets(wb, report);
+  for (const ws of Object.values(wb.Sheets)) {
+    ws["!cols"] = [{ wch: 32 }, { wch: 12 }, { wch: 36 }, { wch: 30 }]; // matn kesilmasin
+  }
+  main["!cols"] = [{ wch: 12 }, { wch: 10 }, { wch: groupTitle === "Sinf" ? 8 : 30 }, { wch: 36 }, { wch: 12 }, { wch: 12 }, { wch: 18 }];
+  main["!autofilter"] = { ref: `A1:G${table.length}` };
+  XLSX.utils.book_append_sheet(wb, main, "Davomat");
+  wb.SheetNames.unshift(wb.SheetNames.pop()!); // asosiy varaq birinchi
+  return Buffer.from(XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Uint8Array);
+}
+
+function addSummarySheets(wb: XLSX.WorkBook, a: DailyReport): void {
   const dateLabel = dotDate(a.date);
 
   const summary = [
@@ -104,12 +126,6 @@ export function dailyReportXlsx(a: DailyReport): Buffer {
   const chronic = [["#", "Sinf", "F.I.Sh.", "Izoh"],
     ...a.chronic.map((e, i) => [i + 1, alifbo(e.class_name), alifbo(e.full_name), alifbo(e.note)])];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(chronic), "Muntazam");
-
-  // Ustun kengliklari — ochilganda matn kesilmasin
-  for (const ws of Object.values(wb.Sheets)) {
-    ws["!cols"] = [{ wch: 32 }, { wch: 12 }, { wch: 36 }, { wch: 30 }];
-  }
-  return Buffer.from(XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Uint8Array);
 }
 
 /** Sababsiz soat chegarasidan o'tganlar — Word */

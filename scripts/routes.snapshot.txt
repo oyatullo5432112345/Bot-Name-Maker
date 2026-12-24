@@ -66,7 +66,11 @@ GET /faceid/exit-requests  -
 GET /faceid/hisobot  -
 GET /faceid/msg-pause  -
 GET /faceid/my  -
+GET /faceid/oqituvchi-davomat  -
+GET /faceid/oqituvchi-davomat.xlsx  -
 GET /faceid/oquvchi  -
+GET /faceid/oquvchi-davomat  -
+GET /faceid/oquvchi-davomat.xlsx  -
 GET /faceid/overview  -
 GET /faceid/settings  -
 GET /faceid/students  -

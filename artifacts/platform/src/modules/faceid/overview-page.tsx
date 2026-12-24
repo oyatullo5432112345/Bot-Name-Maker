@@ -2,7 +2,7 @@
 // Ma'lumot: /faceid/overview (bugungi keldi / kechikdi / ketdi / kelmagan, so'nggi harakatlar).
 
 import { useMemo, useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ interface Overview {
   date: string; time: string; holiday: boolean; settings: Settings;
   students: number; enrolled: number; arrived: number; late: number; left: number; early: number;
   classes: { class_name: string; total: number; enrolled: number; arrived: number; late: number; left: number; early: number }[];
+  staff: { total: number; enrolled: number; arrived: number; late: number; left: number } | null;
   recent: { student_name: string; class_name: string; kind: "in" | "out"; status: string; time: string }[];
 }
 
@@ -286,18 +287,16 @@ export default function FaceIdPage() {
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {shownClasses.map((c) => {
                   const p = c.enrolled ? Math.round((c.arrived / c.enrolled) * 100) : 0;
-                  const staff = c.class_name === "Xodimlar";
                   return (
                     <div key={c.class_name} className="rounded-xl border p-3">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 font-semibold text-sm min-w-0">
-                          {staff && <GraduationCap className="w-4 h-4 text-violet-500 shrink-0" />}
                           <span className="truncate">{c.class_name}</span>
                         </div>
                         <div className="text-xs tabular-nums text-muted-foreground shrink-0"><b className="text-foreground">{c.arrived}</b>/{c.enrolled}</div>
                       </div>
                       <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
-                        <div className={`h-full rounded-full ${staff ? "bg-violet-500" : "bg-gradient-to-r from-cyan-400 to-fuchsia-500"}`} style={{ width: `${p}%` }} />
+                        <div className={`h-full rounded-full bg-gradient-to-r from-cyan-400 to-fuchsia-500`} style={{ width: `${p}%` }} />
                       </div>
                     </div>
                   );
@@ -305,6 +304,16 @@ export default function FaceIdPage() {
               </div>
             </CardContent>
           </Card>}
+
+          {/* O'qituvchilar davomati alohida: o'quvchilar soniga qo'shilmaydi */}
+          {!!d.staff?.enrolled && (
+            <Link href="/faceid/hisobot" className="flex items-center gap-3 rounded-xl border bg-card p-4 hover:bg-muted/50">
+              <GraduationCap className="h-5 w-5 shrink-0 text-violet-500" />
+              <span className="min-w-0 flex-1 font-medium">O'qituvchilar</span>
+              <span className="text-sm tabular-nums text-muted-foreground"><b className="text-foreground">{d.staff.arrived}</b>/{d.staff.enrolled} keldi{d.staff.late > 0 && ` · ${d.staff.late} kech`}</span>
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+            </Link>
+          )}
 
           {/* Xabar yuborish */}
           <Card>

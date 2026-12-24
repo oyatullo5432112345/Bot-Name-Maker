@@ -9,10 +9,11 @@ import { schoolActive } from "../admin/subscription.js";
 import { schoolOf } from "../auth/session.js";
 import { MANAGE, allow, type AuthUser } from "./access.js";
 import { scan, type ScanMode, type ScanResult } from "./checkins.js";
-import { uzMoment } from "./clock.js";
+import { plusMin, uzMoment, uzTime } from "./clock.js";
 import { exitApprovedSql } from "./excuses.js";
 import { classStarts, outTimes } from "./lessons.js";
 import { STAFF_GROUP, personFor } from "./people.js";
+import { STAFF_LOG } from "./staff-checkins.js";
 import { getSettings } from "./settings.js";
 import { shiftRuns } from "../timetable/shifts.js";
 
@@ -40,7 +41,11 @@ router.get("/faceid/descriptors", allow(MANAGE, async (u, req, res) => {
          FROM face_profiles fp
          LEFT JOIN users u ON u.login = fp.student_login
          LEFT JOIN staff s ON s.login = fp.student_login
-         LEFT JOIN face_checkins fc ON fc.student_login = fp.student_login AND fc.date = $1::date
+         LEFT JOIN LATERAL (
+           SELECT checked_at, left_at FROM face_checkins WHERE u.login IS NOT NULL AND student_login = u.login AND date = $1::date
+           UNION ALL
+           SELECT checked_at, left_at FROM ${STAFF_LOG} d WHERE u.login IS NULL AND d.login = s.login AND d.date = $1::date
+         ) fc ON TRUE
         WHERE fp.consent AND (u.login IS NOT NULL OR s.login IS NOT NULL)
           AND ($2::int IS NULL OR fp.maktab_id = $2)`,
       [today, mid, light, STAFF_GROUP],
@@ -50,6 +55,9 @@ router.get("/faceid/descriptors", allow(MANAGE, async (u, req, res) => {
   // 2-smenada sinfi bor maktabda kiosk oxirgi smena tugaguncha ochiq turadi
   const closes = runs.at(-1)?.departAt ?? "";
   const settings = runs.length > 1 && closes > base.close_after ? { ...base, close_after: closes } : base;
+  // Xodim uchun ekrandagi "kech" ham yaqin smenaning boshidan
+  const second = runs.length > 1 ? runs[1]!.arrivedAt : "";
+  if (second && uzTime() >= plusMin(second, -120)) starts[STAFF_GROUP] = second;
   const people = rows.map((r) => ({ ...r, d: (r.d ?? []).map(compact) }));
   const gz = zlib.gzipSync(JSON.stringify({ date: today, now: Date.now(), settings, starts, out_from, people }), { level: 6 });
   res.setHeader("Cache-Control", "no-store");
