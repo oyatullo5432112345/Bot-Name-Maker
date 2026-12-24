@@ -7,9 +7,10 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { IdPasswordForm } from "./id-password-form";
+import { KodKataklar, TogriMuhr, togriKutish, type KodNatija } from "./kod-kataklar";
 import { LoginFace } from "./login-face";
 import { StaffSignup } from "./staff-signup";
-import { CheckCircle2, ChevronRight, X, Loader2, Hash } from "lucide-react";
+import { CheckCircle2, ChevronRight, X, Loader2, Hash, Eye, EyeOff } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const BG = import.meta.env.BASE_URL + "login-bg.jpg";
@@ -41,6 +42,8 @@ export default function Login() {
   const [className, setClassName] = useState("");
   const [student, setStudent] = useState<Student | null>(null);
   const [pin, setPin] = useState("");
+  const [showPin, setShowPin] = useState(false);
+  const [natija, setNatija] = useState<KodNatija | null>(null);
 
   useEffect(() => {
     // Google Fonts: maketdagi Rubik shrifti
@@ -81,6 +84,7 @@ export default function Login() {
     setError("");
     setNotice("");
     setPin("");
+    setNatija(null);
     if (s === "student") setStStep("school");
     if (s === "register") setStStep("role");
     if (s === "face") setSchool(null);
@@ -118,7 +122,7 @@ export default function Login() {
   }
 
   async function submitPin() {
-    if (!student || pin.length < 4 || loading) return;
+    if (!student || pin.length < 4 || loading || natija?.tur === "togri") return;
     setLoading(true);
     setError("");
     setNotice("");
@@ -132,9 +136,12 @@ export default function Login() {
       // Boshqa tugmani bosib qo'ygan bo'lsa: ism va ID saqlanadi, faqat amal almashadi
       if (d.code === "not_registered") { setSheet("register"); setNotice("ID to'g'ri! Endi ro'yxatdan o'tishni tasdiqlang."); return; }
       if (d.code === "already_registered") { setSheet("student"); setNotice("Siz ro'yxatdan o'tgansiz. Kirish tugmasini bosing."); return; }
-      if (!r.ok || !d.token) { setError(d.error || "ID noto'g'ri"); setPin(""); return; }
+      if (!r.ok || !d.token) { setError(d.error || "ID noto'g'ri"); setPin(""); if (r.status === 401) setNatija({ tur: "xato", kod: pin }); return; }
       localStorage.setItem("talim_auth_token", d.token);
-      if (isRegister) { setRegistered(d as Record<string, unknown> & { token: string }); setStStep("done"); return; }
+      setNatija({ tur: "togri", kod: pin });
+      if (isRegister) setRegistered(d as Record<string, unknown> & { token: string });
+      await togriKutish();
+      if (isRegister) { setStStep("done"); return; }
       done(d as Record<string, unknown> & { token: string });
     } catch {
       setError("Internet aloqasini tekshiring.");
@@ -221,7 +228,7 @@ export default function Login() {
                 </button>
               </div>
 
-              <div className="overflow-y-auto" style={{ minHeight: 0 }}>
+              <div className="overflow-y-auto overflow-x-hidden" style={{ minHeight: 0 }}>
                 {error && (
                   <div role="alert" className="mb-3 p-3 rounded-xl text-sm bg-red-500/30 border border-red-300/50">{error}</div>
                 )}
@@ -254,27 +261,25 @@ export default function Login() {
 
                 {studentFlow && stStep === "student" && (
                   <List loading={loading} empty="O‘quvchilar topilmadi"
-                    items={students.map(s => ({ key: s.login, label: s.full_name, onClick: () => { setStudent(s); setPin(""); setStStep("pin"); } }))} />
+                    items={students.map(s => ({ key: s.login, label: s.full_name, onClick: () => { setStudent(s); setPin(""); setNatija(null); setStStep("pin"); } }))} />
                 )}
 
                 {studentFlow && stStep === "pin" && (
-                  <div>
-                    <label className="flex items-center gap-1.5 text-white/80 text-sm mb-2"><Hash className="w-3.5 h-3.5" /> 4 xonali ID</label>
-                    <input
-                      type="password"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={4}
-                      autoFocus
-                      value={pin}
-                      onChange={(e) => { setPin(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }}
-                      onKeyDown={(e) => { if (e.key === "Enter") void submitPin(); }}
-                      placeholder="••••"
-                      className="w-full h-14 px-4 rounded-2xl bg-white text-[#14307f] text-center text-2xl font-bold tracking-[0.5em] outline-none focus:ring-4 focus:ring-cyan-300/50"
-                    />
-                    <button onClick={submitPin} disabled={pin.length < 4 || loading}
-                      className="w-full h-14 mt-4 rounded-2xl bg-white text-[#14307f] font-bold disabled:opacity-40 flex items-center justify-center gap-2">
+                  <div data-kod>
+                    <div className="flex items-center justify-between mb-2 text-white/80 text-sm">
+                      <span className="flex items-center gap-1.5"><Hash className="w-3.5 h-3.5" /> 4 xonali ID</span>
+                      <button type="button" onClick={() => setShowPin(v => !v)} className="flex items-center gap-1.5 min-h-10 px-2">
+                        {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />} {showPin ? "Yashirish" : "Ko‘rsatish"}
+                      </button>
+                    </div>
+                    <KodKataklar katak={4} yashirin={!showPin} natija={natija} value={pin}
+                      onChange={(v) => { setPin(v); setError(""); }}
+                      autoComplete="one-time-code" autoFocus aria-label="4 xonali ID" aria-invalid={!!error}
+                      onKeyDown={(e) => { if (e.key === "Enter") void submitPin(); }} />
+                    <button data-kod-tugma onClick={submitPin} disabled={pin.length < 4 || (loading && natija?.tur !== "togri")}
+                      className="relative overflow-hidden w-full h-14 mt-4 rounded-2xl bg-white text-[#14307f] font-bold disabled:opacity-40 flex items-center justify-center gap-2">
                       {loading && <Loader2 className="w-5 h-5 animate-spin" />} {isRegister ? "Ro'yxatdan o'tish" : "Kirish"}
+                      <TogriMuhr natija={natija} />
                     </button>
                     <p className="text-white/60 text-xs mt-3">{isRegister ? "ID ni sinf rahbaringiz beradi. Keyin har safar shu ID bilan kirasiz." : "ID esingizda yo'qmi? Sinf rahbaringizdan so'rang."}</p>
                     <button onClick={() => { setError(""); setNotice(""); setStStep("student"); }} className="mt-3 text-white/70 text-sm underline">Ismni qayta tanlash</button>

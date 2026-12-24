@@ -579,4 +579,36 @@ html.dark[data-skin="orange"] { --primary: 24 92% 58%; }
 .soz-domino { animation: soz-domino 0.9s ease-in-out; transform-origin: 80% 100%; }
 @keyframes soz-sakra { 40% { transform: translateY(-14px) scale(1.08); } 70% { transform: translateY(3px) scale(0.97); } }
 .soz-sakra { animation: soz-sakra 0.5s ease-out; }
-@media (prefers-reduced-motion: reduce) { .yulduz-tush, .soz-domino, .soz-sakra { animation: none; } }
+/* Kirish ID kataklari (kod-kataklar.tsx): xato = domino, to'g'ri = birlashib tugmaga tushadi */
+@keyframes kod-yiqil {
+  6% { background: #fecaca; border-color: #fecaca; }
+  18%, 62% { transform: translateX(6px) rotate(var(--burchak)); background: #7f1d1d; border-color: #f87171; box-shadow: 0 0 14px rgba(248, 113, 113, 0.6); }
+  85% { transform: rotate(-4deg); background: #7f1d1d; border-color: #f87171; }
+}
+@keyframes kod-uch {
+  6% { color: #7f1d1d; }
+  22% { transform: translate(var(--uchish), -34px) rotate(-70deg); color: #fca5a5; opacity: 1; }
+  60% { transform: translate(calc(var(--uchish) * 2), 46px) rotate(-190deg); color: #f87171; opacity: 1; }
+  75%, 99% { transform: translate(calc(var(--uchish) * 3), 62px) rotate(-230deg); opacity: 0; }
+}
+.kod-xato .kod-katak { animation: kod-yiqil 1.3s ease-in-out var(--kech) both; transform-origin: 80% 100%; }
+.kod-xato .kod-raqam { animation: kod-uch 1.3s ease-in var(--kech) both; z-index: 1; }
+@keyframes kod-qoshil {
+  25% { gap: 0; transform: none; }
+  42% { gap: 0; transform: translateY(-16px) rotate(-5deg); }
+  62% { gap: 0; transform: translateY(calc(var(--tush) - 30px)) rotate(-4deg); }
+  85%, 100% { gap: 0; transform: none; }
+}
+@keyframes kod-yashil { 30% { background: #0b1c5c; } 45%, 100% { background: #065f46; border-color: #34d399; } }
+.kod-togri { z-index: 10; }
+.kod-togri .kod-qator { animation: kod-qoshil 1.15s ease-in-out forwards; }
+.kod-togri .kod-katak { animation: kod-yashil 1.15s forwards; border-radius: 4px; }
+@keyframes kod-muhr { from { opacity: 0; transform: scale(1.6) rotate(-14deg); } }
+.kod-muhr { animation: kod-muhr-fon 0.12s 0.7s backwards; }
+.kod-muhr > span { transform: rotate(-3deg); animation: kod-muhr 0.25s 0.7s ease-out backwards; }
+@keyframes kod-muhr-fon { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .yulduz-tush, .soz-domino, .soz-sakra, .kod-qator, .kod-raqam, .kod-muhr, .kod-muhr > span { animation: none !important; }
+  .kod-xato .kod-katak { animation: none; background: #7f1d1d; border-color: #f87171; }
+  .kod-togri .kod-katak { animation: none; background: #065f46; border-color: #34d399; }
+}
