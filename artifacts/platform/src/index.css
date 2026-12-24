@@ -519,8 +519,8 @@ html[data-season="winter"].dark body {
 @keyframes winter-bulb { 0%, 25% { opacity: 0; } 75%, 100% { opacity: 1; } }
 
 /* Qorbobo va sovg'alari (components/qorbobo.tsx) */
-.qor-yugur { background-size: 400% 100%; animation: qor-yugur 0.56s steps(4) infinite; }
-@keyframes qor-yugur { to { background-position-x: 133.333%; } }
+.qor-chop { transform-origin: 45% 60%; animation: qor-chop 0.62s ease-in-out infinite alternate; }
+@keyframes qor-chop { from { transform: translateY(2.5%) rotate(3.5deg); } to { transform: translateY(-2.5%) rotate(-4deg); } }
 .qor-tush { animation: qor-tush 2.6s cubic-bezier(0.35, 0, 0.6, 1) both, qor-chayqal 1.8s 2.6s ease-in-out infinite alternate, qor-ket 0.5s var(--turish) forwards; }
 @keyframes qor-tush {
   0% { transform: translate(var(--dx), var(--dan)) scale(0.5); }

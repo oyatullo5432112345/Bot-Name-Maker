@@ -121,9 +121,9 @@ export function DashboardHero({
                   className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-sky-300/20 bg-sky-500/10 p-1 transition-transform active:scale-95 sm:h-24 sm:w-24"
                 >
                   <img
-                    src={A + "santa-sleigh.png"}
+                    src={A + "qorbobo.webp"}
                     alt="Qorboboni chaqirish"
-                    className="h-full w-full object-contain mix-blend-lighten"
+                    className="h-full w-full object-contain"
                   />
                 </button>
 
