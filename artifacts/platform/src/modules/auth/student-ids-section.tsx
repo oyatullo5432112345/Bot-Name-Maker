@@ -3,11 +3,13 @@
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getListClassesQueryKey, useListClasses } from "@workspace/api-client-react";
 import { Loader2, Printer, RefreshCw, Wand2 } from "lucide-react";
+import { BoshRasm } from "@/components/bolim-sarlavha";
+import { Eslatma, Sorov } from "@/components/forma";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
+import { ClassPick } from "@/modules/students/class-pick";
 import { PrintSheet } from "./print-sheet";
 
 interface Row { login: string; full_name: string; login_id: string; registered: boolean }
@@ -18,7 +20,7 @@ export function StudentIdsSection({ pickClass }: { pickClass: boolean }) {
   const qc = useQueryClient();
   const [picked, setPicked] = useState("");
   const [busy, setBusy] = useState("");
-  const { data: classes } = useListClasses({ query: { queryKey: getListClassesQueryKey(), enabled: pickClass } });
+  const [almash, setAlmash] = useState<Row | null>(null);
 
   const className = pickClass ? picked : ""; // rahbarning o'z sinfini server biladi
   const key = ["student-ids", className];
@@ -45,60 +47,41 @@ export function StudentIdsSection({ pickClass }: { pickClass: boolean }) {
     }
   }
 
-  function regenerate(r: Row) {
-    if (!confirm(`${r.full_name} uchun yangi ID berilsinmi?\n\nEski ID ishlamay qoladi, o'quvchi yangi ID bilan qayta ro'yxatdan o'tadi.`)) return;
-    void run(r.login, "/auth/student-ids/regenerate", { login: r.login }, "Yangi ID berildi");
-  }
-
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        {pickClass ? (
-          <select value={picked} onChange={(e) => setPicked(e.target.value)} aria-label="Sinf"
-            className="h-10 rounded-md border bg-background px-3 text-sm min-w-40">
-            <option value="">Sinfni tanlang</option>
-            {(classes ?? []).map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
-          </select>
-        ) : <h2 className="text-lg font-bold">{data ? `${data.class_name} sinf` : "Mening sinfim"}</h2>}
-        <div className="flex-1" />
-        {missing > 0 && (
-          <Button size="sm" variant="outline" disabled={!!busy} onClick={() => void run("fill", "/auth/student-ids/fill", {}, "IDlar berildi")}>
-            {busy === "fill" ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Wand2 className="w-4 h-4 mr-1.5" />}
-            {missing} ta o'quvchiga ID berish
-          </Button>
-        )}
-        <Button size="sm" onClick={() => window.print()} disabled={rows.length === 0 || missing > 0}>
-          <Printer className="w-4 h-4 mr-1.5" /> Chop etish
-        </Button>
-      </div>
+      {pickClass ? <ClassPick value={picked} onChange={setPicked} /> : <h2 className="text-lg font-bold">{data ? `${data.class_name} sinf` : "Mening sinfim"}</h2>}
 
-      {isLoading && <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin" /></div>}
+      {isLoading && <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>}
       {error && <p role="alert" className="text-sm text-destructive">{error.message}</p>}
-      {data && rows.length === 0 && <p className="text-muted-foreground">Bu sinfda o'quvchi yo'q.</p>}
+      {pickClass && !picked && <div className="rounded-2xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground"><BoshRasm rasm="sinflar" />Sinfni tanlang, o'quvchilar IDsi chiqadi</div>}
+      {data && rows.length === 0 && <div className="rounded-2xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground"><BoshRasm rasm="oquvchi" />Bu sinfda o'quvchi yo'q</div>}
 
       {rows.length > 0 && (
         <>
-          <p className="text-sm text-muted-foreground">
-            {rows.length} o'quvchidan {registered} tasi ro'yxatdan o'tgan. ID ni har bir o'quvchiga shaxsan bering.
-          </p>
-          <div className="rounded-xl border divide-y">
+          {missing > 0 ? (
+            <Button className="h-12 w-full" disabled={!!busy} onClick={() => void run("fill", "/auth/student-ids/fill", {}, "IDlar berildi")}>
+              {busy === "fill" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />} {missing} ta o'quvchiga ID berish
+            </Button>
+          ) : <Button className="h-12 w-full" onClick={() => window.print()}><Printer className="h-4 w-4" /> Kartochkalarni chop etish</Button>}
+          <Eslatma>{rows.length} o'quvchidan {registered} tasi ro'yxatdan o'tgan. ID ni har bir o'quvchiga shaxsan bering.</Eslatma>
+          <ul className="divide-y rounded-2xl border bg-card px-4">
             {rows.map((r) => (
-              <div key={r.login} className="flex items-center gap-3 px-3 py-2">
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium break-words">{r.full_name}</div>
-                  <div className={`text-xs ${r.registered ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}>
-                    {r.registered ? "Ro'yxatdan o'tgan" : "Hali ro'yxatdan o'tmagan"}
-                  </div>
-                </div>
-                <span className="font-mono text-lg font-bold tracking-widest">{r.login_id || "—"}</span>
-                <Button size="icon" variant="ghost" disabled={!!busy} onClick={() => regenerate(r)} aria-label={`${r.full_name}: yangi ID berish`} title="Yangi ID berish">
-                  {busy === r.login ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+              <li key={r.login} className="flex items-center gap-2 py-2">
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words font-medium leading-snug">{r.full_name}</span>
+                  <span className={`text-sm ${r.registered ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}>{r.registered ? "Ro'yxatdan o'tgan" : "Hali o'tmagan"}</span>
+                </span>
+                <b className="font-mono text-xl tracking-widest">{r.login_id || "—"}</b>
+                <Button size="icon" variant="ghost" className="h-11 w-11 shrink-0" disabled={!!busy} onClick={() => setAlmash(r)} aria-label={`${r.full_name}: yangi ID berish`} title="Yangi ID berish">
+                  {busy === r.login ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                 </Button>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </>
       )}
+      <Sorov savol={almash && `${almash.full_name}: yangi ID berilsinmi?`} matn="Eski ID ishlamay qoladi, o'quvchi yangi ID bilan qayta ro'yxatdan o'tadi." tugma="Yangi ID berish"
+        yop={() => setAlmash(null)} bajar={() => { if (almash) void run(almash.login, "/auth/student-ids/regenerate", { login: almash.login }, "Yangi ID berildi"); }} />
 
       {/* Chop etish: har o'quvchiga alohida qirqib beriladigan kartochka */}
       <PrintSheet>

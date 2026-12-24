@@ -1,37 +1,19 @@
 // Kirish IDlari: o'quvchilar (4 xonali) va xodimlar (5 xonali).
-// Ekranda chiroyli jadval, "Chop etish" esa rasmiy A4 varaqni chiqaradi.
+// Ekranda kartalar, "Chop etish" esa rasmiy A4 varaqni chiqaradi.
 
-import { useMemo, useState, useEffect, type ReactNode } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
+import { KeyRound, Loader2, Printer, RefreshCw, Search, Wand2 } from "lucide-react";
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
+import { Eslatma, Sorov, Tanlov } from "@/components/forma";
+import { AmalMenyu, Harflar, Karta, Royxat } from "@/components/royxat";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  KeyRound, Printer, RefreshCw, Loader2, Users, Wand2, CheckCircle2, AlertCircle,
-} from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { api } from "@/lib/face";
 import { useAuth } from "@/lib/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { PrintSheet } from "./print-sheet";
 import { StudentIdsSection } from "./student-ids-section";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-
-function authHeaders(): HeadersInit {
-  const t = localStorage.getItem("talim_auth_token");
-  return t
-    ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }
-    : { "Content-Type": "application/json" };
-}
-
-async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const r = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers: { ...authHeaders(), ...(init.headers ?? {}) },
-  });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((data as { error?: string }).error ?? `Xatolik (${r.status})`);
-  return data as T;
-}
 
 interface StaffIdRow {
   id: string;
@@ -73,6 +55,8 @@ function positionLabel(r: StaffIdRow): string {
   return ROLE_LABELS[r.role] ?? r.role;
 }
 
+const bor = (r: StaffIdRow) => r.login_id?.length === 5;
+
 function todayStr(): string {
   const d = new Date();
   const dd = String(d.getDate()).padStart(2, "0");
@@ -80,14 +64,8 @@ function todayStr(): string {
   return `${dd}.${mm}.${d.getFullYear()}`;
 }
 
-// Jadval: ekran va chop etish uchun bir xil
-function StaffTable({
-  rows,
-  actions,
-}: {
-  rows: StaffIdRow[];
-  actions?: (r: StaffIdRow) => ReactNode;
-}) {
+// Chop etiladigan rasmiy varaq jadvali
+function StaffTable({ rows }: { rows: StaffIdRow[] }) {
   return (
     <table className="w-full border-collapse text-sm text-slate-900 bg-white">
       <thead>
@@ -96,12 +74,11 @@ function StaffTable({
           <th className="px-3 py-2.5 text-left font-semibold">F.I.O</th>
           <th className="px-3 py-2.5 text-left font-semibold">Lavozim</th>
           <th className="px-3 py-2.5 text-center font-semibold w-36">Kirish ID</th>
-          {actions && <th className="px-3 py-2.5 w-12 no-print" />}
         </tr>
       </thead>
       <tbody>
         {rows.map((r, i) => {
-          const hasId = !!r.login_id && r.login_id.length === 5;
+          const hasId = bor(r);
           return (
             <tr
               key={r.id}
@@ -120,7 +97,6 @@ function StaffTable({
                   <span className="text-xs font-semibold text-rose-500">Berilmagan</span>
                 )}
               </td>
-              {actions && <td className="px-3 py-2.5 text-right no-print">{actions(r)}</td>}
             </tr>
           );
         })}
@@ -139,14 +115,10 @@ export default function LoginIdsPage() {
   const active = hasStudents ? tab : "staff";
 
   return (
-    <div className="space-y-4 max-w-4xl">
+    <div className="mx-auto max-w-3xl space-y-4 pb-12">
+      <BolimSarlavha rasm={active === "students" ? "oquvchi" : "xodim"} nom="Kirish IDlari" izoh={active === "students" ? "O'quvchilar 4 xonali ID bilan kiradi" : "Xodimlar 5 xonali ID va parol bilan kiradi"} />
       {hasStudents && (
-        <div className="flex gap-2 no-print">
-          <Button variant={active === "students" ? "default" : "outline"} aria-pressed={active === "students"} onClick={() => setTab("students")}>O'quvchilar</Button>
-          <Button variant={active === "staff" ? "default" : "outline"} aria-pressed={active === "staff"} onClick={() => setTab("staff")}>
-            {isManager ? "Xodimlar" : "Mening ID raqamim"}
-          </Button>
-        </div>
+        <Tanlov nom="Kimlarniki" qiymat={active} tanla={(v) => setTab(v)} variantlar={[["students", "O'quvchilar"], ["staff", isManager ? "Xodimlar" : "Mening ID raqamim"]]} />
       )}
       {active === "students"
         ? <StudentIdsSection pickClass={isManager} />
@@ -161,6 +133,8 @@ function StaffIds() {
   const qc = useQueryClient();
   const [myId, setMyId] = useState<string | null>(null);
   const [regenerating, setRegenerating] = useState(false);
+  const [izla, setIzla] = useState("");
+  const [sorov, setSorov] = useState<StaffIdRow | "hamma" | null>(null);
 
   const isAdmin = user?.role === "admin";
   const canSeeAll = MANAGERS.includes(user?.role ?? "");
@@ -188,17 +162,14 @@ function StaffIds() {
       );
   }, [staffList.data]);
 
-  const stats = useMemo(() => {
-    const withId = rows.filter((r) => r.login_id && r.login_id.length === 5).length;
-    return { total: rows.length, withId, withoutId: rows.length - withId };
-  }, [rows]);
+  const yoq = rows.filter((r) => !bor(r)).length;
+  const korinadi = rows.filter((r) => r.full_name.toLowerCase().includes(izla.trim().toLowerCase()));
 
   const handleRegenerateAll = async () => {
-    if (!confirm("Barcha xodimlarga yangi 5 xonali ID berilsinmi?\n\nEski ID lar bekor qilinadi. Bu amalni qaytarib bo'lmaydi.")) return;
     setRegenerating(true);
     try {
       const r = await api<{ updated: number }>("/admin/staff-ids/regenerate-all", { method: "POST" });
-      toast({ title: "Yangilandi ✅", description: `${r.updated} ta xodimga yangi ID berildi` });
+      toast({ title: `${r.updated} ta xodimga yangi ID berildi` });
       await qc.invalidateQueries({ queryKey: ["staff-ids-all"] });
     } catch (e) {
       toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
@@ -207,154 +178,64 @@ function StaffIds() {
     }
   };
 
-  const regenerateOne = async (staffId: string, fullName: string) => {
-    if (!confirm(`${fullName} uchun yangi 5 xonali ID berilsinmi?`)) return;
+  const regenerateOne = async (staffId: string) => {
     try {
       await api<{ login_id: string }>("/admin/staff-ids/regenerate", {
         method: "POST",
         body: JSON.stringify({ staff_id: staffId }),
       });
-      toast({ title: "Yangilandi ✅" });
+      toast({ title: "Yangi ID berildi" });
       await qc.invalidateQueries({ queryKey: ["staff-ids-all"] });
     } catch (e) {
       toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
     }
   };
 
-  const print = () => window.print();
-
   return (
-    <div className="space-y-4 max-w-4xl">
-
-      {/* Sarlavha */}
-      <div className="flex flex-wrap items-center gap-3 no-print">
-        <div className="flex items-center gap-2">
-          <KeyRound className="w-6 h-6 text-primary" />
-          <h1 className="text-xl font-bold">Kirish ID lari</h1>
-          <Badge variant="outline" className="text-xs">Xodimlar uchun</Badge>
-        </div>
-        <div className="flex-1" />
-        <Button variant="outline" size="sm" onClick={() => void staffList.refetch()}>
-          <RefreshCw className="w-4 h-4 sm:mr-1.5" />
-          <span className="hidden sm:inline">Yangilash</span>
-        </Button>
-        <Button size="sm" onClick={print} disabled={rows.length === 0}>
-          <Printer className="w-4 h-4 sm:mr-1.5" />
-          <span className="hidden sm:inline">Chop etish</span>
-        </Button>
-      </div>
-
-      {/* Shaxsiy ID */}
+    <div className="space-y-4">
       {myId && (
-        <div className="no-print rounded-2xl border-2 border-primary/40 bg-gradient-to-br from-primary/10 to-primary/5 px-5 py-4 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-lg shadow-primary/30">
-            <KeyRound className="w-6 h-6" />
-          </div>
-          <div className="flex-1">
-            <div className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Sizning kirish ID</div>
-            <div className="text-2xl font-bold font-mono tracking-[0.3em] text-primary">{myId}</div>
-          </div>
+        <div className="flex items-center gap-4 rounded-2xl border bg-card p-4">
+          <KeyRound className="h-6 w-6 shrink-0 text-primary" />
+          <p className="min-w-0 flex-1 text-sm text-muted-foreground">Sizning Kirish ID raqamingiz</p>
+          <b className="font-mono text-2xl tracking-[0.2em]">{myId}</b>
         </div>
       )}
 
-      {/* Statistika */}
-      {canSeeAll && staffList.data && (
-        <div className="no-print grid grid-cols-3 gap-2">
-          <Card>
-            <CardContent className="py-3 text-center">
-              <div className="text-xs text-muted-foreground font-bold uppercase">Jami</div>
-              <div className="text-2xl font-black text-primary">{stats.total}</div>
-            </CardContent>
-          </Card>
-          <Card className="border-emerald-500/30 bg-emerald-500/5">
-            <CardContent className="py-3 text-center">
-              <div className="text-xs text-emerald-700 dark:text-emerald-300 font-bold uppercase flex items-center justify-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> Bor
-              </div>
-              <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{stats.withId}</div>
-            </CardContent>
-          </Card>
-          <Card className="border-rose-500/30 bg-rose-500/5">
-            <CardContent className="py-3 text-center">
-              <div className="text-xs text-rose-700 dark:text-rose-300 font-bold uppercase flex items-center justify-center gap-1">
-                <AlertCircle className="w-3 h-3" /> Yo'q
-              </div>
-              <div className="text-2xl font-black text-rose-600 dark:text-rose-400">{stats.withoutId}</div>
-            </CardContent>
-          </Card>
+      {isAdmin && yoq > 0 && (
+        <div className="space-y-3 rounded-2xl border bg-card p-4">
+          <Eslatma tus="sariq">{yoq} ta xodimda ID yo'q. Bittasiga ro'yxatdan "Yangi ID berish" bilan bering. "Hammaga yangi ID" esa bor IDlarni ham almashtiradi.</Eslatma>
+          <Button variant="outline" onClick={() => setSorov("hamma")} disabled={regenerating} className="h-11 w-full">
+            {regenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />} Hammaga yangi ID
+          </Button>
         </div>
       )}
+      {staffList.isError && <p role="alert" className="text-sm text-destructive">{(staffList.error as Error).message}</p>}
 
-      {/* Hammasini yangilash (faqat admin) */}
-      {isAdmin && stats.withoutId > 0 && (
-        <Card className="no-print border-amber-500/40 bg-amber-500/10">
-          <CardContent className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <div className="flex-1">
-              <div className="font-bold text-amber-700 dark:text-amber-300 flex items-center gap-2">
-                <Wand2 className="w-5 h-5" />
-                {stats.withoutId} ta xodimga ID berilmagan
-              </div>
-              <div className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                "Hammasini yangilash" barcha xodimlarga yangi 5 xonali ID beradi.
-              </div>
-            </div>
-            <Button
-              onClick={handleRegenerateAll}
-              disabled={regenerating}
-              className="bg-amber-600 hover:bg-amber-700 text-white shrink-0"
-            >
-              {regenerating ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Wand2 className="w-4 h-4 mr-1" />}
-              Hammasini yangilash
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {staffList.isLoading && (
-        <div className="flex justify-center py-8 no-print"><Loader2 className="w-6 h-6 animate-spin" /></div>
-      )}
-      {staffList.isError && (
-        <div className="text-destructive text-sm no-print">{(staffList.error as Error).message}</div>
-      )}
-
-      {/* Ekrandagi jadval */}
-      {rows.length > 0 && (
-        <div className="no-print rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
-          <div className="overflow-x-auto">
-            <StaffTable
-              rows={rows}
-              actions={
-                isAdmin
-                  ? (r) => (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => void regenerateOne(r.id, r.full_name)}
-                        title="Yangi ID berish"
-                      >
-                        <RefreshCw className="w-3.5 h-3.5 text-slate-600" />
-                      </Button>
-                    )
-                  : undefined
-              }
-            />
+      {canSeeAll && !staffList.isError && (
+        <>
+          <div className="flex gap-2">
+            <label className="relative min-w-0 flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input className="h-11 pl-9" placeholder="Ism bo'yicha izlash" aria-label="Ism bo'yicha izlash" value={izla} onChange={(e) => setIzla(e.target.value)} />
+            </label>
+            <Button className="h-11 shrink-0" onClick={() => window.print()} disabled={rows.length === 0}><Printer className="h-4 w-4" /> Chop etish</Button>
           </div>
-          <div className="px-4 py-2 text-xs text-muted-foreground bg-slate-50 border-t border-slate-200">
-            Jami: {rows.length} ta xodim
-            {stats.withoutId > 0 && ` · ${stats.withoutId} tasiga ID berilmagan`}
-          </div>
-        </div>
+          <p className="text-sm text-muted-foreground">{rows.length} xodim{yoq > 0 && `, ${yoq} tasida ID yo'q`}</p>
+          <Royxat rasm="xodim" yuklanmoqda={staffList.isLoading} bosh={korinadi.length === 0 && "Xodim topilmadi"}>
+            {korinadi.map((r) => (
+              <Karta key={r.id} belgi={<Harflar ism={r.full_name} />}
+                menyu={isAdmin && <AmalMenyu kim={r.full_name} amallar={[{ nom: "Yangi ID berish", icon: RefreshCw, bajar: () => setSorov(r) }]} />}>
+                <p className="break-words font-semibold leading-snug">{r.full_name}</p>
+                <p className="text-sm text-muted-foreground">{positionLabel(r)}</p>
+                {bor(r) ? <b className="font-mono text-xl tracking-[0.2em]">{r.login_id}</b> : <span className="text-sm font-semibold text-destructive">ID berilmagan</span>}
+              </Karta>
+            ))}
+          </Royxat>
+        </>
       )}
-
-      {!canSeeAll && !myId && !staffList.isLoading && (
-        <Card>
-          <CardContent className="py-12 text-center text-muted-foreground">
-            <Users className="w-10 h-10 mx-auto mb-3 opacity-30" />
-            <p className="font-bold">Ruxsat yo'q</p>
-            <p className="text-xs mt-1">Bu sahifa faqat rahbariyat uchun</p>
-          </CardContent>
-        </Card>
-      )}
+      <Sorov savol={sorov === null ? null : sorov === "hamma" ? "Hamma xodimga yangi ID berilsinmi?" : `${sorov.full_name}: yangi ID berilsinmi?`}
+        matn={sorov === "hamma" ? "Barcha xodimlarning eski IDlari ishlamay qoladi. Ortga qaytarib bo'lmaydi." : "Eski ID ishlamay qoladi."}
+        tugma="Yangi ID berish" yop={() => setSorov(null)} bajar={() => { if (sorov === "hamma") void handleRegenerateAll(); else if (sorov) void regenerateOne(sorov.id); }} />
 
       {/* Chop etish varag'i (faqat chop etishda ko'rinadi) */}
       <PrintSheet>
@@ -399,4 +280,4 @@ function StaffIds() {
       </PrintSheet>
     </div>
   );
-  }
+}

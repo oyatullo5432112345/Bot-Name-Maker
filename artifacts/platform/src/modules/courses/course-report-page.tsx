@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
+import { Sorov, Tanlov } from "@/components/forma";
+import { Harflar, Karta, Royxat } from "@/components/royxat";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Download, RotateCcw } from "lucide-react";
+import { Download, RotateCcw, Search } from "lucide-react";
 import { HolidayManager } from "@/modules/faceid/holiday-manager";
 import { api } from "@/lib/face";
 
@@ -34,6 +38,9 @@ export default function KursHisobotPage() {
   const [rol, setRol] = useState("");
   const [hisobot, setHisobot] = useState<Hisobot | null>(null);
   const [band, setBand] = useState(false);
+  const [izla, setIzla] = useState("");
+  const [holat, setHolat] = useState<"" | "bor" | "yoq">("");
+  const [qayta, setQayta] = useState<Qator | null>(null);
 
   const xatolik = (matn: string) => toast({ variant: "destructive", title: "Xatolik", description: matn });
 
@@ -51,7 +58,6 @@ export default function KursHisobotPage() {
   }, [rol]);
 
   const qaytaRuxsat = async (q: Qator) => {
-    if (!window.confirm(`${q.full_name} testni yana ${MAX_URINISH} marta topshira oladi. Eski urinishlari o'chadi. Davom etamizmi?`)) return;
     setBand(true);
     try {
       await api("/kurs/qayta-ruxsat", { method: "POST", body: JSON.stringify({ login: q.login, kurs_rol: q.kurs_rol }) });
@@ -83,87 +89,56 @@ export default function KursHisobotPage() {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
 
-  return (
-    <div className="mx-auto max-w-5xl space-y-5 p-4">
-      <h1 className="text-xl font-bold">Onlayn kurs hisoboti</h1>
+  const korinadi = (hisobot?.qatorlar ?? []).filter((q) => (holat === "" || q.sertifikat === (holat === "bor")) && q.full_name.toLowerCase().includes(izla.trim().toLowerCase()));
+  const foiz = hisobot?.jami ? Math.round((hisobot.sertifikatli / hisobot.jami) * 100) : 0;
 
-      {/* Umumiy ko'rsatkichlar */}
+  return (
+    <div className="mx-auto max-w-4xl space-y-4 pb-12">
+      <BolimSarlavha rasm="kurs" nom="Kurs hisoboti" izoh="Kim testdan o'tgani va sertifikatlar" />
+
       {hisobot && (
-        <div className="grid grid-cols-3 gap-3">
-          <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Jami</p><p className="text-2xl font-bold">{hisobot.jami}</p></CardContent></Card>
-          <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Sertifikat olgan</p><p className="text-2xl font-bold text-green-600">{hisobot.sertifikatli}</p></CardContent></Card>
-          <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Olmagan</p><p className="text-2xl font-bold text-red-600">{hisobot.sertifikatsiz}</p></CardContent></Card>
+        <div className="rounded-2xl border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Sertifikat olgan</p>
+          <p className="mt-1 text-3xl font-bold">{hisobot.sertifikatli} <span className="text-lg font-medium text-muted-foreground">/ {hisobot.jami}</span></p>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${foiz}%` }} /></div>
         </div>
       )}
 
-      {/* Filtr va eksport */}
-      <div className="flex flex-wrap items-center gap-3">
-        <select
-          className="rounded-md border bg-background px-3 py-2 text-sm"
-          value={rol}
-          onChange={(e) => setRol(e.target.value)}
-        >
-          {ROL_OPTIONS.map(([v, l]) => (
-            <option key={v} value={v}>{l}</option>
-          ))}
-        </select>
-        <Button variant="outline" size="sm" onClick={csvYuklash} disabled={!hisobot}>
-          <Download className="mr-2 h-4 w-4" />
-          Excel (CSV)
-        </Button>
+      <Select value={rol || "hamma"} onValueChange={(v) => setRol(v === "hamma" ? "" : v)}>
+        <SelectTrigger className="h-11" aria-label="Kimlar"><SelectValue /></SelectTrigger>
+        <SelectContent>{ROL_OPTIONS.map(([v, l]) => <SelectItem key={v} value={v || "hamma"}>{l}</SelectItem>)}</SelectContent>
+      </Select>
+      <div className="flex gap-2">
+        <label className="relative min-w-0 flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input className="h-11 pl-9" placeholder="Ism bo'yicha izlash" aria-label="Ism bo'yicha izlash" value={izla} onChange={(e) => setIzla(e.target.value)} />
+        </label>
+        <Button variant="outline" className="h-11 shrink-0" onClick={csvYuklash} disabled={!hisobot}><Download className="h-4 w-4" /> Excel</Button>
       </div>
+      <Tanlov nom="Sertifikat" qiymat={holat} tanla={(v) => setHolat(v)} variantlar={[["", "Hammasi"], ["bor", "Olgan"], ["yoq", "Olmagan"]]} />
 
-      {/* Jadval */}
-      <Card>
-        <CardContent className="overflow-x-auto p-0">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-left">
-              <tr>
-                <th className="p-2">F.I.O.</th>
-                <th className="p-2">Sinf</th>
-                <th className="p-2">Kurs</th>
-                <th className="p-2 text-center">Urinish</th>
-                <th className="p-2 text-center">Eng yuqori</th>
-                <th className="p-2">Sertifikat</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(hisobot?.qatorlar ?? []).map((q) => (
-                <tr key={`${q.kurs_rol}-${q.login}`} className="border-t">
-                  <td className="p-2">{q.full_name}</td>
-                  <td className="p-2">{q.sinf || "—"}</td>
-                  <td className="p-2">{q.kurs_nomi}</td>
-                  <td className="p-2 text-center">{q.urinish}</td>
-                  <td className="p-2 text-center">{q.eng_yuqori}</td>
-                  <td className="p-2">
-                    {q.sertifikat ? (
-                      <span className="text-green-600">Ha ({q.sertifikat_sana})</span>
-                    ) : (
-                      <span className="text-red-600">Yo'q</span>
-                    )}
-                    {!q.sertifikat && q.urinish >= MAX_URINISH && (
-                      <Button variant="outline" size="sm" className="ml-2" disabled={band} onClick={() => qaytaRuxsat(q)}>
-                        <RotateCcw className="mr-1 h-3 w-3" />Qayta ochish
-                      </Button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {hisobot && hisobot.qatorlar.length === 0 && (
-                <tr><td className="p-4 text-center text-muted-foreground" colSpan={6}>Ma'lumot yo'q</td></tr>
-              )}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
+      <Royxat rasm="kurs" yuklanmoqda={!hisobot} bosh={korinadi.length === 0 && "Hech kim topilmadi"}>
+        {korinadi.map((q) => (
+          <Karta key={`${q.kurs_rol}-${q.login}`} belgi={<Harflar ism={q.full_name} />}>
+            <p className="break-words font-semibold leading-snug">{q.full_name}</p>
+            <p className="text-sm text-muted-foreground">{[q.sinf, q.kurs_nomi].filter(Boolean).join(", ")}</p>
+            <p className="mt-1 text-sm">
+              {q.sertifikat ? <span className="font-medium text-emerald-600 dark:text-emerald-400">Sertifikat olgan, {q.sertifikat_sana}</span>
+                : q.urinish ? `${q.urinish} marta urindi, eng yuqori ball ${q.eng_yuqori}` : <span className="text-muted-foreground">Hali topshirmagan</span>}
+            </p>
+            {!q.sertifikat && q.urinish >= MAX_URINISH && (
+              <Button variant="outline" className="mt-2 h-11" disabled={band} onClick={() => setQayta(q)}><RotateCcw className="h-4 w-4" /> Qayta ochish</Button>
+            )}
+          </Karta>
+        ))}
+      </Royxat>
 
-      {/* Tatil sanalari */}
-      <Card>
-        <CardContent className="space-y-3 p-4">
-          <h2 className="font-semibold">Bayram va tatil kunlari</h2>
-          <HolidayManager />
-        </CardContent>
-      </Card>
+      <section className="space-y-3 rounded-2xl border bg-card p-4">
+        <h2 className="font-semibold">Bayram va tatil kunlari</h2>
+        <HolidayManager />
+      </section>
+      <Sorov savol={qayta && "Test qayta ochilsinmi?"} matn={`${qayta?.full_name} testni yana ${MAX_URINISH} marta topshira oladi. Eski urinishlari o'chadi.`} tugma="Qayta ochish"
+        yop={() => setQayta(null)} bajar={() => { if (qayta) void qaytaRuxsat(qayta); }} />
     </div>
   );
 }
