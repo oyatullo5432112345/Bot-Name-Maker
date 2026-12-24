@@ -8,7 +8,7 @@ import { PrintSheet } from "@/modules/auth/print-sheet";
 
 export interface Credentials { full_name: string; login_id: string; password: string }
 
-const SIGNUP = "Ro'yxatdan o'tish → O'qituvchi: ismingizni tanlang, shu ID ni yozing va parol yarating";
+const SIGNUP = "Ro'yxatdan o'tish → O'qituvchiman: maktab va ismingizni tanlang, shu ID ni yozing va parol yarating";
 const line = (c: Credentials) => `${c.full_name} | Kirish ID: ${c.login_id} | ${c.password ? `Parol: ${c.password}` : SIGNUP}`;
 
 export function StaffCredentials({ items }: { items: Credentials[] }) {
@@ -25,7 +25,7 @@ export function StaffCredentials({ items }: { items: Credentials[] }) {
       <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
         {items.some((c) => c.password)
           ? "Parol faqat hozir ko'rinadi. Chop eting yoki nusxalang va xodimning o'ziga bering."
-          : "ID ni faqat o'qituvchining o'ziga bering. U saytda \"Ro'yxatdan o'tish\" → \"O'qituvchi\" ni bosib, parolni o'zi yaratadi."}
+          : "ID ni faqat o'qituvchining o'ziga bering. U saytda \"Ro'yxatdan o'tish\" → \"O'qituvchiman\" ni bosib, parolni o'zi yaratadi."}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={() => window.print()}><Printer className="w-4 h-4 mr-1.5" /> Chop etish</Button>

@@ -8,30 +8,32 @@ import {
   DeleteStaffParams,
 } from "@workspace/api-zod";
 import { MANAGE_ROLES, SELF_SIGNUP_ROLES, requireAuth, requireManager, hashPassword, getAuthUser, schoolOf } from "../auth/session.js";
+import { selfPasswordReady } from "../auth/self-password.js";
 import { ensureLoginId, genUniqueLoginId } from "../auth/login-id.js";
 import { classOfStaff, clearStaffClass, setClassTeacher } from "./class-teacher.js";
 
 const router: IRouter = Router();
+router.use("/staff", (_req, _res, next) => { void selfPasswordReady.then(() => next()); });
 
 // Parol hech qachon o'qilmaydi — '' bilan almashtiriladi
 const SELECT = `id, full_name, role, class_id, login, '' AS password, telegram_id::float8 AS telegram_id,
-  subjects, can_teach, birthday, created_at, login_id`;
+  subjects, can_teach, birthday, created_at, login_id, self_password`;
 
 interface StaffRow {
   id: string; full_name: string; role: string; class_id: string | null; login: string; password: string;
   telegram_id: number | null; subjects: string[] | null; can_teach: boolean | null;
-  birthday: string | null; created_at: string; login_id: string;
+  birthday: string | null; created_at: string; login_id: string; self_password: boolean;
 }
 
 /** Kirish ID va tug'ilgan sana faqat rahbariyatga ko'rinadi */
 async function present(row: StaffRow, req: Request) {
   const role = String(getAuthUser(req.headers.authorization)?.["role"] ?? "");
   const cls = await classOfStaff(row.id, row.class_id);
-  const { login_id, birthday, ...rest } = row;
+  const { login_id, birthday, self_password, ...rest } = row;
   return {
     ...rest, class_id: cls?.id ?? null, class_name: cls?.name ?? null,
     subjects: row.subjects ?? [], can_teach: row.can_teach ?? false,
-    ...(MANAGE_ROLES.includes(role) ? { login_id, birthday } : {}),
+    ...(MANAGE_ROLES.includes(role) ? { login_id, birthday, self_password } : {}),
   };
 }
 
@@ -183,6 +185,7 @@ router.patch("/staff/:id", requireManager, async (req, res): Promise<void> => {
   if (raw["password"] != null && String(raw["password"]).trim()) {
     setClauses.push(`password = $${idx++}`);
     values.push(await hashPassword(String(raw["password"]).trim())); // xeshlab saqlaymiz
+    setClauses.push("self_password = FALSE"); // tayyor parol berildi — o'zi yaratgani emas
   }
   if (raw["can_teach"] !== undefined) { setClauses.push(`can_teach = $${idx++}`); values.push(raw["can_teach"]); }
   if (raw["subjects"] !== undefined) { setClauses.push(`subjects = $${idx++}`); values.push(Array.isArray(raw["subjects"]) ? raw["subjects"] : []); }
@@ -231,7 +234,7 @@ router.post("/staff/:id/new-password", requireManager, async (req, res): Promise
   if (!s) { res.status(404).json({ error: "Xodim topilmadi" }); return; }
   if (!mayChangeAccess(req, s.role)) { res.status(403).json({ error: "Bu xodimning parolini almashtirishga ruxsatingiz yo'q" }); return; }
   const password = newPassword();
-  await query("UPDATE staff SET password = $1 WHERE id = $2", [await hashPassword(password), s.id]);
+  await query("UPDATE staff SET password = $1, self_password = FALSE WHERE id = $2", [await hashPassword(password), s.id]);
   res.json({ full_name: s.full_name, login_id: await ensureLoginId("staff", s.id), password });
 });
 
@@ -243,7 +246,7 @@ router.post("/staff/:id/open-signup", requireManager, async (req, res): Promise<
   );
   if (!s) { res.status(404).json({ error: "Xodim topilmadi" }); return; }
   if (!SELF_SIGNUP_ROLES.includes(s.role)) { res.status(403).json({ error: "Rahbariyat hisobiga parol beriladi, o'zi yaratmaydi" }); return; }
-  await query("UPDATE staff SET password = '' WHERE id = $1", [s.id]);
+  await query("UPDATE staff SET password = '', self_password = FALSE WHERE id = $1", [s.id]);
   res.json({ full_name: s.full_name, login_id: await ensureLoginId("staff", s.id), password: "" });
 });
 
