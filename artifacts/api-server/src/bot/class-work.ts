@@ -231,18 +231,6 @@ export function registerPendingMessage(priv: Composer<Context>): void {
       );
       return;
     }
-    if (s.type === "cpost" || s.type === "cpost_confirm") {
-      setF(ctx.from.id, { type: "cpost_confirm", messageId: ctx.message.message_id });
-      await ctx.reply("📣 Qayerga yuboramiz?", {
-        reply_parameters: { message_id: ctx.message.message_id },
-        reply_markup: new InlineKeyboard()
-          .text("🏫 Maktab kanali", "f:cp:school").row()
-          .text("🏫+👥 Kanal + barcha sinf guruhlari", "f:cp:all").row()
-          .text("👨‍🏫 Faqat ustozlar guruhi", "f:cp:teachers").row()
-          .text("❌ Bekor qilish", "f:cancel"),
-      });
-      return;
-    }
     await next();
   });
 }
