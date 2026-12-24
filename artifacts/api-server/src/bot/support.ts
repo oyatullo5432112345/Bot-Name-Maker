@@ -2,10 +2,12 @@
 // Hisobi ulangan odamning xabari saytdagi "Yordam" suhbatiga ham tushadi — admin qayerdan javob bersa ham yetib boradi.
 import { InlineKeyboard, type Bot, type Context } from "grammy";
 import { logger } from "../lib/logger.js";
-import { esc } from "../lib/tg-shared.js";
-import { addSupportMessage, supportReplyText } from "../modules/announcements/support.js";
+import { esc, isRealTelegramId } from "../lib/tg-shared.js";
+import { addSupportMessage, supportReplyText, unansweredChats } from "../modules/announcements/support.js";
 import { payloadByTelegram } from "../modules/auth/account.js";
+import { B, WEBSITE_URL } from "./menu.js";
 import { createSessionStore } from "./session-store.js";
+import { menuRole, whoIs } from "./who.js";
 
 type State = { type: "idle" } | { type: "ask" } | { type: "reply"; to: number; name: string };
 
@@ -16,15 +18,24 @@ export const resetSupport = (userId: number): void => {
   if ((states.get(userId)?.type ?? "idle") !== "idle") states.set(userId, { type: "idle" });
 };
 
+const INBOX_LIMIT = 10;
 const cancelButton = () => new InlineKeyboard().text("❌ Bekor qilish", "support_cancel");
 
 export function registerSupport(bot: Bot, adminId: number): void {
-  bot.command("yordam", async (ctx) => {
+  const ask = async (ctx: Context) => {
     if (!ctx.from) return;
     states.set(ctx.from.id, { type: "ask" });
-    await ctx.reply("📩 <b>Qo'llab-quvvatlash</b>\n\nSavolingiz yoki muammongizni yozing — admin imkon qadar javob beradi.", {
+    await ctx.reply("📩 <b>Qo'llab-quvvatlash</b>\n\nSavolingiz yoki muammongizni yozing. Javob shu yerga keladi.", {
       parse_mode: "HTML", reply_markup: cancelButton(),
     });
+  };
+  bot.command("yordam", ask);
+  bot.callbackQuery("support_ask", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await ask(ctx);
+  });
+  bot.hears(B.inbox, async (ctx) => {
+    if (menuRole(await whoIs(ctx.from!.id)) === "admin") await showInbox(ctx, adminId);
   });
 
   bot.callbackQuery("support_cancel", async (ctx) => {
@@ -49,6 +60,20 @@ export function registerSupport(bot: Bot, adminId: number): void {
     else if (state.type === "reply" && ctx.from.id === adminId) await sendAnswer(ctx, state.to, state.name, adminId);
     else await next();
   });
+}
+
+/** Javob kutayotgan savollar: eng eskisi birinchi */
+async function showInbox(ctx: Context, adminId: number): Promise<void> {
+  const chats = await unansweredChats(INBOX_LIMIT);
+  if (chats.length === 0) { await ctx.reply("📨 Javobsiz murojaat yo'q."); return; }
+  const kb = new InlineKeyboard();
+  chats.forEach((c, i) => {
+    if (ctx.from!.id === adminId && c.telegram_id && isRealTelegramId(c.telegram_id)) kb.text(`💬 ${i + 1}-javob`, `reply_support:${c.telegram_id}`);
+    if (i % 3 === 2) kb.row();
+  });
+  if (WEBSITE_URL.startsWith("https://")) kb.row().url("Saytda ochish", `${WEBSITE_URL}/chat`);
+  const text = chats.map((c, i) => `${i + 1}. <b>${esc(c.user_name)}</b>\n${esc(c.message.slice(0, 200))}`).join("\n\n");
+  await ctx.reply(`📨 <b>Javob kutayotganlar</b>\n\n${text}`, { parse_mode: "HTML", reply_markup: kb });
 }
 
 async function receiveQuestion(ctx: Context, adminId: number): Promise<void> {
@@ -82,7 +107,7 @@ async function receiveQuestion(ctx: Context, adminId: number): Promise<void> {
   }
   if (!delivered) { await ctx.reply("❌ Xabar yuborilmadi. Birozdan keyin qayta yozing yoki sinf rahbaringizga murojaat qiling."); return; }
   resetSupport(from.id);
-  await ctx.reply("✅ Xabaringiz adminga yuborildi. Javob shu yerga keladi.");
+  await ctx.reply("✅ Xabaringiz yuborildi. Javob shu yerga keladi.");
 }
 
 async function sendAnswer(ctx: Context, to: number, name: string, adminId: number): Promise<void> {

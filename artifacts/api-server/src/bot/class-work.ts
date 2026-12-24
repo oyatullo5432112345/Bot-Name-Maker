@@ -118,7 +118,7 @@ export async function pickClass(ctx: Context, action: PickAction, maktabId?: num
   if (classes.length === 0) {
     await ctx.reply(isManagement(who)
       ? "Bu maktabda hali sinf yaratilmagan."
-      : "Sizga hali sinf biriktirilmagan (dars jadvali yoki sinf rahbarligi). Admin bilan bog'laning.");
+      : "Sizga hali sinf biriktirilmagan (dars jadvali yoki sinf rahbarligi). Maktab rahbariyatiga murojaat qiling.");
     return;
   }
   if (classes.length === 1) { await runClassAction(ctx, who, action, classes[0]!.id); return; }
@@ -140,6 +140,7 @@ export function registerClassPicker(priv: Composer<Context>): void {
 
   priv.hears(B.tAttendance, (ctx) => pickClass(ctx, "att"));
   priv.hears(B.tMessage, (ctx) => pickClass(ctx, "msg"));
+  priv.command("xabar", (ctx) => pickClass(ctx, "msg"));
   priv.hears(B.tClass, (ctx) => pickClass(ctx, "cls"));
 
   priv.callbackQuery(/^f:pick:(att|msg|cls):(.+)$/, async (ctx) => {

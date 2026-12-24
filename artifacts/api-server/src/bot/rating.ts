@@ -53,28 +53,29 @@ export function shortName(full: string): string {
   return s.length > 22 ? s.slice(0, 21) + "…" : s;
 }
 
+export async function sendRating(ctx: Context): Promise<void> {
+  if (!ctx.from) return;
+  const who = await whoIs(ctx.from.id);
+  if (who?.kind === "student") {
+    const rows = await weeklyTop(who.maktab_id, who.class_name, 200);
+    const pos = rows.findIndex((r) => r.student_login === who.login);
+    let text = `🏆 <b>${esc(who.class_name)} — haftalik reyting</b>\n<i>(5 → 3 ball, 4 → 2, 3 → 1; oxirgi 7 kun)</i>\n\n`;
+    text += rows.length ? topListText(rows.slice(0, 10), false) : "Bu hafta hali baho qo'yilmagan.";
+    text += pos >= 0
+      ? `\n\n📍 Sizning o'rningiz: <b>${pos + 1}</b> / ${rows.length} (${rows[pos]!.points} ball)`
+      : `\n\n📍 Bu hafta sizda hali baho yo'q — birinchi bahoni oling! 💪`;
+    await ctx.reply(text, { parse_mode: "HTML" });
+    return;
+  }
+  if (!who) { await ctx.reply("Avval /start orqali akkauntingizni ulang."); return; }
+  const rows = await weeklyTop(who.maktab_id, null, 15);
+  await ctx.reply(
+    `🏆 <b>${who.maktab_id === null ? "Barcha maktablar" : "Maktab"} bo'yicha haftalik TOP-15</b>\n\n` + (rows.length ? topListText(rows, true) : "Bu hafta hali baho qo'yilmagan."),
+    { parse_mode: "HTML" }
+  );
+}
+
 export function registerRating(priv: Composer<Context>): void {
-  const rating = async (ctx: Context) => {
-    if (!ctx.from) return;
-    const who = await whoIs(ctx.from.id);
-    if (who?.kind === "student") {
-      const rows = await weeklyTop(who.maktab_id, who.class_name, 200);
-      const pos = rows.findIndex((r) => r.student_login === who.login);
-      let text = `🏆 <b>${esc(who.class_name)} — haftalik reyting</b>\n<i>(5 → 3 ball, 4 → 2, 3 → 1; oxirgi 7 kun)</i>\n\n`;
-      text += rows.length ? topListText(rows.slice(0, 10), false) : "Bu hafta hali baho qo'yilmagan.";
-      text += pos >= 0
-        ? `\n\n📍 Sizning o'rningiz: <b>${pos + 1}</b> / ${rows.length} (${rows[pos]!.points} ball)`
-        : `\n\n📍 Bu hafta sizda hali baho yo'q — birinchi bahoni oling! 💪`;
-      await ctx.reply(text, { parse_mode: "HTML" });
-      return;
-    }
-    if (!who) { await ctx.reply("Avval /start orqali akkauntingizni ulang."); return; }
-    const rows = await weeklyTop(who.maktab_id, null, 15);
-    await ctx.reply(
-      `🏆 <b>${who.maktab_id === null ? "Barcha maktablar" : "Maktab"} bo'yicha haftalik TOP-15</b>\n\n` + (rows.length ? topListText(rows, true) : "Bu hafta hali baho qo'yilmagan."),
-      { parse_mode: "HTML" }
-    );
-  };
-  priv.hears(B.rating, rating);
-  priv.command("reyting", rating);
+  priv.hears(B.rating, sendRating);
+  priv.command("reyting", sendRating);
 }

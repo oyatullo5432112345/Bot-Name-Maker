@@ -2,6 +2,7 @@
 import { Bot } from "grammy";
 import { logger } from "../lib/logger.js";
 import { telegramClient } from "../lib/telegram-api.js";
+import { replyUnknown, requireRoleAccess } from "./access.js";
 import { registerAdminPanel, resetAdminPanel } from "./admin-panel.js";
 import { registerCertificate } from "./certificate.js";
 import { registerTelegramFeatures } from "./features.js";
@@ -47,12 +48,13 @@ export function createBot(): Bot {
   });
 
   bot.use(requireMembership(isAdmin));
+  bot.use(requireRoleAccess);
   registerTelegramFeatures(bot, { websiteUrl: WEBSITE_URL, adminId: ADMIN_ID });
   registerStart(bot, { websiteUrl: WEBSITE_URL, adminId: ADMIN_ID });
   registerCertificate(bot, WEBSITE_URL);
   registerSupport(bot, ADMIN_ID);
   registerAdminPanel(bot, { websiteUrl: WEBSITE_URL, isAdmin });
-  bot.on("message:text", (ctx) => ctx.reply("Boshlash uchun /start yuboring."));
+  bot.on("message:text", replyUnknown);
 
   bot.catch((err) => logger.error({ err: err.error }, "Bot xatoligi"));
   return bot;
