@@ -101,7 +101,9 @@ function BrainGame({ game }: { game: GameInfo }) {
     <div className="mx-auto max-w-md space-y-5 pb-8">
       <Link href="/intellektual" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Intellektual o'yinlar</Link>
       <header className="flex items-center gap-3">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#12183a]"><Icon className="h-7 w-7" style={{ color: game.color }} /></span>
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#12183a]">
+          {game.image ? <img src={`${import.meta.env.BASE_URL}imagine/${game.image}.webp`} alt="" className="h-full w-full object-cover" /> : <Icon className="h-7 w-7" style={{ color: game.color }} />}
+        </span>
         <div className="min-w-0">
           <h1 className="text-2xl font-extrabold tracking-tight">{game.title}</h1>
           <p className="text-sm text-muted-foreground">{info.passed} / {LEVELS} daraja, {info.stars} yulduz</p>
