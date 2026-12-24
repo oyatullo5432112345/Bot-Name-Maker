@@ -66,6 +66,8 @@ export interface DashboardHeroProps {
   canUseFaceId: boolean;
   faceIdHref: string;
   faceIdSub: string;
+  /** Yuqori o'ng burchak: o'quvchida tanga kartasi. Telefonda sarlavha ostiga tushadi */
+  aside?: ReactNode;
 }
 
 export function DashboardHero({
@@ -73,6 +75,7 @@ export function DashboardHero({
   canUseFaceId,
   faceIdHref,
   faceIdSub,
+  aside,
 }: DashboardHeroProps) {
   const { winter, setWinter } = useSeason();
   const { days, hours, minutes, seconds } = useNewYearCountdown();
@@ -87,13 +90,16 @@ export function DashboardHero({
   return (
     <div className="relative space-y-3.5 overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-[#0f1f42] via-[#091226] to-[#070d1d] p-3.5 sm:p-4 shadow-xl">
       {/* Sana va sarlavha */}
-      <div className="relative z-[2] pt-0.5">
-        <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
-          Bosh sahifa
-        </h1>
-        <p className="mt-1 text-base font-medium text-slate-100 sm:text-lg">
-          {greeting}
-        </p>
+      <div className="relative z-[2] gap-4 pt-0.5 sm:flex sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
+            Bosh sahifa
+          </h1>
+          <p className="mt-1 text-base font-medium text-slate-100 sm:text-lg">
+            {greeting}
+          </p>
+        </div>
+        {aside && <div className="mt-3 shrink-0 sm:mt-0 sm:w-80">{aside}</div>}
       </div>
 
       {/* Kartalar ro'yxati */}

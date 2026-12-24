@@ -6,6 +6,7 @@ import { Link } from "wouter";
 import { ConfirmCard } from "@/modules/activity/confirm-card";
 import { DashboardHero } from "@/components/dashboard-hero";
 import { AdminDashboard } from "./admin-dashboard";
+import { CoinCard } from "./coin-card";
 import { API_BASE } from "./dashboard-shared";
 import { StudentDashboard } from "./student-dashboard";
 import { TeacherDashboard } from "./teacher-dashboard";
@@ -146,6 +147,7 @@ export default function Dashboard() {
         canUseFaceId={canUseFaceId}
         faceIdHref={faceIdHref}
         faceIdSub={faceIdSub}
+        aside={isStudent && <CoinCard login={user.login} />}
       />
 
       {/* Oylik "o'zimman" tasdiqlash — bosilgach yo'qoladi */}
