@@ -16,6 +16,7 @@ import { WEBSITE_URL } from "./menu.js";
 import { sendNewUsersDigest } from "./new-users.js";
 import { alertAdmin } from "../lib/admin-alert.js";
 import { rankIcon, topListText, weeklyTop } from "./rating.js";
+import { remindUnanswered } from "./support.js";
 import { classTimetableText, teacherTimetableText } from "./timetable.js";
 import { ADMIN_ID } from "./who.js";
 
@@ -91,6 +92,9 @@ export function startScheduler(): void {
       }
       if (day === 6 && inWindow(hour, min, 16, 0) && (await claimJob(`weekly:${date}`))) {
         await jobWeeklyTop();
+      }
+      if (inWindow(hour, min, 9, 0) && (await claimJob(`support-remind:${date}`))) {
+        await remindUnanswered(ADMIN_ID);
       }
       if (inWindow(hour, min, 20, 0) && (await claimJob(`bot-digest:${date}`))) {
         await sendNewUsersDigest(ADMIN_ID, `bot-digest:${date}`);
