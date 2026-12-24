@@ -13,8 +13,10 @@ import { ArrowLeft, Camera, CheckCircle2, ChevronDown, ChevronUp, Loader2, ScanF
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
 import { api } from "@/lib/face";
+import { currentViewMaktab } from "@/lib/view-school";
 import { CaptureDialog, type StudentRow } from "./capture-dialog";
 import { SAMPLES } from "./face-samples";
+import { SampleCheckCard } from "./sample-check-card";
 
 interface ClassRow { class_name: string; total: number; enrolled: number }
 
@@ -22,9 +24,11 @@ export default function FaceEnrollPage() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const isManager = !!user && ["admin", "director", "zam_direktor", "zavuch"].includes(user.role);
+  const canCheck = isManager && (user.role !== "admin" || !!currentViewMaktab()); // turli maktab yuzlari bir-biri bilan solishtirilmaydi
   const [cls, setCls] = useState<string>("");
   const [search, setSearch] = useState("");
   const [active, setActive] = useState<StudentRow | null>(null);
+  const [retaken, setRetaken] = useState<ReadonlySet<string>>(new Set()); // shu safar qayta olinganlar
   const [showDone, setShowDone] = useState(false); // ro'yxatga olinganlar bo'limi (yig'iladigan)
 
   const classes = useQuery<ClassRow[]>({
@@ -43,7 +47,7 @@ export default function FaceEnrollPage() {
   });
 
   const refresh = () => {
-    void qc.invalidateQueries({ queryKey: ["faceid-students", cls] });
+    void qc.invalidateQueries({ queryKey: ["faceid-students"] });
     void qc.invalidateQueries({ queryKey: ["faceid-classes"] });
   };
 
@@ -130,6 +134,8 @@ export default function FaceEnrollPage() {
         </CardContent>
       </Card>
 
+      {canCheck && <SampleCheckCard onRetake={setActive} retaken={retaken} />}
+
       {(classes.isLoading || students.isLoading) && <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin" /></div>}
       {classes.isError && <div className="text-destructive text-sm">{(classes.error as Error).message}</div>}
 
@@ -191,7 +197,7 @@ export default function FaceEnrollPage() {
         <CaptureDialog
           student={active}
           onClose={() => setActive(null)}
-          onSaved={() => { setActive(null); refresh(); }}
+          onSaved={() => { setRetaken((v) => new Set(v).add(active.login)); setActive(null); refresh(); }}
         />
       )}
     </div>
