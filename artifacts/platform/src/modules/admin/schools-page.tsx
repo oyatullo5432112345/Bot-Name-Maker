@@ -2,8 +2,10 @@ import { useState, useEffect } from "react";
 import {
   Building2, Plus, Pencil, Trash2, Loader2, Check, X, Save, Users, GraduationCap, School,
   UserPlus, KeyRound, Copy, CreditCard, ScanFace, CalendarDays, AlertTriangle, Archive,
-  ShieldCheck, Lock,
+  ShieldCheck, Lock, CalendarOff,
 } from "lucide-react";
+import { Fold } from "@/components/fold";
+import { HolidayManager } from "@/modules/faceid/holiday-manager";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 
@@ -162,6 +164,10 @@ export default function MaktablarPage() {
           </button>
         )}
       </div>
+
+      <Fold icon={<CalendarOff className="h-5 w-5" />} title="Hamma maktab uchun ta'til" hint="Bir marta kiritasiz, hammasiga yoziladi">
+        <HolidayManager hamma />
+      </Fold>
 
       {/* FORMA */}
       {form && (

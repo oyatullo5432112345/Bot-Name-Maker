@@ -8,6 +8,7 @@ DELETE /elib/books/:id  requireRole
 DELETE /faceid/enroll/:login  -
 DELETE /grades/:id  -
 DELETE /kurs/tatillar/:id  -
+DELETE /kurs/tatillar/hamma  -
 DELETE /lab/computers/:id  -
 DELETE /lab/rooms/:id  -
 DELETE /maktablar/:id  -
@@ -77,6 +78,7 @@ GET /kurs/hisobot  -
 GET /kurs/holat  -
 GET /kurs/sertifikat  -
 GET /kurs/tatillar  -
+GET /kurs/tatillar/hamma  -
 GET /lab/agent/poll  -
 GET /lab/events  -
 GET /lab/overview  -
@@ -203,6 +205,7 @@ POST /faceid/today-archive  -
 POST /grades  -
 POST /kurs/qayta-ruxsat  -
 POST /kurs/tatillar  -
+POST /kurs/tatillar/hamma  -
 POST /kurs/test/boshlash  -
 POST /kurs/test/topshirish  -
 POST /lab/agent/report  -
@@ -271,6 +274,7 @@ PUT /sayohat/admin/questions/:id  -
 PUT /timetable/:id  requireRole
 
 ## Tartibi muhim endpointlar (chapdagisi oldin turadi)
+DELETE /kurs/tatillar/hamma  <  /kurs/tatillar/:id
 GET /students/public  <  /students/:id
 
 ## Sahifalar (tartibi bilan)
