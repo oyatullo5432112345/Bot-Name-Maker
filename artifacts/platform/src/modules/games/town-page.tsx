@@ -45,6 +45,10 @@ function IcicleHeader() {
 // Qolgan binolar uchun qorli gumbaz/obida tasviri
 /** Bino rasmi 3 bosqichda boyiydi: 4-darajada gumbaz, 7-darajada oltin bezak qo'shiladi */
 const bosqich = (level: number) => (level >= 7 ? 3 : level >= 4 ? 2 : 1);
+const binoRasmi = (b: Building) => {
+  const n = bosqich(b.level);
+  return rasm(`${b.key}${n}${b.key === "maktab" && n > 1 ? "-tom" : ""}`); // maktab gumbazsiz, uchburchak tomli
+};
 
 export default function MaktabOlami() {
   const { toast } = useToast();
@@ -163,7 +167,7 @@ export default function MaktabOlami() {
                       <img src={photo} alt="" className={`relative z-10 -mx-4 -mt-8 aspect-[7/6] w-[calc(100%+2rem)] max-w-none object-cover object-top ${pop === b.key ? "mo-rise" : ""}`} />
                     ) : (
                       <div className={`relative z-10 -mx-2 flex h-40 items-center justify-center ${pop === b.key ? "mo-rise" : ""}`}>
-                        <img src={rasm(`${b.key}${bosqich(b.level)}`)} alt="" loading="lazy" className="h-full w-auto max-w-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.5)]" />
+                        <img src={binoRasmi(b)} alt="" loading="lazy" className="h-full w-auto max-w-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.5)]" />
                       </div>
                     )}
 
