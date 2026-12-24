@@ -98,6 +98,33 @@ export function attendanceXlsx(date: string, groupTitle: string, lines: Attendan
   return Buffer.from(XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Uint8Array);
 }
 
+export interface PeriodLine { date: string; name: string; arrived: string | null; left: string | null; state: string }
+
+/** withName — sinf rahbariga har qatorda o'quvchi ismi ham kerak */
+const periodTable = (lines: PeriodLine[], withName: boolean): string[][] => [
+  ["Sana", ...(withName ? ["F.I.O"] : []), "Kelgan vaqt", "Ketgan vaqt", "Holat"],
+  ...lines.map((l) => [dotDate(l.date), ...(withName ? [alifbo(l.name)] : []), l.arrived ?? "", l.left ?? "", l.state]),
+];
+
+export function periodXlsx(lines: PeriodLine[], withName: boolean): Buffer {
+  const table = periodTable(lines, withName);
+  const ws = XLSX.utils.aoa_to_sheet(table);
+  ws["!cols"] = [{ wch: 12 }, ...(withName ? [{ wch: 36 }] : []), { wch: 12 }, { wch: 12 }, { wch: 18 }];
+  ws["!autofilter"] = { ref: `A1:${withName ? "E" : "D"}${table.length}` };
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Davomat");
+  return Buffer.from(XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Uint8Array);
+}
+
+/** Boshidagi belgi (BOM) va nuqtali vergul: Excel harflarni va ustunlarni to'g'ri ochadi */
+export function periodCsv(lines: PeriodLine[], withName: boolean): string {
+  const cell = (v: string) => {
+    const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v; // jadval dasturi uni formula deb bajarmasin
+    return /[";\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+  };
+  return "\uFEFF" + periodTable(lines, withName).map((row) => row.map(cell).join(";")).join("\r\n") + "\r\n";
+}
+
 function addSummarySheets(wb: XLSX.WorkBook, a: DailyReport): void {
   const dateLabel = dotDate(a.date);
 

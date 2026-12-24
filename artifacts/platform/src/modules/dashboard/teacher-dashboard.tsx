@@ -1,6 +1,7 @@
 // O'qituvchi bosh sahifasi: rahbarlik sinfi, fanlari va dars jadvali
 import { useEffect, useState } from "react";
 import { BookOpen, CalendarDays, Loader2, School, Users } from "lucide-react";
+import { AttendanceDownload } from "@/components/attendance-download";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -73,6 +74,9 @@ export function TeacherDashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{myClass.class_name}</div>
+              {["sinf_rahbari", "boshlangich_oqituvchi"].includes(user?.role ?? "") && (
+                <div className="mt-3"><AttendanceDownload title={`${myClass.class_name} davomatini yuklab olish`} /></div>
+              )}
             </CardContent>
           </Card>
           <Card>

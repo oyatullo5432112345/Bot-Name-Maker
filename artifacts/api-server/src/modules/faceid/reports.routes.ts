@@ -16,7 +16,7 @@ import { staffDay } from "./staff-checkins.js";
 
 const router: IRouter = Router();
 
-function sendFile(res: Response, name: string, type: string, body: string | Buffer): void {
+export function sendFile(res: Response, name: string, type: string, body: string | Buffer): void {
   res.setHeader("Content-Type", type);
   res.setHeader("Content-Disposition", `attachment; filename="${name}"`);
   res.send(body);
@@ -40,9 +40,9 @@ interface DayRow {
 }
 
 const percent = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
-const HHMM = (col: string) => `to_char(${col} AT TIME ZONE 'Asia/Tashkent', 'HH24:MI')`;
+export const HHMM = (col: string) => `to_char(${col} AT TIME ZONE 'Asia/Tashkent', 'HH24:MI')`;
 // Chiqishda kameraga qaramaganlarga 14:30 da avtomatik vaqt qo'yiladi (truant): bu "erta ketdi" emas
-const LEFT_SQL = `CASE WHEN COALESCE(fa.truant, FALSE) THEN NULL ELSE ${HHMM("fa.left_at")} END AS left_time,
+export const LEFT_SQL = `CASE WHEN COALESCE(fa.truant, FALSE) THEN NULL ELSE ${HHMM("fa.left_at")} END AS left_time,
               COALESCE(fa.left_early AND NOT fa.truant, FALSE) AS left_early,
               COALESCE(fa.truant, FALSE) AS no_exit`;
 const excusedBySql = (login: string, date: string) =>
@@ -128,7 +128,12 @@ async function teachersDay(mid: number, date: string) {
 }
 router.get("/faceid/oqituvchi-davomat", allow(MANAGE, (u, req) => teachersDay(chosenSchool(u), dateOrToday(req.query["date"]))));
 
-const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+export const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+/** Kunlik holat so'z bilan. quiet — maktabda hech kim belgilanmagan yoki ta'til kuni: "kelmagan" deyilmaydi */
+export function dayState(r: Pick<DayRow, "arrived_time" | "status" | "excused" | "pending">, holiday: boolean, quiet: boolean): string {
+  if (r.arrived_time) return r.status === "late" ? "kech" : "kelgan";
+  return r.excused ? "sababli" : holiday ? "ta'til" : quiet ? "belgilanmagan" : r.pending ? "darsi boshlanmagan" : "kelmagan";
+}
 const shiftText = (n: number) => (n ? `${n}-smena` : "");
 
 // GET /faceid/oquvchi-davomat.xlsx?date=
@@ -141,8 +146,7 @@ const studentsFile = allow(MANAGE, async (u, req, res) => {
     .sort((a, b) => a.shift - b.shift || compareClass(a.class_name, b.class_name) || a.full_name.localeCompare(b.full_name, "uz"))
     .map((r) => ({
       shift: shiftText(r.shift), group: r.class_name, name: r.full_name, arrived: r.arrived_time, left: r.left_time,
-      state: r.arrived_time ? (r.status === "late" ? "kech" : "kelgan")
-        : r.excused ? "sababli" : day.holiday ? "ta'til" : quiet ? "belgilanmagan" : r.pending ? "darsi boshlanmagan" : "kelmagan",
+      state: dayState(r, day.holiday, quiet),
     }));
   sendFile(res, `oquvchilar_davomat_${date}.xlsx`, XLSX_TYPE, attendanceXlsx(date, "Sinf", lines, quiet ? undefined : summary));
 });

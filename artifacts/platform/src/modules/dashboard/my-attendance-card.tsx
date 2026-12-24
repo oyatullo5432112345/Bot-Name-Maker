@@ -1,6 +1,7 @@
 // "Bugungi davomat": o'quv kunida Keldi/Ketdi, ta'tilda esa ta'til muddati va darslar boshlanadigan kun
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, ScanFace } from "lucide-react";
+import { AttendanceDownload } from "@/components/attendance-download";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/face";
 import { addDays, uzToday, uzWeekday } from "@/lib/uz-date";
@@ -73,6 +74,7 @@ export function MyAttendanceCard() {
             <Time label="Ketdi" value={today.left} note={today.early ? "erta" : ""} tone="text-blue-600" />
           </div>
         )}
+        <div className="mt-3"><AttendanceDownload /></div>
       </CardContent>
     </Card>
   );
