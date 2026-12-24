@@ -7,12 +7,16 @@ import { isoUtc } from "../../lib/iso-utc.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { COURSE_NAMES, requireLearner, type Learner } from "./course.js";
 import { tayyor } from "./modul-schema.js";
-import { BOSQICHLAR, MODULLAR, YAKUN_OTISH, aralash, mashqlar, yopiq, type Modul } from "./modullar.js";
+import { BOSQICHLAR, MODULLAR, URINISH_SONI, aralash, mashqlar, otishBali, yopiq, type Modul } from "./modullar.js";
+import { tekshirManzili } from "./tekshir.routes.js";
 
 const router: IRouter = Router();
 
-interface Holat { bosqich: number; togrilar: string[]; urinish: number }
-const BOSH: Holat = { bosqich: 0, togrilar: [], urinish: 0 };
+interface Holat { bosqich: number; togrilar: string[]; urinish: number; xato: number; qulf: string | null }
+const BOSH: Holat = { bosqich: 0, togrilar: [], urinish: 0, xato: 0, qulf: null };
+/** qulf: yakuniy tekshiruv qachon ochiladi (hozir yopiq bo'lsagina) */
+const HOLAT = `SELECT bosqich, togrilar, urinish, xato, CASE WHEN qulf_gacha > NOW() THEN ${isoUtc("qulf_gacha")} END AS qulf
+                 FROM kurs_modul_holat WHERE login = $1 AND modul_id = $2`;
 
 const amal = (fn: (u: Learner, req: Request, res: Response) => Promise<unknown>) => async (req: Request, res: Response): Promise<void> => {
   try {
@@ -36,7 +40,7 @@ function navbat<R>(u: Learner, m: Modul, fn: (db: Db, h: Holat) => Promise<R>): 
   return inTransaction(async (db) => {
     await db("SELECT pg_advisory_xact_lock(hashtext($1))", [`kurs-modul:${u.login}`]);
     await db("INSERT INTO kurs_modul_holat (login, modul_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", [u.login, m.id]);
-    const [h] = await db<Holat>("SELECT bosqich, togrilar, urinish FROM kurs_modul_holat WHERE login = $1 AND modul_id = $2", [u.login, m.id]);
+    const [h] = await db<Holat>(HOLAT, [u.login, m.id]);
     return fn(db, h!);
   });
 }
@@ -66,24 +70,26 @@ router.get("/kurs/modullar", amal(async (u) => {
 router.get("/kurs/modullar/:id", amal(async (u, req) => {
   const m = modulOl(u, req);
   const [h, sert] = await Promise.all([
-    queryOne<Holat>("SELECT bosqich, togrilar, urinish FROM kurs_modul_holat WHERE login = $1 AND modul_id = $2", [u.login, m.id]),
+    queryOne<Holat>(HOLAT, [u.login, m.id]),
     queryOne<{ kod: string }>("SELECT kod FROM kurs_modul_sertifikatlar WHERE login = $1 AND modul_id = $2", [u.login, m.id]),
   ]);
-  const { bosqich, togrilar } = h ?? BOSH;
+  const { bosqich, togrilar, urinish, xato, qulf } = h ?? BOSH;
   const ochiq = <T>(n: number, qiymat: T) => (bosqich >= n - 1 ? qiymat : null);
-  const kalit = `${u.login}|${m.id}|`;
+  // Har urinishdan keyin savollar ham, javoblar ham boshqacha tartibda chiqadi
+  const kalit = `${u.login}|${m.id}|${urinish}|`;
   return {
-    id: m.id, nom: m.nom, rasm: m.rasm, daqiqa: m.daqiqa, bosqich, sertifikat: sert?.kod ?? null, otish: YAKUN_OTISH,
+    id: m.id, nom: m.nom, rasm: m.rasm, daqiqa: m.daqiqa, bosqich, sertifikat: sert?.kod ?? null, otish: otishBali(u.course),
+    qulf: sert ? null : qulf, qolgan_urinish: URINISH_SONI - xato,
     maqsad: m.maqsad,
     dars: ochiq(2, { video: m.video, slaydlar: m.slaydlar }),
     misol: ochiq(3, m.misol),
     savollar: ochiq(4, {
-      oqitish: m.oqitish.map((s) => yopiq(s, kalit)),
+      oqitish: aralash(m.oqitish, (s) => s.id, kalit).map((s) => yopiq(s, kalit)),
       keys: { ...m.keys, bosqichlar: m.keys.bosqichlar.map((s) => yopiq(s, kalit)) },
       togrilar,
     }),
-    yakuniy: ochiq(5, m.yakuniy.map((s) => (
-      { id: s.id, savol: s.savol, variantlar: aralash(s.javoblar, String, `${kalit}${h?.urinish ?? 0}${s.id}`) }
+    yakuniy: h?.qulf ? null : ochiq(5, aralash(m.yakuniy, (s) => s.id, kalit).map((s) => (
+      { id: s.id, savol: s.savol, variantlar: aralash(s.javoblar, String, kalit + s.id) }
     ))),
   };
 }));
@@ -130,14 +136,21 @@ router.post("/kurs/modullar/:id/yakun", amal(async (u, req) => {
   if (!m.yakuniy.every((s) => s.javoblar.includes(String(javoblar[s.id])))) throw new Refusal(400, "Hamma savolga javob bering");
   return navbat(u, m, async (db, h) => {
     if (h.bosqich < 4) throw new Refusal(409, "Avval oldingi bosqichni tugating");
+    const [olgan] = await db<{ kod: string }>("SELECT kod FROM kurs_modul_sertifikatlar WHERE login = $1 AND modul_id = $2", [u.login, m.id]);
+    if (olgan) throw new Refusal(409, "Siz bu modul sertifikatini olgansiz");
+    if (h.qulf) throw new Refusal(409, "Yakuniy tekshiruv hozircha yopiq. Darslarni takrorlab turing");
     const natijalar = m.yakuniy.map((s) => {
       const togri = javoblar[s.id] === s.javoblar[0];
       return { id: s.id, savol: s.savol, togri, izoh: togri ? "" : s.izoh };
     });
     const ball = natijalar.filter((x) => x.togri).length;
-    const otdi = ball >= YAKUN_OTISH;
-    await db("UPDATE kurs_modul_holat SET urinish = urinish + 1, bosqich = $3, updated_at = NOW() WHERE login = $1 AND modul_id = $2",
-      [u.login, m.id, otdi ? BOSQICHLAR : h.bosqich]);
+    const otdi = ball >= otishBali(u.course);
+    const xato = otdi ? 0 : h.xato + 1, qulflandi = xato >= URINISH_SONI;
+    // Qulflansa modul boshidan o'tiladi: dars, misol va savollar yana bajariladi
+    await db(
+      `UPDATE kurs_modul_holat SET urinish = urinish + 1, bosqich = $3, xato = $4, togrilar = CASE WHEN $5 THEN '[]'::jsonb ELSE togrilar END,
+              qulf_gacha = CASE WHEN $5 THEN NOW() + INTERVAL '1 day' END, updated_at = NOW() WHERE login = $1 AND modul_id = $2`,
+      [u.login, m.id, otdi ? BOSQICHLAR : qulflandi ? 0 : h.bosqich, qulflandi ? 0 : xato, qulflandi]);
     if (otdi) {
       await db(
         `INSERT INTO kurs_modul_sertifikatlar (kod, login, modul_id, modul_nom, kurs_rol, ism, maktab_id, ball, jami)
@@ -145,20 +158,20 @@ router.post("/kurs/modullar/:id/yakun", amal(async (u, req) => {
         [`M-${randomBytes(5).toString("hex").toUpperCase()}`, u.login, m.id, m.nom, u.course, u.fullName, u.school, ball, m.yakuniy.length]);
     }
     const [sert] = await db<{ kod: string }>("SELECT kod FROM kurs_modul_sertifikatlar WHERE login = $1 AND modul_id = $2", [u.login, m.id]);
-    return { ball, jami: m.yakuniy.length, otdi, natijalar, sertifikat: sert?.kod ?? null };
+    return { ball, jami: m.yakuniy.length, otdi, qulflandi, natijalar, sertifikat: sert?.kod ?? null };
   });
 }));
 
 // Sertifikat rasmi: faqat egasiga
 router.get("/kurs/modul-sertifikat/:kod", amal(async (u, req, res) => {
-  const s = await queryOne<{ kod: string; ism: string; modul_nom: string; ball: number; jami: number; sana: string; maktab: string | null }>(
-    `SELECT c.kod, c.ism, c.modul_nom, c.ball, c.jami, m.nom AS maktab, to_char(c.berilgan AT TIME ZONE 'Asia/Tashkent', 'DD.MM.YYYY') AS sana
+  const s = await queryOne<{ kod: string; ism: string; modul_nom: string; ball: number; jami: number; sana: string; maktab: string | null; tuman: string | null }>(
+    `SELECT c.kod, c.ism, c.modul_nom, c.ball, c.jami, m.nom AS maktab, m.tuman, to_char(c.berilgan AT TIME ZONE 'Asia/Tashkent', 'DD.MM.YYYY') AS sana
        FROM kurs_modul_sertifikatlar c LEFT JOIN maktablar m ON m.id = c.maktab_id WHERE c.kod = $1 AND c.login = $2`,
     [String(req.params["kod"]), u.login]);
   if (!s) throw new Refusal(404, "Sertifikat topilmadi");
   const png = await generateCertificatePNG({
-    fullName: s.ism, role: u.role, date: s.sana,
-    course: { name: s.modul_nom, school: s.maktab ?? "Ta'lim platformasi", code: s.kod, modul: { ball: s.ball, jami: s.jami } },
+    fullName: s.ism, role: u.role, date: s.sana, school: s.maktab ?? "Ta'lim platformasi", tuman: s.tuman,
+    course: { name: s.modul_nom, code: s.kod, tekshir: tekshirManzili(s.kod), modul: { ball: s.ball, jami: s.jami } },
   });
   res.set("Content-Type", "image/png").set("Cache-Control", "private, no-store").send(png);
 }));

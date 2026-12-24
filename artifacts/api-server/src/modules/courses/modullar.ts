@@ -7,7 +7,9 @@ import sinfRahbari from "./modullar/sinf_rahbari.json" with { type: "json" };
 import rahbariyat from "./modullar/rahbariyat.json" with { type: "json" };
 
 export const BOSQICHLAR = 5;
-export const YAKUN_OTISH = 4; // 5 tadan kamida 4 ta
+/** Yakuniy tekshiruvda 5 tadan nechtasi to'g'ri bo'lishi kerak. O'quvchilarga yengilroq */
+export const otishBali = (rol: CourseRole) => (rol === "oquvchi" ? 3 : 4);
+export const URINISH_SONI = 3; // shuncha marta o'ta olmasa, 1 kun qulflanadi
 
 export interface Variant { matn: string; izoh: string; togri?: boolean }
 export interface Savol { id: string; savol: string; variantlar: Variant[] }

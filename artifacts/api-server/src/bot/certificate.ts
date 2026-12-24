@@ -18,15 +18,15 @@ export function registerCertificate(bot: Bot): void {
     const wait = await ctx.reply("⏳ Sertifikat tayyorlanmoqda...");
     try {
       const date = todayUzDate();
-      const row = await queryOne<{ nom: string }>("SELECT nom FROM maktablar WHERE id = $1", [person.maktab_id ?? 3]);
-      const school = `Toshloq tumani ${row?.nom ?? "3-maktab"}`;
+      const row = await queryOne<{ nom: string; tuman: string }>("SELECT nom, tuman FROM maktablar WHERE id = $1", [person.maktab_id ?? 3]);
+      const school = row?.nom ?? "3-maktab", tuman = row?.tuman ?? "Toshloq";
       const png = await generateCertificatePNG({
-        fullName: person.full_name, role: person.role, date, school,
+        fullName: person.full_name, role: person.role, date, school, tuman,
         className: person.role === "student" ? person.class_name ?? undefined : undefined,
         subjects: "subjects" in person ? person.subjects : undefined,
       });
       await ctx.replyWithPhoto(new InputFile(png, "sertifikat.png"), {
-        caption: `🎓 <b>${esc(person.full_name)}</b> — Sertifikat\n\n🏫 ${esc(school)}\n📅 ${date}`,
+        caption: `🎓 <b>${esc(person.full_name)}</b> — Sertifikat\n\n🏫 ${esc(`${tuman} tumani ${school}`)}\n📅 ${date}`,
         parse_mode: "HTML",
         reply_markup: siteButton("🌐 Platforma"),
       });
