@@ -1,3 +1,4 @@
+import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
 import { useState } from "react";
 import { useAuth } from "@/lib/use-auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -28,7 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Star, Plus, Trash2, Search, ClipboardList } from "lucide-react";
+import { Star, Plus, Trash2, Search, } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { COMMON_SUBJECTS, TEACHING_ROLES } from "@/modules/staff/staff-common";
 
@@ -303,16 +304,8 @@ export default function BaholashPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <ClipboardList className="w-6 h-6 text-primary" />
-            Baholash tizimi
-          </h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            {isStudent ? "Mening baholarim" : "O'quvchilar baholari"}
-          </p>
-        </div>
+      <BolimSarlavha rasm="baho" nom="Baholash tizimi" izoh={isStudent ? "Mening baholarim" : "O'quvchilar baholari"} />
+      <div className="empty:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {isTeacher && (
           <AddGradeDialog onAdded={() => queryClient.invalidateQueries({ queryKey: ["grades"] })} />
         )}
@@ -374,7 +367,7 @@ export default function BaholashPage() {
         </Card>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground gap-3">
-          <ClipboardList className="w-12 h-12 opacity-30" />
+          <BoshRasm rasm="baho" />
           <p className="text-lg font-medium">
             {search ? "Qidiruv bo'yicha baho topilmadi" : "Hozircha baho yo'q"}
           </p>

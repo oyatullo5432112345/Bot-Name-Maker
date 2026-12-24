@@ -1,3 +1,4 @@
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/use-auth";
@@ -63,17 +64,9 @@ export default function TangaPage() {
   const MEDAL: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
+    <div className="max-w-2xl mx-auto space-y-5">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center text-xl shadow">
-          🪙
-        </div>
-        <div>
-          <h1 className="text-xl font-bold">Tanga Tizimi</h1>
-          <p className="text-sm text-muted-foreground">Baholar, faollik va yutuqlar uchun tanga to'pla!</p>
-        </div>
-      </div>
+      <BolimSarlavha rasm="tanga" nom="Tanga tizimi" izoh="Baholar, faollik va yutuqlar uchun tanga to'pla!" />
 
       {/* Tabs */}
       <div className="flex gap-1 p-1 bg-muted rounded-xl">

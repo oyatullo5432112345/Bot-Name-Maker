@@ -3,6 +3,7 @@
 //   • Admin — tuman → maktab → sinf → foydalanuvchi
 // Bu sahifa yagona "Faollik" joyi. Bosh sahifada bu ko'rsatilmaydi.
 
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/face";
@@ -10,7 +11,7 @@ import { ConfirmPluses } from "./confirm-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Loader2, Activity, ChevronRight, Users, School, MapPin, Clock, User, Search, Flame, CalendarDays, TrendingUp } from "lucide-react";
+import { Loader2, ChevronRight, Users, School, MapPin, Clock, User, Search, Flame, CalendarDays, TrendingUp } from "lucide-react";
 
 interface Person {
   login: string; full_name: string; role: string; class_name: string;
@@ -171,15 +172,8 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-5 max-w-6xl">
       {/* Sarlavha */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Activity className="w-6 h-6 text-primary" /> Faollik
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {isAdmin ? "Tuman bo'yicha" : "Maktabingiz bo'yicha"} — foydalanuvchilar saytdan qanchalik faol foydalanmoqda
-          </p>
-        </div>
+      <BolimSarlavha rasm="faollik" nom="Faollik" izoh={`${isAdmin ? "Tuman bo'yicha" : "Maktabingiz bo'yicha"}: foydalanuvchilar saytdan qanchalik faol foydalanmoqda`} />
+      <div className="empty:hidden flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div className="relative w-full sm:w-64">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input className="pl-9" placeholder="Qidirish…" value={search} onChange={(e) => setSearch(e.target.value)} />

@@ -1,4 +1,5 @@
 // O'qituvchining o'z dars jadvali va biriktirilgan sinflari
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { Fragment, useEffect, useState } from "react";
 import { AlertTriangle, BookOpen, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -67,10 +68,7 @@ export function TeacherView({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Mening dars jadvalim</h1>
-        <p className="text-muted-foreground mt-1">Haftalik dars jadvali va biriktirilgan sinflar</p>
-      </div>
+      <BolimSarlavha rasm="jadval" nom="Mening dars jadvalim" izoh="Haftalik dars jadvali va biriktirilgan sinflar" />
 
       {/* bugungi kun alohida belgilanadi */}
       <div className="flex flex-wrap gap-2">

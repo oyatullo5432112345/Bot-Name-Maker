@@ -1,5 +1,6 @@
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState } from "react";
-import { Trophy, CalendarDays, Medal, Swords, BarChart3, School, Megaphone, LayoutGrid } from "lucide-react";
+import { CalendarDays, Medal, Swords, BarChart3, School, Megaphone, LayoutGrid } from "lucide-react";
 import { useAuth } from "@/lib/use-auth";
 import EventsTab from "./events-tab";
 import GoliblarTab from "./winners-tab";
@@ -61,15 +62,7 @@ export default function OlimpiyadaPage() {
   return (
     <div className="space-y-5 animate-fade-in-up">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center shadow">
-          <Trophy className="w-5 h-5 text-white" />
-        </div>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold gradient-text">Olimpiada</h1>
-          <p className="text-muted-foreground text-sm truncate">Tuman olimpiadasi va tanlovlar</p>
-        </div>
-      </div>
+      <BolimSarlavha rasm="olimpiada" nom="Olimpiada" izoh="Tuman olimpiadasi va tanlovlar" />
 
       {/* Section switcher */}
       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${visibleSections.length}, minmax(0, 1fr))` }}>

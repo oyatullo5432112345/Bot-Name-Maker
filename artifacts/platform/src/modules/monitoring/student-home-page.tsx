@@ -1,10 +1,10 @@
 // Monitoring — o'quvchi bosh sahifasi: testlar, so'rovnomalar, natijalar arxivi
+import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ClipboardCheck, Clock, ChevronRight, CalendarClock, CheckCircle2, Archive, Sparkles, GraduationCap,
-  Play, EyeOff, Hourglass, Trophy, MessageSquareText, HeartHandshake,
+  ClipboardCheck, Clock, ChevronRight, CalendarClock, CheckCircle2, Archive,   Play, EyeOff, Hourglass, MessageSquareText, HeartHandshake,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/use-auth";
@@ -97,25 +97,9 @@ export default function MonitoringPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       {/* ── Sarlavha ── */}
-      <div className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/15 via-violet-500/10 to-card p-5">
-        <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-primary/10 blur-2xl" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-violet-500 flex items-center justify-center shrink-0 shadow-lg shadow-primary/20">
-            <GraduationCap className="w-7 h-7 text-primary-foreground" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-muted-foreground">Monitoring</p>
-            <h1 className="text-xl font-bold tracking-tight truncate">{data.student_name || "O'quvchi"}</h1>
-            <p className="text-sm text-muted-foreground">{data.class_name ? `${data.class_name} sinfi` : ""}</p>
-          </div>
-          {avg !== null && (
-            <div className="text-right shrink-0">
-              <div className="flex items-center gap-1 justify-end text-[11px] text-muted-foreground"><Trophy className="w-3 h-3" /> O'rtacha</div>
-              <div className="text-2xl font-black tabular-nums">{avg}%</div>
-            </div>
-          )}
-        </div>
-      </div>
+      <BolimSarlavha rasm="monitoring" nom={data.student_name || "O'quvchi"} izoh={["Monitoring", data.class_name && `${data.class_name} sinfi`].filter(Boolean).join(", ")}>
+        {avg !== null && <span className="mt-2.5 inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-bold tabular-nums">O'rtacha {avg}%</span>}
+      </BolimSarlavha>
 
       {/* ── Asosiy test ── */}
       {featured ? (
@@ -245,7 +229,7 @@ export default function MonitoringPage() {
       {empty && (
         <Card className="border-dashed">
           <CardContent className="py-12 text-center text-muted-foreground text-sm">
-            <Sparkles className="w-9 h-9 mx-auto mb-3" />
+            <BoshRasm rasm="monitoring" />
             Hozircha test yoki so'rovnoma yo'q
           </CardContent>
         </Card>

@@ -1,6 +1,7 @@
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
-import { BookOpen, Award, BarChart3, CheckCircle2, Download, PlayCircle, XCircle } from "lucide-react";
+import { Award, BarChart3, CheckCircle2, Download, PlayCircle, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
@@ -150,12 +151,9 @@ export default function KursPage() {
   const boshlashMumkin = !holat.otdi && (holat.ochiq_urinish_id !== null || holat.qolgan_urinish > 0);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <BookOpen className="h-6 w-6 text-primary" />
-          <h1 className="text-xl font-bold">{tr(holat.kurs_nomi)}</h1>
-        </div>
+    <div className="mx-auto max-w-3xl space-y-4">
+      <BolimSarlavha rasm="kurs" nom={tr(holat.kurs_nomi)} izoh={tr(`${holat.modullar.length} ta mavzu`)} />
+      <div className="flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap gap-2">
           {videoBor && (
             <Button asChild variant="outline" size="sm">

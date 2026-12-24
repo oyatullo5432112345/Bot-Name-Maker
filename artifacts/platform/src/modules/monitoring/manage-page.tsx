@@ -1,4 +1,5 @@
 // Monitoring boshqaruvi (xodimlar uchun): testlar va so'rovnomalar
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -181,31 +182,18 @@ export default function MonitoringAdminPage() {
   return (
     <div className="space-y-6 max-w-5xl">
       {/* ── Sarlavha ── */}
-      <div className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/15 via-violet-500/10 to-card p-5 sm:p-6">
-        <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-primary/10 blur-3xl" />
-        <div className="relative flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-violet-500 flex items-center justify-center shrink-0 shadow-lg shadow-primary/20">
-              <ClipboardCheck className="w-7 h-7 text-primary-foreground" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-2xl font-bold tracking-tight">Monitoring</h1>
-              <p className="text-sm text-muted-foreground mt-0.5">Chorak testlari va o'quvchilar so'rovnomalari</p>
-              <div className="flex flex-wrap gap-2 mt-2.5 text-xs">
-                <span className="rounded-full bg-background/70 border px-2.5 py-1">{tests.length} test</span>
-                <span className="rounded-full bg-background/70 border px-2.5 py-1">{surveys.length} so'rovnoma</span>
-                <span className="rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-1">{openCount} ochiq</span>
-                <span className="rounded-full bg-background/70 border px-2.5 py-1">{totalAnswers} javob</span>
-              </div>
-            </div>
-          </div>
-          {canSeeAnalytics && (
-            <Link href="/monitoring/analytics">
-              <Button variant="outline" className="gap-2 bg-background/70"><BarChart3 className="w-4 h-4" /> Tahlil va reyting</Button>
-            </Link>
-          )}
+      <BolimSarlavha rasm="monitoring" nom="Monitoring" izoh="Chorak testlari va o'quvchilar so'rovnomalari">
+        <div className="mt-2.5 flex flex-wrap gap-2 text-xs">
+          {[`${tests.length} test`, `${surveys.length} so'rovnoma`, `${openCount} ochiq`, `${totalAnswers} javob`].map((t) => (
+            <span key={t} className="rounded-full bg-white/15 px-2.5 py-1">{t}</span>
+          ))}
         </div>
-      </div>
+      </BolimSarlavha>
+      {canSeeAnalytics && (
+        <Link href="/monitoring/analytics">
+          <Button variant="outline" className="h-11 gap-2"><BarChart3 className="w-4 h-4" /> Tahlil va reyting</Button>
+        </Link>
+      )}
 
       {isLoading ? (
         <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>

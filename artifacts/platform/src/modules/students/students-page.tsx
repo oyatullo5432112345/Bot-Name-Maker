@@ -1,3 +1,4 @@
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState, useEffect } from "react";
 import { Link, useSearch } from "wouter";
 import { useAuth } from "@/lib/use-auth";
@@ -190,16 +191,11 @@ export default function StudentsList() {
           ← Sinflar ro'yxatiga qaytish
         </Link>
       )}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{pageTitle}</h1>
-          <p className="text-muted-foreground mt-1">
-            {classFromUrl ? `To'liq ro'yxatdan o'tgan o'quvchilarning ma'lumotlari` : isSinfRahbari ? "Sinfingiz o'quvchilari ro'yxati" : "Barcha o'quvchilar ro'yxati"}
-          </p>
-        </div>
+      <BolimSarlavha rasm="oquvchi" nom={pageTitle} izoh={classFromUrl ? "To'liq ro'yxatdan o'tgan o'quvchilarning ma'lumotlari" : isSinfRahbari ? "Sinfingiz o'quvchilari ro'yxati" : "Barcha o'quvchilar ro'yxati"} />
+      <div className="empty:hidden flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         
         {canManage && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link href="/students/bulk-new">
                 <Users className="w-4 h-4 mr-2" />
