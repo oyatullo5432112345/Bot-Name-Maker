@@ -563,7 +563,16 @@ export function createBot(): Bot {
   const token = process.env["TELEGRAM_BOT_TOKEN"];
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN kerak");
 
-  const bot = new Bot(token);
+  const bot = new Bot(token, { client: { apiRoot: process.env["TELEGRAM_API_ROOT"] ?? "https://api.telegram.org" } }); // sinovda soxta server
+
+  // Bitta xabardagi xato botni to'xtatmasin va Telegram o'sha xabarni qayta-qayta yubormasin
+  bot.use(async (ctx, next) => {
+    try {
+      await next();
+    } catch (err) {
+      logger.error({ err, updateId: ctx.update.update_id }, "Bot xabarini qayta ishlashda xatolik");
+    }
+  });
 
   // ─── MAJBURIY KANAL: ENG BIRINCHI middleware ─────────────────────────────────
   bot.use(async (ctx, next) => {

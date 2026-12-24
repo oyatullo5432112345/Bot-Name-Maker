@@ -74,30 +74,11 @@ if (!BOT_TOKEN) {
   void (async () => {
     try {
       const { createBot } = await import("./bot/bot.js");
-      const { webhookCallback } = await import("grammy");
+      const { ALLOWED_UPDATES, startWebhook } = await import("./bot/webhook.js");
       const bot = createBot();
 
       if (isProduction && WEBSITE_URL) {
-        const webhookPath = "/api/telegram/webhook";
-        const webhookUrl = `${WEBSITE_URL}${webhookPath}`;
-
-        app.use(webhookPath, webhookCallback(bot, "express"));
-
-        try {
-          // poll_answer — "Bilimlar jangi" javoblari, my_chat_member — bot guruh/kanalga qo'shilishi
-          await bot.api.setWebhook(webhookUrl, {
-            allowed_updates: ["message", "edited_message", "callback_query", "my_chat_member", "poll_answer", "channel_post"],
-          });
-          logger.info({ webhookUrl }, "Telegram bot webhook o'rnatildi ✅");
-        } catch (err) {
-          logger.error({ err }, "Webhook o'rnatishda xatolik");
-        }
-
-        const stopProd = async () => {
-          try { await bot.api.deleteWebhook(); } catch { /* ignore */ }
-        };
-        process.once("SIGINT", () => gracefulShutdown("SIGINT", stopProd));
-        process.once("SIGTERM", () => gracefulShutdown("SIGTERM", stopProd));
+        startWebhook(app, bot, WEBSITE_URL);
       } else {
         // Dev: polling mode
         try {
@@ -118,7 +99,7 @@ if (!BOT_TOKEN) {
         process.once("SIGTERM", () => gracefulShutdown("SIGTERM", stopDev));
 
         await bot.start({
-          allowed_updates: ["message", "edited_message", "callback_query", "my_chat_member", "poll_answer", "channel_post"],
+          allowed_updates: [...ALLOWED_UPDATES],
           onStart: () => logger.info("Telegram bot ishga tushdi (polling) ✅"),
         });
       }
