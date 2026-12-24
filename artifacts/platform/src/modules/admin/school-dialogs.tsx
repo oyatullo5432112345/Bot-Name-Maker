@@ -159,7 +159,7 @@ export function DirectorDialog({ school, onClose, onSaved, openStaff }: {
   );
 }
 
-const Creds = ({ rows }: { rows: [string, string][] }) => (
+export const Creds = ({ rows }: { rows: [string, string][] }) => (
   <div className="divide-y rounded-xl border bg-muted/40">{rows.filter(([, v]) => v).map(([k, v]) => <CredRow key={k} label={k} value={v} />)}</div>
 );
 

@@ -6,6 +6,7 @@ import { query, queryOne } from "../../lib/db.js";
 import { isoUtc } from "../../lib/iso-utc.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { getAuthUser } from "../auth/session.js";
+import { tayyor as turniketTayyor } from "../turniket/schema.js";
 import { ARCHIVE_DAYS, MAIN_SCHOOL } from "./archive.js";
 import { subInfo } from "./subscription.js";
 
@@ -70,11 +71,12 @@ router.get("/maktablar/mine", async (req, res): Promise<void> => {
 
 // GET /maktablar — barcha maktablar, o'quvchi/xodim/sinf soni bilan
 router.get("/maktablar", adminOnly(async () => {
+  await turniketTayyor;
   const rows = await query<{
     id: number; nom: string; tuman: string; manzil: string; direktor: string;
-    is_active: boolean; ikki_smena: boolean; pro_until: string | null; oquvchi: string; xodim: string; sinf: string;
+    is_active: boolean; ikki_smena: boolean; turniket_bor: boolean; pro_until: string | null; oquvchi: string; xodim: string; sinf: string;
   }>(
-    `SELECT m.id, m.nom, m.tuman, m.manzil, m.direktor, m.is_active, COALESCE(m.ikki_smena,false) AS ikki_smena, m.pro_until::text AS pro_until,
+    `SELECT m.id, m.nom, m.tuman, m.manzil, m.direktor, m.is_active, COALESCE(m.ikki_smena,false) AS ikki_smena, m.turniket_bor, m.pro_until::text AS pro_until,
        (SELECT COUNT(*) FROM users u  WHERE u.maktab_id  = m.id) AS oquvchi,
        (SELECT COUNT(*) FROM staff s  WHERE s.maktab_id  = m.id) AS xodim,
        (SELECT COUNT(*) FROM classes c WHERE c.maktab_id = m.id) AS sinf
@@ -85,7 +87,7 @@ router.get("/maktablar", adminOnly(async () => {
   return Promise.all(rows.map(async (r) => ({
     tatil: await isHoliday(r.id),
     id: r.id, nom: r.nom, tuman: r.tuman, manzil: r.manzil, direktor: r.direktor,
-    is_active: r.is_active, ikki_smena: r.ikki_smena,
+    is_active: r.is_active, ikki_smena: r.ikki_smena, turniket_bor: r.turniket_bor,
     sub: subInfo(r.pro_until),
     counts: { oquvchi: Number(r.oquvchi), xodim: Number(r.xodim), sinf: Number(r.sinf) },
   })));

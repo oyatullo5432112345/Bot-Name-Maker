@@ -2,7 +2,7 @@ import { toast } from "@/hooks/use-toast";
 
 export interface School {
   id: number; nom: string; tuman: string; manzil: string; direktor: string;
-  is_active: boolean; ikki_smena?: boolean; tatil?: boolean;
+  is_active: boolean; ikki_smena?: boolean; turniket_bor?: boolean; tatil?: boolean;
   counts: { oquvchi: number; xodim: number; sinf: number };
   sub?: { pro_until: string | null; active: boolean; days_left: number | null; warn: boolean };
 }
