@@ -17,8 +17,4 @@ export const FANLAR = [
 ];
 export const BOSQICHLAR = ["maktab", "tuman", "viloyat", "respublika"];
 export const MEDAL = ["🥇", "🥈", "🥉"];
-export const MEDAL_BG = [
-  "from-yellow-400/20 to-amber-500/20 border-yellow-400/40",
-  "from-slate-300/20 to-slate-400/20 border-slate-400/40",
-  "from-amber-600/20 to-orange-700/20 border-amber-600/40",
-];
+

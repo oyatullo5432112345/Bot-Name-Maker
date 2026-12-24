@@ -14,3 +14,10 @@ export function uzDayText(date = uzToday()): string {
   const d = new Date(date);
   return `${d.getUTCDate()}-${MONTHS[d.getUTCMonth()]}, ${uzWeekday(date)}`;
 }
+
+/** "2026-yil 20-dekabr"; sana bo'lmasa "—" */
+export function uzSana(iso: string | null): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return `${d.getFullYear()}-yil ${d.getDate()}-${MONTHS[d.getMonth()]}`;
+}

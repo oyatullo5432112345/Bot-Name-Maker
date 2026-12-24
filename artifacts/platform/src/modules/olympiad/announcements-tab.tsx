@@ -3,10 +3,12 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Plus, Trash2, Eye, EyeOff, Trophy, Clock } from "lucide-react";
+import { Loader2, Plus, Eye, EyeOff, Megaphone } from "lucide-react";
+import { AmalMenyu, Karta, Royxat } from "@/components/royxat";
+import { Fold } from "@/components/fold";
 import { api } from "@/lib/face";
 import { failToast } from "./olympiad-api";
+import { Guruh, Nishon, type Rang } from "./qismlar";
 
 interface Ann {
   id: string; title: string; start_time: string;
@@ -29,14 +31,9 @@ function getStatus(a: Ann): "active" | "pending" | "ended" | "disabled" {
   return "active";
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  active: "🟢 Faol", pending: "⏳ Kutilmoqda", ended: "✅ Tugagan", disabled: "⛔ O'chirilgan",
-};
-const STATUS_COLOR: Record<string, string> = {
-  active: "bg-green-100 text-green-700 border-green-200",
-  pending: "bg-amber-100 text-amber-700 border-amber-200",
-  ended: "bg-slate-100 text-slate-600 border-slate-200",
-  disabled: "bg-red-100 text-red-600 border-red-200",
+const HOLAT: Record<ReturnType<typeof getStatus>, { nom: string; rang: Rang }> = {
+  active: { nom: "Hozir ko'rinmoqda", rang: "yashil" }, pending: { nom: "Kutilmoqda", rang: "sariq" },
+  ended: { nom: "Tugagan", rang: "kulrang" }, disabled: { nom: "Yashirilgan", rang: "qizil" },
 };
 
 export default function ElonTab() {
@@ -102,7 +99,6 @@ export default function ElonTab() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("E'lonni o'chirishni tasdiqlaysizmi?")) return;
     try {
       await api(`/olimpiada-announce/${id}`, { method: "DELETE" });
       toast({ title: "O'chirildi" });
@@ -112,103 +108,62 @@ export default function ElonTab() {
 
   return (
     <div className="space-y-6">
-      {/* Create form */}
-      <Card className="border-amber-200 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-900">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2 text-amber-700 dark:text-amber-400">
-            <Trophy className="w-4 h-4" />
-            Yangi Olimpiada e'loni
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
+      <Fold icon={<Megaphone className="h-5 w-5" />} title="Yangi e'lon qo'shish" hint="Belgilangan vaqtda bosh sahifada chiqadi">
+        <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label className="text-xs">Olimpiada nomi</Label>
+            <Label>Olimpiada nomi</Label>
             <Input
-              placeholder="Masalan: Matematika olympiadasi 2026"
+              placeholder="Masalan: Matematika olimpiadasi 2026"
               value={title}
               onChange={e => setTitle(e.target.value)}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs flex items-center gap-1"><Clock className="w-3 h-3" /> Boshlanish vaqti *</Label>
+              <Label>Boshlanish vaqti *</Label>
               <Input
                 type="datetime-local"
                 value={startTime}
                 onChange={e => setStartTime(e.target.value)}
                 onFocus={e => { if (!e.target.value) setStartTime(defaultStart()); }}
               />
-              <p className="text-[10px] text-muted-foreground">Bu vaqtda bosh sahifada banner chiqadi</p>
+              <p className="text-xs text-muted-foreground">Bu vaqtda bosh sahifada banner chiqadi</p>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Tugash vaqti (ixtiyoriy)</Label>
+              <Label>Tugash vaqti (ixtiyoriy)</Label>
               <Input
                 type="datetime-local"
                 value={endTime}
                 onChange={e => setEndTime(e.target.value)}
               />
-              <p className="text-[10px] text-muted-foreground">Bo'sh qolsa — admin o'chirganda yashirinadi</p>
+              <p className="text-xs text-muted-foreground">Bo'sh qolsa, o'zingiz yashirguningizcha turadi</p>
             </div>
           </div>
-          <Button onClick={handleCreate} disabled={saving || !title.trim() || !startTime} className="w-full sm:w-auto">
+          <Button onClick={handleCreate} disabled={saving || !title.trim() || !startTime} className="h-11 w-full sm:w-auto">
             {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}
             E'lon qo'shish
           </Button>
-        </CardContent>
-      </Card>
+        </div>
+      </Fold>
 
-      {/* Existing announcements */}
-      <div className="space-y-2">
-        <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Barcha e'lonlar</p>
-        {loading ? (
-          <div className="flex justify-center py-8">
-            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-          </div>
-        ) : list.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground text-sm">
-            Hali e'lon qo'shilmagan
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {list.map(a => {
-              const status = getStatus(a);
-              return (
-                <div key={a.id} className="flex items-start gap-3 p-3 rounded-xl border bg-card">
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-semibold text-sm">{a.title}</p>
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${STATUS_COLOR[status]}`}>
-                        {STATUS_LABEL[status]}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      🚀 Boshlanadi: {formatUz(a.start_time)}
-                      {a.end_time && ` · 🔚 Tugaydi: ${formatUz(a.end_time)}`}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <Button
-                      variant="ghost" size="icon"
-                      title={a.active ? "O'chirish" : "Yoqish"}
-                      onClick={() => void handleToggle(a.id, a.active)}
-                      className={a.active ? "text-green-600 hover:text-green-700" : "text-muted-foreground"}
-                    >
-                      {a.active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                    </Button>
-                    <Button
-                      variant="ghost" size="icon"
-                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                      onClick={() => void handleDelete(a.id)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <Guruh nom="Barcha e'lonlar">
+        <Royxat rasm="elon" yuklanmoqda={loading} bosh={list.length === 0 && "Hali e'lon qo'shilmagan"}>
+          {list.map((a) => {
+            const h = HOLAT[getStatus(a)];
+            return (
+              <Karta key={a.id}
+                belgi={<span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Megaphone className="h-5 w-5" /></span>}
+                menyu={<AmalMenyu kim={a.title} amallar={[{ nom: a.active ? "Yashirish" : "Ko'rsatish", icon: a.active ? EyeOff : Eye, bajar: () => void handleToggle(a.id, a.active) }]}
+                  ochirish={{ matn: `"${a.title}" e'loni o'chadi.`, bajar: () => void handleDelete(a.id) }} />}>
+                <p className="break-words font-bold leading-snug">{a.title}</p>
+                <div className="mt-1"><Nishon rang={h.rang}>{h.nom}</Nishon></div>
+                <p className="mt-1.5 text-sm text-muted-foreground">Boshlanadi: {formatUz(a.start_time)}</p>
+                {a.end_time && <p className="text-sm text-muted-foreground">Tugaydi: {formatUz(a.end_time)}</p>}
+              </Karta>
+            );
+          })}
+        </Royxat>
+      </Guruh>
     </div>
   );
 }

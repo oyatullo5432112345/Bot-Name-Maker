@@ -1,39 +1,24 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
 import {
-  ChevronLeft, CalendarDays, MapPin, Users, Trophy, CheckCircle2,
+  ChevronLeft, CalendarDays, MapPin, Users, CheckCircle2,
   Loader2, Plus, Trash2, X, Download, FileSpreadsheet, Upload,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import { AmalMenyu, Karta, Royxat } from "@/components/royxat";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import type { OlimpiadEvent } from "./events-tab";
+import { HolatNishon, type OlimpiadEvent } from "./events-tab";
 import { downloadNatijaTemplate, parseNatijaFile } from "./results-file";
 import { api } from "@/lib/face";
-import { failToast, MEDAL, MEDAL_BG, send } from "./olympiad-api";
+import { uzSana } from "@/lib/uz-date";
+import { failToast, send } from "./olympiad-api";
+import { Ball, Guruh, Nishon, Orin, SON, Sonlar } from "./qismlar";
 
 interface Registration { id: string; event_id: string; student_id: string; student_name: string; sinf: string; created_at: string; }
 interface Result { id: string; student_name: string; sinf: string; maktab: string; ball: number; orin: number | null; }
 interface MyReg { registered: boolean; registration: Registration | null; }
-
-const MEDAL_TEXT = ["text-yellow-700","text-slate-700","text-amber-800"];
-
-const HOLAT_COLOR: Record<string, string> = {
-  royhat_ochiq:    "bg-green-100 text-green-700 border-green-200",
-  tugagan:         "bg-gray-100 text-gray-600 border-gray-200",
-  natijalar_ellon: "bg-yellow-100 text-yellow-700 border-yellow-200",
-};
-const HOLAT_LABEL: Record<string, string> = {
-  royhat_ochiq: "Ro'yxat ochiq", tugagan: "Tugagan", natijalar_ellon: "Natijalar e'lon qilindi",
-};
-const BOSQICH_LABEL: Record<string, string> = { maktab: "Maktab", tuman: "Tuman", viloyat: "Viloyat", respublika: "Respublika" };
-
-function fmt(s: string | null) {
-  if (!s) return "—";
-  return new Date(s).toLocaleDateString("uz-UZ", { day: "2-digit", month: "long", year: "numeric" });
-}
 
 interface NatRow { student_name: string; sinf: string; maktab: string; ball: string; orin: string; }
 
@@ -85,7 +70,6 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
   }
 
   async function unregister(studentId: string) {
-    if (!confirm("Ro'yxatdan chiqarasizmi?")) return;
     try {
       await send(`/events/${eventId}/unregister/${studentId}`, "DELETE");
       toast({ title: "O'chirildi" });
@@ -154,8 +138,7 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-7 h-7 animate-spin text-primary" /></div>;
   if (!event) return <div className="text-center py-16 text-muted-foreground">Topilmadi</div>;
 
-  const top3 = results.filter(r => r.orin !== null && r.orin <= 3).sort((a,b) => (a.orin??9)-(b.orin??9));
-  const restResults = results.filter(r => !r.orin || r.orin > 3);
+  const natijalar = [...results].sort((a, b) => (a.orin || 9999) - (b.orin || 9999));
   const isOpen = event.holat === "royhat_ochiq";
   const resultsDeclared = event.holat === "natijalar_ellon";
   const qCnt = Number(event.qatnashchi_soni);
@@ -163,73 +146,53 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex items-start gap-3">
-        <Button variant="outline" size="icon" className="shrink-0 mt-0.5" onClick={onBack}>
-          <ChevronLeft className="w-4 h-4" />
+        <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl" onClick={onBack} aria-label="Tanlovlarga qaytish">
+          <ChevronLeft className="h-5 w-5" />
         </Button>
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap gap-1.5 mb-1.5">
-            <span className={`text-xs px-2 py-0.5 rounded-full font-medium border ${HOLAT_COLOR[event.holat] ?? ""}`}>
-              {HOLAT_LABEL[event.holat] ?? event.holat}
-            </span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">
-              {BOSQICH_LABEL[event.bosqich] ?? event.bosqich}
-            </span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-              {event.sinf_from}–{event.sinf_to}-sinf
-            </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="break-words text-xl font-bold leading-tight">{event.nomi}</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">{event.fan}</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <HolatNishon holat={event.holat} bosqich={event.bosqich} />
+            <Nishon rang="kulrang">{event.sinf_from}–{event.sinf_to}-sinf</Nishon>
           </div>
-          <h1 className="text-xl font-bold leading-tight">{event.nomi}</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">{event.fan}</p>
         </div>
       </div>
 
-      {/* Meta info */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { icon: <CalendarDays className="w-4 h-4" />, label: "Sana", value: fmt(event.sana_boshlanish) },
-          { icon: <MapPin className="w-4 h-4" />, label: "Joy", value: event.joy || "—" },
-          { icon: <Users className="w-4 h-4" />, label: "Qatnashchilar", value: `${qCnt}${event.max_qatnashchi > 0 ? ` / ${event.max_qatnashchi}` : ""}` },
-          { icon: <CalendarDays className="w-4 h-4" />, label: "Ro'yxat tugashi", value: fmt(event.roy_tugash) },
-        ].map(({ icon, label, value }) => (
-          <Card key={label}>
-            <CardContent className="pt-3 pb-3">
-              <div className="flex items-center gap-1.5 text-muted-foreground mb-0.5">
-                {icon}<span className="text-xs">{label}</span>
-              </div>
-              <p className="font-semibold text-sm truncate">{value}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <Sonlar qatorlar={[
+        { icon: CalendarDays, nom: "Sana", son: uzSana(event.sana_boshlanish) },
+        { icon: MapPin, nom: "Joy", son: event.joy || "—" },
+        { icon: Users, nom: "Qatnashchilar", son: `${qCnt}${event.max_qatnashchi > 0 ? ` / ${event.max_qatnashchi}` : ""}` },
+        { icon: CalendarDays, nom: "Ro'yxat tugashi", son: uzSana(event.roy_tugash) },
+      ]} />
 
       {event.tavsif && (
-        <div className="p-4 rounded-xl bg-muted/40 border text-sm leading-relaxed text-muted-foreground">
+        <div className="whitespace-pre-line rounded-2xl border bg-card p-4 text-sm leading-relaxed">
           {event.tavsif}
         </div>
       )}
 
       {/* Registration button (for students) */}
       {isStudent && (
-        <div className="flex items-center gap-3 p-4 rounded-xl border bg-card">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4">
           {myReg.registered ? (
             <>
-              <CheckCircle2 className="w-6 h-6 text-green-600 shrink-0" />
+              <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <div>
-                <p className="font-semibold text-green-700">Siz ro'yxatdansiz!</p>
+                <p className="font-semibold text-emerald-700 dark:text-emerald-300">Siz ro'yxatdansiz!</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Ro'yxatdan o'tgan sana: {myReg.registration ? fmt(myReg.registration.created_at) : ""}
+                  Ro'yxatdan o'tgan sana: {myReg.registration ? uzSana(myReg.registration.created_at) : ""}
                 </p>
               </div>
             </>
           ) : isOpen && !isFull ? (
             <>
               <div className="flex-1">
-                <p className="font-semibold">Ushbu olimpiadaga qatnashing</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Hali {event.max_qatnashchi > 0 ? `${event.max_qatnashchi - qCnt} ta joy bor` : "joy cheksiz"}</p>
+                <p className="font-semibold">Shu tanlovda qatnashing</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Hali {event.max_qatnashchi > 0 ? `${event.max_qatnashchi - qCnt} ta joy bor` : "joy yetarli"}</p>
               </div>
-              <Button onClick={register} disabled={regLoading}>
+              <Button onClick={register} disabled={regLoading} className="h-11 w-full sm:w-auto">
                 {regLoading && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
                 Ro'yxatdan o'tish
               </Button>
@@ -242,113 +205,35 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
         </div>
       )}
 
-      {/* Results section */}
-      {resultsDeclared && results.length > 0 && (
-        <div className="space-y-3">
-          <h2 className="font-bold text-base flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-yellow-500" /> Natijalar
-          </h2>
-          {top3.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {top3.map(r => {
-                const i = (r.orin ?? 1) - 1;
-                return (
-                  <Card key={r.id} className={`border bg-gradient-to-br ${MEDAL_BG[i] ?? MEDAL_BG[2]} overflow-hidden`}>
-                    <CardContent className="p-4">
-                      <div className="text-3xl mb-2">{MEDAL[i] ?? "🏅"}</div>
-                      <p className={`font-bold text-base ${MEDAL_TEXT[i] ?? ""}`}>{r.student_name}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{r.sinf} · {r.maktab || "—"}</p>
-                      <p className="text-lg font-bold text-primary mt-2">{r.ball}<span className="text-sm font-normal text-muted-foreground ml-1">ball</span></p>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-          {restResults.length > 0 && (
-            <div className="rounded-xl border overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/50">
-                  <tr>
-                    <th className="px-3 py-2 text-center w-12 font-medium">O'rin</th>
-                    <th className="px-3 py-2 text-left font-medium">Ism</th>
-                    <th className="px-3 py-2 text-left font-medium hidden sm:table-cell">Sinf</th>
-                    <th className="px-3 py-2 text-left font-medium hidden md:table-cell">Maktab</th>
-                    <th className="px-3 py-2 text-right font-medium">Ball</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {restResults.map((r, idx) => (
-                    <tr key={r.id} className={idx%2===0?"bg-background":"bg-muted/20"}>
-                      <td className="px-3 py-2 text-center font-medium text-muted-foreground">{r.orin ?? idx+4}</td>
-                      <td className="px-3 py-2 font-medium">{r.student_name}</td>
-                      <td className="px-3 py-2 text-muted-foreground hidden sm:table-cell">{r.sinf}</td>
-                      <td className="px-3 py-2 text-muted-foreground hidden md:table-cell">{r.maktab || "—"}</td>
-                      <td className="px-3 py-2 text-right font-bold text-primary">{r.ball}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+      {resultsDeclared && natijalar.length > 0 && (
+        <Guruh nom="Natijalar">
+          <Royxat rasm="olimpiada" yuklanmoqda={false}>
+            {natijalar.map((r) => (
+              <Karta key={r.id} belgi={<Orin orin={r.orin} />} menyu={<Ball ball={r.ball} />}>
+                <p className="break-words font-bold leading-snug">{r.student_name}</p>
+                <p className="text-sm text-muted-foreground">{[r.sinf, r.maktab].filter(Boolean).join(", ") || "—"}</p>
+              </Karta>
+            ))}
+          </Royxat>
+        </Guruh>
       )}
 
-      {/* Admin: Registrations list + natijalar kiritish */}
       {canEdit && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold text-base flex items-center gap-2">
-              <Users className="w-5 h-5 text-primary" />
-              Ro'yxatdan o'tganlar ({regs.length})
-            </h2>
-            <div className="flex gap-2">
-              {regs.length > 0 && (
-                <Button variant="outline" size="sm" onClick={exportCSV}>
-                  <Download className="w-4 h-4 mr-1.5" /> Excel (CSV)
-                </Button>
-              )}
-              <Button size="sm" onClick={openNatDialog}>
-                <Plus className="w-4 h-4 mr-1.5" /> Natija kiritish
-              </Button>
-            </div>
+        <Guruh nom={`Ro'yxatdan o'tganlar: ${regs.length}`}>
+          <div className="flex flex-wrap gap-2">
+            <Button className="h-11 flex-1 sm:flex-none" onClick={openNatDialog}><Plus className="mr-1.5 h-4 w-4" /> Natija kiritish</Button>
+            {regs.length > 0 && <Button variant="outline" className="h-11 flex-1 sm:flex-none" onClick={exportCSV}><Download className="mr-1.5 h-4 w-4" /> Excel (CSV)</Button>}
           </div>
-
-          {regs.length === 0 ? (
-            <p className="text-muted-foreground text-sm text-center py-8">Hali hech kim ro'yxatdan o'tmagan</p>
-          ) : (
-            <div className="rounded-xl border overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/50">
-                  <tr>
-                    <th className="px-3 py-2 text-left font-medium">#</th>
-                    <th className="px-3 py-2 text-left font-medium">Ism</th>
-                    <th className="px-3 py-2 text-left font-medium">Sinf</th>
-                    <th className="px-3 py-2 text-left font-medium hidden sm:table-cell">Sana</th>
-                    <th className="w-10" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {regs.map((r, idx) => (
-                    <tr key={r.id} className={idx%2===0?"bg-background":"bg-muted/20"}>
-                      <td className="px-3 py-2 text-muted-foreground">{idx+1}</td>
-                      <td className="px-3 py-2 font-medium">{r.student_name}</td>
-                      <td className="px-3 py-2 text-muted-foreground">{r.sinf || "—"}</td>
-                      <td className="px-3 py-2 text-muted-foreground hidden sm:table-cell text-xs">
-                        {new Date(r.created_at).toLocaleDateString("uz-UZ")}
-                      </td>
-                      <td className="px-2 py-2">
-                        <button className="p-1 rounded hover:bg-destructive/10" onClick={() => unregister(r.student_id)}>
-                          <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+          <Royxat rasm="oquvchi" yuklanmoqda={false} bosh={regs.length === 0 && "Hali hech kim ro'yxatdan o'tmagan"}>
+            {regs.map((r, idx) => (
+              <Karta key={r.id} belgi={<span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-muted text-sm font-bold tabular-nums text-muted-foreground">{idx + 1}</span>}
+                menyu={<AmalMenyu kim={r.student_name} amallar={[]} ochirish={{ matn: `${r.student_name} shu tanlov ro'yxatidan chiqariladi.`, bajar: () => void unregister(r.student_id) }} />}>
+                <p className="break-words font-bold leading-snug">{r.student_name}</p>
+                <p className="text-sm text-muted-foreground">{r.sinf || "—"}, {uzSana(r.created_at)}</p>
+              </Karta>
+            ))}
+          </Royxat>
+        </Guruh>
       )}
 
       {/* Natijalar kiritish dialog */}
@@ -370,52 +255,30 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
                 onChange={e => { const f = e.target.files?.[0]; if (f) void importNatijaFile(f); e.currentTarget.value = ""; }} />
             </label>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b">
-                  <th className="py-2 text-left font-medium pr-2">Ism *</th>
-                  <th className="py-2 text-left font-medium px-2">Sinf</th>
-                  <th className="py-2 text-left font-medium px-2">Maktab</th>
-                  <th className="py-2 text-left font-medium px-2">Ball *</th>
-                  <th className="py-2 text-left font-medium px-2">O'rin</th>
-                  <th className="w-8" />
-                </tr>
-              </thead>
-              <tbody>
-                {natRows.map((row, i) => (
-                  <tr key={i} className="border-b border-muted/50">
-                    <td className="py-1 pr-2">
-                      <Input className="h-8 text-sm" value={row.student_name}
-                        onChange={e => setNatRows(rows => rows.map((r,j) => j===i ? {...r, student_name: e.target.value} : r))} />
-                    </td>
-                    <td className="py-1 px-2">
-                      <Input className="h-8 text-sm w-16" value={row.sinf}
-                        onChange={e => setNatRows(rows => rows.map((r,j) => j===i ? {...r, sinf: e.target.value} : r))} />
-                    </td>
-                    <td className="py-1 px-2">
-                      <Input className="h-8 text-sm w-28" value={row.maktab}
-                        onChange={e => setNatRows(rows => rows.map((r,j) => j===i ? {...r, maktab: e.target.value} : r))} />
-                    </td>
-                    <td className="py-1 px-2">
-                      <Input type="number" className="h-8 text-sm w-20" value={row.ball}
-                        onChange={e => setNatRows(rows => rows.map((r,j) => j===i ? {...r, ball: e.target.value} : r))} />
-                    </td>
-                    <td className="py-1 px-2">
-                      <Input type="number" className="h-8 text-sm w-16" value={row.orin} placeholder="—"
-                        onChange={e => setNatRows(rows => rows.map((r,j) => j===i ? {...r, orin: e.target.value} : r))} />
-                    </td>
-                    <td className="py-1 pl-1">
-                      <button className="p-1 rounded hover:bg-destructive/10"
-                        onClick={() => setNatRows(rows => rows.filter((_,j) => j !== i))}>
-                        <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="space-y-2.5">
+            {natRows.map((row, i) => {
+              const yoz = (maydon: keyof NatRow) => (e: { target: { value: string } }) =>
+                setNatRows((rows) => rows.map((r, j) => (j === i ? { ...r, [maydon]: e.target.value } : r)));
+              const maydon = (k: keyof NatRow, nom: string, son?: boolean) => (
+                <Input type={son ? "number" : undefined} className={`min-w-0 px-2 ${SON}`} placeholder={nom} aria-label={`${i + 1}-qator: ${nom}`} value={row[k]} onChange={yoz(k)} />
+              );
+              return (
+                <li key={i} className="space-y-2 rounded-2xl border p-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 shrink-0 text-center text-sm font-bold tabular-nums text-muted-foreground">{i + 1}</span>
+                    {maydon("student_name", "Ism familiya *")}
+                    <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-destructive hover:bg-destructive/10" aria-label={`${i + 1}-qatorni olib tashlash`}
+                      onClick={() => setNatRows((rows) => rows.filter((_, j) => j !== i))}>
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-[1fr_1.6fr_1fr_1fr] gap-2">
+                    {maydon("sinf", "Sinf")}{maydon("maktab", "Maktab")}{maydon("ball", "Ball *", true)}{maydon("orin", "O'rin", true)}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
           <div className="flex gap-2 pt-2">
             <Button variant="outline" size="sm"
               onClick={() => setNatRows(r => [...r, { student_name: "", sinf: "", maktab: "", ball: "", orin: "" }])}>

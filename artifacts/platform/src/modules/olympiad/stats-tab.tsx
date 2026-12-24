@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BarChart3, Users, Trophy, BookOpen, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Sonlar } from "./qismlar";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { failToast } from "./olympiad-api";
@@ -35,31 +36,12 @@ export default function StatsTab() {
 
   return (
     <div className="space-y-6">
-      <h2 className="font-bold text-lg flex items-center gap-2">
-        <BarChart3 className="w-5 h-5 text-primary" /> Statistika va tahlil
-      </h2>
-
-      {/* Summary cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { icon: Trophy,   label: "Jami tanlovlar",  value: data.events?.jami ?? 0,           color: "text-yellow-600", bg: "bg-yellow-50 dark:bg-yellow-900/20" },
-          { icon: BarChart3, label: "Faol tanlovlar", value: data.events?.royhat_ochiq ?? 0,    color: "text-green-600",  bg: "bg-green-50 dark:bg-green-900/20" },
-          { icon: Users,    label: "Natijalar e'lon",  value: data.events?.natijalar ?? 0,       color: "text-primary",    bg: "bg-primary/5" },
-          { icon: BookOpen, label: "Fanlar soni",      value: data.fanStats.length,              color: "text-violet-600", bg: "bg-violet-50 dark:bg-violet-900/20" },
-        ].map(({ icon: Icon, label, value, color, bg }) => (
-          <Card key={label} className="overflow-hidden">
-            <CardContent className={`pt-4 pb-3 ${bg}`}>
-              <div className="flex items-center gap-2">
-                <Icon className={`w-5 h-5 ${color}`} />
-                <div>
-                  <p className="text-xs text-muted-foreground">{label}</p>
-                  <p className={`text-2xl font-bold ${color}`}>{value}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <Sonlar qatorlar={[
+        { icon: Trophy, nom: "Jami tanlovlar", son: data.events?.jami ?? 0 },
+        { icon: BarChart3, nom: "Ro'yxat ochiq", son: data.events?.royhat_ochiq ?? 0 },
+        { icon: Users, nom: "Natijasi e'lon qilingan", son: data.events?.natijalar ?? 0 },
+        { icon: BookOpen, nom: "Fanlar", son: data.fanStats.length },
+      ]} />
 
       {/* Fan bo'yicha grafik */}
       {data.fanStats.length > 0 && (
@@ -74,15 +56,15 @@ export default function StatsTab() {
               const width = Math.round((Number(f.qatnashchilar) / maxFanQat) * 100);
               return (
                 <div key={f.fan}>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="font-medium text-sm truncate max-w-[60%]">{f.fan}</span>
-                    <span className="text-muted-foreground text-xs">
+                  <div className="flex justify-between gap-2 text-sm mb-1">
+                    <span className="font-medium text-sm truncate min-w-0">{f.fan}</span>
+                    <span className="text-muted-foreground text-xs shrink-0">
                       {f.qatnashchilar} qatnashchi · {f.g_oliblar} g'olib
                     </span>
                   </div>
                   <div className="h-2.5 bg-muted rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-primary to-violet-500 rounded-full transition-all"
+                      className="h-full bg-primary rounded-full transition-all"
                       style={{ width: `${width}%` }}
                     />
                   </div>
@@ -99,7 +81,7 @@ export default function StatsTab() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
-                <Users className="w-4 h-4 text-violet-600" /> Sinf faolligi
+                <Users className="w-4 h-4 text-primary" /> Sinf faolligi
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -109,7 +91,7 @@ export default function StatsTab() {
                   <div key={s.sinf} className="flex items-center gap-3">
                     <span className="text-sm font-medium w-16 shrink-0 text-center bg-muted rounded-md py-0.5">{s.sinf}</span>
                     <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
-                      <div className="h-full bg-violet-500 rounded-full" style={{ width: `${width}%` }} />
+                      <div className="h-full bg-primary rounded-full" style={{ width: `${width}%` }} />
                     </div>
                     <span className="text-xs text-muted-foreground w-8 text-right">{s.soni}</span>
                   </div>
@@ -124,7 +106,7 @@ export default function StatsTab() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-amber-600" /> Yillar bo'yicha dinamika
+                <BarChart3 className="w-4 h-4 text-primary" /> Yillar bo'yicha dinamika
               </CardTitle>
             </CardHeader>
             <CardContent>
