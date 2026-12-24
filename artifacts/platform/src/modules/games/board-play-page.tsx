@@ -3,13 +3,14 @@ import { GameMissing, winnerText } from "./team-game-shared";
 import { useParams, Link } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowLeft, Trophy, RotateCcw, Loader2, Gift, Skull, Zap,
+  ArrowLeft, RotateCcw, Loader2, Gift, Skull, Zap,
   HelpCircle, TrendingDown, CheckCircle2, XCircle, Play, Eye,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api } from "@/lib/face";
 import { useToast } from "@/hooks/use-toast";
+import { rasm, tosh } from "./rasm";
 import { playSound } from "./game-sounds";
 
 interface Cell {
@@ -108,7 +109,7 @@ export default function BoardGamePlayPage() {
   if (game.session_status === "finished") {
     return (
       <div className="max-w-lg mx-auto text-center py-16 space-y-4 animate-in fade-in zoom-in-95 duration-500">
-        <Trophy className="w-16 h-16 mx-auto text-amber-500 animate-bounce" />
+        <img src={rasm("karta-jamoa")} alt="" className="mx-auto w-40 rounded-3xl shadow-xl" />
         <h1 className="text-2xl font-black">{winnerText(game.team_scores)}</h1>
         <div className="space-y-2 max-w-xs mx-auto">
           {[...game.team_scores].sort((a, b) => b.score - a.score).map((t, i) => (
@@ -170,9 +171,9 @@ export default function BoardGamePlayPage() {
               className={`aspect-square rounded-xl flex flex-col items-center justify-center gap-1 font-bold transition-all ${
                 claimed
                   ? "opacity-30 cursor-not-allowed bg-muted"
-                  : "bg-gradient-to-br from-primary via-primary/90 to-blue-600 text-primary-foreground hover:scale-105 active:scale-95 shadow-md"
+                  : "text-white hover:scale-105 active:translate-y-0.5 active:scale-95 drop-shadow-md"
               }`}
-              style={claimed ? { borderColor: TEAM_COLORS[c.claimed_by_team!], borderWidth: 3 } : undefined}
+              style={claimed ? { borderColor: TEAM_COLORS[c.claimed_by_team!], borderWidth: 3 } : tosh("kokt", 12)}
             >
               {claimed ? <Icon className="w-5 h-5" /> : <span className="text-xl font-black">{c.position + 1}</span>}
             </button>

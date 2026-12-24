@@ -6,7 +6,7 @@ import { Link } from "wouter";
 import { ArrowLeft, Loader2, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
-import { Medallion, chainUi } from "./merge-medallion";
+import { rasm } from "./rasm";
 
 // ── Palitra: chuqur indigo kecha, Samarqand oltini, anor, Registon feruzasi ──
 const INK = "#0E1230";
@@ -14,6 +14,13 @@ const INK2 = "#161B3C";
 const PANEL = "#1B2150";
 const GOLD = "#E8B04B";
 const CREAM = "#F3EEE2";
+
+// Zanjir ranglari: har hunarga o'z koloriti
+const CHAIN_UI: Record<string, { c1: string; c2: string }> = {
+  atlas: { c1: "#B9322B", c2: "#E8B04B" }, doppi: { c1: "#273B8E", c2: "#1EA896" },
+  dasturxan: { c1: "#C0792E", c2: "#F2D06B" }, cholgu: { c1: "#6B3FA0", c2: "#1EA896" },
+};
+const chainUi = (chain: string) => CHAIN_UI[chain] ?? { c1: "#5A5A7A", c2: "#9A9ABA" };
 
 type Cell = { chain: string; tier: number } | null;
 interface ChainDef { name: string; base_cost: number; reward: number; tiers: string[] }
@@ -166,17 +173,17 @@ export default function MergeGame() {
                   const isSel = sel === i;
                   const top = !!cell && !!st.chains[cell.chain] && cell.tier === st.chains[cell.chain]!.tiers.length - 1;
                   const base: CSSProperties = {
-                    position: "relative", aspectRatio: "1", borderRadius: 12, padding: 5,
-                    background: cell ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.22)",
+                    position: "relative", aspectRatio: "1", borderRadius: 12, padding: 2,
+                    background: cell ? "linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05))" : "rgba(0,0,0,0.28)",
                     border: isSel ? `2px solid ${GOLD}` : "1px solid rgba(255,255,255,0.06)",
-                    boxShadow: isSel ? `0 0 0 3px ${GOLD}33` : "none",
+                    boxShadow: isSel ? `0 0 0 3px ${GOLD}33` : cell ? "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.35)" : "inset 0 3px 7px rgba(0,0,0,0.5)",
                     transition: "border-color .15s, box-shadow .15s", cursor: cell || sel >= 0 ? "pointer" : "default",
                   };
                   return (
                     <button key={i} onClick={() => tapCell(i)} style={base} aria-label={cell ? st.chains[cell.chain]?.tiers[cell.tier] : "bo'sh"}>
                       {cell && (
                         <div className={pop === i ? "mg-pop" : dropped === i ? "mg-drop" : ""} style={{ width: "100%", height: "100%", position: "relative", filter: top ? `drop-shadow(0 0 6px ${GOLD})` : "none" }}>
-                          <Medallion chain={cell.chain} tier={cell.tier} top={top} />
+                          <img src={rasm(cell.chain + cell.tier)} alt="" style={{ width: "100%", height: "100%", objectFit: "contain", filter: "drop-shadow(0 3px 3px rgba(0,0,0,.45))" }} />
                           <span style={{ position: "absolute", top: -3, right: -3, fontSize: 10, fontWeight: 800, color: INK, background: GOLD, borderRadius: 999, minWidth: 15, height: 15, display: "grid", placeItems: "center", padding: "0 3px" }}>{cell.tier + 1}</span>
                         </div>
                       )}
@@ -203,10 +210,11 @@ export default function MergeGame() {
                 const ui = chainUi(key); const afford = st.total >= def.base_cost;
                 return (
                   <button key={key} onClick={() => void buy(key)} disabled={busy || !afford}
-                    style={{ borderRadius: 16, padding: "12px 10px", textAlign: "left", color: CREAM, cursor: afford ? "pointer" : "not-allowed",
+                    style={{ position: "relative", borderRadius: 16, padding: "12px 10px", textAlign: "left", color: CREAM, cursor: afford ? "pointer" : "not-allowed",
                       background: `linear-gradient(135deg, ${ui.c1}, ${ui.c2})`, border: "1px solid rgba(255,255,255,0.14)",
                       opacity: afford ? 1 : 0.5, boxShadow: "0 8px 22px rgba(0,0,0,0.35)" }}>
-                    <div style={{ fontSize: 13, opacity: 0.85 }}>{def.name}</div>
+                    <img src={rasm(`${key}0`)} alt="" style={{ position: "absolute", top: 6, right: 6, width: 56, height: 56, filter: "drop-shadow(0 4px 5px rgba(0,0,0,.4))" }} />
+                    <div style={{ fontSize: 13, opacity: 0.85, minHeight: 44, paddingRight: 52 }}>{def.name}</div>
                     <div style={{ fontWeight: 800, fontSize: 15, marginTop: 2 }}>{def.tiers[0]} sotib olish</div>
                     <div style={{ marginTop: 6, display: "inline-flex", background: "rgba(0,0,0,0.3)", borderRadius: 999, padding: "2px 10px", fontWeight: 700, fontSize: 13 }}>🪙 {def.base_cost}</div>
                   </button>
@@ -232,6 +240,9 @@ export default function MergeGame() {
                         : <span style={{ fontSize: 12, color: "rgba(243,238,226,0.4)" }}>{Math.max(maxOnBoard + 1, 0)}/{def.tiers.length}</span>}
                     </div>
                     <div style={{ display: "flex", gap: 4 }}>
+                      {def.tiers.map((t, ti) => <img key={t} src={rasm(key + ti)} alt={t} loading="lazy" style={{ flex: 1, minWidth: 0, height: 38, objectFit: "contain", opacity: ti <= maxOnBoard || claimed ? 1 : 0.35, filter: ti <= maxOnBoard || claimed ? "none" : "grayscale(1)" }} />)}
+                    </div>
+                    <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
                       {def.tiers.map((t, ti) => {
                         const reached = ti <= maxOnBoard || claimed;
                         const ui = chainUi(key);

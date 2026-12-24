@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { api } from "@/lib/face";
 import { useToast } from "@/hooks/use-toast";
 import { GameMissing, winnerText } from "./team-game-shared";
+import { rasm } from "./rasm";
 import { playSound } from "./game-sounds";
 
 interface Segment { label: string; weight: number; color: string; question?: string; correct_answer?: string; points?: number }
@@ -190,7 +191,7 @@ export default function WheelSpinPage() {
 
   const n = game.segments.length;
   const segAngle = 360 / n;
-  const size = 320;
+  const size = 296;
   const r = size / 2;
 
   const slicePath = (i: number) => {
@@ -256,7 +257,7 @@ export default function WheelSpinPage() {
 
       {phase === "idle" || phase === "spinning" ? (
         <div className="space-y-6">
-          <div className="relative mx-auto" style={{ width: size, height: size }}>
+          <div className="relative mx-auto rounded-full p-3 shadow-[0_18px_40px_rgba(0,0,0,.5)]" style={{ width: size + 24, height: size + 24, background: "conic-gradient(#8a5a10,#ffe9a3,#c98a1c,#fff2c0,#a8700f,#ffe08a,#8a5a10,#ffedb0,#b97b14,#fff2c0,#8a5a10)" }}>
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20 filter drop-shadow-[0_4px_10px_rgba(239,68,68,0.8)]">
               <div className="w-0 h-0 border-l-[16px] border-l-transparent border-r-[16px] border-r-transparent border-t-[28px] border-t-rose-500" />
             </div>
@@ -267,7 +268,7 @@ export default function WheelSpinPage() {
                 transform: `rotate(${rotation}deg)`,
                 transition: phase === "spinning" ? "transform 4.2s cubic-bezier(0.15, 0.8, 0.15, 0.99)" : undefined
               }}
-              className="drop-shadow-2xl rounded-full border-4 border-white/10"
+              className="block rounded-full"
             >
               {game.segments.map((s, i) => {
                 const mid = (i * segAngle + segAngle / 2 - 90) * (Math.PI / 180);
@@ -291,9 +292,14 @@ export default function WheelSpinPage() {
                   </g>
                 );
               })}
-              <circle cx={r} cy={r} r={r * 0.12} fill="#0f172a" stroke="#f43f5e" strokeWidth={4} />
-              <circle cx={r} cy={r} r={r * 0.05} fill="#f43f5e" />
             </svg>
+            {/* Yorug'lik va soya aylanmaydi: charxpalak hajmli ko'rinadi */}
+            <div aria-hidden className="pointer-events-none absolute inset-3 rounded-full shadow-[inset_0_0_0_3px_rgba(90,50,0,.55),inset_0_-14px_30px_rgba(0,0,0,.4)]" style={{ background: "radial-gradient(circle at 32% 20%, rgba(255,255,255,.42), rgba(255,255,255,.06) 42%, transparent 60%)" }} />
+            {Array.from({ length: 16 }, (_, k) => (
+              <span key={k} aria-hidden className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-50 shadow-[0_0_7px_2px_rgba(255,214,120,.9)]"
+                style={{ left: `${50 + 47.8 * Math.cos((k * Math.PI) / 8)}%`, top: `${50 + 47.8 * Math.sin((k * Math.PI) / 8)}%` }} />
+            ))}
+            <span aria-hidden className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full shadow-[0_5px_12px_rgba(0,0,0,.5),inset_0_-4px_8px_rgba(110,60,0,.6),inset_0_3px_5px_rgba(255,255,255,.7)]" style={{ background: "radial-gradient(circle at 35% 25%, #fff3c4, #e8b04b 45%, #9a6512)" }}><img src={rasm("yulduz")} alt="" className="h-9 w-9" /></span>
           </div>
 
           <Button
