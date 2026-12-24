@@ -14,8 +14,8 @@ export type StaffWho = Extract<Who, { kind: "staff" | "admin" }>;
 
 export interface ClassRef { id: string; name: string; maktab_id: number | null; school: string }
 
-let adminId = 0;
-export function setAdminId(id: number): void { adminId = id; }
+export let ADMIN_ID = 0;
+export function setAdminId(id: number): void { ADMIN_ID = id; }
 
 export async function whoIs(tgId: number): Promise<Who | null> {
   const staff = await queryOne<{ id: string; login: string; full_name: string; role: string; class_id: string | null; maktab_id: number }>(
@@ -23,7 +23,7 @@ export async function whoIs(tgId: number): Promise<Who | null> {
     [tgId, DEFAULT_SCHOOL]
   );
   if (staff) return { kind: "staff", tgId, ...staff, maktab_id: staff.role === "admin" ? null : staff.maktab_id };
-  if (adminId > 0 && tgId === adminId) return { kind: "admin", tgId, maktab_id: null };
+  if (ADMIN_ID > 0 && tgId === ADMIN_ID) return { kind: "admin", tgId, maktab_id: null };
 
   const student = await queryOne<{ login: string; full_name: string; class_name: string; class_id: string | null; maktab_id: number }>(
     `SELECT u.login, u.full_name, u.class_name, c.id AS class_id, COALESCE(u.maktab_id, $2) AS maktab_id

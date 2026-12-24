@@ -74,10 +74,9 @@ Har o'yindan keyin reyting = ball ÷ 5 + o'rin bonusi (25 / 15 / 8). `/profil` �
 - Staff login javobidagi MarkdownV2 escape xatosi.
 
 ## Fayllar
-- `artifacts/api-server/src/bot/features.ts` — barcha yangi bot funksiyalari
-- `artifacts/api-server/src/bot/games.ts` — Bilimlar jangi o'yini
-- `artifacts/api-server/src/bot/game-questions.ts` — Tez hisob generatori va savol formati
-- `artifacts/api-server/src/bot/game-cards.ts` — o'yin kartochkalari dizayni (SVG → PNG)
+- `artifacts/api-server/src/bot/bot.ts`, `features.ts` — bo'limlarni ulash (tartib muhim)
+- `artifacts/api-server/src/bot/` — har bir mavzu alohida faylda: `menu`, `timetable`, `rating`, `pupil`, `attendance`, `class-work`, `school-today`, `broadcast`, `channels`, `groups`, `scheduler`, `support`, `admin-panel`
+- `artifacts/api-server/src/bot/games/` — Bilimlar jangi: `engine` (savol va natija), `control` (boshlash/pauza), `setup`, `private`, `group`, `league`, `questions` (Tez hisob va savol formati), `cards` (rasmlar)
 - `artifacts/api-server/assets/fonts/` — kartochkalar shriftlari (Poppins, DejaVu Sans)
 - `artifacts/api-server/src/lib/tg-shared.ts` — guruh/kanal bazasi, yuborish, vaqt yordamchilari
 - `artifacts/api-server/src/modules/auth/telegram-login.routes.ts` — Mini App kirish

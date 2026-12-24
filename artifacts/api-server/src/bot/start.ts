@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { esc } from "../lib/tg-shared.js";
 import { payloadByTelegram } from "../modules/auth/account.js";
 import { createMagicToken, createTgBindToken } from "../modules/auth/session.js";
-import { sendMainMenu } from "./features.js";
+import { sendMainMenu } from "./menu.js";
 import { channelNames, missingChannels, subscribeKeyboard } from "./membership.js";
 import { loadSettings } from "./settings.js";
 
