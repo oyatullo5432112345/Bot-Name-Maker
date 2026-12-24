@@ -1,4 +1,5 @@
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
+import { AmalMenyu, Harflar, Karta, Royxat, Yorliq } from "@/components/royxat";
 import { useState, useEffect } from "react";
 import { Link, useSearch } from "wouter";
 import { useAuth } from "@/lib/use-auth";
@@ -10,35 +11,20 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/face";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Loader2, Plus, Search, Trash2, Users, CreditCard, Crown, ScanFace } from "lucide-react";
+import { Plus, Search, Users, CreditCard, Crown, Phone, ScanFace } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+
+/** Bir martada chiqadigan kartalar soni */
+const QADAM = 60;
 
 export default function StudentsList() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
+  const [limit, setLimit] = useState(QADAM);
   const searchParams = new URLSearchParams(useSearch());
   const classFromUrl = searchParams.get("class");
 
@@ -195,16 +181,16 @@ export default function StudentsList() {
       <div className="empty:hidden flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         
         {canManage && (
-          <div className="flex flex-wrap gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto [&_a]:h-11 [&_a]:px-2 [&>button]:h-11 [&>button]:px-2 max-sm:text-[13px] sm:[&_a]:px-4 sm:[&>button]:px-4">
             <Button variant="outline" asChild>
               <Link href="/students/bulk-new">
-                <Users className="w-4 h-4 mr-2" />
+                <Users className="w-4 h-4" />
                 Ommaviy qo'shish
               </Link>
             </Button>
             <Button asChild>
               <Link href="/students/new">
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="w-4 h-4" />
                 Yangi o'quvchi
               </Link>
             </Button>
@@ -226,7 +212,7 @@ export default function StudentsList() {
           <>
             {isTwoShift && (
               <Select value={smenaSel} onValueChange={(v) => { setSmenaSel(v); setClassSel("all"); }}>
-                <SelectTrigger className="w-[130px]"><SelectValue placeholder="Smena" /></SelectTrigger>
+                <SelectTrigger className="w-[150px]"><SelectValue placeholder="Smena" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Barcha smena</SelectItem>
                   <SelectItem value="1">1-smena</SelectItem>
@@ -253,106 +239,37 @@ export default function StudentsList() {
         )}
       </div>
 
-      <div className="border rounded-md bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>F.I.O</TableHead>
-              <TableHead>Sinf</TableHead>
-              <TableHead>Telefon</TableHead>
-              <TableHead>Login</TableHead>
-              <TableHead>Parol</TableHead>
-              <TableHead className="w-[100px]"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center">
-                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
-                </TableCell>
-              </TableRow>
-            ) : filteredStudents?.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                  Ma'lumot topilmadi
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredStudents?.map((student) => (
-                <TableRow key={student.telegram_id}>
-                  <TableCell className="font-medium">{student.full_name}</TableCell>
-                  <TableCell>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary border border-primary/20">
-                      {student.class_name}
-                    </span>
-                  </TableCell>
-                  <TableCell>{student.phone_number}</TableCell>
-                  <TableCell className="font-mono text-sm">{student.login}</TableCell>
-                  <TableCell className="font-mono text-sm text-muted-foreground">••••••</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="icon" title="ID Karta" asChild>
-                        <Link href={`/students/id-card?id=${student.telegram_id}`}>
-                          <CreditCard className="w-4 h-4 text-primary" />
-                        </Link>
-                      </Button>
-                      {canDelete && (
-                        <Button
-                          variant="ghost" size="icon" title="Face ID (yuz ma'lumoti) ni o'chirish"
-                          onClick={() => void handleDeleteFaceId(student.login, student.full_name)}
-                          disabled={fidBusy === student.login}
-                        >
-                          {fidBusy === student.login
-                            ? <Loader2 className="w-4 h-4 animate-spin text-rose-500" />
-                            : <ScanFace className="w-4 h-4 text-rose-500" />}
-                        </Button>
-                      )}
-                      {isAdmin && (
-                        <Button
-                          variant="ghost" size="icon" title="Pro versiya berish (1 yil)"
-                          onClick={() => void handleGrantPro(student.login)}
-                          disabled={grantingLogin === student.login}
-                        >
-                          {grantingLogin === student.login
-                            ? <Loader2 className="w-4 h-4 animate-spin text-amber-500" />
-                            : <Crown className="w-4 h-4 text-amber-500" />}
-                        </Button>
-                      )}
-                      {canDelete && (
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10">
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Haqiqatan ham o'chirmoqchimisiz?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Bu amalni ortga qaytarib bo'lmaydi. {student.full_name} tizimdan o'chiriladi.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
-                              <AlertDialogAction
-                                onClick={() => handleDelete(student.telegram_id.toString())}
-                                className="bg-destructive hover:bg-destructive/90"
-                              >
-                                O'chirish
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      {!isLoading && filteredStudents.length > 0 && <p className="text-sm text-muted-foreground tabular-nums">{filteredStudents.length} o'quvchi</p>}
+      <Royxat rasm="oquvchi" yuklanmoqda={isLoading} bosh={filteredStudents.length === 0 && "Ma'lumot topilmadi"}>
+        {filteredStudents.slice(0, limit).map((student) => (
+          <Karta key={student.telegram_id} belgi={<Harflar ism={student.full_name} />}
+            menyu={
+              <AmalMenyu kim={student.full_name}
+                amallar={[
+                  { nom: "ID karta", icon: CreditCard, href: `/students/id-card?id=${student.telegram_id}` },
+                  ...(isAdmin ? [{ nom: "Pro berish (1 yil)", icon: Crown, bajar: () => void handleGrantPro(student.login), band: grantingLogin === student.login }] : []),
+                  ...(canDelete ? [{ nom: "Face ID yuzini o'chirish", icon: ScanFace, bajar: () => void handleDeleteFaceId(student.login, student.full_name), band: fidBusy === student.login }] : []),
+                ]}
+                ochirish={canDelete ? { matn: `${student.full_name} tizimdan o'chiriladi.`, bajar: () => handleDelete(student.telegram_id.toString()) } : undefined} />
+            }>
+            <p className="break-words font-semibold leading-snug">{student.full_name}</p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+              <Yorliq>{student.class_name}</Yorliq>
+              <span className="min-w-0 break-all font-mono text-xs text-muted-foreground" title="Login">{student.login}</span>
+              {student.phone_number && (
+                <a href={`tel:${student.phone_number}`} className="inline-flex items-center gap-1.5 py-0.5 text-muted-foreground hover:text-foreground">
+                  <Phone className="h-3.5 w-3.5" /> {student.phone_number}
+                </a>
+              )}
+            </div>
+          </Karta>
+        ))}
+      </Royxat>
+      {!isLoading && filteredStudents.length > limit && (
+        <Button variant="outline" className="h-11 w-full" onClick={() => setLimit(limit + QADAM)}>
+          Yana ko'rsatish ({filteredStudents.length - limit} ta qoldi)
+        </Button>
+      )}
     </div>
   );
 }

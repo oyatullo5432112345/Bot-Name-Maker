@@ -1,4 +1,5 @@
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
+import { AmalMenyu, Harflar, Karta, Royxat, Yorliq } from "@/components/royxat";
 import { useState } from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/use-auth";
@@ -10,34 +11,15 @@ import {
   useDeleteStaff,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, Search, Trash2, Pencil, BookOpen, Filter, Users, X, KeyRound, UserPlus } from "lucide-react";
+import { Loader2, Plus, GraduationCap, Search, Pencil, BookOpen, Filter, Users, X, KeyRound, UserPlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { COMMON_SUBJECTS, ROLE_LABELS, SELF_SIGNUP_ROLES, TEACHING_ROLES } from "./staff-common";
 import { StaffCredentials, type Credentials } from "./staff-credentials";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -124,7 +106,7 @@ function ManageSubjectsDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="max-h-[85dvh] max-w-xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{member.full_name} — Fanlarni boshqarish</DialogTitle>
         </DialogHeader>
@@ -259,7 +241,7 @@ function EditStaffDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-h-[85dvh] max-w-sm overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Xodim ma'lumotlarini tahrirlash</DialogTitle>
         </DialogHeader>
@@ -425,16 +407,16 @@ export default function StaffList() {
       <BolimSarlavha rasm="xodim" nom="Xodimlar" izoh="Maktab xodimlari ro'yxati" />
       <div className="empty:hidden flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         {isAdmin && (
-          <div className="flex flex-wrap gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto [&_a]:h-11 [&_a]:px-2 [&>button]:h-11 [&>button]:px-2 max-sm:text-[13px] sm:[&_a]:px-4 sm:[&>button]:px-4">
             <Button variant="outline" asChild>
               <Link href="/staff/bulk-new">
-                <Users className="w-4 h-4 mr-2" />
+                <Users className="w-4 h-4" />
                 Ommaviy qo'shish
               </Link>
             </Button>
             <Button asChild>
               <Link href="/staff/new">
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="w-4 h-4" />
                 Yangi xodim
               </Link>
             </Button>
@@ -486,168 +468,42 @@ export default function StaffList() {
         )}
       </div>
 
-      <div className="border rounded-md bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>F.I.O</TableHead>
-              <TableHead>Lavozim</TableHead>
-              <TableHead>Fanlar</TableHead>
-              <TableHead>Biriktirilgan sinf</TableHead>
-              <TableHead>Kirish ID</TableHead>
-              {isAdmin && <TableHead className="w-[130px]"></TableHead>}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={isAdmin ? 6 : 5} className="h-24 text-center">
-                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
-                </TableCell>
-              </TableRow>
-            ) : filteredStaff?.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={isAdmin ? 6 : 5} className="h-24 text-center text-muted-foreground">
-                  {isError ? "Ro'yxatni yuklab bo'lmadi. Sahifani yangilang." : "Ma'lumot topilmadi"}
-                </TableCell>
-              </TableRow>
-            ) : (
-              (filteredStaff as StaffMember[])?.map((member) => (
-                <TableRow key={member.id}>
-                  <TableCell className="font-medium">
-                    <div>{member.full_name}</div>
-                    {managementRoles.includes(member.role) && member.can_teach && (
-                      <Badge variant="outline" className="mt-0.5 text-xs border-green-400 text-green-700 bg-green-50">
-                        Dars o'tadi
-                      </Badge>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-secondary text-secondary-foreground border">
-                      {ROLE_LABELS[member.role] || member.role}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    {(member.subjects ?? []).length > 0 ? (
-                      <div className="flex flex-wrap gap-1 max-w-[200px]">
-                        {(member.subjects ?? []).map(s => (
-                          <span key={s} className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                    ) : (
-                      <span className="text-muted-foreground text-xs italic">-</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {member.class_name ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary border border-primary/20">
-                        {member.class_name}
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground text-xs italic">-</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <div className="font-mono font-bold">{member.login_id || "—"}</div>
-                    {isAdmin && SELF_SIGNUP_ROLES.includes(member.role) && (
-                      <div className={`text-xs ${member.self_password ? "text-emerald-600" : "text-amber-600"}`}>{member.self_password ? "Ro'yxatdan o'tgan" : "Hali o'tmagan"}</div>
-                    )}
-                  </TableCell>
-                  {isAdmin && (
-                    <TableCell>
-                      {(member.role as string) !== "admin" && (
-                        <div className="flex items-center gap-1 flex-wrap">
-                          {managementRoles.includes(member.role) && (
-                            <Button
-                              variant={member.can_teach ? "default" : "outline"}
-                              size="sm"
-                              className={`text-xs h-7 px-2 ${member.can_teach ? "bg-green-600 hover:bg-green-700 text-white" : "border-green-400 text-green-700 hover:bg-green-50"}`}
-                              disabled={togglingId === member.id}
-                              onClick={() => void handleToggleCanTeach(member)}
-                              title="Dars o'tish ruxsatini boshqarish"
-                            >
-                              {togglingId === member.id
-                                ? <Loader2 className="w-3 h-3 animate-spin" />
-                                : member.can_teach ? "✓ Dars o'tadi" : "Dars o'tish"
-                              }
-                            </Button>
-                          )}
-                          {(TEACHING_ROLES.includes(member.role) || member.can_teach) && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 h-8 w-8"
-                              onClick={() => setSubjectsMember(member)}
-                              title="Fanlarni boshqarish"
-                            >
-                              <BookOpen className="w-4 h-4" />
-                            </Button>
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() => void handleNewPassword(member)}
-                            title="Yangi parol berish"
-                          >
-                            <KeyRound className="w-4 h-4" />
-                          </Button>
-                          {SELF_SIGNUP_ROLES.includes(member.role) && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              onClick={() => void handleOpenSignup(member)}
-                              title="Parolni o'zi yaratsin"
-                            >
-                              <UserPlus className="w-4 h-4" />
-                            </Button>
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-muted-foreground hover:text-foreground h-8 w-8"
-                            title="Tahrirlash"
-                            onClick={() => setEditMember(member)}
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </Button>
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8 w-8">
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>Haqiqatan ham o'chirmoqchimisiz?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  Bu amalni ortga qaytarib bo'lmaydi. {member.full_name} tizimdan o'chiriladi.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
-                                <AlertDialogAction
-                                  onClick={() => handleDelete(member.id)}
-                                  className="bg-destructive hover:bg-destructive/90"
-                                >
-                                  O'chirish
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                        </div>
-                      )}
-                    </TableCell>
-                  )}
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      {!isLoading && filteredStaff.length > 0 && <p className="text-sm text-muted-foreground tabular-nums">{filteredStaff.length} xodim</p>}
+      <Royxat rasm="xodim" yuklanmoqda={isLoading}
+        bosh={filteredStaff.length === 0 && (isError ? "Ro'yxatni yuklab bo'lmadi. Sahifani yangilang." : "Ma'lumot topilmadi")}>
+        {(filteredStaff as StaffMember[]).map((member) => {
+          const rahbar = managementRoles.includes(member.role);
+          const ozi = SELF_SIGNUP_ROLES.includes(member.role);
+          return (
+            <Karta key={member.id} belgi={<Harflar ism={member.full_name} />}
+              menyu={isAdmin && member.role !== "admin" && (
+                <AmalMenyu kim={member.full_name}
+                  amallar={[
+                    { nom: "Tahrirlash", icon: Pencil, bajar: () => setEditMember(member) },
+                    ...(TEACHING_ROLES.includes(member.role) || member.can_teach ? [{ nom: "Fanlarni boshqarish", icon: BookOpen, bajar: () => setSubjectsMember(member) }] : []),
+                    ...(rahbar ? [{ nom: member.can_teach ? "Dars o'tishini o'chirish" : "Dars o'tishini yoqish", icon: GraduationCap, bajar: () => void handleToggleCanTeach(member), band: togglingId === member.id }] : []),
+                    { nom: "Yangi parol berish", icon: KeyRound, bajar: () => void handleNewPassword(member) },
+                    ...(ozi ? [{ nom: "Parolni o'zi yaratsin", icon: UserPlus, bajar: () => void handleOpenSignup(member) }] : []),
+                  ]}
+                  ochirish={{ matn: `${member.full_name} tizimdan o'chiriladi.`, bajar: () => handleDelete(member.id) }} />
+              )}>
+              <p className="break-words font-semibold leading-snug">{member.full_name}</p>
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                {ROLE_LABELS[member.role] || member.role}
+                {member.class_name && <Yorliq>{member.class_name}</Yorliq>}
+                {rahbar && member.can_teach && <Yorliq>Dars o'tadi</Yorliq>}
+              </div>
+              {(member.subjects ?? []).length > 0 && <p className="mt-1 text-sm">{member.subjects!.join(", ")}</p>}
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 text-sm">
+                <span className="text-muted-foreground">Kirish ID: <b className="font-mono text-foreground">{member.login_id || "—"}</b></span>
+                {isAdmin && ozi && (
+                  <span className={member.self_password ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}>{member.self_password ? "Ro'yxatdan o'tgan" : "Hali o'tmagan"}</span>
+                )}
+              </div>
+            </Karta>
+          );
+        })}
+      </Royxat>
 
       {creds && (
         <Dialog open onOpenChange={(o) => !o && setCreds(null)}>

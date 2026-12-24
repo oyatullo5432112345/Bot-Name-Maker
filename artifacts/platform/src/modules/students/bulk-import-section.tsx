@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Fold } from "@/components/fold";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -127,14 +127,8 @@ export function BulkImportSection() {
   };
 
   return (
-    <Card className="mb-6">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base flex items-center gap-2">
-          <FileSpreadsheet className="w-5 h-5 text-primary" />
-          Fayl orqali ommaviy qo'shish
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <Fold icon={<FileSpreadsheet className="h-5 w-5" />} title="Fayl orqali o'quvchi qo'shish" hint="Excel yoki CSV ro'yxat">
+      <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
           <p className="text-sm text-muted-foreground">
             Tayyor shablonni yuklab oling, to'ldiring yoki o'zingizning ro'yxatingizni yuklang.
@@ -257,7 +251,7 @@ export function BulkImportSection() {
             </div>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </Fold>
   );
 }
