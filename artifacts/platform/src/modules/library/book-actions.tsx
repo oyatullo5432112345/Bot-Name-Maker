@@ -1,8 +1,8 @@
 // Bitta kitob bilan qilinadigan ishlar: olish, o'qish, tinglash, test, topshirish.
-//   Ro'yxatdagi karta ham, 3D javonda ochiladigan oyna ham shu tugmalarni ishlatadi.
-import { useState, type CSSProperties } from "react";
-import { BookOpen, CheckCircle2, Headphones } from "lucide-react";
-import { CREAM, GOLD, INK, Shell, TEAL, audioOf, btn, canBorrow, pdfOf, type Book, type BooksResp } from "./library-shared";
+//   Bosh ro'yxat ham, 3D javon ham shu oynani ochadi.
+import { useState } from "react";
+import { BookOpen, CheckCircle2, Headphones, Loader2, Lock } from "lucide-react";
+import { ASOSIY, Muqova, ODDIY, Shell, audioOf, canBorrow, pdfOf, type Book, type BooksResp } from "./library-shared";
 
 export interface BookHandlers {
   data: BooksResp;
@@ -12,32 +12,32 @@ export interface BookHandlers {
   onQuiz: (b: Book) => void;
 }
 
-const half: CSSProperties = { ...btn("rgba(255,255,255,0.08)", CREAM), flex: 1, textDecoration: "none" };
-
 export function BookActions({ book, data, busy, onBorrow, onReturn, onQuiz }: BookHandlers & { book: Book }) {
   const [listening, setListening] = useState(false);
   const mine = book.my_borrow;
   const reading = mine && !canBorrow(book);
   const pdf = pdfOf(book), audio = audioOf(book);
+  const kutish = busy === book.id && <Loader2 className="h-4 w-4 animate-spin" />;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+    <div className="flex flex-col gap-2">
       {(reading || data.can_manage) && (pdf || audio) && (
-        <div style={{ display: "flex", gap: 6 }}>
-          {pdf && <a href={pdf} target="_blank" rel="noreferrer" style={half}><BookOpen size={13} /> O'qish</a>}
-          {audio && <button onClick={() => setListening(!listening)} style={half}><Headphones size={13} /> Audio</button>}
+        <div className="flex gap-2">
+          {pdf && <a href={pdf} target="_blank" rel="noreferrer" className={`${ODDIY} flex-1`}><BookOpen className="h-4 w-4" /> O'qish</a>}
+          {audio && <button onClick={() => setListening(!listening)} className={`${ODDIY} flex-1`}><Headphones className="h-4 w-4" /> Tinglash</button>}
         </div>
       )}
-      {listening && audio && <audio controls autoPlay src={audio} style={{ width: "100%", height: 34 }} />}
+      {listening && audio && <audio controls autoPlay src={audio} className="h-10 w-full" />}
       {!reading ? (
-        <button onClick={() => onBorrow(book)} disabled={!!busy || data.locked} style={{ ...btn(data.locked ? "rgba(255,255,255,0.07)" : `linear-gradient(135deg, ${TEAL}, ${GOLD})`, data.locked ? "rgba(243,238,226,0.5)" : INK), cursor: data.locked ? "not-allowed" : "pointer" }}>
-          {busy === book.id ? "…" : data.locked ? "Qulf" : `Bepul olish · ${data.borrow_days} kun`}
+        <button onClick={() => onBorrow(book)} disabled={!!busy || data.locked} className={ASOSIY}>
+          {kutish || (data.locked && <Lock className="h-4 w-4" />)}
+          {data.locked ? "Avval qo'lingizdagi kitobni tugating" : `${data.borrow_days} kunga olish`}
         </button>
       ) : (
         <>
-          {!pdf && !audio && <span style={{ fontSize: 11.5, color: "rgba(243,238,226,0.6)", textAlign: "center" }}>Elektron nusxasi yo'q, kutubxonadan oling</span>}
-          {!mine.quiz_passed && book.question_count > 0 && <button onClick={() => onQuiz(book)} style={btn(`linear-gradient(135deg, ${GOLD}, #D97706)`)}>Test ({book.question_count} savol)</button>}
-          {!mine.returned_at && <button onClick={() => onReturn(book)} disabled={!!busy} style={btn("rgba(255,255,255,0.06)", "rgba(243,238,226,0.8)")}>{busy === book.id ? "…" : "Topshirish"}</button>}
-          {mine.quiz_passed && <span style={{ fontSize: 12, color: TEAL, fontWeight: 600, display: "flex", justifyContent: "center", alignItems: "center", gap: 4 }}><CheckCircle2 size={13} /> Testdan o'tdingiz</span>}
+          {!pdf && !audio && <p className="text-center text-sm text-muted-foreground">Elektron nusxasi yo'q, kutubxonadan oling</p>}
+          {!mine.quiz_passed && book.question_count > 0 && <button onClick={() => onQuiz(book)} className={ASOSIY}>Test yechish, {book.question_count} savol</button>}
+          {!mine.returned_at && <button onClick={() => onReturn(book)} disabled={!!busy} className={ODDIY}>{kutish} Kitobni topshirish</button>}
+          {mine.quiz_passed && <p className="flex items-center justify-center gap-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><CheckCircle2 className="h-4 w-4" /> Testdan o'tdingiz</p>}
         </>
       )}
     </div>
@@ -47,10 +47,10 @@ export function BookActions({ book, data, busy, onBorrow, onReturn, onQuiz }: Bo
 export function BookDialog({ book, onClose, ...handlers }: BookHandlers & { book: Book; onClose: () => void }) {
   return (
     <Shell title={book.title} onClose={onClose}>
-      {book.cover_url && <img src={book.cover_url} alt="" style={{ display: "block", maxHeight: 220, maxWidth: "100%", borderRadius: 12, margin: "0 auto 12px" }} onError={(e) => { e.currentTarget.style.display = "none"; }} />}
-      {book.author && <div style={{ fontSize: 13, color: "rgba(243,238,226,0.6)", marginBottom: 8 }}>{book.author}</div>}
-      {book.description && <p style={{ fontSize: 13.5, lineHeight: 1.5, margin: "0 0 10px", whiteSpace: "pre-wrap" }}>{book.description}</p>}
-      {book.excerpt && <p style={{ fontSize: 13, lineHeight: 1.5, margin: "0 0 14px", paddingLeft: 10, borderLeft: `2px solid ${GOLD}66`, color: "rgba(243,238,226,0.75)", whiteSpace: "pre-wrap" }}>{book.excerpt}</p>}
+      <div className="mx-auto w-36"><Muqova nom={book.title} url={book.cover_url} /></div>
+      {book.author && <p className="text-center text-sm text-muted-foreground">{book.author}</p>}
+      {book.description && <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{book.description}</p>}
+      {book.excerpt && <p className="whitespace-pre-wrap break-words rounded-xl bg-muted/50 p-3 text-sm italic leading-relaxed text-muted-foreground">{book.excerpt}</p>}
       <BookActions book={book} {...handlers} />
     </Shell>
   );

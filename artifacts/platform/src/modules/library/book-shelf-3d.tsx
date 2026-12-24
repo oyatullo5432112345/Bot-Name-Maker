@@ -3,8 +3,7 @@ import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { BookOpen } from "lucide-react";
-import { CREAM, PANEL, btn, type Book } from "./library-shared";
+import { Muqova, type Book } from "./library-shared";
 
 const BG = "#0E1230";
 
@@ -143,22 +142,11 @@ const columnsFor = (width: number, height: number) => (width < height * 1.15 ? 3
 // 3D qo'llab-quvvatlanmasa — oddiy ro'yxat (kitoblar baribir ochiladi)
 function FlatFallback({ books, onSelect }: { books: Book[]; onSelect: (b: Book) => void }) {
   return (
-    <div style={{ background: BG, height: "100%", overflowY: "auto", padding: 16, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 12, alignContent: "start" }}>
-      <div style={{ gridColumn: "1 / -1", color: "rgba(243,238,226,0.6)", fontSize: 12 }}>
-        Bu qurilmada 3D ko'rinish qo'llab-quvvatlanmaydi. Kitoblar ro'yxati:
+    <div className="h-full overflow-y-auto p-4 text-white">
+      <p className="mb-3 text-sm text-white/70">Bu qurilmada 3D ishlamaydi. Kitoblar ro'yxati:</p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {books.map((b) => <button key={b.id} aria-label={b.title} onClick={() => onSelect(b)}><Muqova nom={b.title} url={b.cover_url} /></button>)}
       </div>
-      {books.map((b) => (
-        <button
-          key={b.id}
-          onClick={() => onSelect(b)}
-          style={{ background: "rgba(0,0,0,0.25)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 12, padding: 10, color: "#F3EEE2", textAlign: "left", cursor: "pointer" }}
-        >
-          <div style={{ aspectRatio: "3/4", borderRadius: 8, background: "#1B2150", display: "grid", placeItems: "center", marginBottom: 6, overflow: "hidden" }}>
-            {b.cover_url ? <img src={b.cover_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <BookOpen size={28} color="#E8B04B" />}
-          </div>
-          <div style={{ fontSize: 13, fontWeight: 700 }}>{b.title}</div>
-        </button>
-      ))}
     </div>
   );
 }
@@ -213,10 +201,10 @@ export default function BookShelf3D({ books, onSelect }: { books: Book[]; onSele
         />
       </Canvas>
       {pages > 1 && (
-        <div style={{ position: "absolute", bottom: 8, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: 10, zIndex: 20, fontSize: 13, fontWeight: 700 }}>
-          <button style={btn(PANEL, CREAM)} disabled={current === 0} onClick={() => setPage(current - 1)}>Oldingi</button>
+        <div className="absolute inset-x-0 bottom-2 z-20 flex items-center justify-center gap-3 text-sm font-bold text-white">
+          <button className="min-h-11 rounded-xl border border-white/20 bg-[#1B2150] px-4 disabled:opacity-40" disabled={current === 0} onClick={() => setPage(current - 1)}>Oldingi</button>
           {current + 1} / {pages}
-          <button style={btn(PANEL, CREAM)} disabled={current === pages - 1} onClick={() => setPage(current + 1)}>Keyingi</button>
+          <button className="min-h-11 rounded-xl border border-white/20 bg-[#1B2150] px-4 disabled:opacity-40" disabled={current === pages - 1} onClick={() => setPage(current + 1)}>Keyingi</button>
         </div>
       )}
     </div>

@@ -1,33 +1,32 @@
 // Kutubxonachi va rahbariyat oynalari: maktablar kesimi, kim nima o'qigan, kelgan xabarlar
-import { GOLD, Pending, Shell, localTime, statusChip, useLoad } from "./library-shared";
+import { Bosh, Pending, QATOR, Shell, StatusChip, localTime, useLoad } from "./library-shared";
 
 interface OvSchool { maktab_id: number; maktab_nom: string; book_count: number; borrow_count: number; passed_count: number; classes: { class_name: string; total: number; passed: number }[] }
 export function OverviewDialog({ onClose }: { onClose: () => void }) {
-  const { data: data, error } = useLoad<{ schools: OvSchool[]; is_admin: boolean }>("/elib/overview");
+  const { data, error } = useLoad<{ schools: OvSchool[]; is_admin: boolean }>("/elib/overview");
   return (
     <Shell title="Umumiy ko'rinish" onClose={onClose} wide>
-      {!data ? <Pending error={error} />
-        : data.schools.length === 0 ? <p style={{ textAlign: "center", color: "rgba(243,238,226,0.6)" }}>Hali kitob yoki o'qish yo'q.</p>
-        : <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {data.schools.map((s) => (
-              <div key={s.maktab_id} style={{ borderRadius: 14, padding: 12, background: "rgba(0,0,0,0.22)", border: "1px solid rgba(255,255,255,0.07)" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-                  <div style={{ fontSize: 15, fontWeight: 800 }}>🏫 {s.maktab_nom}</div>
-                  <div style={{ fontSize: 12, color: "rgba(243,238,226,0.6)" }}>📚 {s.book_count} kitob · ✓ {s.passed_count} o'qilgan</div>
+      {!data ? <Pending error={error} /> : data.schools.length === 0 ? <Bosh>Hali kitob yoki o'qish yo'q.</Bosh> : (
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">Har sinfda: testdan o'tilgan kitoblar / olingan kitoblar.</p>
+          {data.schools.map((s) => (
+            <section key={s.maktab_id} className="space-y-2">
+              <h3 className="font-bold">{s.maktab_nom}</h3>
+              <p className="text-sm text-muted-foreground">{s.book_count} kitob, {s.passed_count} marta o'qilgan</p>
+              {s.classes.length === 0 ? <p className="text-sm text-muted-foreground">Hali hech kim o'qimagan</p> : (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {s.classes.map((c) => (
+                    <div key={c.class_name} className={`${QATOR} flex items-center justify-between gap-2 text-sm`}>
+                      <span className="font-semibold">{c.class_name}</span>
+                      <span className="tabular-nums"><b className="text-primary">{c.passed}</b> / {c.total}</span>
+                    </div>
+                  ))}
                 </div>
-                {s.classes.length === 0 ? <div style={{ fontSize: 12, color: "rgba(243,238,226,0.45)" }}>Hali hech kim o'qimagan</div>
-                  : <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 6 }}>
-                      {s.classes.map((c, ci) => (
-                        <div key={ci} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 10px", borderRadius: 8, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.05)" }}>
-                          <span style={{ fontSize: 12.5, fontWeight: 600 }}>{c.class_name}</span>
-                          <span style={{ fontSize: 12, color: GOLD, fontWeight: 700 }}>{c.passed}<span style={{ color: "rgba(243,238,226,0.4)", fontWeight: 400 }}>/{c.total}</span></span>
-                        </div>
-                      ))}
-                    </div>}
-              </div>
-            ))}
-            <p style={{ fontSize: 11.5, color: "rgba(243,238,226,0.45)", margin: 0 }}>Har sinfda: testdan o'tgan (o'qilgan) / jami olingan kitoblar.</p>
-          </div>}
+              )}
+            </section>
+          ))}
+        </div>
+      )}
     </Shell>
   );
 }
@@ -35,37 +34,29 @@ export function OverviewDialog({ onClose }: { onClose: () => void }) {
 interface MgRow { student_login: string; student_name: string; class_name: string; title: string; author: string; borrowed_at: string; returned_at: string | null; quiz_passed: boolean; quiz_score: number; question_count: number }
 export function ReadersDialog({ onClose }: { onClose: () => void }) {
   const { data: rows, error } = useLoad<MgRow[]>("/elib/history");
-  const groups = (() => {
-    if (!rows) return null;
-    const m = new Map<string, { name: string; cls: string; items: MgRow[] }>();
-    for (const r of rows) {
-      const g = m.get(r.student_login) ?? { name: r.student_name || "O'quvchi", cls: r.class_name, items: [] };
-      g.items.push(r); m.set(r.student_login, g);
-    }
-    return Array.from(m.values()).sort((a, b) => b.items.length - a.items.length);
-  })();
+  const m = new Map<string, { name: string; cls: string; items: MgRow[] }>();
+  for (const r of rows ?? []) {
+    const g = m.get(r.student_login) ?? { name: r.student_name || "O'quvchi", cls: r.class_name, items: [] };
+    g.items.push(r); m.set(r.student_login, g);
+  }
+  const groups = [...m.entries()].sort(([, a], [, b]) => b.items.length - a.items.length);
   return (
-    <Shell title="O'quvchilar o'qigan kitoblar" onClose={onClose} wide>
-      {!groups ? <Pending error={error} />
-        : groups.length === 0 ? <p style={{ textAlign: "center", color: "rgba(243,238,226,0.6)" }}>Hali hech kim kitob olmagan.</p>
-        : <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {groups.map((g, gi) => (
-              <div key={gi}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 5 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700 }}>{g.name} <span style={{ fontWeight: 400, fontSize: 12, color: "rgba(243,238,226,0.5)" }}>· {g.cls}</span></div>
-                  <span style={{ fontSize: 11.5, color: GOLD }}>{g.items.filter((x) => x.quiz_passed).length} ta o'qigan</span>
+    <Shell title="Kim nima o'qigan" onClose={onClose} wide>
+      {!rows ? <Pending error={error} /> : groups.length === 0 ? <Bosh>Hali hech kim kitob olmagan.</Bosh> : (
+        <div className="space-y-4">
+          {groups.map(([login, g]) => (
+            <section key={login} className="space-y-1.5">
+              <h3 className="break-words font-bold leading-snug">{g.name}</h3>
+              <p className="text-sm text-muted-foreground">{g.cls}, {g.items.filter((x) => x.quiz_passed).length} ta o'qigan</p>
+              {g.items.map((r, i) => (
+                <div key={i} className={`${QATOR} flex flex-wrap items-center justify-between gap-x-3 gap-y-1`}>
+                  <span className="min-w-0 break-words text-sm font-medium">{r.title}</span><StatusChip h={r} />
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  {g.items.map((r, ri) => { const s = statusChip(r); return (
-                    <div key={ri} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "6px 10px", borderRadius: 8, background: "rgba(0,0,0,0.2)", border: "1px solid rgba(255,255,255,0.05)" }}>
-                      <span style={{ fontSize: 12.5, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.title}</span>
-                      <span style={{ fontSize: 11, color: s.color, fontWeight: 600, flexShrink: 0 }}>{s.text}</span>
-                    </div>
-                  ); })}
-                </div>
-              </div>
-            ))}
-          </div>}
+              ))}
+            </section>
+          ))}
+        </div>
+      )}
     </Shell>
   );
 }
@@ -75,17 +66,17 @@ export function InboxDialog({ onClose }: { onClose: () => void }) {
   const { data: rows, error } = useLoad<LibraryMessage[]>("/elib/messages");
   return (
     <Shell title="O'quvchilar xabarlari" onClose={onClose}>
-      {!rows ? <Pending error={error} />
-        : rows.length === 0 ? <p style={{ textAlign: "center", color: "rgba(243,238,226,0.6)" }}>Xabar yo'q.</p>
-        : <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {rows.map((m) => (
-              <div key={m.id} style={{ padding: "10px 12px", borderRadius: 10, background: "rgba(0,0,0,0.22)", border: "1px solid rgba(255,255,255,0.06)" }}>
-                <div style={{ fontSize: 12.5, fontWeight: 700 }}>{m.from_name || "O'quvchi"} <span style={{ fontWeight: 400, color: "rgba(243,238,226,0.5)" }}>· {m.class_name}</span></div>
-                <div style={{ fontSize: 13, marginTop: 3, color: "rgba(243,238,226,0.85)" }}>{m.body}</div>
-                <div style={{ fontSize: 10.5, color: "rgba(243,238,226,0.4)", marginTop: 4 }}>{localTime(m.created_at)}</div>
-              </div>
-            ))}
-          </div>}
+      {!rows ? <Pending error={error} /> : rows.length === 0 ? <Bosh>Xabar yo'q.</Bosh> : (
+        <div className="space-y-2">
+          {rows.map((x) => (
+            <div key={x.id} className={QATOR}>
+              <p className="break-words text-sm font-bold">{x.from_name || "O'quvchi"}{x.class_name && <span className="font-normal text-muted-foreground">, {x.class_name}</span>}</p>
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm">{x.body}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{localTime(x.created_at)}</p>
+            </div>
+          ))}
+        </div>
+      )}
     </Shell>
   );
 }
