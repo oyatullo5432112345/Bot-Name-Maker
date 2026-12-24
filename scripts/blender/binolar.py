@@ -62,6 +62,27 @@ def qahramon(b):
     if b > 1: gumbaz(.55, (0, .1, t - .1), 1)
     poly([(0, .52), (.45, .36), (.42, -.1), (0, -.55), (-.42, -.1), (-.45, .36)], .16, g, (0, f - .15, t - .28), bevel=.05); poly([(0, .42), (.36, .29), (.33, -.08), (0, -.44), (-.33, -.08), (-.36, .29)], .1, mat(RED, .25), (0, f - .24, t - .28), bevel=.03); star(.24, .1, mat(WHITE, .3), (0, f - .3, t - .26), bevel=.02)
 
+def maktab(b):
+    t, f = uy((.80, .42, .06), b, (.03, .2, .6)); box((1.7, .12, .36), mat((.03, .15, .5)), (0, f - .1, t - .42), bevel=.05); text("MAKTAB", .27, mat(WHITE, .3), (0, f - .17, t - .42), depth=.015, bevel=.006)
+    if b > 1: gumbaz(.42, (-.85, .1, t - .05), 1 if b == 2 else 2); gumbaz(.42, (.85, .1, t - .05), 1 if b == 2 else 2)
+    for x in (-.32, .32): box((.12, .5, .8), mat(CREAM, .5), (x, .1, t + .3), bevel=.03)
+    poly([(-.62, 0), (.62, 0), (0, .5)], .75, mat((.45, .05, .04)), (0, .1, t + .68), bevel=.03); snow((.75, .8, .12), (-.3, .05, t + 1.0), (0, -38, 0)); snow((.75, .8, .12), (.3, .05, t + 1.0), (0, 38, 0))
+    lathe([(0, .3), (.08, .29), (.15, .15), (.17, 0), (.24, -.08), (0, -.08)], mat(GOLD, .18, 1), (0, -.05, t + .3)); ball(.05, mat(GOLD, .18, 1), (0, -.05, t + .19)); cyl(.025, .9, mat(GOLD, .2, 1), (0, .1, t + 1.5))
+    for i, c in enumerate(((.0, .35, .75), WHITE, (.0, .45, .12))): box((.6, .03, .13), mat(c), (.31, .1, t + 1.86 - i * .13), bevel=.01)
+def kutubxona(b):
+    t, f = uy((.30, .12, .05), b, (.02, .3, .25)); cs = [RED, BLUE, GOLD, GREEN, VIOLET]
+    box((1.95, .12, .32), mat((.02, .22, .2)), (0, f - .1, t - .4), bevel=.05); text("KUTUBXONA", .23, mat(GOLD, .25, .6), (0, f - .17, t - .4), depth=.015, bevel=.006)
+    def kitob(x, y, z, w, d, h, c, r=0):
+        box((w, d, h), mat(c, .35), (x, y, z), (0, 0, r), .03); q = math.radians(r); box((w - .06, d, h - .07), mat(CREAM, .8, coat=0), (x + .04 * math.cos(q) + .03 * math.sin(q), y - .03 * math.cos(q) + .04 * math.sin(q), z), (0, 0, r), .01)
+    for i in range(3): kitob(0, 0, t + .16 + i * .27, 1.5 - i * .14, 1.0, .25, cs[i], i * 7 - 6)
+    if b > 1: gumbaz(.38, (-1.0, .15, t - .05), 1 if b == 2 else 2); gumbaz(.38, (1.0, .15, t - .05), 1 if b == 2 else 2)
+    g = t + .83; box((.62, .06, .8), mat(cs[3], .35), (-.3, -.1, g + .35), (0, 0, 14), .02); box((.62, .06, .8), mat(cs[3], .35), (.3, -.1, g + .35), (0, 0, -14), .02)
+    for k in (-1, 1): box((.56, .05, .72), mat(CREAM, .7, coat=0), (k * .29, -.16, g + .36), (0, 0, -k * 14), .02)
+    for i in range(4):
+        for k in (-1, 1): box((.4, .02, .03), mat(DARK), (k * .29, -.2, g + .56 - i * .13), (0, 0, -k * 14), .003)
+    for i in range(3): kitob(-1.3, -1.25, .16 + i * .13, .56, .4, .12, cs[(i + 1) % 5], i * 13)
+    for i in range(2): kitob(1.28, -1.25, .16 + i * .13, .56, .4, .12, cs[i + 3], -i * 12)
+
 if __name__ == "__main__":
     s, out = int(sys.argv[1]), sys.argv[2]
     for n in sys.argv[3:]:

@@ -20,7 +20,7 @@ interface Avatar { id: string; name: string; emoji: string }
 interface Unvon { title: string; emoji: string; color: string }
 interface GameState { total: number; buildings: Building[]; avatar: string; avatars: Avatar[]; unvon?: Unvon; income_per_hour: number; accrued: number; cap_hours: number }
 
-// 3D rasmli binolar
+// Hali qurilmagan bino rasmi (qulflangan). Birinchi darajadan boshlab binoning o'zi ko'rinadi
 const PHOTOS: Record<string, string> = { maktab: "/imagine/maktab-karta.jpg", kutubxona: "/imagine/kutubxona-karta.jpg" };
 
 // Tepadagi muz sumalaklari
@@ -144,12 +144,12 @@ export default function MaktabOlami() {
                 const afford = b.next_cost != null && st.total >= b.next_cost;
                 const pct = Math.min(100, Math.round((b.level / b.max) * 100));
 
-                const photo = PHOTOS[b.key];
+                const photo = b.level === 0 ? PHOTOS[b.key] : undefined;
 
                 return (
                   <div
                     key={b.key}
-                    className="relative overflow-hidden rounded-[26px] border border-sky-300/30 bg-gradient-to-b from-[#211d52] via-[#17193b] to-[#0e152b] p-4 pt-8 text-white shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+                    className="relative flex flex-col overflow-hidden rounded-[26px] border border-sky-300/30 bg-gradient-to-b from-[#211d52] via-[#17193b] to-[#0e152b] p-4 pt-8 text-white shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
                   >
                     {/* Tepadagi muz sumalaklari (3D rasmlarda bezak rasmning o'zida bor) */}
                     {!photo && <IcicleHeader />}
@@ -168,7 +168,7 @@ export default function MaktabOlami() {
                     )}
 
                     {/* Bino nomi va daraja (0/10) */}
-                    <div className="relative z-10 mt-1 px-0.5">
+                    <div className="relative z-10 mt-auto px-0.5 pt-1">
                       <span className="flex min-h-10 items-end text-base font-extrabold leading-tight tracking-tight text-amber-50 drop-shadow">
                         {b.name}
                       </span>

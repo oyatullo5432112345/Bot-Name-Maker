@@ -1,15 +1,21 @@
 // Xotira kartalari: rasm juftlari yoki misol–javob juftlari
 import { useEffect, useState } from "react";
 import { playSound } from "@/modules/games/game-sounds";
-import words from "./data/sozlar.json";
 import { MEMORY_LEVELS, memoryLimits, shuffle, type PlayProps } from "./games";
 import { TopLine, useCountdown } from "./play-parts";
 import { rasm } from "@/modules/games/rasm";
 
-type Card = { pair: number; face: string };
+type Card = { pair: number; face: string; img?: string };
+
+/** Rasmli juftlar: public/imagine/oyin/m-*.webp va ko'zi ojizlar uchun nomi */
+const PICTURES: Record<string, string> = {
+  keks: "keks", qoziqorin: "qo'ziqorin", sabzi: "sabzi", olma: "olma", qovoq: "qovoq", banan: "banan", poyga: "poyga mashinasi", otochar: "o't o'chirish mashinasi",
+  taksi: "taksi", archa: "archa", choynak: "choynak", radio: "radio", osimlik: "xona o'simligi", leyka: "suv sepgich", quti: "pochta qutisi", ayiqcha: "ayiqcha",
+  ordak: "o'rdakcha", soat: "soat", kitob: "kitoblar", kaktus: "kaktus", guldon: "guldon", chiroq: "stol chirog'i",
+};
 
 function deal(pairs: number, math: boolean): Card[] {
-  if (!math) return shuffle(shuffle(words.darajalar.flat()).slice(0, pairs).flatMap((w, pair) => [{ pair, face: w.belgi }, { pair, face: w.belgi }]));
+  if (!math) return shuffle(shuffle(Object.entries(PICTURES)).slice(0, pairs).flatMap(([id, face], pair) => [{ pair, face, img: `m-${id}` }, { pair, face, img: `m-${id}` }]));
   const all: { a: number; b: number }[] = [];
   for (let a = 2; a <= 9; a++) for (let b = a; b <= 9; b++) all.push({ a, b });
   const used = new Set<number>(), cards: Card[] = [];
@@ -71,7 +77,7 @@ export function MemoryGame({ level, onDone }: PlayProps) {
               <span aria-hidden className={`relative block h-full transition-transform duration-300 [transform-style:preserve-3d] motion-reduce:transition-none ${up ? "[transform:rotateY(180deg)]" : ""}`}>
                 <span className="absolute inset-0 [backface-visibility:hidden]" style={{ background: `url(${rasm("orqa")}) center / 100% 100%` }} />
                 <span className={`absolute inset-0 flex items-center justify-center rounded-lg font-extrabold text-[#1c2140] [backface-visibility:hidden] [transform:rotateY(180deg)] ${math ? "text-xl tabular-nums" : "text-4xl"} ${done ? "ring-3 ring-emerald-500" : ""}`}
-                  style={{ background: `url(${rasm("old")}) center / 100% 100%` }}>{c.face}</span>
+                  style={{ background: `url(${rasm("old")}) center / 100% 100%` }}>{c.img ? <img src={rasm(c.img)} alt="" className="h-4/5 w-4/5 object-contain" /> : c.face}</span>
               </span>
             </button>
           );

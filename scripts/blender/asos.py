@@ -1,5 +1,5 @@
 # O'yin rasmlari uchun umumiy Blender yordamchilari (saytda ishlamaydi, faqat rasm chizish uchun): pip install bpy
-import bpy, bmesh, math, random
+import bpy, bmesh, math, os, random
 from mathutils import Vector, Matrix
 
 FONT = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
@@ -17,8 +17,11 @@ def new(w, h, samples, transparent=False):
     r.resolution_x, r.resolution_y, r.film_transparent = w, h, transparent
     r.image_settings.color_mode = 'RGBA'
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'
+    # Haqiqiy studiya yorug'ligi: Blender ichidagi CC0 HDRI (Poly Haven). Oltin va shisha shu yorug'likni aks ettiradi
     wd = bpy.data.worlds.new('w'); sc.world = wd; wd.use_nodes = True
-    b = wd.node_tree.nodes['Background']; b.inputs[0].default_value = (.16, .13, .42, 1); b.inputs[1].default_value = .55
+    n, l = wd.node_tree.nodes, wd.node_tree.links; b = n['Background']; b.inputs[1].default_value = .5
+    e = n.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(os.path.join(bpy.utils.resource_path('LOCAL'), 'datafiles', 'studiolights', 'world', 'studio.exr'))
+    l.new(e.outputs[0], b.inputs[0])
 
 def mat(col, rough=.32, metal=0, coat=.4, emit=0, trans=0, bump=0, wood=False):
     m = bpy.data.materials.new('m'); m.use_nodes = True
@@ -126,6 +129,16 @@ def sparks(n, box_, seed=3):
     random.seed(seed)
     for _ in range(n):
         p = [random.uniform(a, b) for a, b in box_]; star(random.uniform(.05, .11), .03, mat(GOLD, .3, emit=5), p, (90, random.uniform(0, 70), 0), .4, .01)
+
+def model(path, size, loc=(0, 0, 0), rot=0):
+    """Tayyor CC0 modelni qo'shadi: eng katta o'lchami size, tagi loc.z da"""
+    old = set(bpy.context.scene.objects); bpy.ops.import_scene.gltf(filepath=path); obs = [o for o in bpy.context.scene.objects if o not in old]
+    bpy.context.view_layer.update(); pts = [o.matrix_world @ Vector(c) for o in obs if o.type == 'MESH' for c in o.bound_box]
+    lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]; k = size / max(h - q for h, q in zip(hi, lo))
+    m = Matrix.Translation(loc) @ Matrix.Rotation(math.radians(rot), 4, 'Z') @ Matrix.Scale(k, 4) @ Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]))
+    for o in obs:
+        if o.parent is None: o.matrix_world = m @ o.matrix_world
+    return [(h - q) * k for h, q in zip(hi, lo)]
 
 def save(path):
     sc.render.filepath = path; bpy.ops.render.render(write_still=True)

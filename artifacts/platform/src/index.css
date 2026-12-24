@@ -574,4 +574,9 @@ html.dark[data-skin="orange"] { --primary: 24 92% 58%; }
 /* O'yin natijasidagi yulduzlar sakrab tushadi */
 @keyframes yulduz-tush { from { opacity: 0; transform: translateY(-40px) scale(0.3) rotate(-60deg); } }
 .yulduz-tush { animation: yulduz-tush 0.6s cubic-bezier(0.34, 1.7, 0.6, 1) backwards; }
-@media (prefers-reduced-motion: reduce) { .yulduz-tush { animation: none; } }
+/* So'z ustasi: xato so'zda harflar dominodek yiqilib turadi, to'g'risida birin-ketin sakraydi */
+@keyframes soz-domino { 35%, 60% { transform: translateY(6px) rotate(34deg); } 85% { transform: rotate(-5deg); } }
+.soz-domino { animation: soz-domino 0.9s ease-in-out; transform-origin: 80% 100%; }
+@keyframes soz-sakra { 40% { transform: translateY(-14px) scale(1.08); } 70% { transform: translateY(3px) scale(0.97); } }
+.soz-sakra { animation: soz-sakra 0.5s ease-out; }
+@media (prefers-reduced-motion: reduce) { .yulduz-tush, .soz-domino, .soz-sakra { animation: none; } }
