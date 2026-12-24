@@ -80,7 +80,7 @@ export function SchoolCard({ s, busy, on }: { s: School; busy: boolean; on: Scho
       <div className="mt-3 flex flex-wrap gap-1.5">
         {!s.is_active && <Tag tone="gray">Kirish sahifasida yashirilgan</Tag>}
         {s.tatil && <Tag tone="amber" icon={CalendarOff}>Bugun ta'til</Tag>}
-        {s.ikki_smena && <Tag tone="gray">2 smena</Tag>}
+        <Tag tone="gray">{s.ikki_smena ? 2 : 1} smena</Tag>
         {sub && (!sub.active ? <Tag tone="red" icon={Lock}>Obuna tugagan, qulflangan</Tag>
           : sub.pro_until === null ? <Tag tone="gray">Obuna cheksiz</Tag>
           : <Tag tone={sub.warn ? "amber" : "gray"} icon={CreditCard}>Obuna: {sub.days_left} kun</Tag>)}

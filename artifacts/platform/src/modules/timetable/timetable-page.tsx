@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DEFAULT_PERIOD_TIMES, usePeriodTimes } from "@/lib/use-period-times";
+import { compareClass, gradeOf } from "@/lib/class-order";
 import { COMMON_SUBJECTS, TEACHING_ROLES } from "@/modules/staff/staff-common";
 import { shiftOf, shiftTime, useSchoolShifts } from "@/lib/use-school-shifts";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -154,9 +155,6 @@ function AdminScheduleView() {
     if ((smenaMap[selectedClassId] ?? 1) !== n) setSelectedClassId("");
   };
   const shift = shiftOf(shifts, isTwoShift ? shiftSel : 1);
-
-  const gradeNum = (c: string): number => { const m = c.match(/^\s*(\d{1,2})/); return m ? parseInt(m[1]!, 10) : 999; };
-  const classLetter = (c: string): string => c.replace(/^\s*\d{1,2}\s*-?\s*/, "");
 
   useEffect(() => {
     if (!isEditor) return; // ro'yxat faqat dars qo'shishda kerak
@@ -398,13 +396,9 @@ function AdminScheduleView() {
 
   const selectedClassName = classes?.find((c: { id: string; name: string }) => c.id === selectedClassId)?.name ?? "";
 
-  const sortedClasses = ([...((classes ?? []) as { id: string; name: string }[])]).sort((a, b) => {
-    const ga = gradeNum(a.name), gb = gradeNum(b.name);
-    if (ga !== gb) return ga - gb;
-    return classLetter(a.name).localeCompare(classLetter(b.name), "uz");
-  });
+  const sortedClasses = ([...((classes ?? []) as { id: string; name: string }[])]).sort((a, b) => compareClass(a.name, b.name));
   const visibleClasses = sortedClasses.filter((c) => {
-    const g = gradeNum(c.name);
+    const g = gradeOf(c.name);
     if (bolimSel === "boshlangich" && !(g >= 1 && g <= 4)) return false;
     if (bolimSel === "yuqori" && g < 5) return false;
     if (isTwoShift && (smenaMap[c.id] ?? 1) !== shiftSel) return false;

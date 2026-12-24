@@ -11,7 +11,9 @@ import {
   getListStaffQueryKey
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { compareClass, gradeOf } from "@/lib/class-order";
 import { api } from "@/lib/face";
+import { shiftOf, shiftTime, useSchoolShifts } from "@/lib/use-school-shifts";
 import {
   Table,
   TableBody,
@@ -71,10 +73,6 @@ interface TeacherSubject {
   teacher_role?: string | null;
 }
 
-interface Shift { start: string; end: string | null }
-interface Shifts { two: boolean; first: Shift; second: Shift | null }
-const shiftTime = (s: Shift) => (s.end ? `${s.start}–${s.end}` : `${s.start} dan`);
-
 export default function ClassesList() {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -120,34 +118,22 @@ export default function ClassesList() {
   const isAdmin = ["admin", "director", "zam_direktor", "zavuch"].includes(user?.role ?? "");
 
   // #13: maktab 2 smenali bo'lsagina sinflarni smenaga ajratish ko'rinadi
-  const [isTwoShift, setIsTwoShift] = useState(false);
-  const [shifts, setShifts] = useState<Shifts | null>(null);
-  const [smenaMap, setSmenaMap] = useState<Record<string, number | null>>({});
+  const { data: shifts } = useSchoolShifts();
+  const isTwoShift = !!shifts?.two;
+  const [smenaMap, setSmenaMap] = useState<Record<string, number>>({});
   useEffect(() => {
-    if (!isAdmin) return;
-    void (async () => {
-      try {
-        const mine = await api<{ ikki_smena?: boolean }>("/maktablar/mine");
-        setIsTwoShift(!!mine.ikki_smena);
-        if (mine.ikki_smena) {
-          const rows = await api<{ id: string; smena: number | null }[]>("/classes/smenalar");
-          const map: Record<string, number | null> = {};
-          for (const r of rows) map[r.id] = r.smena;
-          setSmenaMap(map);
-          setShifts(await api<Shifts>("/maktab-smena"));
-        }
-      } catch { /* jim */ }
-    })();
-  }, [isAdmin, classes]);
+    if (!isTwoShift) return;
+    api<{ id: string; smena: number }[]>("/classes/smenalar")
+      .then((rows) => setSmenaMap(Object.fromEntries(rows.map((r) => [r.id, r.smena]))))
+      .catch(() => { /* jim */ });
+  }, [isTwoShift, classes]);
 
   // Ko'p sinfli maktab uchun qulay filtr: bo'lim (boshlang'ich/yuqori) + smena (2 smenali bo'lsa)
   const [bolimSel, setBolimSel] = useState("all");
   const [smenaSel, setSmenaSel] = useState("all");
-  const gradeNum = (c: string): number => { const m = c.match(/^\s*(\d{1,2})/); return m ? parseInt(m[1]!, 10) : 999; };
   const classMatchesFilter = (cls: { id: string; name: string }): boolean => {
-    if (bolimSel === "boshlangich" && !(gradeNum(cls.name) >= 1 && gradeNum(cls.name) <= 4)) return false;
-    if (bolimSel === "yuqori" && gradeNum(cls.name) < 5) return false;
-    if (smenaSel !== "all") { const sm = smenaMap[cls.id]; if (sm != null && sm !== Number(smenaSel)) return false; }
+    if (bolimSel === "boshlangich" && !(gradeOf(cls.name) >= 1 && gradeOf(cls.name) <= 4)) return false;
+    if (bolimSel === "yuqori" && gradeOf(cls.name) < 5) return false;
     return true;
   };
 
@@ -330,7 +316,18 @@ export default function ClassesList() {
 
   const filteredClasses = classes?.filter(c =>
     c.name.toLowerCase().includes(search.toLowerCase()) && classMatchesFilter(c)
-  );
+  ).sort((a, b) => compareClass(a.name, b.name));
+  // Ikki smenali maktabda ro'yxat ikki alohida bo'lim, bir smenalida bitta
+  const sections = (isTwoShift ? [1, 2] : [0])
+    .filter((n) => !n || smenaSel === "all" || smenaSel === String(n))
+    .map((n) => {
+      const time = shiftOf(shifts, n);
+      return {
+        shift: n, title: n ? `${n}-smena sinflari` : "", time: time ? shiftTime(time) : "",
+        classes: n ? filteredClasses?.filter((c) => (smenaMap[c.id] ?? 1) === n) : filteredClasses,
+      };
+    });
+  const columns = 3 + (isTwoShift ? 1 : 0) + (isAdmin ? 1 : 0);
 
   return (
     <div className="space-y-6">
@@ -338,11 +335,6 @@ export default function ClassesList() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Sinflar</h1>
           <p className="text-muted-foreground mt-1">Barcha sinflar va rahbarlar ro'yxati</p>
-          {shifts?.second && (
-            <p className="text-sm mt-1">
-              1-smena: <b>{shiftTime(shifts.first)}</b> · 2-smena: <b>{shiftTime(shifts.second)}</b>
-            </p>
-          )}
         </div>
         
         {isAdmin && (
@@ -452,6 +444,14 @@ export default function ClassesList() {
         )}
       </div>
 
+      {sections.map((sec) => (
+      <section key={sec.shift} className="space-y-2">
+      {sec.title && (
+        <h2 className="flex flex-wrap items-baseline gap-x-2 text-lg font-semibold">
+          {sec.title}
+          <span className="text-sm font-normal text-muted-foreground tabular-nums">{sec.time} · {sec.classes?.length ?? 0} ta sinf</span>
+        </h2>
+      )}
       <div className="border rounded-md bg-card">
         <Table>
           <TableHeader>
@@ -459,24 +459,25 @@ export default function ClassesList() {
               <TableHead>Sinf nomi</TableHead>
               <TableHead>Sinf rahbari</TableHead>
               <TableHead>O'quvchilar soni</TableHead>
+              {isTwoShift && <TableHead>Smena</TableHead>}
               {isAdmin && <TableHead className="w-[140px] text-right pr-4">Amallar</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={isAdmin ? 4 : 3} className="h-24 text-center">
+                <TableCell colSpan={columns} className="h-24 text-center">
                   <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
                 </TableCell>
               </TableRow>
-            ) : filteredClasses?.length === 0 ? (
+            ) : !sec.classes?.length ? (
               <TableRow>
-                <TableCell colSpan={isAdmin ? 4 : 3} className="h-24 text-center text-muted-foreground">
-                  Ma'lumot topilmadi
+                <TableCell colSpan={columns} className="h-24 text-center text-muted-foreground">
+                  {sec.shift === 2 && !search ? "2-smenaga sinf biriktirilmagan. Sinf qatoridagi \"1-smena\" tugmasini bosib o'tkazing." : "Ma'lumot topilmadi"}
                 </TableCell>
               </TableRow>
             ) : (
-              filteredClasses?.map((cls) => (
+              sec.classes.map((cls) => (
                 <TableRow key={cls.id}>
                   <TableCell>
                     <Link href={`/students?class=${encodeURIComponent(cls.name)}`}>
@@ -494,20 +495,16 @@ export default function ClassesList() {
                     )}
                   </TableCell>
                   <TableCell>{cls.student_count || 0}</TableCell>
+                  {isTwoShift && (
+                    <TableCell className="whitespace-nowrap">
+                      {isAdmin ? (
+                        <Button variant="outline" size="sm" title="Smenani almashtirish" onClick={() => void cycleSmena(cls.id)}>{sec.shift}-smena</Button>
+                      ) : `${sec.shift}-smena`}
+                    </TableCell>
+                  )}
                   {isAdmin && (
                     <TableCell>
                       <div className="flex justify-end gap-1">
-                        {isTwoShift && (
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            title={`${smenaMap[cls.id] ?? 1}-smena (almashtirish uchun bosing)`}
-                            onClick={() => void cycleSmena(cls.id)}
-                            className="text-violet-600 font-bold"
-                          >
-                            {smenaMap[cls.id] ?? 1}
-                          </Button>
-                        )}
                         <Button
                           variant="ghost"
                           size="icon"
@@ -567,6 +564,8 @@ export default function ClassesList() {
           </TableBody>
         </Table>
       </div>
+      </section>
+      ))}
 
       {/* Sinf rahbari biriktirish */}
       <Dialog open={assignOpen} onOpenChange={setAssignOpen}>
