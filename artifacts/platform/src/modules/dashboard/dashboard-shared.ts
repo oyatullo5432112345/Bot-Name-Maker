@@ -16,6 +16,8 @@ export interface TimetableEntry {
   day_of_week: number;
   period: number;
   subject: string;
+  period_time: string;
+  smena: number;
   teacher_name: string | null;
   class_name?: string | null;
 }

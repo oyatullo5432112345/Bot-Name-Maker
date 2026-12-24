@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { Fragment, useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/lib/use-auth";
 import { useListClasses, getListClassesQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +16,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DEFAULT_PERIOD_TIMES, usePeriodTimes } from "@/lib/use-period-times";
 import { COMMON_SUBJECTS, TEACHING_ROLES } from "@/modules/staff/staff-common";
+import { shiftOf, shiftTime, useSchoolShifts } from "@/lib/use-school-shifts";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LessonBreak } from "./lesson-break";
 import { PeriodsSettingsCard } from "./periods-settings-card";
 import { TeacherView } from "./teacher-timetable";
 import { TimetableBulkSection } from "./timetable-bulk-section";
@@ -94,7 +97,10 @@ export default function DarsJadvaliPage() {
 
 // ─── ADMIN/MUHARRIR KO'RINISHI ─────────────────────────────────────────────────
 function AdminScheduleView() {
-  const PERIOD_TIMES = usePeriodTimes();
+  const { data: shifts } = useSchoolShifts();
+  const isTwoShift = !!shifts?.two;
+  const [shiftSel, setShiftSel] = useState(1);
+  const PERIOD_TIMES = usePeriodTimes(isTwoShift ? shiftSel : 1);
   const { user } = useAuth();
   const { toast } = useToast();
   const isEditor = ["admin", "director", "zam_direktor", "zavuch"].includes(user?.role ?? "");
@@ -125,30 +131,29 @@ function AdminScheduleView() {
   const [scheduleText, setScheduleText] = useState("");
   const [textImporting, setTextImporting] = useState(false);
 
-  const [isTwoShift, setIsTwoShift] = useState(false);
-  const [smenaMap, setSmenaMap] = useState<Record<string, number | null>>({});
+  const [smenaMap, setSmenaMap] = useState<Record<string, number>>({});
   const [bolimSel, setBolimSel] = useState<"all" | "boshlangich" | "yuqori">("all");
-  const [smenaSel, setSmenaSel] = useState<"all" | "1" | "2">("all");
 
   useEffect(() => {
+    if (!isTwoShift) return;
     void (async () => {
-      try {
-        const res = await fetch(`${API_BASE}/maktablar/mine`, { headers: authHeaders() });
-        if (!res.ok) return;
-        const mine = await res.json() as { ikki_smena?: boolean };
-        setIsTwoShift(!!mine.ikki_smena);
-        if (mine.ikki_smena) {
-          const sRes = await fetch(`${API_BASE}/classes/smenalar`, { headers: authHeaders() });
-          if (sRes.ok) {
-            const rows = await sRes.json() as { id: string; smena: number | null }[];
-            const map: Record<string, number | null> = {};
-            for (const r of rows) map[r.id] = r.smena;
-            setSmenaMap(map);
-          }
-        }
-      } catch { /* ixtiyoriy */ }
+      const res = await fetch(`${API_BASE}/classes/smenalar`, { headers: authHeaders() }).catch(() => null);
+      if (!res?.ok) return;
+      const rows = await res.json() as { id: string; smena: number }[];
+      setSmenaMap(Object.fromEntries(rows.map((r) => [r.id, r.smena])));
     })();
-  }, []);
+  }, [isTwoShift]);
+
+  // Tanlangan sinf (o'quvchining o'z sinfi ham) qaysi smenada bo'lsa, o'sha bo'lim ochiladi
+  useEffect(() => {
+    const own = smenaMap[selectedClassId];
+    if (own) setShiftSel(own);
+  }, [selectedClassId, smenaMap]);
+  const openShift = (n: number) => {
+    setShiftSel(n);
+    if ((smenaMap[selectedClassId] ?? 1) !== n) setSelectedClassId("");
+  };
+  const shift = shiftOf(shifts, isTwoShift ? shiftSel : 1);
 
   const gradeNum = (c: string): number => { const m = c.match(/^\s*(\d{1,2})/); return m ? parseInt(m[1]!, 10) : 999; };
   const classLetter = (c: string): string => c.replace(/^\s*\d{1,2}\s*-?\s*/, "");
@@ -402,7 +407,7 @@ function AdminScheduleView() {
     const g = gradeNum(c.name);
     if (bolimSel === "boshlangich" && !(g >= 1 && g <= 4)) return false;
     if (bolimSel === "yuqori" && g < 5) return false;
-    if (smenaSel !== "all") { const sm = smenaMap[c.id]; if (sm != null && sm !== Number(smenaSel)) return false; }
+    if (isTwoShift && (smenaMap[c.id] ?? 1) !== shiftSel) return false;
     return true;
   });
 
@@ -421,6 +426,22 @@ function AdminScheduleView() {
       </div>
 
       <div className="space-y-3">
+        {isTwoShift && (
+          <Tabs value={String(shiftSel)} onValueChange={(v) => openShift(Number(v))}>
+            <TabsList className="grid h-11 w-full grid-cols-2">
+              <TabsTrigger value="1" className="h-9">1-smena</TabsTrigger>
+              <TabsTrigger value="2" className="h-9">2-smena</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        )}
+        {shift && (
+          <h2 className="text-lg font-semibold tabular-nums">{isTwoShift ? `${shiftSel}-smena` : "Darslar"}: {shiftTime(shift)}</h2>
+        )}
+        {isTwoShift && shiftSel === 2 && isEditor && Object.keys(PERIOD_TIMES).length === 0 && (
+          <p className="rounded-lg border border-amber-500/40 p-3 text-sm text-amber-700 dark:text-amber-300">
+            2-smena dars vaqtlari kiritilmagan. Yuqoridagi "Dars vaqtlari" bo'limida belgilang.
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs text-muted-foreground mr-1">Bo'lim:</span>
@@ -428,14 +449,6 @@ function AdminScheduleView() {
               <Button key={val} size="sm" variant={bolimSel === val ? "secondary" : "ghost"} className="h-7 px-2.5 text-xs" onClick={() => setBolimSel(val)}>{lbl}</Button>
             ))}
           </div>
-          {isTwoShift && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-muted-foreground mr-1">Smena:</span>
-              {([["all", "Hammasi"], ["1", "1-smena"], ["2", "2-smena"]] as const).map(([val, lbl]) => (
-                <Button key={val} size="sm" variant={smenaSel === val ? "secondary" : "ghost"} className="h-7 px-2.5 text-xs" onClick={() => setSmenaSel(val)}>{lbl}</Button>
-              ))}
-            </div>
-          )}
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -580,11 +593,15 @@ function AdminScheduleView() {
                 <div className="space-y-2">
                   {Array.from({ length: PERIOD_COUNT }, (_, i) => i + 1).map((p) => {
                     const entry = dayEntries.find(e => e.period === p);
+                    // Tanaffus: tahrirlovchiga hamma darslar orasida, boshqalarga faqat ketma-ket ikki dars orasida
+                    const pause = p > 1 && (isEditor || (entry && dayEntries.some(e => e.period === p - 1)))
+                      ? <LessonBreak before={PERIOD_TIMES[p - 1]} after={PERIOD_TIMES[p]} /> : null;
                     if (!entry) {
                       if (!isEditor) return null;
                       return (
+                        <Fragment key={`empty-${p}`}>
+                        {pause}
                         <button
-                          key={`empty-${p}`}
                           type="button"
                           onClick={() => openAdd(p)}
                           className="flex w-full items-center gap-4 rounded-lg border border-dashed bg-muted/20 px-4 py-3 text-left text-muted-foreground hover:bg-accent/40 hover:text-foreground transition-colors"
@@ -595,14 +612,16 @@ function AdminScheduleView() {
                           </div>
                           <div className="border-l pl-4 flex items-center gap-2">
                             <Plus className="w-4 h-4" />
-                            <span className="text-sm">{PERIOD_TIMES[p]} — dars qo'shish</span>
+                            <span className="text-sm">{PERIOD_TIMES[p] ? `${PERIOD_TIMES[p]} — dars qo'shish` : "Dars qo'shish"}</span>
                           </div>
                         </button>
+                        </Fragment>
                       );
                     }
                     return (
+                      <Fragment key={entry.id}>
+                      {pause}
                       <div
-                        key={entry.id}
                         className="relative flex items-center justify-between rounded-lg border bg-card px-4 py-3 hover:bg-accent/30 transition-colors overflow-hidden"
                       >
                         <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${subjectColor(entry.subject)}`} />
@@ -614,7 +633,7 @@ function AdminScheduleView() {
                           <div className="border-l pl-4 flex-1 min-w-0">
                             <div className="font-medium truncate">{entry.subject}</div>
                             <div className="text-xs text-muted-foreground truncate">
-                              {PERIOD_TIMES[entry.period]} · {entry.teacher_name ?? "O'qituvchi belgilanmagan"}
+                              {PERIOD_TIMES[entry.period] ?? "Vaqti belgilanmagan"} · {entry.teacher_name ?? "O'qituvchi belgilanmagan"}
                             </div>
                           </div>
                         </div>
@@ -639,6 +658,7 @@ function AdminScheduleView() {
                           </div>
                         )}
                       </div>
+                      </Fragment>
                     );
                   })}
                 </div>
@@ -665,7 +685,7 @@ function AdminScheduleView() {
                   <SelectContent>
                     {Array.from({ length: PERIOD_COUNT }, (_, i) => i + 1).map(p => (
                       <SelectItem key={p} value={String(p)} disabled={usedPeriods.has(p)}>
-                        {p}-dars — {PERIOD_TIMES[p]}
+                        {p}-dars{PERIOD_TIMES[p] && ` — ${PERIOD_TIMES[p]}`}
                         {usedPeriods.has(p) ? " (band)" : ""}
                       </SelectItem>
                     ))}

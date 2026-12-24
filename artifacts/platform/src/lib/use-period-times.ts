@@ -12,7 +12,7 @@ export const DEFAULT_PERIOD_TIMES: Record<number, string> = {
 export interface SavedPeriod { period: number; start_time: string; end_time: string }
 
 export function usePeriodTimesRaw() {
-  return useQuery<SavedPeriod[]>({
+  return useQuery<{ first: SavedPeriod[]; second: SavedPeriod[] }>({
     queryKey: ["maktab-periods"],
     queryFn: async () => {
       const t = localStorage.getItem("talim_auth_token");
@@ -20,16 +20,18 @@ export function usePeriodTimesRaw() {
         headers: t ? { Authorization: `Bearer ${t}` } : {},
       });
       const d = await r.json().catch(() => ({}));
-      return (d as { periods?: SavedPeriod[] }).periods ?? [];
+      const { periods = [], second = [] } = d as { periods?: SavedPeriod[]; second?: SavedPeriod[] };
+      return { first: periods, second };
     },
     staleTime: 5 * 60_000,
   });
 }
 
-// Komponentlarda: const PERIOD_TIMES = usePeriodTimes();
-export function usePeriodTimes(): Record<number, string> {
+// Komponentlarda: const PERIOD_TIMES = usePeriodTimes(smena);
+// 2-smenada standart vaqt yo'q: faqat maktab kiritgani.
+export function usePeriodTimes(shift = 1): Record<number, string> {
   const q = usePeriodTimesRaw();
-  const map: Record<number, string> = { ...DEFAULT_PERIOD_TIMES };
-  for (const p of q.data ?? []) map[p.period] = `${p.start_time}–${p.end_time}`;
+  const map: Record<number, string> = shift === 2 ? {} : { ...DEFAULT_PERIOD_TIMES };
+  for (const p of (shift === 2 ? q.data?.second : q.data?.first) ?? []) map[p.period] = `${p.start_time}–${p.end_time}`;
   return map;
 }

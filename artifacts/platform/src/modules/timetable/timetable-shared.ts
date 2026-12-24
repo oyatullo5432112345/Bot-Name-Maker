@@ -41,6 +41,8 @@ export interface TimetableEntry {
   class_name: string | null;
   day_name: string;
   period_time: string;
+  /** Ikki smenali maktabda 1 yoki 2, bir smenalida 0 */
+  smena: number;
 }
 
 export interface StaffItem {

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { periodTimesFor } from "../../lib/period-times.js";
+import { SHIFT_SQL, shiftTimesFor } from "../../lib/period-times.js";
 import { query, queryOne } from "../../lib/db.js";
 import { requireAuth, requireManager, schoolOf, getAuthUser } from "../auth/session.js";
 
@@ -27,7 +27,6 @@ export async function enrichEntry(entry: {
   period: number; subject: string; teacher_id: string | null; created_at: string; maktab_id?: number | null;
 }) {
   let teacher_name: string | null = null;
-  let class_name: string | null = null;
 
   if (entry.teacher_id) {
     const staff = await queryOne<{ full_name: string }>(
@@ -36,14 +35,15 @@ export async function enrichEntry(entry: {
     teacher_name = staff?.full_name ?? null;
   }
 
-  const cls = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [entry.class_id]);
-  class_name = cls?.name ?? null;
-
-  const pt = await periodTimesFor(entry.maktab_id ?? null);
+  const cls = await queryOne<{ name: string; smena: number }>(
+    `SELECT c.name, ${SHIFT_SQL} AS smena FROM classes c LEFT JOIN maktablar m ON m.id = c.maktab_id WHERE c.id = $1`, [entry.class_id]);
+  const smena = cls?.smena ?? 0;
+  const pt = await shiftTimesFor(entry.maktab_id ?? null, smena);
   return {
     ...entry,
     teacher_name,
-    class_name,
+    class_name: cls?.name ?? null,
+    smena,
     day_name: DAY_NAMES[entry.day_of_week] ?? "",
     period_time: pt[entry.period] ?? "",
   };
