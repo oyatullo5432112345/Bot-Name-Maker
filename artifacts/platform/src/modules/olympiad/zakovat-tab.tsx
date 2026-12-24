@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { uzSana } from "@/lib/uz-date";
 import { failToast, send } from "./olympiad-api";
+import ZakovatSavollar from "./zakovat-savollar";
 import { Ball, Nishon, Orin, type Rang } from "./qismlar";
 
 interface Session { id: string; nomi: string; sana: string | null; raundlar_soni: number; savollar_soni: number; holat: string; created_at: string; jamoalar: number; }
@@ -227,6 +228,8 @@ function SessionDetail({ sessionId, onBack }: { sessionId: string; onBack: () =>
           <Button className="h-11 flex-1 sm:flex-none" onClick={() => setTeamDialog(true)}><Plus className="mr-1.5 h-4 w-4" /> Jamoa qo'shish</Button>
         </div>
       )}
+
+      {canEdit && session.holat !== "tugagan" && <ZakovatSavollar oyin={session.id} raundlar={session.raundlar_soni} soni={session.savollar_soni} />}
 
       {canEdit && teams.length > 0 && session.holat !== "tugagan" && <p className="text-sm text-muted-foreground">Ball yozish uchun raund katagini bosing.</p>}
       <Royxat rasm="xodim" yuklanmoqda={false} bosh={teams.length === 0 && "Hali jamoa qo'shilmagan"}>

@@ -1,7 +1,7 @@
 // Test / so'rovnoma yaratish va tahrirlash oynasi
 import { useEffect, useMemo, useState } from "react";
 import {
-  Plus, Trash2, Loader2, FileText, ChevronUp, ChevronDown, X, Lock, Check,
+  Plus, Trash2, Loader2, FileText, Copy, Library, ChevronUp, ChevronDown, X, Lock, Check,
   CalendarClock, EyeOff, Timer, Hourglass, ListChecks, MessageSquareText, ClipboardCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,8 @@ import {
 } from "./monitoring-api";
 import { parseQuestions, type ImportMode } from "./import-parser";
 import type { SurveyTemplate } from "./survey-templates";
+import { SavolTanlash, type BankSavol } from "@/modules/savollar/savol-tanlash";
+import { tasdiqla } from "@/lib/tasdiq";
 
 interface Props {
   open: boolean;
@@ -74,11 +76,13 @@ export function TestBuilder({ open, onOpenChange, kind, editId, template, onSave
 
   const [importOpen, setImportOpen] = useState(false);
   const [rawText, setRawText] = useState("");
+  const [bankOchiq, setBankOchiq] = useState(false);
+  const [ozgargan, setOzgargan] = useState(false);
 
   // Oyna ochilganda holatni tiklaymiz: tahrirlash → serverdan; shablon → to'ldirish; aks holda bo'sh
   useEffect(() => {
     if (!open) return;
-    setError(""); setLocked(false); setImportOpen(false); setRawText("");
+    setError(""); setLocked(false); setImportOpen(false); setRawText(""); setBankOchiq(false); setOzgargan(false);
     setScheduleOn(false); setScheduledAt(""); setPause(false);
     setClassName("__all__"); setQuarter(quarterNow()); setYear(academicYearNow());
     setAnonymous(isSurvey); setHasOptions(true); setTimed(true);
@@ -147,9 +151,35 @@ export function TestBuilder({ open, onOpenChange, kind, editId, template, onSave
     if (!rawText.trim()) return;
     const parsed = parseQuestions(rawText, mode);
     if (!parsed.length) { toast({ title: "Savol topilmadi", description: "Matn shaklini tekshiring", variant: "destructive" }); return; }
-    setQuestions(parsed);
+    qoshish(parsed);
     setImportOpen(false); setRawText("");
-    toast({ title: `${parsed.length} ta savol o'qib olindi`, description: isSurvey ? "Variantlarni tekshirib chiqing." : "Variant va to'g'ri javoblarni tekshirib chiqing." });
+    const javobsiz = mode === "test-options" ? parsed.filter((q) => q.correct_index < 0).length : mode === "test-text" ? parsed.filter((q) => !q.correct_text).length : 0;
+    toast(javobsiz
+      ? { title: `${parsed.length} ta savol qo'shildi`, description: `${javobsiz} tasida "Javob:" qatori yo'q. To'g'ri javobini o'zingiz belgilang.`, variant: "destructive" }
+      : { title: `${parsed.length} ta savol qo'shildi`, description: isSurvey ? "Variantlarni tekshirib chiqing." : "Variant va to'g'ri javoblarni tekshirib chiqing." });
+  };
+
+  /** Yozilgan savollar o'chmaydi: yangilari oxiriga qo'shiladi, faqat bo'sh savollar almashadi */
+  const qoshish = (yangi: DraftQuestion[]) => {
+    setOzgargan(true);
+    setQuestions((qs) => [...qs.filter((q) => q.question.trim() || q.options.some((o) => o.trim())), ...yangi]);
+  };
+  const bankdan = (tanlangan: BankSavol[]) => {
+    const bor = new Set(questions.map((q) => q.question.trim()));
+    const yangi = tanlangan.filter((s) => !bor.has(s.savol));
+    if (!yangi.length) { toast({ title: "Bu savollar testda bor" }); return; }
+    qoshish(yangi.map((s) => ({
+      ...emptyQuestion(), question: s.savol, options: [...s.variantlar], correct_index: s.togri, correct_text: s.variantlar[s.togri] ?? "",
+      difficulty: s.qiyinlik, time_seconds: DIFFICULTY_TIME[s.qiyinlik],
+    })));
+    if (!subject.trim() && new Set(yangi.map((s) => s.fan)).size === 1) setSubject(yangi[0]!.fan);
+    setBankOchiq(false);
+    toast({ title: `${yangi.length} ta savol qo'shildi`, description: yangi.length < tanlangan.length ? "Testda borlari qo'shilmadi." : undefined });
+  };
+  const yopish = async (o: boolean) => {
+    if (!o && saving) return;
+    if (!o && ozgargan && !(await tasdiqla({ savol: "Saqlamasdan yopilsinmi?", matn: "Kiritilgan o'zgarishlar yo'qoladi.", tugma: "Yopish" }))) return;
+    onOpenChange(o);
   };
 
   const save = async () => {
@@ -168,10 +198,11 @@ export function TestBuilder({ open, onOpenChange, kind, editId, template, onSave
       if (isSurvey || hasOptions) {
         const filled = q.options.map((text, idx) => ({ text: text.trim(), idx })).filter((o) => o.text);
         if (filled.length < 2) { setError(`${n}-savolda kamida 2 ta variant bo'lishi kerak`); return; }
+        if (new Set(filled.map((o) => o.text.toLowerCase())).size < filled.length) { setError(`${n}-savolda bir xil variant ikki marta yozilgan`); return; }
         let correct: number | undefined;
         if (!isSurvey) {
           const pos = filled.findIndex((o) => o.idx === q.correct_index);
-          if (pos < 0) { setError(`${n}-savolda to'g'ri javob bo'sh variantga belgilangan`); return; }
+          if (pos < 0) { setError(`${n}-savolda to'g'ri javob belgilanmagan`); return; }
           correct = pos;
         }
         payloadQuestions.push({
@@ -221,8 +252,8 @@ export function TestBuilder({ open, onOpenChange, kind, editId, template, onSave
   const heading = `${editId ? "Tahrirlash" : "Yangi"} — ${isSurvey ? "so'rovnoma" : "monitoring testi"}`;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto p-0 gap-0">
+    <Dialog open={open} onOpenChange={(o) => void yopish(o)}>
+      <DialogContent className="[&>*]:min-w-0 max-w-3xl max-h-[92vh] overflow-y-auto p-0 gap-0">
         <DialogHeader className="px-5 pt-5 pb-4 border-b sticky top-0 bg-background z-10">
           <DialogTitle className="flex items-center gap-2.5">
             <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSurvey ? "bg-violet-500/15 text-violet-600 dark:text-violet-400" : "bg-primary/15 text-primary"}`}>
@@ -238,7 +269,7 @@ export function TestBuilder({ open, onOpenChange, kind, editId, template, onSave
         {loading ? (
           <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
         ) : (
-          <div className="px-5 py-5 space-y-6">
+          <div className="px-4 py-5 space-y-6 sm:px-5" onInput={() => setOzgargan(true)}>
             {locked && (
               <div className="flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
                 <Lock className="w-4 h-4 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -314,26 +345,28 @@ export function TestBuilder({ open, onOpenChange, kind, editId, template, onSave
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h3 className="text-sm font-semibold">Savollar <span className="text-muted-foreground font-normal">({questions.length})</span></h3>
                 {optionsEditable && (
-                  <div className="flex gap-2">
-                    <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => setImportOpen((v) => !v)}>
-                      <FileText className="w-3.5 h-3.5" /> {importOpen ? "Yopish" : "Matndan yuklash"}
-                    </Button>
-                    <Button type="button" size="sm" className="gap-1.5" onClick={() => setQuestions((qs) => [...qs, emptyQuestion()])}>
-                      <Plus className="w-3.5 h-3.5" /> Savol
+                  <div className="flex flex-wrap gap-2">
+                    {!isSurvey && <Button type="button" variant="outline" size="sm" aria-expanded={bankOchiq} onClick={() => { setBankOchiq((v) => !v); setImportOpen(false); }}>
+                      <Library className="w-4 h-4" /> Tayyor savollar
+                    </Button>}
+                    <Button type="button" variant="outline" size="sm" aria-expanded={importOpen} onClick={() => { setImportOpen((v) => !v); setBankOchiq(false); }}>
+                      <FileText className="w-4 h-4" /> Matndan
                     </Button>
                   </div>
                 )}
               </div>
 
+              {bankOchiq && optionsEditable && !isSurvey && <SavolTanlash tugma="Testga qo'shish" bajar={bankdan} />}
+
               {importOpen && optionsEditable && (
                 <div className="rounded-xl border bg-muted/30 p-3 space-y-2">
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     Har bir savol bo'sh qator bilan ajratiladi. Variantlar <b>a)</b>, <b>b)</b>, <b>c)</b> bilan boshlanadi.
                     {!isSurvey && hasOptions && <> To'g'ri javob: <b>Javob: b</b></>}
                     {!isSurvey && !hasOptions && <> To'g'ri javob: <b>Javob: Toshkent</b></>}
                   </p>
                   <Textarea
-                    value={rawText} onChange={(e) => setRawText(e.target.value)} rows={9} className="font-mono text-xs"
+                    value={rawText} onChange={(e) => setRawText(e.target.value)} rows={9} className="text-base"
                     placeholder={isSurvey
                       ? "1. Platformadan qanchalik foydalanasiz?\na) Har kuni\nb) Haftada bir necha marta\nc) Kamdan-kam\n\n2. Ikkinchi savol..."
                       : hasOptions
@@ -351,23 +384,18 @@ export function TestBuilder({ open, onOpenChange, kind, editId, template, onSave
                       <span className="w-7 h-7 rounded-lg bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0 mt-1">{qi + 1}</span>
                       <Textarea
                         value={q.question} onChange={(e) => patchQ(qi, { question: e.target.value })} rows={2}
-                        placeholder="Savol matni…" disabled={!optionsEditable} className="resize-none"
+                        placeholder="Savol matni…" disabled={!optionsEditable} className="min-w-0 resize-none text-base"
                       />
                       {optionsEditable && (
                         <div className="flex flex-col shrink-0">
-                          <button type="button" onClick={() => move(qi, -1)} disabled={qi === 0} className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="Yuqoriga"><ChevronUp className="w-4 h-4" /></button>
-                          <button type="button" onClick={() => move(qi, 1)} disabled={qi === questions.length - 1} className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="Pastga"><ChevronDown className="w-4 h-4" /></button>
+                          <button type="button" onClick={() => move(qi, -1)} disabled={qi === 0} className="grid h-9 w-9 place-items-center text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="Yuqoriga"><ChevronUp className="w-4 h-4" /></button>
+                          <button type="button" onClick={() => move(qi, 1)} disabled={qi === questions.length - 1} className="grid h-9 w-9 place-items-center text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="Pastga"><ChevronDown className="w-4 h-4" /></button>
                         </div>
-                      )}
-                      {optionsEditable && questions.length > 1 && (
-                        <button type="button" onClick={() => setQuestions((qs) => qs.filter((_, i) => i !== qi))} className="p-1.5 mt-1 text-muted-foreground hover:text-destructive" aria-label="Savolni o'chirish">
-                          <Trash2 className="w-4 h-4" />
-                        </button>
                       )}
                     </div>
 
                     {(isSurvey || hasOptions) ? (
-                      <div className="space-y-2 pl-9">
+                      <div className="space-y-2 sm:pl-9">
                         {q.options.map((opt, oi) => (
                           <div key={oi} className="flex items-center gap-2">
                             {isSurvey ? (
@@ -375,52 +403,60 @@ export function TestBuilder({ open, onOpenChange, kind, editId, template, onSave
                             ) : (
                               <button
                                 type="button" disabled={!optionsEditable}
-                                onClick={() => patchQ(qi, { correct_index: oi })}
-                                title="To'g'ri javob"
-                                className={`w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${q.correct_index === oi ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground hover:bg-emerald-500/20"}`}
+                                onClick={() => { setOzgargan(true); patchQ(qi, { correct_index: oi }); }}
+                                aria-pressed={q.correct_index === oi} aria-label={`Variant ${letter(oi)} to'g'ri javob`}
+                                className={`h-11 w-11 rounded-xl text-sm font-bold flex items-center justify-center shrink-0 transition-colors ${q.correct_index === oi ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground hover:bg-emerald-500/20"}`}
                               >
                                 {q.correct_index === oi ? <Check className="w-3.5 h-3.5" /> : letter(oi)}
                               </button>
                             )}
-                            <Input value={opt} onChange={(e) => setOption(qi, oi, e.target.value)} placeholder={`Variant ${letter(oi)}`} disabled={!optionsEditable} className="h-9" />
+                            <Input value={opt} onChange={(e) => setOption(qi, oi, e.target.value)} placeholder={`Variant ${letter(oi)}`} disabled={!optionsEditable} className="h-11 min-w-0" />
                             {optionsEditable && q.options.length > 2 && (
-                              <button type="button" onClick={() => removeOption(qi, oi)} className="p-1 text-muted-foreground hover:text-destructive" aria-label="Variantni o'chirish"><X className="w-4 h-4" /></button>
+                              <button type="button" onClick={() => { setOzgargan(true); removeOption(qi, oi); }} className="grid h-11 w-9 shrink-0 place-items-center text-muted-foreground hover:text-destructive" aria-label="Variantni o'chirish"><X className="w-4 h-4" /></button>
                             )}
                           </div>
                         ))}
                         {optionsEditable && q.options.length < 8 && (
-                          <button type="button" onClick={() => addOption(qi)} className="text-xs text-primary font-medium flex items-center gap-1 hover:underline">
-                            <Plus className="w-3 h-3" /> Variant qo'shish
+                          <button type="button" onClick={() => addOption(qi)} className="flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline">
+                            <Plus className="w-4 h-4" /> Variant qo'shish
                           </button>
                         )}
-                        {!isSurvey && <p className="text-xs text-muted-foreground">Yashil belgi — to'g'ri javob. Belgini bosib o'zgartiring.</p>}
+                        {!isSurvey && (q.correct_index < 0
+                          ? <p className="text-sm font-medium text-amber-700 dark:text-amber-300">To'g'ri javob belgilanmagan. Harfini bosing.</p>
+                          : <p className="text-sm text-muted-foreground">Yashil belgi: to'g'ri javob. O'zgartirish uchun harfini bosing.</p>)}
                       </div>
                     ) : (
-                      <div className="pl-9 space-y-1.5">
+                      <div className="space-y-1.5 sm:pl-9">
                         <Label className="text-xs">To'g'ri javob</Label>
                         <Input value={q.correct_text} onChange={(e) => patchQ(qi, { correct_text: e.target.value })} placeholder="Masalan: Toshkent" disabled={!optionsEditable} />
                       </div>
                     )}
 
                     {!isSurvey && timed && optionsEditable && (
-                      <div className="pl-9 flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 flex-wrap sm:pl-9">
                         {(["oson", "orta", "qiyin"] as Difficulty[]).map((d) => (
                           <button
                             key={d} type="button"
                             onClick={() => patchQ(qi, { difficulty: d, time_seconds: q.customTime ? q.time_seconds : DIFFICULTY_TIME[d] })}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${q.difficulty === d ? "bg-primary text-primary-foreground border-primary" : "hover:bg-accent"}`}
+                            className={`min-h-11 px-3 rounded-xl text-sm font-medium border transition-colors ${q.difficulty === d ? "bg-primary text-primary-foreground border-primary" : "hover:bg-accent"}`}
                           >
                             {DIFFICULTY_LABEL[d]}
                           </button>
                         ))}
-                        <span className="text-xs text-muted-foreground flex items-center gap-1.5 ml-1">
+                        <span className="text-sm text-muted-foreground flex items-center gap-1.5">
                           <Timer className="w-3.5 h-3.5" />
                           <Input
-                            type="number" min={5} max={600} className="h-7 w-16 px-2 text-xs"
+                            type="number" min={5} max={600} className="h-11 w-20 px-2 text-center"
                             value={q.customTime ? q.time_seconds : DIFFICULTY_TIME[q.difficulty]}
                             onChange={(e) => patchQ(qi, { customTime: true, time_seconds: Math.max(5, Math.min(600, Number(e.target.value) || 5)) })}
                           /> soniya
                         </span>
+                      </div>
+                    )}
+                    {optionsEditable && (
+                      <div className="flex gap-2 border-t pt-3 sm:pl-9">
+                        <Button type="button" variant="ghost" size="sm" onClick={() => { setOzgargan(true); setQuestions((qs) => [...qs.slice(0, qi + 1), { ...q, options: [...q.options], key: newKey() }, ...qs.slice(qi + 1)]); }}><Copy className="h-4 w-4" /> Nusxa</Button>
+                        {questions.length > 1 && <Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive" aria-label={`${qi + 1}-savolni o'chirish`} onClick={() => { setOzgargan(true); setQuestions((qs) => qs.filter((_, i) => i !== qi)); }}><Trash2 className="h-4 w-4" /> O'chirish</Button>}
                       </div>
                     )}
                   </div>
@@ -438,7 +474,7 @@ export function TestBuilder({ open, onOpenChange, kind, editId, template, onSave
 
         <div className="px-5 py-4 border-t sticky bottom-0 bg-background flex items-center gap-3 flex-wrap">
           <p className="text-sm text-destructive flex-1 min-w-[200px]">{error}</p>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>Bekor qilish</Button>
+          <Button variant="outline" onClick={() => void yopish(false)} disabled={saving}>Bekor qilish</Button>
           <Button onClick={save} disabled={saving || loading} className="gap-2 min-w-[120px]">
             {saving && <Loader2 className="w-4 h-4 animate-spin" />} Saqlash
           </Button>
