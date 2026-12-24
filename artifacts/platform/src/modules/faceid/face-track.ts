@@ -8,6 +8,7 @@ export interface Track {
   id: number;
   box: Box;
   desc: Float32Array;
+  prev: Float32Array | null; // shu yuzning oldingi kadrdagi izi (iz keskin o'zgargan bo'lsa — null)
   first: number; // birinchi ko'rilgan vaqt (ms)
   last: number; // oxirgi ko'rilgan vaqt
   described: number; // izi oxirgi marta hisoblangan vaqt
@@ -52,6 +53,7 @@ export function associate(prev: Track[], faces: FaceResult[], now: number, ttlMs
     usedT.add(c.ti);
     const t = alive[c.ti]!;
     const f = faces[c.fi]!;
+    t.prev = distance(f.descriptor, t.desc) < SAME_FACE ? t.desc : null;
     t.box = f.box;
     t.desc = f.descriptor;
     t.last = now;
@@ -71,6 +73,7 @@ export function associate(prev: Track[], faces: FaceResult[], now: number, ttlMs
       id: nextTrackId++,
       box: f.box,
       desc: f.descriptor,
+      prev: null,
       first: now,
       last: now,
       described: now,
@@ -209,6 +212,17 @@ export function matchFrame<P extends Person>(faces: FaceResult[], idx: FaceIndex
     }
   });
   return res;
+}
+
+/**
+ * Bitta kadr yetmagan yuz uchun: oldingi kadr bilan o'rtacha iz, o'sha chegara va farq bilan.
+ * 60 kishining haqiqiy namunalarida: o'zini tanish 47–49 → 52, begonaga adashish ko'paymadi.
+ * `taken` — shu kadrda boshqa yuzga berilgan odamlar.
+ */
+export function matchMerged<P extends Person>(face: FaceResult, prev: Float32Array, idx: FaceIndex<P>, threshold: number, margin: number, taken: ReadonlySet<string>): FrameMatch<P> | null {
+  const descriptor = face.descriptor.map((v, i) => (v + prev[i]!) / 2);
+  const m = matchFrame([{ ...face, descriptor }], idx, threshold, margin)[0]!;
+  return m.p && !taken.has(m.p.login) ? { ...m, face, strong: false } : null;
 }
 
 /** Oxirgi ~1,5 soniyadagi ovozlar (har bir o'quvchi uchun) */

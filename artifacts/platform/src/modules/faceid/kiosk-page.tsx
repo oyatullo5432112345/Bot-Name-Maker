@@ -13,7 +13,7 @@ import {
   type Box, type Detector, type FaceIndex, type FaceResult,
 } from "@/lib/face";
 import { uzToday } from "@/lib/uz-date";
-import { associate, iou, matchFrame, planFrame, searchArea, VoteBook, type FacePlan, type Track } from "./face-track";
+import { associate, iou, matchFrame, matchMerged, planFrame, searchArea, VoteBook, type FacePlan, type Track } from "./face-track";
 import { faceSharpness } from "./face-samples";
 import {
   PRECISION, RING_SEG, confPct, decide, mergePeople, shortName, toMin, uzClock,
@@ -394,6 +394,15 @@ export default function FaceKioskPage() {
     // Bir odam kadrda ikki joyda bo'la olmaydi: tejalgan yuzning egasi boshqa yuzga berilmaydi
     const heldLogins = new Set([...heldTracks].map((t) => ringRef.current.get(t.id)?.confirmed).filter(Boolean));
     for (const m of matches) if (m.p && heldLogins.has(m.p.login)) { m.p = null; m.strong = false; }
+    // Bitta kadr yetmagan yuzlar: oldingi kadr bilan birga
+    const merged = new Set<FaceResult>();
+    for (const [face, track] of pairs) {
+      const i = matches.findIndex((x) => x.face === face);
+      if (i < 0 || matches[i]!.p || !track.prev || isSettled(track)) continue;
+      const taken = new Set([...heldLogins, ...matches.map((x) => x.p?.login)].filter((x): x is string => !!x));
+      const both = matchMerged(face, track.prev, indexRef.current, th, margin, taken);
+      if (both) { matches[i] = both; merged.add(face); }
+    }
     // Odatdagi tiniqlik: faqat tanilgan yuzlardan o'rganamiz
     for (const m of matches) {
       const sharp = m.p ? plan.find((x) => x.box.x === m.face.box.x && x.box.y === m.face.box.y)?.sharp : 0;
@@ -461,7 +470,7 @@ export default function FaceKioskPage() {
         target = GREEN_SEEN + q * (RING_SEG - GREEN_SEEN) * 0.9; // 40 dan deyarli to'liqqacha
 
         // Darhol tasdiq: bitta juda aniq kadr (strong) YOKI yetarli ovoz (2-3) — to'rtburchak mantig'i
-        const votes = votesRef.current.add(p.login, m!.strong ? 2 : 1, now);
+        const votes = votesRef.current.add(p.login, m!.strong || merged.has(face) ? 2 : 1, now) /* birlashgan iz — ikki kadr */;
         if (m!.strong || votes >= precisionRef.current.votes) {
           const person = peopleRef.current.find((pp) => pp.login === p.login);
           if (person) {
