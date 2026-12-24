@@ -39,10 +39,10 @@ services:
         sync: false          # Admin paroli
 
       - key: WEBSITE_URL
-        sync: false          # https://talim-platform.onrender.com
+        sync: false          # saytning o'z manzili, https:// bilan (bot xabarlaridagi tugmalar uchun)
 
       - key: ALLOWED_ORIGINS
-        sync: false          # https://talim-platform.onrender.com (ixtiyoriy)
+        sync: false          # saytning o'z manzili (ixtiyoriy)
 
 databases:
   - name: talim-db

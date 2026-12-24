@@ -1,5 +1,6 @@
 import app from "./app.js";
 import { logger } from "./lib/logger.js";
+import { siteUrl } from "./lib/site-url.js";
 import { createServer } from "http";
 import { initSettings } from "./bot/settings.js";
 import { startMonitoringScheduler } from "./modules/monitoring/monitoring.js";
@@ -29,17 +30,7 @@ if (Number.isNaN(port) || port <= 0) {
 
 const isProduction = process.env["NODE_ENV"] === "production";
 
-function buildWebsiteUrl(): string {
-  const rawDomain = process.env["REPLIT_DOMAINS"]?.split(",")[0]?.trim() ?? "";
-  const envUrl = process.env["WEBSITE_URL"] ?? "";
-  if (isProduction) {
-    if (rawDomain) return `https://${rawDomain}`;
-    return envUrl;
-  }
-  return envUrl || (rawDomain ? `https://${rawDomain}` : "");
-}
-
-const WEBSITE_URL = buildWebsiteUrl();
+const WEBSITE_URL = siteUrl();
 
 let isShuttingDown = false;
 

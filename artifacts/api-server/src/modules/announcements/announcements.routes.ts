@@ -3,7 +3,8 @@ import { query, queryOne } from "../../lib/db.js";
 import { isoUtc } from "../../lib/iso-utc.js";
 import { logger } from "../../lib/logger.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
-import { getWebsiteUrl, publishAnnouncement } from "../../lib/tg-shared.js";
+import { siteUrl } from "../../lib/site-url.js";
+import { publishAnnouncement } from "../../lib/tg-shared.js";
 import { isUuid } from "../../lib/uuid.js";
 import { getAuthUser, requireAuth, schoolOf } from "../auth/session.js";
 import { ANNOUNCEMENT_AUDIENCE as AUDIENCE, ANNOUNCEMENT_MANAGERS as MANAGERS } from "./audience.js";
@@ -67,7 +68,7 @@ router.post("/announcements", requireAuth, async (req, res): Promise<void> => {
 
     // Maktab kanali / ustozlar guruhiga orqa fonda chiqadi, `publish_telegram: false` bo'lsa chiqmaydi
     if (body.publish_telegram !== false && row) {
-      void publishAnnouncement({ title, content, authorName: u.name, roleFilter, websiteUrl: getWebsiteUrl(), maktabId: school })
+      void publishAnnouncement({ title, content, authorName: u.name, roleFilter, websiteUrl: siteUrl(), maktabId: school })
         .then((n) => (n > 0 ? query("UPDATE announcements SET tg_published = TRUE WHERE id = $1", [row.id]) : null))
         .catch((err) => logger.warn({ err }, "E'lonni Telegramga chiqarishda xato"));
     }

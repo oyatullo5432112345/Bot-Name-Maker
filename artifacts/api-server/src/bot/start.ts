@@ -9,7 +9,7 @@ import { logger } from "../lib/logger.js";
 import { esc } from "../lib/tg-shared.js";
 import { payloadByTelegram } from "../modules/auth/account.js";
 import { createMagicToken, createTgBindToken } from "../modules/auth/session.js";
-import { B, sendMainMenu } from "./menu.js";
+import { B, sendMainMenu, siteButton } from "./menu.js";
 import { channelNames, missingChannels, subscribeKeyboard } from "./membership.js";
 import { noteNewUser } from "./new-users.js";
 import { loadSettings } from "./settings.js";
@@ -23,7 +23,7 @@ const OLD_BUTTONS = /^(ob:|reg_|login_with_creds$|cancel_login$)/;
 
 const HELP_HINT = `🔑 <b>ID yo'qmi?</b> Sinf rahbaringizdan so'rang.\n💬 <b>Savol bormi?</b> Pastdagi "${B.help}" tugmasini bosing.`;
 
-interface Options { websiteUrl: string; adminId: number }
+interface Options { adminId: number }
 
 async function askToSubscribe(ctx: Context, missing: string[]): Promise<void> {
   const text = "🎄 Ta'lim platformasiga xush kelibsiz!\n\n📢 Avval kanalimizga a'zo bo'ling, keyin \"A'zo bo'ldim\" tugmasini bosing 👇\n\n" + channelNames(missing);
@@ -43,10 +43,10 @@ async function sendWelcome(ctx: Context, reply_markup: InlineKeyboard): Promise<
   await ctx.reply(text, { parse_mode: "Markdown", reply_markup }).catch(() => ctx.reply(text, { reply_markup }));
 }
 
-const loginButton = (ctx: Context, o: Options): InlineKeyboard => {
+const loginButton = (ctx: Context): InlineKeyboard => {
   const from = ctx.from!;
   const name = [from.first_name, from.last_name].filter(Boolean).join(" ");
-  return new InlineKeyboard().url("🚀 Boshlash", `${o.websiteUrl}/login?tg=${createTgBindToken(from.id, name)}`);
+  return siteButton("🚀 Boshlash", `/login?tg=${createTgBindToken(from.id, name)}`);
 };
 
 async function sendLogin(ctx: Context, o: Options): Promise<void> {
@@ -54,16 +54,15 @@ async function sendLogin(ctx: Context, o: Options): Promise<void> {
   const account = await payloadByTelegram(from.id, o.adminId);
   await sendSticker(ctx, account ? "again" : "welcome");
   if (account) {
-    const url = `${o.websiteUrl}/login?token=${createMagicToken(account)}`;
     await ctx.reply(
       `👋 <b>${esc(account.full_name)}</b>\n\n🔓 Tugma parolsiz kiritadi.\n⏳ U 15 daqiqa ishlaydi, boshqaga yubormang.`,
-      { parse_mode: "HTML", reply_markup: new InlineKeyboard().url("🚀 Platformaga kirish", url) }
+      { parse_mode: "HTML", reply_markup: siteButton("🚀 Platformaga kirish", `/login?token=${createMagicToken(account)}`) }
     );
     await sendMainMenu(ctx, from.id, "Kerakli bo'limni tanlang 👇");
     return;
   }
 
-  await sendWelcome(ctx, loginButton(ctx, o));
+  await sendWelcome(ctx, loginButton(ctx));
   await sendMainMenu(ctx, from.id, HELP_HINT);
   await noteNewUser(from.id);
 }
@@ -83,7 +82,7 @@ export function registerStart(bot: Bot, o: Options): void {
   bot.hears(B.register, async (ctx) => {
     if (!ctx.from) return;
     if (await payloadByTelegram(ctx.from.id, o.adminId)) await sendLogin(ctx, o);
-    else await sendWelcome(ctx, loginButton(ctx, o));
+    else await sendWelcome(ctx, loginButton(ctx));
   });
   bot.callbackQuery("check_membership", async (ctx) => {
     const missing = ctx.from.id === o.adminId ? [] : await missingChannels(ctx, ctx.from.id);

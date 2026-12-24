@@ -9,15 +9,6 @@ import { tgApi } from "./telegram-api.js";
 
 export { tgApi };
 
-// index.ts va bot.ts dagi mantiq bilan bir xil: production'da REPLIT_DOMAINS,
-// bo'lmasa WEBSITE_URL (Render'da shu ishlatiladi).
-export function getWebsiteUrl(): string {
-  const replitDomain = process.env["REPLIT_DOMAINS"]?.split(",")[0]?.trim();
-  const envUrl = process.env["WEBSITE_URL"]?.trim() ?? "";
-  const url = replitDomain && process.env["NODE_ENV"] === "production" ? `https://${replitDomain}` : envUrl || (replitDomain ? `https://${replitDomain}` : "");
-  return url.replace(/\/$/, "");
-}
-
 // ─── Matn ────────────────────────────────────────────────────────────────────
 
 export function esc(text: unknown): string {

@@ -13,13 +13,6 @@ import { initSettings } from "./settings.js";
 import { registerStart } from "./start.js";
 import { registerSupport, resetSupport } from "./support.js";
 
-const replitDevDomain = process.env["REPLIT_DEV_DOMAIN"]?.trim();
-const replitDomain = process.env["REPLIT_DOMAINS"]?.split(",")[0]?.trim();
-const isProductionBot = process.env["NODE_ENV"] === "production";
-const WEBSITE_URL = isProductionBot
-  ? (replitDomain ? `https://${replitDomain}` : process.env["WEBSITE_URL"] ?? "https://talim-platform.replit.app")
-  : (replitDevDomain ? `https://${replitDevDomain}` : process.env["WEBSITE_URL"] ?? (replitDomain ? `https://${replitDomain}` : "https://talim-platform.replit.app"));
-
 const ADMIN_ID = Number(process.env["ADMIN_ID"] ?? "0");
 const isAdmin = (userId: number): boolean => ADMIN_ID > 0 && userId === ADMIN_ID;
 
@@ -52,11 +45,11 @@ export function createBot(): Bot {
 
   bot.use(requireMembership(isAdmin));
   bot.use(requireRoleAccess);
-  registerTelegramFeatures(bot, { websiteUrl: WEBSITE_URL, adminId: ADMIN_ID });
-  registerStart(bot, { websiteUrl: WEBSITE_URL, adminId: ADMIN_ID });
-  registerCertificate(bot, WEBSITE_URL);
+  registerTelegramFeatures(bot, { adminId: ADMIN_ID });
+  registerStart(bot, { adminId: ADMIN_ID });
+  registerCertificate(bot);
   registerSupport(bot, ADMIN_ID);
-  registerAdminPanel(bot, { websiteUrl: WEBSITE_URL, isAdmin });
+  registerAdminPanel(bot, { isAdmin });
   bot.on("message:text", replyUnknown);
 
   bot.catch((err) => logger.error({ err: err.error }, "Bot xatoligi"));

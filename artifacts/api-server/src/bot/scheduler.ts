@@ -3,6 +3,7 @@ import { IS_HEAD } from "../modules/staff/class-teacher.js";
 import { InlineKeyboard } from "grammy";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
+import { NO_SITE_URL } from "../lib/site-url.js";
 import { isHoliday } from "../lib/tatil.js";
 import {
   claimJob, esc, getChatsByPurpose, isRealTelegramId, nextSchoolDay, sendToChat, sleep, uzDateStr, uzDay,
@@ -77,7 +78,21 @@ async function faceidJobs(date: string, now: number): Promise<void> {
 
 const ALERT_AFTER = 3; // baza bir lahza uzilsa keyingi daqiqada o'zi tiklanadi — bunga xabar kerak emas
 
+/** Adminga sabab: qaysi sozlama noto'g'riligi aytiladi, manzil va parol yozilmaydi */
+export function failText(err: unknown): string {
+  const { code } = err as { code?: unknown };
+  if (code === "ENOTFOUND") {
+    return "Bazaga ulanib bo'lmadi: DATABASE_URL sozlamasidagi manzil topilmadi. Rejali xabarlar ketmayapti.\n"
+      + "Pastdagi server eski nusxa bo'lsa, uni Render'da to'xtating (Suspend).\nXato kodi: ENOTFOUND";
+  }
+  return `Ba'zi rejali xabarlar ketmagan bo'lishi mumkin. Tafsiloti server logida.${typeof code === "string" ? `\nXato kodi: ${code}` : ""}`;
+}
+
 export function startScheduler(): void {
+  if (!WEBSITE_URL && process.env["NODE_ENV"] === "production") {
+    logger.error(NO_SITE_URL);
+    alertAdmin("jadval-xato", NO_SITE_URL);
+  }
   let running = false;
   let failed = 0; // ketma-ket nechta daqiqa xato
   setInterval(async () => {
@@ -118,9 +133,8 @@ export function startScheduler(): void {
       failed = 0;
     } catch (err) {
       logger.error({ err }, "Rejalashtirilgan Telegram xabarida xato");
-      const { code } = err as { code?: unknown }; // baza yoki tarmoq xatosining qisqa kodi, masalan ENOTFOUND
       if (++failed >= ALERT_AFTER) {
-        alertAdmin("jadval-xato", `Ba'zi rejali xabarlar ketmagan bo'lishi mumkin. Tafsiloti server logida.${typeof code === "string" ? `\nXato kodi: ${code}` : ""}`);
+        alertAdmin("jadval-xato", failText(err));
       }
     } finally {
       running = false;
