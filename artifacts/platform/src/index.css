@@ -596,3 +596,9 @@ html.dark[data-skin="orange"] { --primary: 24 92% 58%; }
   .kod-xato .kod-katak { animation: none; background: #7f1d1d; border-color: #f87171; }
   .kod-togri .kod-katak { animation: none; background: #065f46; border-color: #34d399; }
 }
+
+/* Dars pleyeri: ovoz chiqayotganda rasm sekin tebranadi */
+@media (prefers-reduced-motion: no-preference) {
+  .dars-rasm { animation: dars-tebran 3.2s ease-in-out infinite; }
+  @keyframes dars-tebran { 50% { transform: translateY(-8px) rotate(-2deg) scale(1.03); } }
+}

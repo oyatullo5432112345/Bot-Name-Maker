@@ -31,7 +31,7 @@ export interface CertParams {
   /** Maktab nomi, masalan "Toshloq tumani 4-maktab" */
   school?: string;
   /** Onlayn kurs sertifikati: maktab nomi va kurs matni shundan olinadi */
-  course?: { name: string; school: string; code: string };
+  course?: { name: string; school: string; code: string; modul?: { ball: number; jami: number } };
 }
 
 export function generateCertificateSVG(p: CertParams): string {
@@ -49,15 +49,18 @@ export function generateCertificateSVG(p: CertParams): string {
 
   const name = esc(p.fullName);
   const role = esc(roleText);
-  const extra = esc(extraLine);
   const date = esc(p.date);
   const schoolName = p.course?.school ?? p.school ?? "Toshloq tumani 3-maktab";
   const school = esc(schoolName);
   const schoolTitle = esc(schoolName.toUpperCase());
   const intro = p.course ? "ga beriladi" : `ga beriladi. U/Uning ${school}ining`;
-  const mainLine = p.course ? esc(`"${p.course.name}"ni tugatgani uchun`) : role;
+  const modul = p.course?.modul;
+  const mainLine = p.course ? esc(modul ? `"${p.course.name}" modulini tugatgani uchun` : `"${p.course.name}"ni tugatgani uchun`) : role;
+  if (modul) extraLine = `${roleText}. Yakuniy tekshiruv: ${modul.ball}/${modul.jami}`;
   // Uzun ism chetga chiqmasin
   const nameSize = p.course ? Math.min(56, Math.floor(1560 / Math.max(1, p.fullName.length))) : 56;
+  const extra = esc(extraLine);
+  const mainSize = Math.min(36, Math.floor(1700 / Math.max(1, mainLine.length)));
   const footer = p.course ? `${school}  •  TALIM PLATFORMASI  •  № ${esc(p.course.code)}` : `${school}  •  TALIM PLATFORMASI  •  ${date.slice(-4)}`;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -122,7 +125,7 @@ export function generateCertificateSVG(p: CertParams): string {
   </text>
 
   <!-- Role -->
-  <text x="600" y="542" text-anchor="middle" font-family="Georgia,serif" font-size="36" font-weight="bold" fill="#14532d">
+  <text x="600" y="542" text-anchor="middle" font-family="Georgia,serif" font-size="${mainSize}" font-weight="bold" fill="#14532d">
     ${mainLine}
   </text>
 
@@ -145,7 +148,7 @@ export function generateCertificateSVG(p: CertParams): string {
   <text x="925" y="762" text-anchor="middle" font-family="Georgia,serif" font-size="17" fill="#555">Muhr / M.O'.</text>
 
   <!-- Bottom watermark -->
-  <text x="600" y="808" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#aaa" letter-spacing="1">
+  <text x="600" y="808" text-anchor="middle" font-family="Georgia,serif" font-size="${modul ? 18 : 13}" fill="${modul ? "#555" : "#aaa"}" letter-spacing="1">
     ${footer}
   </text>
 </svg>`;

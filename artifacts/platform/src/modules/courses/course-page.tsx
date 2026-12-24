@@ -1,16 +1,15 @@
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
-import { Award, BarChart3, CheckCircle2, Download, PlayCircle, XCircle } from "lucide-react";
+import { Award, BarChart3, BookOpen, CheckCircle2, Download, PlayCircle, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { API_BASE, api, authHeaders } from "@/lib/face";
-import { toCyrillic } from "@/lib/translit";
 import { useAuth } from "@/lib/use-auth";
-
-const YOZUV_KEY = "talim_kurs_yozuv";
-type Yozuv = "lat" | "cyr";
+import { Fold } from "@/components/fold";
+import { ModullarRoyxat } from "./modullar-royxat";
+import { useYozuv } from "./yozuv";
 
 interface Modul { id: string; tartib: number; sarlavha: string; matn: string }
 interface Urinish { raqam: number; ball: number | null; jami: number; otdi: boolean | null; sana: string }
@@ -45,29 +44,11 @@ export default function KursPage() {
   const [videoBor, setVideoBor] = useState(false);
   const [holat, setHolat] = useState<Holat | null>(null);
   const [yuklanmoqda, setYuklanmoqda] = useState(true);
-  const [yozuv, setYozuv] = useState<Yozuv>(() => {
-    try {
-      return localStorage.getItem(YOZUV_KEY) === "cyr" ? "cyr" : "lat";
-    } catch {
-      return "lat";
-    }
-  });
+  const { yozuv, almashtir, tr } = useYozuv();
   const [test, setTest] = useState<{ urinish_id: string; savollar: Savol[] } | null>(null);
   const [javoblar, setJavoblar] = useState<Record<string, string>>({});
   const [natija, setNatija] = useState<Natija | null>(null);
   const [band, setBand] = useState(false);
-
-  const tr = (s: string) => (yozuv === "cyr" ? toCyrillic(s) : s);
-
-  const yozuvniAlmashtirish = () => {
-    const yangi: Yozuv = yozuv === "lat" ? "cyr" : "lat";
-    setYozuv(yangi);
-    try {
-      localStorage.setItem(YOZUV_KEY, yangi);
-    } catch {
-      /* saqlab bo'lmasa ham ishlayveradi */
-    }
-  };
 
   const xatolik = (matn: string) =>
     toast({ variant: "destructive", title: "Xatolik", description: matn });
@@ -152,26 +133,30 @@ export default function KursPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <BolimSarlavha rasm="kurs" nom={tr(holat.kurs_nomi)} izoh={tr(`${holat.modullar.length} ta mavzu`)} />
+      <BolimSarlavha rasm="kurs" nom={tr(holat.kurs_nomi)} izoh={tr("Eshiting, mashq qiling, sertifikat oling")} />
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap gap-2">
           {videoBor && (
-            <Button asChild variant="outline" size="sm">
-              <Link href="/qollanmalar"><PlayCircle className="mr-2 h-4 w-4" />Videolar</Link>
+            <Button asChild variant="outline" className="h-11">
+              <Link href="/qollanmalar"><PlayCircle className="mr-2 h-4 w-4" />{tr("Videolar")}</Link>
             </Button>
           )}
           {["admin", "director", "zam_direktor", "zavuch"].includes(user?.role ?? "") && (
-            <Button asChild variant="outline" size="sm">
-              <Link href="/kurs/hisobot"><BarChart3 className="mr-2 h-4 w-4" />Kim tugatgan?</Link>
+            <Button asChild variant="outline" className="h-11">
+              <Link href="/kurs/hisobot"><BarChart3 className="mr-2 h-4 w-4" />{tr("Kim tugatgan?")}</Link>
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={yozuvniAlmashtirish}>
+          <Button variant="outline" className="h-11" onClick={almashtir}>
             {yozuv === "lat" ? "Кирилл" : "Lotin"}
           </Button>
         </div>
       </div>
 
-      {/* Modullar */}
+      <ModullarRoyxat tr={tr} />
+
+      <Fold icon={<BookOpen className="h-5 w-5" />} title={tr("Umumiy kurs va katta test")} hint={tr(holat.otdi ? "Tugatilgan" : `${holat.modullar.length} ta mavzu, ${holat.savollar_soni} ta savol`)}>
+      <div className="space-y-4">
+      {/* Umumiy kurs mavzulari */}
       <div className="space-y-3">
         {holat.modullar.map((m) => (
           <Card key={m.id}>
@@ -190,11 +175,11 @@ export default function KursPage() {
         <CardContent className="space-y-3 p-4">
           {holat.otdi && holat.sertifikat ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-green-600">
+              <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
                 <Award className="h-5 w-5" />
                 <span className="font-medium">Tabriklaymiz! Kursni muvaffaqiyatli tugatdingiz.</span>
               </div>
-              <Button size="sm" onClick={sertifikatYuklash}>
+              <Button className="h-11" onClick={sertifikatYuklash}>
                 <Download className="mr-2 h-4 w-4" />
                 Sertifikat yuklab olish
               </Button>
@@ -207,12 +192,12 @@ export default function KursPage() {
           )}
 
           {!test && !natija && boshlashMumkin && (
-            <Button onClick={testniBoshlash} disabled={band}>
+            <Button className="h-11" onClick={testniBoshlash} disabled={band}>
               {holat.ochiq_urinish_id ? "Testni davom ettirish" : "Testni boshlash"}
             </Button>
           )}
           {!holat.otdi && !test && !natija && !boshlashMumkin && (
-            <p className="text-sm text-red-600">Urinishlar tugagan. Maktab rahbariyati testni qaytadan ochib bera oladi.</p>
+            <p className="text-sm text-rose-700 dark:text-rose-400">Urinishlar tugagan. Maktab rahbariyati testni qaytadan ochib bera oladi.</p>
           )}
         </CardContent>
       </Card>
@@ -235,7 +220,7 @@ export default function KursPage() {
                   {s.variantlar.map((v) => (
                     <label
                       key={v}
-                      className="flex cursor-pointer items-start gap-2 rounded-md border p-2 text-sm hover:bg-muted/50"
+                      className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 hover:bg-muted/50"
                     >
                       <input
                         type="radio"
@@ -243,7 +228,7 @@ export default function KursPage() {
                         value={v}
                         checked={javoblar[s.id] === v}
                         onChange={() => setJavoblar((prev) => ({ ...prev, [s.id]: v }))}
-                        className="mt-1"
+                        className="h-5 w-5 shrink-0"
                       />
                       <span>{tr(v)}</span>
                     </label>
@@ -255,7 +240,7 @@ export default function KursPage() {
               <span className="text-sm text-muted-foreground">
                 Belgilangan: {javobSoni} / {test.savollar.length}
               </span>
-              <Button onClick={testniTopshirish} disabled={band || javobSoni < test.savollar.length}>
+              <Button className="h-11" onClick={testniTopshirish} disabled={band || javobSoni < test.savollar.length}>
                 Topshirish
               </Button>
             </div>
@@ -269,9 +254,9 @@ export default function KursPage() {
           <CardContent className="space-y-4 p-4">
             <div className="flex items-center gap-2">
               {natija.otdi ? (
-                <CheckCircle2 className="h-6 w-6 text-green-600" />
+                <CheckCircle2 className="h-6 w-6 text-emerald-700 dark:text-emerald-400" />
               ) : (
-                <XCircle className="h-6 w-6 text-red-600" />
+                <XCircle className="h-6 w-6 text-rose-700 dark:text-rose-400" />
               )}
               <h2 className="text-lg font-semibold">
                 Natija: {natija.ball} / {natija.jami}
@@ -284,15 +269,15 @@ export default function KursPage() {
                   <p className="font-medium">
                     {idx + 1}. {tr(n.matn)}
                   </p>
-                  <p className={n.togri_mi ? "text-green-600" : "text-red-600"}>
+                  <p className={n.togri_mi ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}>
                     Sizning javob: {n.tanlangan ? tr(n.tanlangan) : "—"}
                   </p>
-                  {!n.togri_mi && <p className="text-green-700">To'g'ri javob: {tr(n.togri)}</p>}
+                  {!n.togri_mi && <p className="text-emerald-700 dark:text-emerald-400">To'g'ri javob: {tr(n.togri)}</p>}
                 </div>
               ))}
             </div>
             {!natija.otdi && natija.qolgan_urinish > 0 && (
-              <Button onClick={testniBoshlash} disabled={band}>
+              <Button className="h-11" onClick={testniBoshlash} disabled={band}>
                 Qayta urinish ({natija.qolgan_urinish} marta qoldi)
               </Button>
             )}
@@ -318,6 +303,8 @@ export default function KursPage() {
           </CardContent>
         </Card>
       )}
+      </div>
+      </Fold>
     </div>
   );
 }

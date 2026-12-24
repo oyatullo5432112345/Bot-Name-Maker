@@ -54,6 +54,7 @@ const ReytingPage = lazy(() => import("@/modules/rating/rating-page"));
 const QollanmalarPage = lazy(() => import("@/modules/courses/guide-videos-page"));
 const OlimpiyadaPage = lazy(() => import("@/modules/olympiad/olympiad-page"));
 const KursPage = lazy(() => import("@/modules/courses/course-page"));
+const ModulPage = lazy(() => import("@/modules/courses/modul-page"));
 const KursHisobotPage = lazy(() => import("@/modules/courses/course-report-page"));
 const AnnouncementsPage = lazy(() => import("@/modules/announcements/announcements-page"));
 const ChatPage = lazy(() => import("@/modules/announcements/support-chat-page"));
@@ -166,6 +167,7 @@ function Router() {
       <Route path="/kutubxona"><ProtectedRoute component={Kutubxona} /></Route>
       <Route path="/olimpiada"><ProtectedRoute component={OlimpiyadaPage} /></Route>
       <Route path="/kurs"><ProtectedRoute component={KursPage} /></Route>
+      <Route path="/kurs/modul/:id"><ProtectedRoute component={ModulPage} /></Route>
       <Route path="/kurs/hisobot"><ProtectedRoute component={KursHisobotPage} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
 
       {/* Mahfiy kodlar bekor qilindi — Kirish IDlari sahifasiga yo'naltiramiz */}

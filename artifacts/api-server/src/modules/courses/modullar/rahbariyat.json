@@ -1,0 +1,602 @@
+[
+ {
+  "id": "rahbariyat-boshlash",
+  "nom": "Maktabni ishga tushirish",
+  "rasm": "maktablar",
+  "daqiqa": 9,
+  "video": null,
+  "maqsad": [
+   "Ma'lumotni to'g'ri tartibda kiritish",
+   "Xodimga o'z lavozimini berish",
+   "Hisoblarni xavfsiz yuritish"
+  ],
+  "slaydlar": [
+   {
+    "sarlavha": "Tartib",
+    "matn": "Avval sinflar, keyin o'quvchilar, so'ng xodimlar kiritiladi. Shunda har bir o'quvchi o'z sinfiga tushadi.",
+    "rasm": "sinflar"
+   },
+   {
+    "sarlavha": "Ro'yxatdan yuklash",
+    "matn": "Ko'p odamni ro'yxatdan birdaniga qo'shing. Yuklashdan oldin ism va sinflarni ko'zdan kechiring.",
+    "rasm": "oquvchi"
+   },
+   {
+    "sarlavha": "Lavozim va huquq",
+    "matn": "Xodim ko'radigan bo'limlar lavozimiga bog'liq. Har kim faqat o'z ishiga kerakli narsani ko'rsin.",
+    "rasm": "xodim"
+   },
+   {
+    "sarlavha": "Hisoblar",
+    "matn": "Bitta hisobni ikki kishi ishlatmasin. Ishdan ketgan xodimning hisobini o'sha kuni yoping.",
+    "rasm": "xabar"
+   }
+  ],
+  "misol": {
+   "vaziyat": "Yangi maktab to'rt yuz o'quvchini kiritmoqchi.",
+   "qadamlar": [
+    "Avval hamma sinf ochildi.",
+    "Bitta sinf ro'yxati sinov uchun yuklandi va tekshirildi.",
+    "Hammasi to'g'ri chiqqach, qolgan sinflar yuklandi."
+   ],
+   "xato": "To'rt yuz kishini tekshirmasdan birdaniga yuklash",
+   "togri": "Avval bitta sinfni sinab ko'rish"
+  },
+  "oqitish": [
+   {
+    "id": "o1",
+    "savol": "Ishni nimadan boshlaysiz?",
+    "variantlar": [
+     {
+      "matn": "Sinflardan",
+      "izoh": "To'g'ri. O'quvchi qo'shilganda sinfi tayyor turadi.",
+      "togri": true
+     },
+     {
+      "matn": "Olimpiadadan",
+      "izoh": "Hali qatnashadigan o'quvchi kiritilmagan."
+     },
+     {
+      "matn": "Baholardan",
+      "izoh": "Baho uchun avval o'quvchi, o'qituvchi va fan kerak."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "savol": "Kotiba direktor hisobini so'radi: \"tezroq kiritaman\".",
+    "variantlar": [
+     {
+      "matn": "Unga o'z hisobini ochamiz",
+      "izoh": "To'g'ri. Kim nima qilgani aniq ko'rinadi.",
+      "togri": true
+     },
+     {
+      "matn": "Bir kunga beraman",
+      "izoh": "Direktor hisobida hamma huquq bor. Xato bo'lsa, kim qilgani bilinmaydi."
+     },
+     {
+      "matn": "Parolni stolga yozib qo'yaman",
+      "izoh": "Parolni xonaga kirgan har kim ko'radi."
+     }
+    ]
+   }
+  ],
+  "keys": {
+   "nom": "Ishdan ketgan xodim",
+   "holat": "Seshanba. Kadrlar bo'limi xabar berdi.",
+   "dalil": "\"Fizika o'qituvchisi kecha ishdan bo'shadi.\"\nUning hisobi hali ochiq, 4 ta sinfda baholari bor.",
+   "bosqichlar": [
+    {
+     "id": "k1",
+     "savol": "Birinchi ish nima?",
+     "variantlar": [
+      {
+       "matn": "Hisobini bugun yopaman",
+       "izoh": "To'g'ri. Ishlamaydigan odamda kirish huquqi qolmasin.",
+       "togri": true
+      },
+      {
+       "matn": "Oy oxirida yopaman",
+       "izoh": "Oy davomida u o'quvchilar ma'lumotini ko'ra oladi."
+      },
+      {
+       "matn": "Hisobini yangi o'qituvchiga beraman",
+       "izoh": "Yangi odam eski nom bilan baho qo'yadi, keyin aniqlab bo'lmaydi."
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "savol": "Uning darslari nima bo'ladi?",
+     "variantlar": [
+      {
+       "matn": "Fanni yangi o'qituvchiga biriktirib, jadvalni yangilayman",
+       "izoh": "To'g'ri. O'quvchilar jadvalda to'g'ri ismni ko'radi.",
+       "togri": true
+      },
+      {
+       "matn": "Jadvalni o'zgartirmayman",
+       "izoh": "Jadvalda ishlamaydigan odam turadi, almashtirish chalkashadi."
+      },
+      {
+       "matn": "Darslarni bekor qilaman",
+       "izoh": "O'quvchilar fandan orqada qoladi."
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "savol": "Yangi o'qituvchiga nima berasiz?",
+     "variantlar": [
+      {
+       "matn": "O'zining ID raqami va paroli",
+       "izoh": "To'g'ri. Parolni birinchi kirishda almashtirsin.",
+       "togri": true
+      },
+      {
+       "matn": "Eski o'qituvchining paroli",
+       "izoh": "U parolni boshqa odam biladi."
+      },
+      {
+       "matn": "Direktor paroli",
+       "izoh": "Unga bunday keng huquq kerak emas."
+      }
+     ]
+    }
+   ]
+  },
+  "yakuniy": [
+   {
+    "id": "y1",
+    "savol": "Qaysi tartib to'g'ri?",
+    "javoblar": [
+     "Sinf, o'quvchi, xodim",
+     "Baho, xodim, sinf",
+     "O'yin, sinf, baho"
+    ],
+    "izoh": "Birinchi slaydga qarang."
+   },
+   {
+    "id": "y2",
+    "savol": "Katta ro'yxatni yuklashdan oldin nima qilasiz?",
+    "javoblar": [
+     "Bitta sinfda sinab ko'raman",
+     "Darrov hammasini yuklayman",
+     "Baholarni o'chiraman"
+    ],
+    "izoh": "Kichik sinov katta xatoning oldini oladi."
+   },
+   {
+    "id": "y3",
+    "savol": "Xodim nimani ko'rishi nimaga bog'liq?",
+    "javoblar": [
+     "Lavozimiga",
+     "Yoshiga",
+     "Telefoniga"
+    ],
+    "izoh": "Lavozim huquqni belgilaydi."
+   },
+   {
+    "id": "y4",
+    "savol": "Ketgan xodimning hisobi qachon yopiladi?",
+    "javoblar": [
+     "O'sha kuni",
+     "Yil oxirida",
+     "Yopilmaydi"
+    ],
+    "izoh": "Kechiktirish xavfli."
+   },
+   {
+    "id": "y5",
+    "savol": "Bitta hisobni ikki kishi ishlatsa nima yomon?",
+    "javoblar": [
+     "Kim nima qilgani bilinmaydi",
+     "Sekin ishlaydi",
+     "Hech nima"
+    ],
+    "izoh": "Har kimning o'z hisobi bo'lsin."
+   }
+  ]
+ },
+ {
+  "id": "rahbariyat-davomat",
+  "nom": "Davomat hisobotini o'qish",
+  "rasm": "faollik",
+  "daqiqa": 9,
+  "video": null,
+  "maqsad": [
+   "Hisobotdagi asosiy raqamlarni tushunish",
+   "Bayram kunlarini oldindan belgilash",
+   "Raqamdan qarorga o'tish"
+  ],
+  "slaydlar": [
+   {
+    "sarlavha": "Uch raqam",
+    "matn": "Hisobotda avval uch narsaga qarang: sababsiz kelmaganlar, kechikkanlar va takrorlanayotgan ismlar.",
+    "rasm": "faollik"
+   },
+   {
+    "sarlavha": "Bayram kunlari",
+    "matn": "Bayram va ta'til kunlari belgilansa, Face ID o'sha kunni kelmagan deb hisoblamaydi. Buni oldindan qiling.",
+    "rasm": "jadval"
+   },
+   {
+    "sarlavha": "Haftalik odat",
+    "matn": "Har dushanba o'n daqiqa ajratib, o'tgan haftani ko'rib chiqing. Oy oxirida yig'ilgan muammo kattaroq bo'ladi.",
+    "rasm": "monitoring"
+   },
+   {
+    "sarlavha": "Qaror",
+    "matn": "Raqam jazo uchun emas. U qaysi sinf yoki bolaga yordam kerakligini ko'rsatadi.",
+    "rasm": "sinflar"
+   }
+  ],
+  "misol": {
+   "vaziyat": "Bir haftada 7-B sinfda sababsizlar to'qqiztaga chiqdi.",
+   "qadamlar": [
+    "Direktor o'rinbosari ro'yxatni ochdi: hammasi juma kuni oxirgi soat.",
+    "Sinf rahbari bilan gaplashdi: o'sha soat ko'p almashtirilgan ekan.",
+    "Jadval tuzatildi, keyingi hafta sababsizlar bittaga tushdi."
+   ],
+   "xato": "Hamma o'quvchini jazolash",
+   "togri": "Qaysi kun va soat ekanini topib, sababini tuzatish"
+  },
+  "oqitish": [
+   {
+    "id": "o1",
+    "savol": "Hisobotda bir sinfda kechikish ko'p. Birinchi savolingiz?",
+    "variantlar": [
+     {
+      "matn": "Qaysi kun va soatda takrorlanyapti?",
+      "izoh": "To'g'ri. Takrorlanish sababni ko'rsatadi.",
+      "togri": true
+     },
+     {
+      "matn": "Kimni jazolash kerak?",
+      "izoh": "Sababi hali noma'lum. Avval qachon va nega ekanini aniqlang."
+     },
+     {
+      "matn": "Sinf rahbarini almashtiramizmi?",
+      "izoh": "Bitta raqamdan bunday xulosa chiqarib bo'lmaydi."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "savol": "Navro'z bayrami belgilanmagan. Ertasiga nima bo'ladi?",
+    "variantlar": [
+     {
+      "matn": "Hamma o'quvchi kelmagan bo'lib chiqadi",
+      "izoh": "To'g'ri. Shuning uchun bayram oldindan belgilanadi.",
+      "togri": true
+     },
+     {
+      "matn": "Hech nima",
+      "izoh": "Tizim bayramni o'zi bilmaydi, uni belgilash kerak."
+     },
+     {
+      "matn": "Baholar o'chadi",
+      "izoh": "Bayram kuni bahoga ta'sir qilmaydi. U davomatga ta'sir qiladi."
+     }
+    ]
+   }
+  ],
+  "keys": {
+   "nom": "G'alati dushanba",
+   "holat": "Dushanba soat 10:00. Hisobotda keskin o'zgarish.",
+   "dalil": "Bugun: keldi 12%, kelmadi 88%\nO'tgan dushanba: keldi 94%\nSinflarda o'quvchilar o'tiribdi.",
+   "bosqichlar": [
+    {
+     "id": "k1",
+     "savol": "Eng ehtimoliy sabab nima?",
+     "variantlar": [
+      {
+       "matn": "Kiosk ishlamagan yoki internet uzilgan",
+       "izoh": "To'g'ri. Bolalar sinfda, demak, belgi yozilmagan.",
+       "togri": true
+      },
+      {
+       "matn": "O'quvchilarning 88 foizi kasal",
+       "izoh": "Sinflar to'la, bu xulosa haqiqatga to'g'ri kelmaydi."
+      },
+      {
+       "matn": "Hisobot doim shunaqa",
+       "izoh": "O'tgan dushanba 94 foiz edi. Bu keskin farq."
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "savol": "Nimani tekshirasiz?",
+     "variantlar": [
+      {
+       "matn": "Kiosk planshetini va internetni",
+       "izoh": "To'g'ri. Avval eng oddiy sabab.",
+       "togri": true
+      },
+      {
+       "matn": "Barcha o'quvchilarni qayta ro'yxatdan o'tkazaman",
+       "izoh": "Bu bir necha kun oladi va muammo unda emas."
+      },
+      {
+       "matn": "Hech nimani, ertaga o'tib ketadi",
+       "izoh": "Bugungi davomat yo'qoladi, ertaga ham takrorlanishi mumkin."
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "savol": "Internet tiklandi. Bugungi yozuvlar bilan nima qilasiz?",
+     "variantlar": [
+      {
+       "matn": "Kelganlarni qo'lda belgilatib, yozuvni tuzataman",
+       "izoh": "To'g'ri. Aks holda ota-onalar bolasi kelmagan deb o'ylaydi.",
+       "togri": true
+      },
+      {
+       "matn": "Shunday qoldiraman",
+       "izoh": "Oylik hisobot noto'g'ri chiqadi."
+      },
+      {
+       "matn": "Hammaga ogohlantirish beraman",
+       "izoh": "O'quvchilar aybdor emas, muammo texnikada edi."
+      }
+     ]
+    }
+   ]
+  },
+  "yakuniy": [
+   {
+    "id": "y1",
+    "savol": "Hisobotda avval nimaga qaraysiz?",
+    "javoblar": [
+     "Sababsizlar va takrorlanishga",
+     "Rangiga",
+     "Sahifa soniga"
+    ],
+    "izoh": "Birinchi slayddagi uch raqam."
+   },
+   {
+    "id": "y2",
+    "savol": "Bayram kuni nega belgilanadi?",
+    "javoblar": [
+     "Kelmagan deb hisoblanmasligi uchun",
+     "Baho uchun",
+     "Tanga uchun"
+    ],
+    "izoh": "Ikkinchi slaydni eslang."
+   },
+   {
+    "id": "y3",
+    "savol": "Hisobotni qanchada bir ko'rasiz?",
+    "javoblar": [
+     "Haftada bir",
+     "Yilda bir",
+     "Hech qachon"
+    ],
+    "izoh": "Haftalik odat muammoni erta ko'rsatadi."
+   },
+   {
+    "id": "y4",
+    "savol": "Raqam nima uchun kerak?",
+    "javoblar": [
+     "Yordam kerak joyni topish uchun",
+     "Jazolash uchun",
+     "Devorga ilish uchun"
+    ],
+    "izoh": "To'rtinchi slaydga qarang."
+   },
+   {
+    "id": "y5",
+    "savol": "Davomat birdan 12 foizga tushdi, sinflar to'la. Sabab?",
+    "javoblar": [
+     "Kiosk yoki internet",
+     "Kasallik",
+     "Bayram"
+    ],
+    "izoh": "Avval texnikani tekshiring."
+   }
+  ]
+ },
+ {
+  "id": "rahbariyat-turniket",
+  "nom": "Turniket va nosozliklar",
+  "rasm": "monitoring",
+  "daqiqa": 10,
+  "video": null,
+  "maqsad": [
+   "Turniket platformaga qanday ulanishini bilish",
+   "Xabar matnidan nosozlikni topish",
+   "Mutaxassisga aniq ma'lumot berish"
+  ],
+  "slaydlar": [
+   {
+    "sarlavha": "Turniket nima qiladi",
+    "matn": "Turniket o'tgan odam haqida platformaga xabar yuboradi. Platforma turniketni ochmaydi va yopmaydi, faqat xabarni qabul qiladi.",
+    "rasm": "maktablar"
+   },
+   {
+    "sarlavha": "Maxfiy manzil",
+    "matn": "Har bir turniketga alohida manzil beriladi. Ichida kalit bor, shuning uchun uni faqat o'rnatuvchi mutaxassisga bering.",
+    "rasm": "xabar"
+   },
+   {
+    "sarlavha": "Aloqa belgisi",
+    "matn": "Turniket oynasida Aloqada degan yozuv bo'lsa, qurilma so'nggi o'n daqiqada xabar yuborgan.",
+    "rasm": "faollik"
+   },
+   {
+    "sarlavha": "Nosozlik tartibi",
+    "matn": "Avval tok, keyin internet, keyin manzil tekshiriladi. Shu tartib ko'p vaqtni tejaydi.",
+    "rasm": "monitoring"
+   }
+  ],
+  "misol": {
+   "vaziyat": "Ertalab turniket oynasida oxirgi aloqa kechagi kun edi.",
+   "qadamlar": [
+    "Navbatchi qurilma yonib turganini ko'rdi: tok bor.",
+    "Tarmoq simi chiqib qolgan ekan, joyiga qo'yildi.",
+    "Bir daqiqadan keyin Aloqada yozuvi chiqdi."
+   ],
+   "xato": "Darrov qurilmani zavod holatiga qaytarish",
+   "togri": "Tok, internet va manzilni navbat bilan tekshirish"
+  },
+  "oqitish": [
+   {
+    "id": "o1",
+    "savol": "Turniket javob bermayapti. Avval nimani tekshirasiz?",
+    "variantlar": [
+     {
+      "matn": "Tok va internetni",
+      "izoh": "To'g'ri. Eng ko'p uchraydigan va eng oson sabab.",
+      "togri": true
+     },
+     {
+      "matn": "Zavod holatiga qaytaraman",
+      "izoh": "Hamma sozlama va odamlar ro'yxati o'chib ketadi."
+     },
+     {
+      "matn": "Yangi turniket olamiz",
+      "izoh": "Avval sababni toping. Ko'pincha sim yoki internet aybdor."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "savol": "Turniket manzilini kimga berish mumkin?",
+    "variantlar": [
+     {
+      "matn": "Faqat uni o'rnatayotgan mutaxassisga",
+      "izoh": "To'g'ri. Manzil ichida kalit bor.",
+      "togri": true
+     },
+     {
+      "matn": "Xodimlar guruhiga",
+      "izoh": "Guruhdagi har kim soxta xabar yubora oladi."
+     },
+     {
+      "matn": "Ko'rinadigan joyga yozib qo'yaman",
+      "izoh": "Manzil parol kabi saqlanadi."
+     }
+    ]
+   }
+  ],
+  "keys": {
+   "nom": "Jurnaldagi xato",
+   "holat": "O'rnatuvchi mutaxassis sizga qurilma jurnalini yubordi.",
+   "dalil": "08:01:12 POST /hodisa 200\n08:03:40 POST /hodisa 401\n08:03:55 POST /hodisa 401\nSoat 08:02 da administrator \"Yangi manzil\" tugmasini bosgan.",
+   "bosqichlar": [
+    {
+     "id": "k1",
+     "savol": "401 nimani bildiradi?",
+     "variantlar": [
+      {
+       "matn": "Kalit qabul qilinmadi",
+       "izoh": "To'g'ri. Platforma bu qurilmani tanimayapti.",
+       "togri": true
+      },
+      {
+       "matn": "Internet yo'q",
+       "izoh": "Internet bo'lmasa, javob ham kelmasdi. Bu yerda platforma javob beryapti."
+      },
+      {
+       "matn": "Hammasi joyida",
+       "izoh": "Joyida bo'lsa 200 bo'lardi, 08:01 dagi kabi."
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "savol": "Nega aynan 08:02 dan keyin boshlandi?",
+     "variantlar": [
+      {
+       "matn": "Yangi manzil olingach, eskisi bekor bo'lgan",
+       "izoh": "To'g'ri. Turniketda hali eski manzil turibdi.",
+       "togri": true
+      },
+      {
+       "matn": "Turniket buzilgan",
+       "izoh": "U xabar yuboryapti, demak ishlayapti."
+      },
+      {
+       "matn": "Tasodif",
+       "izoh": "Vaqtga qarang: tugma 08:02 da bosilgan, xato 08:03 da chiqqan."
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "savol": "Qanday tuzatasiz?",
+     "variantlar": [
+      {
+       "matn": "Yangi manzilni turniket sozlamasiga yozdiraman",
+       "izoh": "To'g'ri. Shundan keyin yana 200 chiqadi.",
+       "togri": true
+      },
+      {
+       "matn": "Qurilmani zavod holatiga qaytaraman",
+       "izoh": "Muammo manzilda. Zavod holati boshqa hamma narsani o'chiradi."
+      },
+      {
+       "matn": "Kutaman",
+       "izoh": "Eski manzil o'zi tiklanmaydi."
+      }
+     ]
+    }
+   ]
+  },
+  "yakuniy": [
+   {
+    "id": "y1",
+    "savol": "Platforma turniketni ocha oladimi?",
+    "javoblar": [
+     "Yo'q, faqat xabar qabul qiladi",
+     "Ha",
+     "Faqat kechasi"
+    ],
+    "izoh": "Birinchi slaydni eslang."
+   },
+   {
+    "id": "y2",
+    "savol": "Tekshirish tartibi qanday?",
+    "javoblar": [
+     "Tok, internet, manzil",
+     "Manzil, tok, internet",
+     "Zavod holati, tok"
+    ],
+    "izoh": "To'rtinchi slaydga qarang."
+   },
+   {
+    "id": "y3",
+    "savol": "\"Aloqada\" yozuvi nimani bildiradi?",
+    "javoblar": [
+     "So'nggi 10 daqiqada xabar kelgan",
+     "Eshik ochiq",
+     "Odam o'tyapti"
+    ],
+    "izoh": "Uchinchi slaydga qarang."
+   },
+   {
+    "id": "y4",
+    "savol": "401 xatosi nima?",
+    "javoblar": [
+     "Kalit noto'g'ri",
+     "Tok yo'q",
+     "Internet yo'q"
+    ],
+    "izoh": "Jurnaldagi misolni eslang."
+   },
+   {
+    "id": "y5",
+    "savol": "Yangi manzil olinsa, eskisi nima bo'ladi?",
+    "javoblar": [
+     "Ishlamay qoladi",
+     "Ikkalasi ishlaydi",
+     "Tezlashadi"
+    ],
+    "izoh": "Shuning uchun yangisini qurilmaga yozish kerak."
+   }
+  ]
+ }
+]

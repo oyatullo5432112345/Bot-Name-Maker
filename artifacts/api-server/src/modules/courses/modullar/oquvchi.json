@@ -1,0 +1,602 @@
+[
+ {
+  "id": "oquvchi-kirish",
+  "nom": "Xavfsiz kirish",
+  "rasm": "xodim",
+  "daqiqa": 8,
+  "video": null,
+  "maqsad": [
+   "ID raqam bilan to'g'ri kirish",
+   "ID raqamni begonadan himoya qilish",
+   "Raqam unutilsa nima qilishni bilish"
+  ],
+  "slaydlar": [
+   {
+    "sarlavha": "Sizning kalitingiz",
+    "matn": "Platformaga to'rt xonali ID raqam bilan kirasiz. Bu raqam uy kalitiga o'xshaydi. U faqat sizniki.",
+    "rasm": "xodim"
+   },
+   {
+    "sarlavha": "Qanday kiriladi",
+    "matn": "Avval maktabingizni, keyin sinfingizni tanlang. Ro'yxatdan o'z ismingizni toping va ID raqamni yozing.",
+    "rasm": "maktablar"
+   },
+   {
+    "sarlavha": "Hech kimga aytmang",
+    "matn": "Raqamni do'stingiz ham so'rashi mumkin. Unga ham aytmang. Raqamni bilgan odam sizning nomingizdan kirib oladi.",
+    "rasm": "xabar"
+   },
+   {
+    "sarlavha": "Raqam esdan chiqsa",
+    "matn": "Xavotir olmang. Sinf rahbaringizga ayting, u raqamni topib beradi yoki yangisini qilib beradi.",
+    "rasm": "oquvchi"
+   }
+  ],
+  "misol": {
+   "vaziyat": "Madina raqamini daftar muqovasiga yozib qo'ydi. Ertasiga kimdir uning nomidan kirib, o'yinda tangalarini sarfladi.",
+   "qadamlar": [
+    "Madina buni darrov sinf rahbariga aytdi.",
+    "Sinf rahbari unga yangi raqam berdi. Eski raqam ishlamay qoldi.",
+    "Madina yangi raqamni yodlab oldi, hech qayerga yozmadi."
+   ],
+   "xato": "Raqamni daftarga yoki partaga yozib qo'yish",
+   "togri": "Raqamni yodlash, boshqalar bilib qolsa darrov aytish"
+  },
+  "oqitish": [
+   {
+    "id": "o1",
+    "savol": "Do'stingiz \"faqat bir marta kiraman\" deb ID raqamingizni so'radi. Nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Bermayman, u o'z raqami bilan kirsin",
+      "izoh": "To'g'ri. Har kimning o'z raqami bor.",
+      "togri": true
+     },
+     {
+      "matn": "Bir marta uchun beraman",
+      "izoh": "Bir marta aytilgan raqam doim esda qoladi. Do'stingiz boshqaga ham aytib qo'yishi mumkin."
+     },
+     {
+      "matn": "Qog'ozga yozib beraman",
+      "izoh": "Qog'oz yo'qoladi yoki boshqa odam qo'liga tushadi. Bu yanada xavfli."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "savol": "Kirishda ID raqamdan oldin nimani tanlaysiz?",
+    "variantlar": [
+     {
+      "matn": "Maktab, sinf va ismimni",
+      "izoh": "To'g'ri. Shundan keyin raqam yoziladi.",
+      "togri": true
+     },
+     {
+      "matn": "O'yinni",
+      "izoh": "O'yinlar kirgandan keyin ochiladi. Avval kimligingizni ko'rsatishingiz kerak."
+     },
+     {
+      "matn": "Kitobni",
+      "izoh": "Kutubxona ham kirgandan keyin ochiladi. Avval maktab va sinf tanlanadi."
+     }
+    ]
+   }
+  ],
+  "keys": {
+   "nom": "Notanish xabar",
+   "holat": "Telegramda notanish odam sizga xabar yozdi.",
+   "dalil": "\"Salom! Men platforma xodimiman. Tangangizni ikki baravar qilib beraman. ID raqamingizni yozing.\"",
+   "bosqichlar": [
+    {
+     "id": "k1",
+     "savol": "Bu xabarda nima shubhali?",
+     "variantlar": [
+      {
+       "matn": "Raqamimni so'rayapti",
+       "izoh": "To'g'ri. Platforma xodimi hech qachon ID raqamni yozishma orqali so'ramaydi.",
+       "togri": true
+      },
+      {
+       "matn": "Salom berib yozgani",
+       "izoh": "Odob bilan yozish xabarni ishonchli qilmaydi. Asosiysi, u nima so'rayotgani."
+      },
+      {
+       "matn": "Hech nima shubhali emas",
+       "izoh": "Notanish odam maxfiy raqamni so'rayapti va sovg'a va'da qilyapti. Bu aldovning belgisi."
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "savol": "Unga nima deb javob berasiz?",
+     "variantlar": [
+      {
+       "matn": "Javob bermayman va raqamni yozmayman",
+       "izoh": "To'g'ri. Javob yozish shart emas.",
+       "togri": true
+      },
+      {
+       "matn": "Raqamimning ikkita sonini yozaman",
+       "izoh": "Raqamning bir qismi ham yordam beradi: qolganini topish osonlashadi."
+      },
+      {
+       "matn": "Avval tangani berishini so'rayman",
+       "izoh": "U tanga bera olmaydi. Suhbatni davom ettirish esa sizni aldashni osonlashtiradi."
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "savol": "Keyin nima qilasiz?",
+     "variantlar": [
+      {
+       "matn": "Xabarni ota-onam yoki sinf rahbariga ko'rsataman",
+       "izoh": "To'g'ri. Shunda boshqa bolalar ham ogohlantiriladi.",
+       "togri": true
+      },
+      {
+       "matn": "Xabarni o'chirib, hech kimga aytmayman",
+       "izoh": "Boshqa bola aldanib qolishi mumkin. Kattalarga ko'rsating."
+      },
+      {
+       "matn": "Sinfdoshlarimga yuborib, sinab ko'rishlarini aytaman",
+       "izoh": "Bunda sinfdoshlaringiz aldanishi mumkin. Ularni ogohlantirish kerak."
+      }
+     ]
+    }
+   ]
+  },
+  "yakuniy": [
+   {
+    "id": "y1",
+    "savol": "O'quvchining ID raqami necha xonali?",
+    "javoblar": [
+     "4 xonali",
+     "3 xonali",
+     "10 xonali"
+    ],
+    "izoh": "ID raqam haqidagi birinchi slaydni qayta tinglang."
+   },
+   {
+    "id": "y2",
+    "savol": "ID raqamni kimga aytish mumkin?",
+    "javoblar": [
+     "Hech kimga",
+     "Eng yaqin do'stga",
+     "Sinfdosh so'rasa, unga"
+    ],
+    "izoh": "Raqam uy kaliti kabi faqat sizniki."
+   },
+   {
+    "id": "y3",
+    "savol": "Raqamingizni unutdingiz. Kimga aytasiz?",
+    "javoblar": [
+     "Sinf rahbariga",
+     "Notanish odamga",
+     "Hech kimga, yangi ism bilan kiraman"
+    ],
+    "izoh": "Raqamni sinf rahbari topib beradi."
+   },
+   {
+    "id": "y4",
+    "savol": "Boshqa odam raqamingizni bilib qoldi. Nima qilasiz?",
+    "javoblar": [
+     "Sinf rahbaridan yangi raqam so'rayman",
+     "Hech nima qilmayman",
+     "Uning raqamini ham bilib olaman"
+    ],
+    "izoh": "Yangi raqam berilsa, eskisi ishlamaydi."
+   },
+   {
+    "id": "y5",
+    "savol": "\"Tangangizni ko'paytiraman, raqamni yozing\" degan xabar nima?",
+    "javoblar": [
+     "Aldov",
+     "Sovg'a",
+     "Maktab e'loni"
+    ],
+    "izoh": "Platforma raqamni yozishmada so'ramaydi."
+   }
+  ]
+ },
+ {
+  "id": "oquvchi-baho",
+  "nom": "Baho, jadval va tanga",
+  "rasm": "baho",
+  "daqiqa": 8,
+  "video": null,
+  "maqsad": [
+   "Baholarni va dars jadvalini topish",
+   "Baho noto'g'ri bo'lsa to'g'ri yo'l tutish",
+   "Tanga nima uchun berilishini bilish"
+  ],
+  "slaydlar": [
+   {
+    "sarlavha": "Baholaringiz",
+    "matn": "Baholash bo'limida o'qituvchilar qo'ygan baholar turadi. Baho birdan beshgacha bo'ladi. Izohini ham o'qing.",
+    "rasm": "baho"
+   },
+   {
+    "sarlavha": "Dars jadvali",
+    "matn": "Dars jadvali bo'limida haftalik darslaringiz bor. Kechqurun ertangi kunni ko'rib, sumkangizni tayyorlang.",
+    "rasm": "jadval"
+   },
+   {
+    "sarlavha": "Baho xato bo'lsa",
+    "matn": "Shu fan o'qituvchisiga tinch va aniq ayting. Bahoni faqat uni qo'ygan o'qituvchi tuzatadi.",
+    "rasm": "xodim"
+   },
+   {
+    "sarlavha": "Tanga",
+    "matn": "Yaxshi baho, har kungi kirish va darsni qoldirmaslik uchun tanga beriladi. Tangaga do'kondan bezak olasiz. Tanga pul emas.",
+    "rasm": "tanga"
+   }
+  ],
+  "misol": {
+   "vaziyat": "Sardor matematikadan to'rt olgan edi, lekin platformada uch turibdi.",
+   "qadamlar": [
+    "Sardor daftarini ochib, baho qo'yilgan sahifani topdi.",
+    "Tanaffusda o'qituvchisiga daftarni ko'rsatdi.",
+    "O'qituvchi bahoni tuzatdi. Sardor uni kechqurun platformada ko'rdi."
+   ],
+   "xato": "Sinfdoshlar oldida bahslashish",
+   "togri": "Daftarni ko'rsatib, o'qituvchining o'ziga aytish"
+  },
+  "oqitish": [
+   {
+    "id": "o1",
+    "savol": "Platformadagi bahoyingiz daftardagidan boshqacha. Kimga aytasiz?",
+    "variantlar": [
+     {
+      "matn": "Shu fan o'qituvchisiga",
+      "izoh": "To'g'ri. Bahoni qo'ygan o'qituvchi tuzata oladi.",
+      "togri": true
+     },
+     {
+      "matn": "Kutubxonachiga",
+      "izoh": "Kutubxonachi bahoni o'zgartira olmaydi. Buni faqat bahoni qo'ygan o'qituvchi qiladi."
+     },
+     {
+      "matn": "Sinfdoshimga",
+      "izoh": "Sinfdosh yordam bera olmaydi. Fan o'qituvchisiga ayting."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "savol": "Tangani nimaga ishlatsa bo'ladi?",
+    "variantlar": [
+     {
+      "matn": "Do'kondagi bezaklarga",
+      "izoh": "To'g'ri. Masalan, profil ramkasiga.",
+      "togri": true
+     },
+     {
+      "matn": "Bahoni ko'tarishga",
+      "izoh": "Baho bilim uchun qo'yiladi, uni tangaga olib bo'lmaydi."
+     },
+     {
+      "matn": "Do'stga sotishga",
+      "izoh": "Tanga pul emas, uni sotib ham, sotib olib ham bo'lmaydi."
+     }
+    ]
+   }
+  ],
+  "keys": {
+   "nom": "Imtihon haftasi",
+   "holat": "Juma kuni kechqurun. Dushanba kuni nazorat ishi bor.",
+   "dalil": "Jadval: dushanba, 1-soat Matematika, 2-soat Ona tili, 3-soat Tarix.\nBaholash: Matematika 3, izoh: \"Kasrlarni takrorlang\".",
+   "bosqichlar": [
+    {
+     "id": "k1",
+     "savol": "Nimadan boshlaysiz?",
+     "variantlar": [
+      {
+       "matn": "Matematikadan kasrlarni takrorlayman",
+       "izoh": "To'g'ri. Izohda aynan shu mavzu yozilgan.",
+       "togri": true
+      },
+      {
+       "matn": "Tarixdan boshlayman",
+       "izoh": "Tarix ham kerak, lekin uchlik va aniq izoh matematikada turibdi."
+      },
+      {
+       "matn": "Dushanba ertalab o'qiyman",
+       "izoh": "Matematika birinchi soatda. Ertalab ulgurmaysiz."
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "savol": "Kasrlarda bir joyini tushunmadingiz. Nima qilasiz?",
+     "variantlar": [
+      {
+       "matn": "Savolni yozib, o'qituvchimdan so'rayman",
+       "izoh": "To'g'ri. Aniq savolga aniq javob olinadi.",
+       "togri": true
+      },
+      {
+       "matn": "O'tkazib yuboraman",
+       "izoh": "Nazorat ishida xuddi shu joy chiqishi mumkin."
+      },
+      {
+       "matn": "Javobini do'stimdan ko'chiraman",
+       "izoh": "Ko'chirilgan javob nazorat ishida yordam bermaydi."
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "savol": "Yaxshi tayyorlandingiz va besh oldingiz. Tanga qayerda ko'rinadi?",
+     "variantlar": [
+      {
+       "matn": "Tanga bo'limida",
+       "izoh": "To'g'ri. U yerda tarixi ham bor.",
+       "togri": true
+      },
+      {
+       "matn": "Dars jadvalida",
+       "izoh": "Jadvalda faqat darslar turadi."
+      },
+      {
+       "matn": "Hech qayerda",
+       "izoh": "Baho uchun berilgan tanga Tanga bo'limida ko'rinadi."
+      }
+     ]
+    }
+   ]
+  },
+  "yakuniy": [
+   {
+    "id": "y1",
+    "savol": "Baho qaysi oraliqda qo'yiladi?",
+    "javoblar": [
+     "1 dan 5 gacha",
+     "1 dan 10 gacha",
+     "0 dan 100 gacha"
+    ],
+    "izoh": "Baholaringiz haqidagi slaydga qarang."
+   },
+   {
+    "id": "y2",
+    "savol": "Bahodagi izoh nima uchun kerak?",
+    "javoblar": [
+     "Nimani yaxshilashni bilish uchun",
+     "Bahoni yashirish uchun",
+     "Tanga olish uchun"
+    ],
+    "izoh": "Izohda o'qituvchi maslahati bo'ladi."
+   },
+   {
+    "id": "y3",
+    "savol": "Bahoni kim tuzata oladi?",
+    "javoblar": [
+     "Uni qo'ygan o'qituvchi",
+     "Istalgan o'quvchi",
+     "Sinf sardori"
+    ],
+    "izoh": "Faqat bahoni qo'ygan o'qituvchi."
+   },
+   {
+    "id": "y4",
+    "savol": "Qaysi biri uchun tanga beriladi?",
+    "javoblar": [
+     "Darsni qoldirmaslik uchun",
+     "Kechikish uchun",
+     "Raqamni do'stga berish uchun"
+    ],
+    "izoh": "Tanga yaxshi odatlar uchun beriladi."
+   },
+   {
+    "id": "y5",
+    "savol": "Ertangi darslarni qayerdan ko'rasiz?",
+    "javoblar": [
+     "Dars jadvalidan",
+     "Do'kondan",
+     "E'lonlardan"
+    ],
+    "izoh": "Jadval bo'limida haftalik darslar bor."
+   }
+  ]
+ },
+ {
+  "id": "oquvchi-kutubxona",
+  "nom": "Kutubxona va testlar",
+  "rasm": "kutubxona",
+  "daqiqa": 7,
+  "video": null,
+  "maqsad": [
+   "Kitob olish va muddatini bilish",
+   "Kitobdan keyin testga tayyorlanish",
+   "Testni halol topshirish"
+  ],
+  "slaydlar": [
+   {
+    "sarlavha": "Kitob tanlash",
+    "matn": "Kutubxonadan o'zingizga yoqqan kitobni oling. Bir vaqtda bitta kitob olinadi.",
+    "rasm": "kutubxona"
+   },
+   {
+    "sarlavha": "O'n kun",
+    "matn": "Kitobni o'qishga o'n kun beriladi. Har kuni ozdan o'qisangiz, bemalol ulgurasiz.",
+    "rasm": "jadval"
+   },
+   {
+    "sarlavha": "Kitobdan test",
+    "matn": "O'qib bo'lgach test topshirasiz. Savollar kitob mazmunidan bo'ladi. Shoshilmang, savolni oxirigacha o'qing.",
+    "rasm": "monitoring"
+   },
+   {
+    "sarlavha": "Halol natija",
+    "matn": "Testni o'zingiz yeching. Maqsad ball emas, kitobni tushunganingizni bilish.",
+    "rasm": "olimpiada"
+   }
+  ],
+  "misol": {
+   "vaziyat": "Jasur yuz betlik kitob oldi. O'n kuni bor.",
+   "qadamlar": [
+    "U yuz betni o'nga bo'ldi: kuniga o'n bet.",
+    "Har kuni uxlashdan oldin o'n bet o'qidi va asosiy voqeani bir gap bilan yozib bordi.",
+    "Test oldidan yozganlarini ko'rib chiqdi."
+   ],
+   "xato": "Oxirgi kuni hammasini shoshib o'qish",
+   "togri": "Har kuni ozdan o'qish va qisqa yozib borish"
+  },
+  "oqitish": [
+   {
+    "id": "o1",
+    "savol": "Kitob o'qishga necha kun beriladi?",
+    "variantlar": [
+     {
+      "matn": "10 kun",
+      "izoh": "To'g'ri.",
+      "togri": true
+     },
+     {
+      "matn": "2 kun",
+      "izoh": "Ikki kun kam bo'lardi. Muddat o'n kun."
+     },
+     {
+      "matn": "Bir yil",
+      "izoh": "Muddat aniq: o'n kun. Shunda kitob boshqalarga ham yetadi."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "savol": "Test savolini tushunmadingiz. Birinchi navbatda nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Savolni sekin qayta o'qiyman",
+      "izoh": "To'g'ri. Ko'pincha javob savolning o'zida yashiringan bo'ladi.",
+      "togri": true
+     },
+     {
+      "matn": "Tavakkal belgilayman",
+      "izoh": "Avval qayta o'qing. Tavakkal oxirgi chora."
+     },
+     {
+      "matn": "Do'stimdan javobni so'rayman",
+      "izoh": "Unda test sizning emas, do'stingizning bilimini ko'rsatadi."
+     }
+    ]
+   }
+  ],
+  "keys": {
+   "nom": "Oxirgi uch kun",
+   "holat": "Kitobning muddati tugashiga uch kun qoldi.",
+   "dalil": "Kitob: 90 bet. O'qilgani: 30 bet. Qolgan kun: 3.",
+   "bosqichlar": [
+    {
+     "id": "k1",
+     "savol": "Kuniga necha bet o'qishingiz kerak?",
+     "variantlar": [
+      {
+       "matn": "20 bet",
+       "izoh": "To'g'ri. 90 dan 30 ni ayirsak 60 qoladi, uni 3 ga bo'lsak 20.",
+       "togri": true
+      },
+      {
+       "matn": "30 bet",
+       "izoh": "Kitobning 30 beti o'qilgan. Qolgani 60 bet, uni 3 kunga bo'ling."
+      },
+      {
+       "matn": "10 bet",
+       "izoh": "Uch kunda faqat 30 bet o'qiysiz, yana 30 bet qolib ketadi."
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "savol": "Ikkinchi kuni mehmon keldi, 10 bet o'qidingiz. Uchinchi kuni necha bet qoladi?",
+     "variantlar": [
+      {
+       "matn": "30 bet",
+       "izoh": "To'g'ri. 60 dan 20 va 10 ni ayirsak, 30 qoladi.",
+       "togri": true
+      },
+      {
+       "matn": "20 bet",
+       "izoh": "Ikkinchi kuni 10 bet kam o'qildi, u uchinchi kunga qo'shiladi."
+      },
+      {
+       "matn": "40 bet",
+       "izoh": "Birinchi kuni 20 bet, ikkinchi kuni 10 bet o'qildi. 60 dan 30 ni ayiring."
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "savol": "Kitobni tugatdingiz. Testdan oldin nima foydali?",
+     "variantlar": [
+      {
+       "matn": "Asosiy voqealarni eslab chiqish",
+       "izoh": "To'g'ri. Shunda savollar tanish bo'ladi.",
+       "togri": true
+      },
+      {
+       "matn": "Darhol uxlash",
+       "izoh": "Dam olish ham kerak, lekin avval voqealarni eslab oling."
+      },
+      {
+       "matn": "Yangi kitob olish",
+       "izoh": "Bir vaqtda bitta kitob olinadi. Avval shuni tugating."
+      }
+     ]
+    }
+   ]
+  },
+  "yakuniy": [
+   {
+    "id": "y1",
+    "savol": "Bir vaqtda nechta kitob olish mumkin?",
+    "javoblar": [
+     "Bitta",
+     "Uchta",
+     "Cheksiz"
+    ],
+    "izoh": "Avval bittasini tugating."
+   },
+   {
+    "id": "y2",
+    "savol": "Kitobni o'qib bo'lgach nima qilasiz?",
+    "javoblar": [
+     "Test topshiraman",
+     "ID raqamni almashtiraman",
+     "Baho qo'yaman"
+    ],
+    "izoh": "Kitobdan keyin test keladi."
+   },
+   {
+    "id": "y3",
+    "savol": "100 betni 10 kunda o'qish uchun kuniga necha bet kerak?",
+    "javoblar": [
+     "10 bet",
+     "20 bet",
+     "5 bet"
+    ],
+    "izoh": "100 ni 10 ga bo'ling."
+   },
+   {
+    "id": "y4",
+    "savol": "Nega testni o'zingiz yechishingiz kerak?",
+    "javoblar": [
+     "Kitobni tushunganimni bilish uchun",
+     "Tezroq tugatish uchun",
+     "Do'stimga yordam uchun"
+    ],
+    "izoh": "Halol natija haqidagi slaydni eslang."
+   },
+   {
+    "id": "y5",
+    "savol": "Kitobni qanday o'qish yaxshi?",
+    "javoblar": [
+     "Har kuni ozdan",
+     "Hammasini oxirgi kuni",
+     "Faqat rasmlarini ko'rib"
+    ],
+    "izoh": "Jasurning misolini eslang."
+   }
+  ]
+ }
+]

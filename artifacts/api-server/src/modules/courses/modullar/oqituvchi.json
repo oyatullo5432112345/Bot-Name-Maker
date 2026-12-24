@@ -1,0 +1,602 @@
+[
+ {
+  "id": "oqituvchi-hisob",
+  "nom": "Hisob xavfsizligi",
+  "rasm": "xodim",
+  "daqiqa": 8,
+  "video": null,
+  "maqsad": [
+   "ID va parolni to'g'ri saqlash",
+   "Umumiy kompyuterda xavfsiz ishlash",
+   "Hisobga begona kirsa nima qilishni bilish"
+  ],
+  "slaydlar": [
+   {
+    "sarlavha": "Sizning hisobingiz",
+    "matn": "Siz ID raqam va parol bilan kirasiz. Tizimdagi har bir baho sizning nomingiz bilan yoziladi.",
+    "rasm": "xodim"
+   },
+   {
+    "sarlavha": "Kuchli parol",
+    "matn": "Tug'ilgan yil yoki telefon raqamini parol qilmang. Harf va raqam aralash, boshqa joyda ishlatilmagan parol tanlang.",
+    "rasm": "monitoring"
+   },
+   {
+    "sarlavha": "Umumiy kompyuter",
+    "matn": "Sinfdagi kompyuterda ishlab bo'lgach, Chiqish tugmasini bosing. Oynani yopishning o'zi yetarli emas.",
+    "rasm": "video"
+   },
+   {
+    "sarlavha": "Shubha bo'lsa",
+    "matn": "Hisobingizga begona kirgan deb o'ylasangiz, parolni almashtiring va ma'muriyatga ayting. Kutmang.",
+    "rasm": "xabar"
+   }
+  ],
+  "misol": {
+   "vaziyat": "O'qituvchi tanaffusda sinf kompyuterini ochiq qoldirdi. Qaytganda bitta baho o'zgargan edi.",
+   "qadamlar": [
+    "U bahoni daftaridagi yozuv bilan solishtirib, tuzatdi.",
+    "Parolini almashtirdi.",
+    "Ma'muriyatga xabar berdi va endi har safar hisobdan chiqadi."
+   ],
+   "xato": "Oynani yopib ketish",
+   "togri": "Chiqish tugmasini bosib ketish"
+  },
+  "oqitish": [
+   {
+    "id": "o1",
+    "savol": "Quyidagi parollardan qaysi biri yaxshiroq?",
+    "variantlar": [
+     {
+      "matn": "Harf va raqam aralash, boshqa joyda ishlatilmagani",
+      "izoh": "To'g'ri. Uni topish qiyin.",
+      "togri": true
+     },
+     {
+      "matn": "Tug'ilgan yilim",
+      "izoh": "Uni hamkasb va o'quvchilar biladi. Birinchi bo'lib shu sinab ko'riladi."
+     },
+     {
+      "matn": "12345678",
+      "izoh": "Bu dunyodagi eng ko'p ishlatiladigan parollardan biri, darrov topiladi."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "savol": "Hamkasbingiz \"baholarni men kiritib qo'yaman\" deb parolingizni so'radi.",
+    "variantlar": [
+     {
+      "matn": "Bermayman, u o'z hisobi bilan ishlaydi",
+      "izoh": "To'g'ri. Sizning nomingizdan yozilgan bahoga siz javob berasiz.",
+      "togri": true
+     },
+     {
+      "matn": "Ishonchli odam, beraman",
+      "izoh": "Ishonch masalasi emas: xato bo'lsa, kim yozganini aniqlab bo'lmaydi."
+     },
+     {
+      "matn": "Bir kunga beraman",
+      "izoh": "Bir kunda ham hamma baho o'zgarishi mumkin."
+     }
+    ]
+   }
+  ],
+  "keys": {
+   "nom": "Tushunarsiz baho",
+   "holat": "Dushanba ertalab. O'quvchi sizga murojaat qildi.",
+   "dalil": "O'quvchi: \"Ustoz, yakshanba kechqurun menga 2 qo'yibsiz.\"\nSiz yakshanba kuni platformaga kirmagansiz.",
+   "bosqichlar": [
+    {
+     "id": "k1",
+     "savol": "Avval nimani tekshirasiz?",
+     "variantlar": [
+      {
+       "matn": "Bahoni daftarim bilan solishtiraman",
+       "izoh": "To'g'ri. Avval aniq dalil kerak.",
+       "togri": true
+      },
+      {
+       "matn": "O'quvchini yolg'onchi deyman",
+       "izoh": "Dalilsiz ayblash munosabatni buzadi. Avval yozuvni tekshiring."
+      },
+      {
+       "matn": "Hech nimani, o'tib ketadi",
+       "izoh": "Begona odam kirgan bo'lsa, yana o'zgartiradi."
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "savol": "Daftaringizda bunday baho yo'q. Keyingi ish nima?",
+     "variantlar": [
+      {
+       "matn": "Parolimni darrov almashtiraman",
+       "izoh": "To'g'ri. Shunda begona odam qayta kira olmaydi.",
+       "togri": true
+      },
+      {
+       "matn": "Faqat bahoni o'chiraman",
+       "izoh": "Baho tuzaladi, lekin eshik ochiq qoladi."
+      },
+      {
+       "matn": "Kelasi haftaga qoldiraman",
+       "izoh": "Bir hafta ichida boshqa baholar ham o'zgarishi mumkin."
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "savol": "Yana kimga xabar berasiz?",
+     "variantlar": [
+      {
+       "matn": "Maktab ma'muriyatiga",
+       "izoh": "To'g'ri. Boshqa hisoblar ham tekshiriladi.",
+       "togri": true
+      },
+      {
+       "matn": "Ota-onalar guruhiga",
+       "izoh": "Tekshirilmagan gap vahima keltiradi. Avval ma'muriyat aniqlasin."
+      },
+      {
+       "matn": "Hech kimga",
+       "izoh": "Xuddi shu holat hamkasblaringizda ham bo'lishi mumkin."
+      }
+     ]
+    }
+   ]
+  },
+  "yakuniy": [
+   {
+    "id": "y1",
+    "savol": "Xodim tizimga qanday kiradi?",
+    "javoblar": [
+     "ID raqam va parol bilan",
+     "Faqat ismi bilan",
+     "O'quvchi raqami bilan"
+    ],
+    "izoh": "Birinchi slaydga qarang."
+   },
+   {
+    "id": "y2",
+    "savol": "Umumiy kompyuterda ishdan keyin nima qilinadi?",
+    "javoblar": [
+     "Chiqish tugmasi bosiladi",
+     "Oyna kichraytiriladi",
+     "Hech nima"
+    ],
+    "izoh": "Oynani yopish hisobdan chiqarmaydi."
+   },
+   {
+    "id": "y3",
+    "savol": "Parolni unutsangiz kimga aytasiz?",
+    "javoblar": [
+     "Maktab ma'muriyatiga",
+     "O'quvchiga",
+     "Ota-onaga"
+    ],
+    "izoh": "Ma'muriyat yangilab beradi."
+   },
+   {
+    "id": "y4",
+    "savol": "Hisobingizga begona kirgan. Birinchi ish?",
+    "javoblar": [
+     "Parolni almashtirish",
+     "Kutish",
+     "Hamma bahoni o'chirish"
+    ],
+    "izoh": "Avval eshikni yoping."
+   },
+   {
+    "id": "y5",
+    "savol": "Nega parolni hamkasbga berib bo'lmaydi?",
+    "javoblar": [
+     "Yozuvlar mening nomimdan bo'ladi",
+     "U band bo'lgani uchun",
+     "Parol uzun bo'lgani uchun"
+    ],
+    "izoh": "Har bir baho hisob egasi nomi bilan yoziladi."
+   }
+  ]
+ },
+ {
+  "id": "oqituvchi-baho",
+  "nom": "Aniq baho va foydali izoh",
+  "rasm": "baho",
+  "daqiqa": 9,
+  "video": null,
+  "maqsad": [
+   "Bahoni o'z vaqtida va to'g'ri kiritish",
+   "O'quvchiga yordam beradigan izoh yozish",
+   "E'tirozni tinch hal qilish"
+  ],
+  "slaydlar": [
+   {
+    "sarlavha": "Baho qo'yish",
+    "matn": "Baholash bo'limida sinf va fanni tanlang, keyin o'quvchiga birdan beshgacha baho qo'ying. Iloji bo'lsa, shu kunning o'zida.",
+    "rasm": "baho"
+   },
+   {
+    "sarlavha": "Izoh yozish",
+    "matn": "Yaxshi izoh ikki narsani aytadi: nima yaxshi va nimani takrorlash kerak. Bir gap yetadi.",
+    "rasm": "xabar"
+   },
+   {
+    "sarlavha": "Xatoni tuzatish",
+    "matn": "Xato qo'yilgan bahoni o'zingiz tahrirlaysiz. Boshqa o'qituvchining bahosini o'zgartira olmaysiz.",
+    "rasm": "xodim"
+   },
+   {
+    "sarlavha": "Maxfiylik",
+    "matn": "Baho o'quvchining shaxsiy ma'lumoti. Uni butun sinf oldida muhokama qilmang va ochiq guruhga joylamang.",
+    "rasm": "oquvchi"
+   }
+  ],
+  "misol": {
+   "vaziyat": "O'quvchi nazorat ishidan uch oldi.",
+   "qadamlar": [
+    "O'qituvchi ishni ko'rdi: hisoblash to'g'ri, masala sharti noto'g'ri o'qilgan.",
+    "U izoh yozdi: \"Hisoblash toza. Masala shartini ikki marta o'qing.\"",
+    "Keyingi ishda o'quvchi aynan shunga e'tibor berdi."
+   ],
+   "xato": "\"Yomon. Ko'proq o'qi\"",
+   "togri": "\"Hisoblash toza. Masala shartini ikki marta o'qing\""
+  },
+  "oqitish": [
+   {
+    "id": "o1",
+    "savol": "Qaysi izoh o'quvchiga ko'proq yordam beradi?",
+    "variantlar": [
+     {
+      "matn": "\"Fe'l zamonlarini takrorlang, 24-mashq\"",
+      "izoh": "To'g'ri. O'quvchi nima qilishni aniq biladi.",
+      "togri": true
+     },
+     {
+      "matn": "\"Yomon\"",
+      "izoh": "Bu bahoning takrori. O'quvchi nimani o'zgartirishni bilmaydi."
+     },
+     {
+      "matn": "\"Harakat qil\"",
+      "izoh": "Yaxshi tilak, lekin qaysi mavzuda harakat qilish kerakligi noma'lum."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "savol": "Bahoni adashib boshqa o'quvchiga qo'yib yubordingiz.",
+    "variantlar": [
+     {
+      "matn": "O'zim ochib tuzataman",
+      "izoh": "To'g'ri. O'zingiz qo'ygan bahoni tahrirlay olasiz.",
+      "togri": true
+     },
+     {
+      "matn": "Shunday qoldiraman",
+      "izoh": "Ikki o'quvchining natijasi noto'g'ri bo'lib qoladi."
+     },
+     {
+      "matn": "Hamkasbimdan tuzatishni so'rayman",
+      "izoh": "Har kim faqat o'z bahosini tahrirlaydi."
+     }
+    ]
+   }
+  ],
+  "keys": {
+   "nom": "Norozi ota-ona",
+   "holat": "Chorak oxiri. Ota-ona sizga yozdi.",
+   "dalil": "\"Bolam uyda hammasini biladi. Nega 3? Hamma oldida tushuntirib bering!\" (sinf guruhida)",
+   "bosqichlar": [
+    {
+     "id": "k1",
+     "savol": "Qayerda javob berasiz?",
+     "variantlar": [
+      {
+       "matn": "Shaxsiy yozishmada yoki uchrashuvda",
+       "izoh": "To'g'ri. Baho shaxsiy ma'lumot, guruhda muhokama qilinmaydi.",
+       "togri": true
+      },
+      {
+       "matn": "Guruhning o'zida batafsil",
+       "izoh": "Bolaning bahosi butun guruhga oshkor bo'ladi va u uyaladi."
+      },
+      {
+       "matn": "Umuman javob bermayman",
+       "izoh": "Jimlik norozilikni kuchaytiradi. Qisqa javob yozing."
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "savol": "Suhbatni nimadan boshlaysiz?",
+     "variantlar": [
+      {
+       "matn": "Baholar va izohlarni ko'rsatishdan",
+       "izoh": "To'g'ri. Aniq sana va mavzu bahsni kamaytiradi.",
+       "togri": true
+      },
+      {
+       "matn": "Boshqa o'quvchi bilan solishtirishdan",
+       "izoh": "Solishtirish xafa qiladi va masalani hal qilmaydi."
+      },
+      {
+       "matn": "Ota-onani ayblashdan",
+       "izoh": "Unda suhbat bolaga yordam haqida bo'lmay qoladi."
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "savol": "Suhbat oxirida nima bo'lishi kerak?",
+     "variantlar": [
+      {
+       "matn": "Aniq reja: qaysi mavzu, qachon qayta topshirish",
+       "izoh": "To'g'ri. Endi hamma nima qilishni biladi.",
+       "togri": true
+      },
+      {
+       "matn": "Bahoni besh qilib qo'yish",
+       "izoh": "Baho bilimni ko'rsatishi kerak. Sababsiz oshirish boshqa bolalarga nohaqlik."
+      },
+      {
+       "matn": "Hech nima",
+       "izoh": "Rejasiz suhbat kelasi chorakda takrorlanadi."
+      }
+     ]
+    }
+   ]
+  },
+  "yakuniy": [
+   {
+    "id": "y1",
+    "savol": "Bahoni qachon kiritgan ma'qul?",
+    "javoblar": [
+     "Shu kunning o'zida",
+     "Chorak oxirida",
+     "Yil oxirida"
+    ],
+    "izoh": "O'quvchi natijani tez bilsin."
+   },
+   {
+    "id": "y2",
+    "savol": "Yaxshi izohda nima bo'ladi?",
+    "javoblar": [
+     "Nimani takrorlash kerakligi",
+     "Faqat maqtov",
+     "Boshqa bola bilan solishtirish"
+    ],
+    "izoh": "Izoh haqidagi slaydni eslang."
+   },
+   {
+    "id": "y3",
+    "savol": "Boshqa o'qituvchining bahosini o'zgartira olasizmi?",
+    "javoblar": [
+     "Yo'q",
+     "Ha",
+     "Faqat juma kuni"
+    ],
+    "izoh": "Har kim o'z bahosini tahrirlaydi."
+   },
+   {
+    "id": "y4",
+    "savol": "O'quvchining bahosini qayerda muhokama qilasiz?",
+    "javoblar": [
+     "O'zi yoki ota-onasi bilan alohida",
+     "Sinf guruhida",
+     "Butun sinf oldida"
+    ],
+    "izoh": "Baho shaxsiy ma'lumot."
+   },
+   {
+    "id": "y5",
+    "savol": "Baho xato qo'yilganini payqadingiz.",
+    "javoblar": [
+     "Darrov tuzataman",
+     "Chorakni kutaman",
+     "O'quvchidan yashiraman"
+    ],
+    "izoh": "Xato tan olinsa, ishonch ortadi."
+   }
+  ]
+ },
+ {
+  "id": "oqituvchi-oyin",
+  "nom": "O'yin bilan dars o'tish",
+  "rasm": "sinflar",
+  "daqiqa": 8,
+  "video": null,
+  "maqsad": [
+   "Doska o'yinini tayyorlash",
+   "Sinfni jamoalarga to'g'ri bo'lish",
+   "O'yinni dars maqsadiga ulash"
+  ],
+  "slaydlar": [
+   {
+    "sarlavha": "Nega o'yin",
+    "matn": "O'yin o'tilgan mavzuni mustahkamlaydi. Yangi mavzuni tushuntirishning o'rnini esa bosmaydi.",
+    "rasm": "sinflar"
+   },
+   {
+    "sarlavha": "Oldindan tayyorlang",
+    "matn": "O'yinlar bo'limida jamoalar sonini va kataklarni tanlang, savollarni kiriting. Buni darsdan oldin qiling.",
+    "rasm": "monitoring"
+   },
+   {
+    "sarlavha": "Jamoalar",
+    "matn": "Kuchli va qiynalayotgan o'quvchilarni aralash joylang. Har safar boshqa o'quvchi javob bersin.",
+    "rasm": "oquvchi"
+   },
+   {
+    "sarlavha": "Yakun",
+    "matn": "Oxirgi besh daqiqada eng ko'p xato qilingan savolni birga ko'rib chiqing. Bilim shu yerda mustahkamlanadi.",
+    "rasm": "olimpiada"
+   }
+  ],
+  "misol": {
+   "vaziyat": "O'qituvchi tarixdan sakkiz katakli o'yin tayyorladi.",
+   "qadamlar": [
+    "Savollarning yarmi oson, yarmi o'rtacha bo'ldi.",
+    "Har jamoada javob beruvchi navbat bilan almashdi.",
+    "Oxirida ikki savol qayta tushuntirildi."
+   ],
+   "xato": "Faqat faol o'quvchilar javob beradigan o'yin",
+   "togri": "Navbat bilan hamma javob beradigan o'yin"
+  },
+  "oqitish": [
+   {
+    "id": "o1",
+    "savol": "O'yinni darsning qaysi qismida o'tkazgan ma'qul?",
+    "variantlar": [
+     {
+      "matn": "Mavzu o'tilgandan keyin, mustahkamlashda",
+      "izoh": "To'g'ri. O'quvchi bilganini sinab ko'radi.",
+      "togri": true
+     },
+     {
+      "matn": "Yangi mavzuni tushuntirish o'rniga",
+      "izoh": "Bilmagan narsasidan savol tushsa, bola tavakkal qiladi."
+     },
+     {
+      "matn": "Butun dars davomida",
+      "izoh": "Tushuntirish va yakun uchun vaqt qolmaydi."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "savol": "Bitta o'quvchi hamma savolga javob beryapti. Nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Javobni navbat bilan beramiz degan qoida qo'yaman",
+      "izoh": "To'g'ri. Qolganlar ham o'ylaydi.",
+      "togri": true
+     },
+     {
+      "matn": "Indamayman, jamoa yutyapti",
+      "izoh": "Qolgan o'quvchilar kuzatuvchiga aylanadi."
+     },
+     {
+      "matn": "Uni o'yindan chiqaraman",
+      "izoh": "Faollik uchun jazolash noto'g'ri. Qoida hammaga teng bo'lsin."
+     }
+    ]
+   }
+  ],
+  "keys": {
+   "nom": "Darsda uzilish",
+   "holat": "O'yin ketyapti, 15 daqiqa qoldi.",
+   "dalil": "Ekranda: \"Internet yo'q\". Ikki jamoa ballari teng, sinf shovqin qilyapti.",
+   "bosqichlar": [
+    {
+     "id": "k1",
+     "savol": "Birinchi navbatda nima qilasiz?",
+     "variantlar": [
+      {
+       "matn": "Savolni og'zaki berib, darsni davom ettiraman",
+       "izoh": "To'g'ri. Dars texnikaga bog'lanib qolmasin.",
+       "togri": true
+      },
+      {
+       "matn": "Internet kelguncha kutamiz",
+       "izoh": "O'n besh daqiqaning hammasi ketishi mumkin."
+      },
+      {
+       "matn": "Darsni tugataman",
+       "izoh": "Mavzu yakunlanmay qoladi."
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "savol": "Ballarni qayerda yuritasiz?",
+     "variantlar": [
+      {
+       "matn": "Doskada",
+       "izoh": "To'g'ri. Hamma ko'radi, bahs bo'lmaydi.",
+       "togri": true
+      },
+      {
+       "matn": "Hech qayerda",
+       "izoh": "Jamoalar qiziqishini yo'qotadi."
+      },
+      {
+       "matn": "Xotiramda",
+       "izoh": "Adashish oson, bahs chiqadi."
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "savol": "Darsdan keyin nima qilasiz?",
+     "variantlar": [
+      {
+       "matn": "Keyingi safar uchun savollarni qog'ozda ham olib kelaman",
+       "izoh": "To'g'ri. Zaxira reja vaqtni saqlaydi.",
+       "togri": true
+      },
+      {
+       "matn": "O'yindan voz kechaman",
+       "izoh": "Usul yaxshi, faqat zaxira kerak edi."
+      },
+      {
+       "matn": "Hech nima",
+       "izoh": "Uzilish yana bo'lishi mumkin."
+      }
+     ]
+    }
+   ]
+  },
+  "yakuniy": [
+   {
+    "id": "y1",
+    "savol": "O'yin nimaning o'rnini bosmaydi?",
+    "javoblar": [
+     "Yangi mavzu tushuntirishning",
+     "Tanaffusning",
+     "Uy vazifasining"
+    ],
+    "izoh": "Birinchi slaydni eslang."
+   },
+   {
+    "id": "y2",
+    "savol": "Savollar qachon kiritiladi?",
+    "javoblar": [
+     "Darsdan oldin",
+     "Dars paytida",
+     "Darsdan keyin"
+    ],
+    "izoh": "Tayyorgarlik vaqtni tejaydi."
+   },
+   {
+    "id": "y3",
+    "savol": "Jamoalar qanday tuziladi?",
+    "javoblar": [
+     "Kuchli va qiynalayotganlar aralash",
+     "Faqat a'lochilar birga",
+     "O'quvchilar tortishib tanlaydi"
+    ],
+    "izoh": "Aralash jamoa bir-biriga o'rgatadi."
+   },
+   {
+    "id": "y4",
+    "savol": "Oxirgi besh daqiqada nima qilinadi?",
+    "javoblar": [
+     "Ko'p xato qilingan savol ko'rib chiqiladi",
+     "Yana bitta o'yin",
+     "Hech nima"
+    ],
+    "izoh": "Bilim yakunda mustahkamlanadi."
+   },
+   {
+    "id": "y5",
+    "savol": "Internet uzildi. Nima qilasiz?",
+    "javoblar": [
+     "Savollarni og'zaki davom ettiraman",
+     "Kutaman",
+     "Sinfni uyga yuboraman"
+    ],
+    "izoh": "Dars texnikaga bog'lanmasin."
+   }
+  ]
+ }
+]
