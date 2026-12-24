@@ -403,7 +403,7 @@ export default function ClassesList() {
           <>
             {isTwoShift && (
               <Select value={smenaSel} onValueChange={setSmenaSel}>
-                <SelectTrigger className="w-[150px]"><SelectValue placeholder="Smena" /></SelectTrigger>
+                <SelectTrigger className="w-[150px]" aria-label="Smena"><SelectValue placeholder="Smena" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Barcha smena</SelectItem>
                   <SelectItem value="1">1-smena</SelectItem>
@@ -412,7 +412,7 @@ export default function ClassesList() {
               </Select>
             )}
             <Select value={bolimSel} onValueChange={setBolimSel}>
-              <SelectTrigger className="w-[160px]"><SelectValue placeholder="Bo'lim" /></SelectTrigger>
+              <SelectTrigger className="w-[160px]" aria-label="Bo'lim"><SelectValue placeholder="Bo'lim" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Barcha bo'lim</SelectItem>
                 <SelectItem value="boshlangich">Boshlang'ich (1–4)</SelectItem>

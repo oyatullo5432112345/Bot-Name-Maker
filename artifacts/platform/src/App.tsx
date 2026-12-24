@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { SeasonProvider } from "@/lib/season";
+import { SahifaXatosi } from "@/components/sahifa-xatosi";
 import { WinterScene } from "@/components/winter-scene";
 import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -89,9 +90,11 @@ const queryClient = new QueryClient({
 
 function ProtectedRoute({ component: Component, roles, faceLock }: { component: React.ComponentType; roles?: string[]; faceLock?: boolean }) {
   const inner = (
-    <Suspense fallback={<SkeletonPage />}>
-      <Component />
-    </Suspense>
+    <SahifaXatosi>
+      <Suspense fallback={<SkeletonPage />}>
+        <Component />
+      </Suspense>
+    </SahifaXatosi>
   );
   return (
     <AuthGuard roles={roles}>

@@ -184,7 +184,7 @@ export default function SayohatPlay() {
           <div className="p-5 space-y-4 bg-card">
             <div className="relative p-4 rounded-2xl bg-secondary border border-border">
               <div className="absolute -top-2 left-6 w-4 h-4 rotate-45 bg-secondary border-l border-t border-border" />
-              <p className="text-[11px] font-bold text-fuchsia-500 mb-1">{state.name || char}</p>
+              <p className="text-xs font-bold text-fuchsia-500 mb-1">{state.name || char}</p>
               <p className="text-sm leading-relaxed">{region.intro}</p>
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -267,7 +267,7 @@ export default function SayohatPlay() {
                 : <>Yakunlash <CheckCircle2 className="w-4 h-4" /></>}
             </button>
           </div>
-          {chosen === undefined && <p className="text-[11px] text-muted-foreground text-center">Davom etish uchun variant tanlang</p>}
+          {chosen === undefined && <p className="text-xs text-muted-foreground text-center">Davom etish uchun variant tanlang</p>}
         </div>
       )}
 
@@ -287,7 +287,7 @@ export default function SayohatPlay() {
                   <div className="s-pop inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-secondary border border-border">
                     <span className="text-2xl">{region.souvenir.emoji}</span>
                     <div className="text-left">
-                      <p className="text-[10px] text-muted-foreground font-bold">Yangi esdalik!</p>
+                      <p className="text-xs text-muted-foreground font-bold">Yangi esdalik!</p>
                       <p className="text-sm font-black">{region.souvenir.name}</p>
                     </div>
                   </div>
@@ -327,7 +327,7 @@ export default function SayohatPlay() {
 
           {/* Savollar tahlili (javobdan keyin to'g'ri javob ko'rsatiladi) */}
           <div className="space-y-2">
-            <p className="text-[11px] font-bold text-muted-foreground/70 uppercase tracking-wider px-1">Savollar tahlili</p>
+            <p className="text-xs font-bold text-muted-foreground/70 uppercase tracking-wider px-1">Savollar tahlili</p>
             {result.per_question.map((pq, n) => {
               const q = qById.get(pq.question_id);
               if (!q) return null;
