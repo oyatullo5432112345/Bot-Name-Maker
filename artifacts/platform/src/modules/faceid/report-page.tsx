@@ -11,10 +11,13 @@ import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { useAuth } from "@/lib/use-auth";
 import { addDays, uzDayText, uzToday } from "@/lib/uz-date";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { downloadDayReport } from "./report-download";
+import { AMBER, GRAY, GREEN, RED } from "./report-tones";
+import { StaffReportTab } from "./staff-report";
 
 interface Student {
-  login: string; full_name: string; class_name: string;
+  login: string; full_name: string; class_name: string; pending: boolean;
   arrived_time: string | null; left_time: string | null; status: string;
   left_early: boolean; no_exit: boolean;
   excused: boolean; excuse_reason: string; excused_by: string; exit_approved: boolean;
@@ -36,21 +39,16 @@ type Filter = "all" | "unexcused" | "excused" | "late" | "early" | "no_exit";
 const permitted = (s: Student) => s.excused || s.exit_approved;
 const MATCH: Record<Filter, (s: Student) => boolean> = {
   all: () => true,
-  unexcused: (s) => !s.arrived_time && !s.excused,
+  unexcused: (s) => !s.arrived_time && !s.excused && !s.pending,
   excused: (s) => !s.arrived_time && s.excused,
   late: (s) => !!s.arrived_time && s.status === "late",
   early: (s) => s.left_early && !permitted(s),
   no_exit: (s) => s.no_exit,
 };
 
-const GREEN = "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
-const AMBER = "bg-amber-500/15 text-amber-700 dark:text-amber-300";
-const RED = "bg-rose-500/15 text-rose-700 dark:text-rose-300";
-const GRAY = "bg-muted text-muted-foreground";
-
 /** Kelishi va ketishi alohida: kech kelib, erta ketgan bola ikkala belgini ham oladi */
 function badges(s: Student, noVerdict: boolean, today: boolean): [string, string][] {
-  if (!s.arrived_time) return [s.excused ? ["Sababli", AMBER] : noVerdict ? ["Belgilanmagan", GRAY] : today ? ["Kelmagan", RED] : ["Sababsiz", RED]];
+  if (!s.arrived_time) return [s.excused ? ["Sababli", AMBER] : noVerdict ? ["Belgilanmagan", GRAY] : s.pending ? ["Darsi boshlanmagan", GRAY] : today ? ["Kelmagan", RED] : ["Sababsiz", RED]];
   const out: [string, string][] = [s.status === "late" ? ["Kech keldi", AMBER] : ["Keldi", GREEN]];
   if (s.left_time && permitted(s)) out.push(["Ruxsat bilan ketdi", GRAY]);
   else if (s.left_early) out.push(["Erta ketdi", RED]);
@@ -75,7 +73,7 @@ export default function FaceHisobotPage() {
     let cancelled = false;
     setData(null);
     setError("");
-    api<Report>(`/faceid/hisobot?date=${date}`)
+    api<Report>(`/faceid/oquvchi-davomat?date=${date}`)
       .then((j) => { if (!cancelled) setData(j); })
       .catch((e: Error) => { if (!cancelled) setError(e.message); });
     return () => { cancelled = true; };
@@ -110,36 +108,8 @@ export default function FaceHisobotPage() {
     ["no_exit", "Chiqishi belgilanmagan", s.no_exit],
   ] : [];
 
-  return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="flex items-center gap-1 text-xl font-bold">
-          {isManager && <Link href="/faceid"><Button variant="ghost" size="icon" aria-label="Face ID"><ArrowLeft className="h-5 w-5" /></Button></Link>}
-          Kunlik hisobot
-        </h1>
-        <Link href="/faceid/sorov"><Button size="sm" variant="outline" className="gap-2"><ClipboardList className="h-4 w-4" /> So'rovlar</Button></Link>
-      </div>
-
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="icon" aria-label="Oldingi kun" onClick={() => setDate(addDays(date, -1))}><ChevronLeft className="h-4 w-4" /></Button>
-        <Popover open={picking} onOpenChange={setPicking}>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className="min-w-0 flex-1 gap-2"><CalendarDays className="h-4 w-4 shrink-0" /><span className="truncate">{uzDayText(date)}{date.slice(0, 4) !== today.slice(0, 4) && ` ${date.slice(0, 4)}`}</span></Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="center">
-            <Calendar
-              mode="single"
-              selected={new Date(`${date}T00:00:00`)}
-              defaultMonth={new Date(`${date}T00:00:00`)}
-              onSelect={(d) => { if (d) { setDate(d.toLocaleDateString("en-CA")); setPicking(false); } }}
-              disabled={(d) => d.toLocaleDateString("en-CA") > today}
-            />
-            {date !== today && <Button variant="ghost" className="w-full" onClick={() => { setDate(today); setPicking(false); }}>Bugunga qaytish</Button>}
-          </PopoverContent>
-        </Popover>
-        <Button variant="outline" size="icon" aria-label="Keyingi kun" disabled={date >= today} onClick={() => setDate(addDays(date, 1))}><ChevronRight className="h-4 w-4" /></Button>
-      </div>
-
+  const students = (
+    <>
       {error && <div className="rounded-md border border-red-400/40 p-4 text-sm text-red-500">{error}</div>}
       {!data && !error && <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>}
 
@@ -237,6 +207,49 @@ export default function FaceHisobotPage() {
           )}
         </>
       )}
+    </>
+  );
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="flex items-center gap-1 text-xl font-bold">
+          {isManager && <Link href="/faceid"><Button variant="ghost" size="icon" aria-label="Face ID"><ArrowLeft className="h-5 w-5" /></Button></Link>}
+          Kunlik hisobot
+        </h1>
+        <Link href="/faceid/sorov"><Button size="sm" variant="outline" className="gap-2"><ClipboardList className="h-4 w-4" /> So'rovlar</Button></Link>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <Button variant="outline" size="icon" aria-label="Oldingi kun" onClick={() => setDate(addDays(date, -1))}><ChevronLeft className="h-4 w-4" /></Button>
+        <Popover open={picking} onOpenChange={setPicking}>
+          <PopoverTrigger asChild>
+            <Button variant="outline" className="min-w-0 flex-1 gap-2"><CalendarDays className="h-4 w-4 shrink-0" /><span className="truncate">{uzDayText(date)}{date.slice(0, 4) !== today.slice(0, 4) && ` ${date.slice(0, 4)}`}</span></Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="center">
+            <Calendar
+              mode="single"
+              selected={new Date(`${date}T00:00:00`)}
+              defaultMonth={new Date(`${date}T00:00:00`)}
+              onSelect={(d) => { if (d) { setDate(d.toLocaleDateString("en-CA")); setPicking(false); } }}
+              disabled={(d) => d.toLocaleDateString("en-CA") > today}
+            />
+            {date !== today && <Button variant="ghost" className="w-full" onClick={() => { setDate(today); setPicking(false); }}>Bugunga qaytish</Button>}
+          </PopoverContent>
+        </Popover>
+        <Button variant="outline" size="icon" aria-label="Keyingi kun" disabled={date >= today} onClick={() => setDate(addDays(date, 1))}><ChevronRight className="h-4 w-4" /></Button>
+      </div>
+
+      {isManager ? (
+        <Tabs defaultValue="students" className="space-y-4">
+          <TabsList className="grid h-11 w-full grid-cols-2">
+            <TabsTrigger value="students" className="h-9">O'quvchilar</TabsTrigger>
+            <TabsTrigger value="staff" className="h-9">O'qituvchilar</TabsTrigger>
+          </TabsList>
+          <TabsContent value="students" className="mt-0 space-y-4">{students}</TabsContent>
+          <TabsContent value="staff" className="mt-0"><StaffReportTab date={date} /></TabsContent>
+        </Tabs>
+      ) : students}
     </div>
   );
 }

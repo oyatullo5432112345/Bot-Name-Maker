@@ -11,6 +11,7 @@ import { postClassGroupClub, postClassGroupExcused } from "./class-posts.js";
 import { TIME_RE, plusMin, schoolYearEnd, uzTime } from "./clock.js";
 import { excusedSql } from "./excuses.js";
 import { STAFF_GROUP, personFor, type FacePerson } from "./people.js";
+import { STAFF_LOG, clearStaffDay, staffExcused } from "./staff-checkins.js";
 import { normalizeReason } from "./reasons.js";
 import { classSmena, messagingAllowed } from "./settings.js";
 import { schoolShifts } from "../timetable/shifts.js";
@@ -31,6 +32,7 @@ const todayList = allow(CLASS_AND_MANAGE, async (u, req) => {
   if (!className) throw new Refusal(400, "class_name kerak");
   assertClass(u, className);
   const staff = className === STAFF_GROUP;
+  const key = staff ? "login" : "student_login";
   return query(
     `SELECT p.login, p.full_name,
             to_char(fc.checked_at AT TIME ZONE 'Asia/Tashkent', 'HH24:MI') AS arrived,
@@ -38,11 +40,11 @@ const todayList = allow(CLASS_AND_MANAGE, async (u, req) => {
             to_char(fc.left_at AT TIME ZONE 'Asia/Tashkent', 'HH24:MI') AS "left",
             COALESCE(fc.left_early, FALSE) AS early,
             ${excusedSql("p.login", "$1::date")} AS excused,
-            (fc.student_login IS NOT NULL AND fc.device <> 'manual') AS face_seen,
-            COALESCE(fta.archived, fc.student_login IS NOT NULL AND fc.device <> 'manual') AS archived,
+            (fc.${key} IS NOT NULL AND fc.device <> 'manual') AS face_seen,
+            COALESCE(fta.archived, fc.${key} IS NOT NULL AND fc.device <> 'manual') AS archived,
             (ch.student_login IS NOT NULL) AS chronic
        FROM ${staff ? "staff" : "users"} p
-       LEFT JOIN face_checkins fc ON fc.student_login = p.login AND fc.date = $1::date
+       LEFT JOIN ${staff ? STAFF_LOG : "face_checkins"} fc ON fc.${key} = p.login AND fc.date = $1::date
        LEFT JOIN face_today_archive fta ON fta.student_login = p.login AND fta.date = $1::date
        LEFT JOIN face_chronic ch ON ch.student_login = p.login AND (ch.until IS NULL OR ch.until >= $1::date)
       WHERE ($2::int IS NULL OR p.maktab_id = $2) ${staff ? "" : "AND p.class_name = $3"}
@@ -105,6 +107,7 @@ const ACTIONS: Record<string, (m: Mark) => Promise<Record<string, unknown>>> = {
 
   // Bugungi belgi butunlay olib tashlanadi: hisobot arxivi, jurnalga Face ID yozgani va yuborilgan xabarlar ham
   async clear({ person }) {
+    if (person.kind === "staff") await clearStaffDay(person.login);
     const key = [person.login, uzDateStr()];
     await inTransaction(async (tx) => {
       await tx("DELETE FROM face_checkins WHERE student_login = $1 AND date = $2::date", key);
@@ -118,6 +121,7 @@ const ACTIONS: Record<string, (m: Mark) => Promise<Record<string, unknown>>> = {
 
   // To'garakda qoldi: chiqishi belgilanmasa ham kun yakunida "ruxsatsiz ketgan" bo'lmaydi
   async club({ person, user, time }) {
+    if (person.kind === "staff") throw new Refusal(400, "To'garak belgisi faqat o'quvchilar uchun");
     const day = uzDateStr();
     await query(
       `INSERT INTO face_checkins (student_login, student_name, class_name, date, checked_at, status, device, club, maktab_id)
@@ -136,6 +140,10 @@ const ACTIONS: Record<string, (m: Mark) => Promise<Record<string, unknown>>> = {
       throw new Refusal(403, `Sababli belgilashni sinf rahbari soat ${until} gacha qila oladi. Undan keyin faqat maktab rahbariyati belgilaydi.`);
     }
     const by = nameOf(user);
+    if (person.kind === "staff") {
+      if (!(await staffExcused(person, reason, by))) throw new Refusal(409, "Bu xodim bugun kelgan deb yozilgan. Xato bo'lsa, avval belgini tozalang.");
+      return { excused: true, reason, by };
+    }
     const saved = await query(
       `INSERT INTO face_checkins (student_login, student_name, class_name, date, checked_at, status, device, excused, excuse_reason, excused_by, maktab_id)
        VALUES ($1, $2, $3, $4::date, NULL, 'excused', 'manual', TRUE, $5, $6, $7)
@@ -146,7 +154,7 @@ const ACTIONS: Record<string, (m: Mark) => Promise<Record<string, unknown>>> = {
       [person.login, person.full_name, person.class_name, uzDateStr(), reason, by, person.maktab_id],
     );
     if (!saved.length) throw new Refusal(409, "Bu o'quvchi bugun kelgan deb yozilgan. Xato bo'lsa, avval belgini tozalang.");
-    if (person.kind === "student" && messagingAllowed(await settingsFor(person))) {
+    if (messagingAllowed(await settingsFor(person))) {
       void postClassGroupExcused(person, reason, by);
       if (isRealTelegramId(person.telegram_id)) {
         void notifyUser(person.telegram_id,

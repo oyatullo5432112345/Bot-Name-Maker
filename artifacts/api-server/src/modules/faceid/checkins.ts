@@ -8,6 +8,7 @@ import { uzTime } from "./clock.js";
 import { approvedExit } from "./excuses.js";
 import { classStarts, isTwoShift, lessonsEnd, outFrom } from "./lessons.js";
 import type { FacePerson } from "./people.js";
+import { STAFF_LOG, staffIn, staffOut } from "./staff-checkins.js";
 import { classSmena, messagingAllowed, type FaceSettings } from "./settings.js";
 import { shiftSettings } from "../timetable/shifts.js";
 
@@ -35,9 +36,13 @@ function tell(p: FacePerson, s: FaceSettings, kind: "in" | "out", text: string):
   }
 }
 
+const tellIn = (p: FacePerson, s: FaceSettings, time: string, status: string, startsAt: string) =>
+  tell(p, s, "in", status === "late"
+    ? `⏰ Maktabga keldingiz: ${time} (kechikish — dars ${startsAt} da boshlanadi)`
+    : `✅ Maktabga keldingiz: ${time}. Xayrli kun!`);
+
 /** Sinf jurnali: faqat o'quvchilar. "Kelmagan" yozuvi "keldi"ga aylanadi, o'qituvchining boshqa belgisi qoladi. */
 async function writeAttendance(p: FacePerson, day: string, status: string, note: string): Promise<void> {
-  if (p.kind !== "student") return;
   await query(
     `INSERT INTO attendance (class_id, class_name, student_login, student_name, date, status, note, teacher_login, maktab_id)
      VALUES ((SELECT id FROM classes WHERE name = $1 AND maktab_id = $2 LIMIT 1), $1, $3, $4, $5::date, $6, $7, 'faceid', $2)
@@ -51,7 +56,12 @@ async function writeAttendance(p: FacePerson, day: string, status: string, note:
 export async function markIn(p: FacePerson, s: FaceSettings, o: MarkOptions): Promise<{ time: string; status: string }> {
   const day = uzDateStr();
   const time = o.time ?? uzTime();
-  const startsAt = (p.kind === "student" && (await classStarts(p.maktab_id))[p.class_name]) || s.late_after;
+  if (p.kind === "staff") {
+    const { status, startsAt } = await staffIn(p, time, s.late_after, o);
+    tellIn(p, s, time, status, startsAt);
+    return { time, status };
+  }
+  const startsAt = (await classStarts(p.maktab_id))[p.class_name] || s.late_after;
   const status = time > startsAt && !(await isHoliday(p.maktab_id)) ? "late" : "present";
   // Kiosk birinchi kelishni saqlaydi; qo'lda belgilash vaqtni almashtiradi. Kelgan o'quvchi "sababli" bo'lmaydi.
   await query(
@@ -65,9 +75,7 @@ export async function markIn(p: FacePerson, s: FaceSettings, o: MarkOptions): Pr
     [p.login, p.full_name, p.class_name, day, timestamp(day, o.time), status, o.distance ?? null, o.device, p.maktab_id, !!o.manualBy],
   );
   await writeAttendance(p, day, status, o.manualBy ? `Qo'lda: keldi ${time} (${o.manualBy})` : `Face ID: keldi ${time}`);
-  tell(p, s, "in", status === "late"
-    ? `⏰ Maktabga keldingiz: ${time} (kechikish — dars ${startsAt} da boshlanadi)`
-    : `✅ Maktabga keldingiz: ${time}. Xayrli kun!`);
+  tellIn(p, s, time, status, startsAt);
   if (messagingAllowed(s) && s.notify_group) void postClassGroup(p, "in", time, { late: status === "late", manualBy: o.manualBy });
   return { time, status };
 }
@@ -82,7 +90,9 @@ export async function markOut(p: FacePerson, s: FaceSettings, o: MarkOptions): P
   // Oldindan so'ralgan va tasdiqlangan ketish "erta ketdi" emas, ruxsat bilan hisoblanadi
   const permit = early && !o.excused ? await approvedExit(p.login, day) : null;
   const excused = !!o.excused || !!permit;
-  await query(
+  const reason = permit?.reason ?? "", by = permit?.decided_by ?? (o.excused ? o.manualBy ?? "" : "");
+  if (p.kind === "staff") await staffOut(p, { early, excused, reason, by }, o);
+  else await query(
     `INSERT INTO face_checkins (student_login, student_name, class_name, date, checked_at, status, distance, device,
                                 left_at, left_early, excused, excuse_reason, excused_by, maktab_id)
      VALUES ($1, $2, $3, $4::date, NULL, 'present', $5, $6, COALESCE($7::timestamptz, NOW()), $8, $9, $10, $11, $12)
@@ -90,7 +100,7 @@ export async function markOut(p: FacePerson, s: FaceSettings, o: MarkOptions): P
        left_at = EXCLUDED.left_at, left_early = EXCLUDED.left_early, excused = EXCLUDED.excused,
        excuse_reason = EXCLUDED.excuse_reason, excused_by = EXCLUDED.excused_by, truant = FALSE`,
     [p.login, p.full_name, p.class_name, day, o.distance ?? null, o.device, timestamp(day, o.time), early, excused,
-      permit?.reason ?? "", permit?.decided_by ?? (o.excused ? o.manualBy ?? "" : ""), p.maktab_id],
+      reason, by, p.maktab_id],
   );
   if (p.kind === "student") {
     await query(
@@ -128,7 +138,8 @@ export async function scan(p: FacePerson, mode: ScanMode, o: MarkOptions): Promi
               to_char(left_at AT TIME ZONE 'Asia/Tashkent', 'HH24:MI') AS "left",
               (EXTRACT(EPOCH FROM left_at) * 1000)::float8 AS left_ms,
               status
-         FROM face_checkins WHERE student_login = $1 AND date = $2::date`,
+         FROM ${p.kind === "staff" ? STAFF_LOG : "face_checkins"} d
+        WHERE ${p.kind === "staff" ? "login" : "student_login"} = $1 AND date = $2::date`,
       [p.login, uzDateStr()],
     ),
   ]);
