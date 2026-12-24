@@ -1,9 +1,11 @@
 // Yangi kitob qo'shish: muqova, PDF, audio va test savollari
-import { useState, type CSSProperties } from "react";
-import { Upload } from "lucide-react";
+import { useState } from "react";
+import { Check, Upload } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
-import { CREAM, GOLD, Shell, TEAL, btn } from "./library-shared";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { ASOSIY, ODDIY, Shell } from "./library-shared";
 
 const MAX_MB = 20;
 const MAX_TOTAL = 47_000_000; // server bitta so'rovda 50 MB gacha qabul qiladi (base64)
@@ -76,50 +78,50 @@ export function AddBookDialog({ onClose, onDone }: { onClose: () => void; onDone
     finally { setBusy(false); }
   };
 
-  const inp: CSSProperties = { width: "100%", borderRadius: 9, padding: "8px 10px", background: "rgba(0,0,0,0.25)", border: "1px solid rgba(255,255,255,0.12)", color: CREAM, fontSize: 13, marginBottom: 8 };
-  const fileBtn: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, borderRadius: 9, padding: "8px 12px", background: "rgba(30,168,150,0.15)", border: `1px dashed ${TEAL}88`, color: CREAM, fontSize: 12.5, cursor: "pointer", whiteSpace: "nowrap" };
+  const fayl = (kind: "cover" | "pdf" | "audio", nom: string, accept: string) => (
+    <label className={`${ODDIY} min-w-0 cursor-pointer border-dashed py-2`}>
+      <Upload className="h-4 w-4 shrink-0 text-primary" /> <span className="min-w-0 break-all">{nom}</span>
+      <input type="file" accept={accept} className="hidden" onChange={(e) => void pick(e.target.files?.[0] ?? null, kind)} />
+    </label>
+  );
   return (
     <Shell title="Yangi kitob" onClose={onClose} wide>
-      <input style={inp} placeholder="Kitob nomi *" value={f.title} onChange={(e) => set("title", e.target.value)} />
-      <input style={inp} placeholder="Muallif" value={f.author} onChange={(e) => set("author", e.target.value)} />
-
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        {coverData && <img src={coverData} alt="" style={{ width: 40, height: 54, borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />}
-        <label style={fileBtn}><Upload size={14} /> {coverName || "Muqova rasmini yuklash"}
-          <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => void pick(e.target.files?.[0] ?? null, "cover")} /></label>
+      <Input className="h-11" placeholder="Kitob nomi *" value={f.title} onChange={(e) => set("title", e.target.value)} />
+      <Input className="h-11" placeholder="Muallif" value={f.author} onChange={(e) => set("author", e.target.value)} />
+      <div className="flex items-center gap-3">
+        {coverData && <img src={coverData} alt="" className="h-16 w-11 shrink-0 rounded-md object-cover" />}
+        <div className="grid min-w-0 flex-1">{fayl("cover", coverName || "Muqova rasmini yuklash", "image/*")}</div>
       </div>
-
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
-        <label style={fileBtn}><Upload size={14} /> {pdfName || "PDF yuklash"}
-          <input type="file" accept="application/pdf,.pdf" style={{ display: "none" }} onChange={(e) => void pick(e.target.files?.[0] ?? null, "pdf")} /></label>
-        <span style={{ fontSize: 11, color: "rgba(243,238,226,0.4)" }}>yoki</span>
-        <input style={{ ...inp, marginBottom: 0, flex: 1, minWidth: 140 }} placeholder="PDF havolasi (ixtiyoriy)" value={f.pdf_url} onChange={(e) => set("pdf_url", e.target.value)} />
+      <div className="grid gap-2 sm:grid-cols-2">
+        {fayl("pdf", pdfName || "PDF yuklash", "application/pdf,.pdf")}
+        <Input className="h-11" placeholder="yoki PDF havolasi" value={f.pdf_url} onChange={(e) => set("pdf_url", e.target.value)} />
+        {fayl("audio", audioName || "Audio yuklash", "audio/*")}
+        <Input className="h-11" placeholder="yoki audio havolasi" value={f.audio_url} onChange={(e) => set("audio_url", e.target.value)} />
       </div>
+      <p className="text-sm text-muted-foreground">PDF va audio shart emas. Bitta fayl {MAX_MB} MB dan oshmasin.</p>
+      <Textarea rows={2} placeholder="Kitob haqida qisqacha" value={f.description} onChange={(e) => set("description", e.target.value)} />
+      <Textarea rows={2} placeholder="Parcha (kitobdan qisqa ko'chirma)" value={f.excerpt} onChange={(e) => set("excerpt", e.target.value)} />
 
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
-        <label style={fileBtn}><Upload size={14} /> {audioName || "Audio yuklash"}
-          <input type="file" accept="audio/*" style={{ display: "none" }} onChange={(e) => void pick(e.target.files?.[0] ?? null, "audio")} /></label>
-        <span style={{ fontSize: 11, color: "rgba(243,238,226,0.4)" }}>yoki</span>
-        <input style={{ ...inp, marginBottom: 0, flex: 1, minWidth: 140 }} placeholder="Audio havolasi (ixtiyoriy)" value={f.audio_url} onChange={(e) => set("audio_url", e.target.value)} />
+      <div>
+        <h3 className="font-bold">Test savollari, 10 tagacha</h3>
+        <p className="text-sm text-muted-foreground">To'g'ri javobni doirachani bosib belgilang. O'tish uchun yarmidan ko'pi to'g'ri bo'lishi kerak. Savol bo'lmasa, o'quvchi kitobni topshirib yangisini oladi.</p>
       </div>
-
-      <textarea style={{ ...inp, resize: "vertical" }} rows={2} placeholder="Kitob haqida qisqacha" value={f.description} onChange={(e) => set("description", e.target.value)} />
-      <textarea style={{ ...inp, resize: "vertical" }} rows={2} placeholder="Parcha (kitobdan qisqa ko'chirma)" value={f.excerpt} onChange={(e) => set("excerpt", e.target.value)} />
-      <p style={{ fontSize: 11.5, color: "rgba(243,238,226,0.5)", margin: "2px 0 8px" }}>PDF va audio <b>ixtiyoriy</b> — bo'lmasa, qo'shmang. Fayl eng ko'pi {MAX_MB} MB. Testda to'g'ri javobni yashil doira bilan belgilang. O'tish uchun savollarning yarmidan ko'pi to'g'ri bo'lishi kerak.</p>
-
-      <div style={{ fontSize: 13, fontWeight: 700, margin: "6px 0 8px", color: GOLD }}>Test savollari (10 tagacha). Savol bo'lmasa, o'quvchi kitobni topshirib yangisini oladi</div>
       {qs.map((q, i) => (
-        <div key={i} style={{ borderRadius: 12, padding: 10, marginBottom: 8, background: "rgba(0,0,0,0.18)", border: "1px solid rgba(255,255,255,0.06)" }}>
-          <input style={{ ...inp, marginBottom: 6 }} placeholder={`${i + 1}-savol`} value={q.q} onChange={(e) => setQ(i, { q: e.target.value })} />
-          {q.options.map((o, oi) => (
-            <div key={oi} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
-              <button onClick={() => setQ(i, { correct: oi })} title="To'g'ri javob" style={{ width: 20, height: 20, borderRadius: 999, flexShrink: 0, cursor: "pointer", border: q.correct === oi ? `2px solid ${TEAL}` : "1px solid rgba(255,255,255,0.25)", background: q.correct === oi ? TEAL : "transparent" }} />
-              <input style={{ ...inp, marginBottom: 0 }} placeholder={`Variant ${oi + 1}${q.correct === oi ? " (to'g'ri)" : ""}`} value={o} onChange={(e) => setOpt(i, oi, e.target.value)} />
-            </div>
-          ))}
+        <div key={i} className="space-y-2 rounded-2xl border p-2.5">
+          <Input placeholder={`${i + 1}-savol`} value={q.q} onChange={(e) => setQ(i, { q: e.target.value })} />
+          {q.options.map((o, oi) => {
+            const togri = q.correct === oi;
+            return (
+              <div key={oi} className="flex items-center gap-2">
+                <button onClick={() => setQ(i, { correct: oi })} aria-label={`${i + 1}-savol: ${oi + 1}-variant to'g'ri`} aria-pressed={togri}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 ${togri ? "border-emerald-600 bg-emerald-600 text-white" : "text-transparent"}`}><Check className="h-4 w-4" /></button>
+                <Input placeholder={`${oi + 1}-variant${togri ? " (to'g'ri)" : ""}`} value={o} onChange={(e) => setOpt(i, oi, e.target.value)} />
+              </div>
+            );
+          })}
         </div>
       ))}
-      <button onClick={() => void save()} disabled={busy} style={{ ...btn(`linear-gradient(135deg, ${TEAL}, ${GOLD})`), width: "100%", marginTop: 4 }}>{busy ? "…" : "Kitobni saqlash"}</button>
+      <button onClick={() => void save()} disabled={busy} className={ASOSIY}>{busy ? "Saqlanmoqda" : "Kitobni saqlash"}</button>
     </Shell>
   );
-                                                                            }
+}

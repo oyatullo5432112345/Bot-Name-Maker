@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
-import { CREAM, GOLD, Pending, Shell, TEAL, btn, useLoad, type Book } from "./library-shared";
+import { ASOSIY, Bosh, Pending, Shell, useLoad, type Book } from "./library-shared";
 
 interface QuizQ { i: number; q: string; options: string[] }
 
@@ -23,37 +23,40 @@ export function QuizDialog({ book, onClose, onDone }: { book: Book; onClose: () 
     finally { setBusy(false); }
   };
 
+  const soni = Object.keys(ans).length;
   return (
-    <Shell title={`Test — ${book.title}`} onClose={result ? onDone : onClose} wide>
-      {!qs ? <Pending error={error} />
-        : result ? (
-          <div style={{ textAlign: "center", padding: "10px 0" }}>
-            <div style={{ fontSize: 44 }}>{result.passed ? "🎉" : "📖"}</div>
-            <div style={{ fontSize: 22, fontWeight: 800, marginTop: 6 }}>{result.score} / {result.total}</div>
-            <p style={{ color: result.passed ? TEAL : "rgba(243,238,226,0.7)", fontWeight: 600, marginTop: 4 }}>
-              {result.passed ? "Tabriklaymiz — testdan o'tdingiz! Keyingi kitob ochildi." : `Kamida ${book.pass_score} ta to'g'ri javob kerak. Kitobni qayta o'qib, yana urinib ko'ring.`}
-            </p>
-            <button onClick={onDone} style={{ ...btn(`linear-gradient(135deg, ${TEAL}, ${GOLD})`), marginTop: 14, width: "100%" }}>Yopish</button>
-          </div>
-        ) : qs.length === 0 ? <p style={{ textAlign: "center", color: "rgba(243,238,226,0.6)" }}>Bu kitobda test yo'q.</p>
-        : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {qs.map((q, n) => (
-              <div key={q.i}>
-                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{n + 1}. {q.q}</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  {q.options.map((o, oi) => {
-                    const on = ans[q.i] === oi;
-                    return <button key={oi} onClick={() => setAns({ ...ans, [q.i]: oi })} style={{ textAlign: "left", borderRadius: 10, padding: "8px 12px", fontSize: 13, cursor: "pointer", color: CREAM, background: on ? `${GOLD}22` : "rgba(0,0,0,0.25)", border: on ? `2px solid ${GOLD}` : "1px solid rgba(255,255,255,0.1)" }}>{o}</button>;
-                  })}
-                </div>
-              </div>
-            ))}
-            <button onClick={() => void submit()} disabled={busy || Object.keys(ans).length < qs.length} style={{ ...btn(`linear-gradient(135deg, ${GOLD}, #D97706)`), width: "100%", opacity: Object.keys(ans).length < qs.length ? 0.5 : 1 }}>
-              {busy ? "…" : `Testni topshirish (${Object.keys(ans).length}/${qs.length})`}
-            </button>
-          </div>
-        )}
+    <Shell title={`Test: ${book.title}`} onClose={result ? onDone : onClose} wide>
+      {!qs ? <Pending error={error} /> : result ? (
+        <div className="space-y-3 text-center">
+          <p className="text-5xl">{result.passed ? "🎉" : "📖"}</p>
+          <p className="text-3xl font-extrabold tabular-nums">{result.score} / {result.total}</p>
+          <p className={result.passed ? "font-semibold text-emerald-700 dark:text-emerald-300" : "text-muted-foreground"}>
+            {result.passed ? "Tabriklaymiz, testdan o'tdingiz! Keyingi kitob ochildi." : `Kamida ${book.pass_score} ta to'g'ri javob kerak. Kitobni qayta o'qib, yana urinib ko'ring.`}
+          </p>
+          <button onClick={onDone} className={`${ASOSIY} w-full`}>Yopish</button>
+        </div>
+      ) : qs.length === 0 ? <Bosh>Bu kitobda test yo'q.</Bosh> : (
+        <div className="space-y-5">
+          {qs.map((q, n) => (
+            <fieldset key={q.i} className="min-w-0 space-y-2">
+              <legend className="mb-2 break-words font-semibold leading-snug">{n + 1}. {q.q}</legend>
+              {q.options.map((o, oi) => {
+                const on = ans[q.i] === oi;
+                return (
+                  <button key={oi} onClick={() => setAns({ ...ans, [q.i]: oi })} aria-pressed={on}
+                    className={`flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm ${on ? "border-primary bg-primary/10 font-semibold" : "bg-background hover:bg-muted"}`}>
+                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${on ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{"ABCDEFGH"[oi]}</span>
+                    <span className="min-w-0 break-words">{o}</span>
+                  </button>
+                );
+              })}
+            </fieldset>
+          ))}
+          <button onClick={() => void submit()} disabled={busy || soni < qs.length} className={`${ASOSIY} w-full`}>
+            {busy ? "Tekshirilmoqda" : `Testni topshirish (${soni}/${qs.length})`}
+          </button>
+        </div>
+      )}
     </Shell>
   );
 }

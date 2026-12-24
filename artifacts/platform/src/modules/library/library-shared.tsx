@@ -1,12 +1,14 @@
-// Kutubxona sahifasi va oynalari uchun umumiy: ranglar, turlar, oyna qobig'i, yuklash
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { createPortal } from "react-dom";
-import { Loader2, X } from "lucide-react";
+// Kutubxona sahifasi va oynalari uchun umumiy: tugmalar, turlar, oyna qobig'i, yuklash
+import { useEffect, useState, type ReactNode } from "react";
+import { Loader2 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { API_BASE, api } from "@/lib/face";
 
-export const INK = "#0E1230", INK2 = "#161B3C", PANEL = "#1B2150", GOLD = "#E8B04B", CREAM = "#F3EEE2", TEAL = "#1EA896";
-
-export const btn = (background: string, color = INK): CSSProperties => ({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 10, padding: "8px 12px", fontSize: 13, fontWeight: 700, border: "1px solid rgba(255,255,255,0.12)", background, color, cursor: "pointer" });
+const TUGMA = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-colors disabled:opacity-50 ";
+export const ASOSIY = TUGMA + "bg-primary text-primary-foreground hover:bg-primary/90";
+export const ODDIY = TUGMA + "border bg-background hover:bg-muted";
+/** Oynalardagi bitta qator */
+export const QATOR = "rounded-xl border bg-muted/40 px-3 py-2.5";
 
 export interface Borrow { id: string; borrowed_at: string; due_at: string; returned_at: string | null; quiz_passed: boolean; quiz_score: number }
 export interface Book {
@@ -35,31 +37,45 @@ export function useLoad<T>(path: string) {
 
 export function Pending({ error }: { error: string }) {
   return (
-    <div style={{ display: "grid", placeItems: "center", padding: 30 }}>
-      {error ? <p style={{ textAlign: "center", color: "#F08A8A", margin: 0 }}>{error}</p> : <Loader2 className="animate-spin" color={GOLD} />}
+    <div className="flex justify-center p-8 text-center text-sm">
+      {error ? <p className="text-red-600 dark:text-red-400">{error}</p> : <Loader2 className="h-6 w-6 animate-spin text-primary" />}
     </div>
   );
 }
 
+export const Bosh = ({ children }: { children: ReactNode }) => <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>;
+
 /** Holat yorlig'i: test natijasi, topshirilgan yoki o'qilmoqda */
-export function statusChip(h: { quiz_passed: boolean; quiz_score: number; question_count: number; returned_at: string | null }): { text: string; color: string } {
-  if (h.quiz_passed) return { text: `✓ Test o'tdi (${h.quiz_score}/${h.question_count})`, color: TEAL };
-  if (h.returned_at) return { text: "Topshirilgan", color: "rgba(243,238,226,0.55)" };
-  return { text: "O'qilmoqda", color: GOLD };
+export function StatusChip({ h }: { h: { quiz_passed: boolean; quiz_score: number; question_count: number; returned_at: string | null } }) {
+  const [matn, rang] = h.quiz_passed ? [`Testdan o'tgan, ${h.quiz_score}/${h.question_count}`, "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"]
+    : h.returned_at ? ["Topshirilgan", "bg-muted text-muted-foreground"]
+    : ["O'qilmoqda", "bg-amber-500/15 text-amber-700 dark:text-amber-300"];
+  return <span className={`inline-block shrink-0 rounded-lg px-2 py-0.5 text-xs font-semibold ${rang}`}>{matn}</span>;
+}
+
+const YUZLAR = ["from-blue-500 to-blue-800", "from-emerald-500 to-emerald-800", "from-amber-500 to-orange-700", "from-rose-500 to-rose-800", "from-cyan-500 to-cyan-800"];
+
+/** Muqova: rasm bo'lmasa yoki ochilmasa, kitob nomi yozilgan rangli muqova */
+export function Muqova({ nom, url, kichik }: { nom: string; url: string; kichik?: boolean }) {
+  const [xato, setXato] = useState(false);
+  const rang = YUZLAR[[...nom].reduce((a, h) => a + h.charCodeAt(0), 0) % YUZLAR.length];
+  return (
+    <span aria-hidden className={`relative block overflow-hidden bg-gradient-to-br shadow-md ${kichik ? "h-16 w-11 shrink-0 rounded-md" : "aspect-[3/4] w-full rounded-xl"} ${rang}`}>
+      {url && !xato
+        ? <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" onError={() => setXato(true)} />
+        : <span className={`flex h-full items-center justify-center text-center font-bold text-white ${kichik ? "text-lg" : "break-words p-3 pl-5 text-lg leading-snug"}`}>{kichik ? nom[0] : nom}</span>}
+      <span className={`absolute inset-y-0 left-0 bg-black/20 ${kichik ? "w-1" : "w-2"}`} />
+    </span>
+  );
 }
 
 export function Shell({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
-  // Sahifa ustiga chiqariladi: aks holda telefonda pastki menyu tugmalarni yopadi
-  return createPortal(
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "grid", placeItems: "center", padding: 16, zIndex: 90 }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ background: PANEL, borderRadius: 20, padding: 18, width: "100%", maxWidth: wide ? 560 : 420, maxHeight: "88vh", overflowY: "auto", border: `1px solid ${GOLD}33`, color: CREAM }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-          <b style={{ fontSize: 17 }}>{title}</b>
-          <button onClick={onClose} aria-label="Yopish" style={{ background: "none", border: "none", color: CREAM, cursor: "pointer" }}><X size={18} /></button>
-        </div>
+  return (
+    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent aria-describedby={undefined} className={`max-h-[90vh] grid-cols-1 overflow-y-auto ${wide ? "max-w-xl" : "max-w-md"}`}>
+        <DialogHeader><DialogTitle className="break-words px-6 leading-snug">{title}</DialogTitle></DialogHeader>
         {children}
-      </div>
-    </div>,
-    document.body,
+      </DialogContent>
+    </Dialog>
   );
 }
