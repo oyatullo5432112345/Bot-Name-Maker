@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { Clock, Loader2, WifiOff, XCircle } from "lucide-react";
 import {
-  api, beep, speak, stopSpeak, buildIndex, detectFaces, freezeFrame, hasSsd, loadFaceApi, startCamera, stopCamera, warmup, listCameras,
+  api, beep, speak, stopSpeak, buildIndex, detectFaces, distance, freezeFrame, hasSsd, loadFaceApi, startCamera, stopCamera, warmup, listCameras,
   type Box, type Detector, type FaceIndex, type FaceResult,
 } from "@/lib/face";
 import { uzToday } from "@/lib/uz-date";
@@ -102,6 +102,9 @@ export default function FaceKioskPage() {
   const [voice, setVoiceState] = useState(voiceRef.current);
   const sharpRef = useRef(0); // shu kamerada tanilgan yuzlarning odatdagi tiniqligi
   const blurRef = useRef<{ box: Box; at: number }[]>([]); // oldingi kadrda xira deb tashlangan yuzlar
+  // Tanilmay turib uzilgan kuzatuvlar: sekin qurilmada kadr TRACK_TTL_MS dan uzoq bo'lib, kuzatuv har kadrda
+  // yangidan boshlanadi. Faqat "vaqt" ko'rsatkichi uchun, tanishga ta'sir qilmaydi.
+  const lostRef = useRef<{ track: Track; seenAt: number; frames: number }[]>([]);
   const [perf, setPerf] = useState<Perf>({
     det: detRef.current,
     fps: 0,
@@ -370,7 +373,13 @@ export default function FaceKioskPage() {
     const wasBlurry = blurRef.current;
     blurRef.current = plan.filter((x) => x.kind === "blurry").map((x) => ({ box: x.box, at: startedAt }));
     perfRef.current.faces = plan.length;
-    for (const t of expired) ringRef.current.delete(t.id); // tugagan kuzatuvlar aylanasini tozalaymiz
+    const waitMs = TRACK_TTL_MS + perfRef.current.ema * 1.5;
+    lostRef.current = lostRef.current.filter((l) => now - l.track.last < waitMs);
+    for (const t of expired) { // tugagan kuzatuvlar aylanasini tozalaymiz
+      const old = ringRef.current.get(t.id);
+      if (old && !old.confirmed && now - t.last < waitMs) lostRef.current.push({ track: t, seenAt: old.seenAt, frames: old.frames });
+      ringRef.current.delete(t.id);
+    }
 
     // Chegara: server sozlamasi va aniqlik profilidan — qaysi qat'iyroq bo'lsa (kichikroq)
     // Taniyish chegarasi — aniqlik profili belgilaydi (server sozlamasi bilan cheklamaymiz,
@@ -406,7 +415,10 @@ export default function FaceKioskPage() {
       if (!rs) {
         // Birinchi kadri xira bo'lib tashlab ketilgan bo'lsa ham, vaqt o'sha kadrdan hisoblanadi
         const seen = wasBlurry.find((b) => iou(b.box, face.box) > 0.2);
-        rs = { green: 0, cand: null, confirmed: null, confirmedName: "", rejectUntil: 0, sbox: null, miss: 0, seenAt: seen?.at ?? startedAt, frames: seen ? 1 : 0 };
+        // Kuzatuv uzilgan bo'lsa ham — xuddi shu yuz (izi yoki joyi mos)
+        const li = lostRef.current.findIndex((l) => distance(l.track.desc, face.descriptor) < 0.55 || iou(l.track.box, face.box) > 0.2);
+        const lost = li >= 0 ? lostRef.current.splice(li, 1)[0] : undefined;
+        rs = { green: 0, cand: null, confirmed: null, confirmedName: "", rejectUntil: 0, sbox: null, miss: 0, seenAt: lost?.seenAt ?? seen?.at ?? startedAt, frames: (lost?.frames ?? 0) + (seen ? 1 : 0) };
         ringRef.current.set(track.id, rs);
       }
       rs.frames++;
