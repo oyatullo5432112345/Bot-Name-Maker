@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { currentViewMaktab } from "@/lib/view-school";
 import { useAuth } from "@/lib/use-auth";
@@ -24,6 +24,7 @@ import {
   Sun,
   Moon,
   X,
+  Search,
   CreditCard,
   ChevronRight,
   Settings,
@@ -37,6 +38,7 @@ import {
   Menu,
 } from "lucide-react";
 import { Archazor, Guirlanda } from "@/components/qish-bezak";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { backgroundStyle, frameStyle, type Look } from "@/modules/games/player-look";
 import { useDailyRewards } from "@/modules/games/use-daily-rewards";
@@ -173,15 +175,26 @@ type NavItem = {
   badge?: number;
 };
 
-function NavLink({ href, icon: Icon, label, badge, active, onClick }: {
+/** Yon menyudagi qidiruv matni. Bo'sh bo'lsa hamma bo'lim ko'rinadi */
+const NavQidiruv = createContext("");
+/** Kichik harf, hamma turdagi tutuq belgisi olib tashlanadi: "O'yin", "oʻyin" va "oyin" bir xil topiladi */
+const soda = (matn: string) => matn.toLowerCase().replace(/['ʻʼ‘’`]/g, "");
+
+function NavLink({ href, icon: Icon, label, badge, active, onClick, kalit = "", faqatQidiruvda }: {
   href: string; icon: React.ElementType; label: string;
   badge?: number; active: boolean; onClick?: () => void;
+  /** Qidiruv shu so'zlar bo'yicha ham topadi */
+  kalit?: string;
+  /** Menyuda turmaydi, faqat qidirilganda chiqadi */
+  faqatQidiruvda?: boolean;
 }) {
+  const q = soda(useContext(NavQidiruv).trim());
+  if (q ? !soda(`${label} ${kalit}`).includes(q) : faqatQidiruvda) return null;
   return (
     <Link
       href={href}
       onClick={onClick}
-      className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors relative ${
+      className={`flex items-center gap-3 px-3 py-2 pointer-coarse:min-h-11 rounded-lg text-sm font-medium transition-colors relative ${
         active
           ? "bg-primary/10 text-primary"
           : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -190,14 +203,14 @@ function NavLink({ href, icon: Icon, label, badge, active, onClick }: {
       <div className="relative shrink-0">
         <Icon className="w-4 h-4" />
         {badge && badge > 0 ? (
-          <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center">
+          <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 text-white rounded-full text-[10px] font-bold flex items-center justify-center">
             {badge > 9 ? "9+" : badge}
           </span>
         ) : null}
       </div>
       <span className="flex-1">{label}</span>
       {badge && badge > 0 ? (
-        <span className="text-[10px] bg-red-500 text-white rounded-full px-1.5 py-0.5 font-bold">{badge}</span>
+        <span className="text-xs bg-red-500 text-white rounded-full px-1.5 py-0.5 font-bold">{badge}</span>
       ) : null}
     </Link>
   );
@@ -220,7 +233,7 @@ const TAB_ACCENTS = ["#3b82f6", "#8b5cf6", "#ec4899", "#f59e0b", "#22c55e"];
 function NavSection({ label, children }: { label?: string; children: React.ReactNode }) {
   const labelColor = label ? (SECTION_COLORS[label] ?? "text-muted-foreground") : "";
   return (
-    <div className="space-y-0.5">
+    <div className="hidden space-y-0.5 has-[a]:block">
       {label && (
         <p className={`px-3 py-1 text-xs font-semibold uppercase tracking-wider ${labelColor}`}>
           {label}
@@ -345,9 +358,9 @@ function QuickSheet({
                 className="relative flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-muted hover:bg-accent transition-colors"
               >
                 <span className="text-2xl">{item.emoji}</span>
-                <span className="text-[10px] font-medium text-center leading-tight">{item.label}</span>
+                <span className="text-xs font-medium text-center leading-tight">{item.label}</span>
                 {item.badge && item.badge > 0 ? (
-                  <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center">
+                  <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[10px] font-bold flex items-center justify-center">
                     {item.badge > 9 ? "9+" : item.badge}
                   </span>
                 ) : null}
@@ -396,7 +409,7 @@ function MenuButton({ onClick, unread }: { onClick: () => void; unread: number }
     >
       <Menu className="h-5 w-5" />
       {unread > 0 && (
-        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
           {unread > 9 ? "9+" : unread}
         </span>
       )}
@@ -488,13 +501,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const unreadCount = useUnreadAnnouncements();
   const supportUnread = useSupportUnread();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [qidiruv, setQidiruv] = useState("");
   const [quickSheetOpen, setQuickSheetOpen] = useState(false);
   const isStudent = user?.role === "student";
   const tanga = useTangaInfo(isStudent ?? false);
   useDailyRewards(isStudent ? user?.login : null);
   const subState = useSubscription();
 
-  useEffect(() => { setDrawerOpen(false); setQuickSheetOpen(false); }, [location]);
+  useEffect(() => { setDrawerOpen(false); setQuickSheetOpen(false); setQidiruv(""); }, [location]);
 
   const handleLogout = () => {
     setQuickSheetOpen(false);
@@ -554,20 +568,20 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-1">
           <button
             onClick={cycleSkin}
-            title="Rang mavzusi"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+            title="Rang mavzusi" aria-label="Rang mavzusi"
+            className="w-8 h-8 pointer-coarse:h-10 pointer-coarse:w-10 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
           >
             <Palette className="w-4 h-4" />
           </button>
           <button
-            onClick={toggleTheme}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+            onClick={toggleTheme} aria-label={isDark ? "Kunduzgi rejim" : "Tungi rejim"}
+            className="w-8 h-8 pointer-coarse:h-10 pointer-coarse:w-10 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
           <button
-            onClick={() => setDrawerOpen(false)}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors lg:hidden"
+            onClick={() => setDrawerOpen(false)} aria-label="Menyuni yopish"
+            className="w-8 h-8 pointer-coarse:h-10 pointer-coarse:w-10 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors lg:hidden"
           >
             <X className="w-4 h-4" />
           </button>
@@ -575,27 +589,33 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Nav */}
-      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+      <NavQidiruv.Provider value={qidiruv}>
+      <div className="group/menyu flex-1 overflow-y-auto px-3 py-3 space-y-4">
+        <label className="relative block">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input type="search" className="h-11 pl-9" placeholder="Bo'lim qidirish" aria-label="Bo'lim qidirish" value={qidiruv} onChange={(e) => setQidiruv(e.target.value)} />
+        </label>
+        <p className="px-3 py-4 text-center text-sm text-muted-foreground group-has-[a]/menyu:hidden">Bunday bo'lim topilmadi</p>
         <NavSection>
           {!isMudir && <NavLink href="/dashboard" icon={LayoutDashboard} label="Bosh sahifa" active={isActive("/dashboard")} />}
-          <NavLink href="/monitoring" icon={ClipboardCheck} label="Monitoring" active={isActive("/monitoring")} />
-          {canSeeAnalytics && <NavLink href="/analytics" icon={Activity} label="Faollik" active={isActive("/analytics")} />}
+          <NavLink href="/monitoring" icon={ClipboardCheck} label="Monitoring" kalit="test" active={isActive("/monitoring")} />
+          {canSeeAnalytics && <NavLink href="/analytics" icon={Activity} label="Faollik" kalit="statistika hisobot" active={isActive("/analytics")} />}
           {/* O'quvchilar ro'yxati — faqat sinf rahbari/boshlang'ich o'qituvchiga. Rahbariyat Sinflar → sinf ichidan topadi. */}
           {["sinf_rahbari","boshlangich_oqituvchi"].includes(user.role) && <NavLink href="/students" icon={GraduationCap} label="O'quvchilar" active={isActive("/students")} />}
           {canViewClasses && <NavLink href="/classes" icon={School} label="Sinflar" active={isActive("/classes")} />}
           {canViewStaff && <NavLink href="/staff" icon={Users} label="Xodimlar" active={isActive("/staff")} />}
-          <NavLink href="/intellektual" icon={Gamepad2} label="Intellektual o'yinlar" active={isGames} />
-          <NavLink href="/kutubxona" icon={BookOpen} label="Kutubxona" active={isActive("/kutubxona")} />
+          <NavLink href="/intellektual" icon={Gamepad2} label="Intellektual o'yinlar" kalit="zakovat sayohat" active={isGames} />
+          <NavLink href="/kutubxona" icon={BookOpen} label="Kutubxona" kalit="kitob" active={isActive("/kutubxona")} />
         </NavSection>
 
         {!isMudir && (
           <NavSection label="Ta'lim">
-            <NavLink href="/baholash" icon={ClipboardList} label="Baholash" active={isActive("/baholash")} />
-            {canUseFaceId && <NavLink href={(user.role === "sinf_rahbari" || user.role === "boshlangich_oqituvchi") ? "/faceid/enroll" : "/faceid"} icon={ScanFace} label="Face ID" active={isActive("/faceid")} />}
-            {canSeeLoginIds && <NavLink href="/admin/login-ids" icon={KeyRound} label="Kirish IDlari" active={isActive("/admin/login-ids")} />}
-            {(!isAdminRole || adminInSchool) && <NavLink href="/dars-jadvali" icon={CalendarDays} label="Dars jadvali" active={isActive("/dars-jadvali")} />}
+            <NavLink href="/baholash" icon={ClipboardList} label="Baholash" kalit="baho kundalik" active={isActive("/baholash")} />
+            {canUseFaceId && <NavLink href={(user.role === "sinf_rahbari" || user.role === "boshlangich_oqituvchi") ? "/faceid/enroll" : "/faceid"} icon={ScanFace} label="Face ID" kalit="davomat yuz" active={isActive("/faceid")} />}
+            {canSeeLoginIds && <NavLink href="/admin/login-ids" icon={KeyRound} label="Kirish IDlari" kalit="parol login raqam" active={isActive("/admin/login-ids")} />}
+            {(!isAdminRole || adminInSchool) && <NavLink href="/dars-jadvali" icon={CalendarDays} label="Dars jadvali" kalit="soat" active={isActive("/dars-jadvali")} />}
             <NavLink href="/olimpiada" icon={Trophy} label="Olimpiada.Uz" active={isActive("/olimpiada")} />
-            <NavLink href="/kurs" icon={BookOpen} label="Onlayn kurs" active={isActive("/kurs")} />
+            <NavLink href="/kurs" icon={BookOpen} label="Onlayn kurs" kalit="sertifikat modul" active={isActive("/kurs")} />
           </NavSection>
         )}
 
@@ -627,7 +647,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </NavSection>
         )}
 
+        {/* Ichkaridagi sahifalar: faqat qidirilganda chiqadi */}
+        <NavSection label="Ichki sahifalar">
+          {!isMudir && <NavLink faqatQidiruvda href="/qollanmalar" icon={BookOpen} label="Video qo'llanmalar" kalit="yordam dars" active={false} />}
+          {isStudent && <NavLink faqatQidiruvda href="/tanga" icon={Trophy} label="Tangalarim" kalit="dokon sovga reyting" active={false} />}
+          {canUseFaceId && <NavLink faqatQidiruvda href="/faceid/enroll" icon={ScanFace} label="Yuz qo'shish" kalit="face id royxat" active={false} />}
+          {canUseFaceId && <NavLink faqatQidiruvda href="/faceid/hisobot" icon={ScanFace} label="Davomat hisoboti" kalit="face id excel kelmagan kechikkan" active={false} />}
+          {(canViewStaff || isAdminRole || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role)) && <NavLink faqatQidiruvda href="/kurs/hisobot" icon={BookOpen} label="Kurs hisoboti" kalit="sertifikat olgan olmagan" active={false} />}
+          {canViewStaff && <NavLink faqatQidiruvda href="/students/new" icon={GraduationCap} label="O'quvchi qo'shish" active={false} />}
+          {canViewStaff && <NavLink faqatQidiruvda href="/staff/new" icon={Users} label="Xodim qo'shish" kalit="oqituvchi" active={false} />}
+        </NavSection>
       </div>
+      </NavQidiruv.Provider>
 
       {/* Footer */}
       <div className="border-t px-3 py-3 space-y-2">
@@ -688,8 +719,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       {/* Mobile drawer panel */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-background border-r shadow-xl flex flex-col transition-transform duration-300 lg:hidden ${
-          drawerOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 w-72 bg-background border-r shadow-xl flex flex-col transition-[transform,visibility] duration-300 lg:hidden ${
+          drawerOpen ? "translate-x-0" : "invisible -translate-x-full"
         }`}
       >
         {sidebarContent}
@@ -790,7 +821,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     >
                       <Icon className="w-5 h-5 relative" style={{ color: active ? accent : "hsl(var(--muted-foreground))" }} />
                       {badge && badge > 0 ? (
-                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center">
+                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[10px] font-bold flex items-center justify-center">
                           {badge > 9 ? "9+" : badge}
                         </span>
                       ) : null}

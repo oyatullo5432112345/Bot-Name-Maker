@@ -103,9 +103,9 @@ export function PeriodsSettingsCard() {
           {rows.map((r) => (
             <div key={r.period} className="flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-2 sm:px-3">
               <span className="w-12 shrink-0 text-sm font-semibold">{r.period}-dars</span>
-              <Input type="time" value={r.start} onChange={(e) => update(r.period, "start", e.target.value)} className="min-w-0 flex-1 px-1.5 text-sm" />
+              <Input type="time" aria-label={`${r.period}-dars boshlanishi`} value={r.start} onChange={(e) => update(r.period, "start", e.target.value)} className="min-w-0 flex-1 px-1.5 text-sm" />
               <span className="text-muted-foreground">—</span>
-              <Input type="time" value={r.end} onChange={(e) => update(r.period, "end", e.target.value)} className="min-w-0 flex-1 px-1.5 text-sm" />
+              <Input type="time" aria-label={`${r.period}-dars tugashi`} value={r.end} onChange={(e) => update(r.period, "end", e.target.value)} className="min-w-0 flex-1 px-1.5 text-sm" />
             </div>
           ))}
         </div>

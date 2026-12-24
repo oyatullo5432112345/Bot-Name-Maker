@@ -136,7 +136,7 @@ export default function SayohatIndex() {
       {/* Sarlavha + sozlamalar */}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold text-fuchsia-500/80 uppercase tracking-widest mb-1 flex items-center gap-1">
+          <p className="text-xs font-bold text-fuchsia-500/80 uppercase tracking-widest mb-1 flex items-center gap-1">
             <Sparkles className="w-3.5 h-3.5" /> Ta'limiy sarguzasht
           </p>
           <h1 className="text-2xl font-extrabold tracking-tight">Bek va Lola: Sayohat</h1>
@@ -166,7 +166,7 @@ export default function SayohatIndex() {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-black text-base truncate">{state.name || char.defaultName}</span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border" style={{ color: diff.color, borderColor: `${diff.color}66`, background: `${diff.color}1a` }}>
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full border" style={{ color: diff.color, borderColor: `${diff.color}66`, background: `${diff.color}1a` }}>
               {diff.emoji} {diff.title}
             </span>
           </div>
@@ -232,7 +232,7 @@ export default function SayohatIndex() {
               </div>
 
               <div className="mt-1 px-1.5 py-0.5 rounded-md bg-black/45 backdrop-blur-sm flex flex-col items-center">
-                <span className="text-[8.5px] sm:text-[9px] font-bold text-white whitespace-nowrap leading-tight">{r.name}</span>
+                <span className="text-[10px] sm:text-[11px] font-bold text-white whitespace-nowrap leading-tight">{r.name}</span>
                 {isDone && <div className="scale-[0.6] -my-0.5"><StarRow value={stars} size={12} /></div>}
                 {timeLocked && info[r.id]?.unlock_at && (
                   <span className="text-[7.5px] font-bold text-amber-300 whitespace-nowrap leading-tight">📅 {fmtUnlock(info[r.id]!.unlock_at!)}</span>
@@ -257,7 +257,7 @@ export default function SayohatIndex() {
 
       {/* Esdaliklar javonchasi */}
       <div className="p-4 rounded-2xl border border-border bg-card">
-        <p className="text-[11px] font-bold text-muted-foreground/70 uppercase tracking-wider mb-2">
+        <p className="text-xs font-bold text-muted-foreground/70 uppercase tracking-wider mb-2">
           🎁 Esdaliklar to'plami ({state.souvenirs.length}/{SORTED.length})
         </p>
         {state.souvenirs.length === 0 ? (
@@ -270,7 +270,7 @@ export default function SayohatIndex() {
               return (
                 <div key={sid} className="s-pop flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-secondary border border-border/60" title={s.name}>
                   <span className="text-lg">{s.emoji}</span>
-                  <span className="text-[11px] font-bold">{s.name}</span>
+                  <span className="text-xs font-bold">{s.name}</span>
                 </div>
               );
             })}
@@ -307,7 +307,7 @@ function Wizard({
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-10">
       <div className="text-center">
-        <p className="text-[11px] font-bold text-fuchsia-500/80 uppercase tracking-widest mb-1">
+        <p className="text-xs font-bold text-fuchsia-500/80 uppercase tracking-widest mb-1">
           {firstTime ? "Sayohatga tayyormisiz?" : "Sozlamalar"}
         </p>
         <h1 className="text-2xl font-extrabold tracking-tight">Qahramoningizni tanlang</h1>
@@ -366,7 +366,7 @@ function Wizard({
               >
                 <span className="text-2xl">{d.emoji}</span>
                 <span className="font-black text-sm mt-1">{d.title}</span>
-                <span className="text-[10px] text-muted-foreground leading-tight mt-0.5">{d.desc}</span>
+                <span className="text-xs text-muted-foreground leading-tight mt-0.5">{d.desc}</span>
               </button>
             );
           })}

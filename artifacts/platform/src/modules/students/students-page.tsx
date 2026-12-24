@@ -213,7 +213,7 @@ export default function StudentsList() {
           <>
             {isTwoShift && (
               <Select value={smenaSel} onValueChange={(v) => { setSmenaSel(v); setClassSel("all"); }}>
-                <SelectTrigger className="w-[150px]"><SelectValue placeholder="Smena" /></SelectTrigger>
+                <SelectTrigger className="w-[150px]" aria-label="Smena"><SelectValue placeholder="Smena" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Barcha smena</SelectItem>
                   <SelectItem value="1">1-smena</SelectItem>
@@ -222,7 +222,7 @@ export default function StudentsList() {
               </Select>
             )}
             <Select value={bolimSel} onValueChange={(v) => { setBolimSel(v); setClassSel("all"); }}>
-              <SelectTrigger className="w-[150px]"><SelectValue placeholder="Bo'lim" /></SelectTrigger>
+              <SelectTrigger className="w-[150px]" aria-label="Bo'lim"><SelectValue placeholder="Bo'lim" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Barcha bo'lim</SelectItem>
                 <SelectItem value="boshlangich">Boshlang'ich (1–4)</SelectItem>
@@ -230,7 +230,7 @@ export default function StudentsList() {
               </SelectContent>
             </Select>
             <Select value={classSel} onValueChange={setClassSel}>
-              <SelectTrigger className="w-[130px]"><SelectValue placeholder="Sinf" /></SelectTrigger>
+              <SelectTrigger className="w-[130px]" aria-label="Sinf"><SelectValue placeholder="Sinf" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Barcha sinf</SelectItem>
                 {classOptions.map((cn) => <SelectItem key={cn} value={cn}>{cn}</SelectItem>)}

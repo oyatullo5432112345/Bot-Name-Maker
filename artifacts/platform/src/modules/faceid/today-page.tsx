@@ -247,7 +247,7 @@ export default function FaceTodayPage() {
             />
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-sm text-muted-foreground whitespace-nowrap">Vaqt:</span>
-              <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-32" />
+              <Input type="time" aria-label="Kelgan vaqti" value={time} onChange={(e) => setTime(e.target.value)} className="w-32" />
               {time && (
                 <button onClick={() => setTime("")} className="text-muted-foreground hover:text-foreground" title="Tozalash">
                   <X className="w-4 h-4" />
