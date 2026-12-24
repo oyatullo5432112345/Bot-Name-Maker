@@ -183,7 +183,7 @@ export function registerGameSetup(priv: Composer<Context>): void {
     }
 
     // rid
-    const n = await queryOne<{ n: number }>("SELECT COUNT(*)::int AS n FROM riddle_questions");
+    const n = await queryOne<{ n: number }>("SELECT COUNT(DISTINCT question)::int AS n FROM riddle_questions");
     setups.set(ctx.from.id, { ...s, src: { kind: "rid", total: n?.n ?? 0 } });
     await showReady(ctx, ctx.from.id, true);
   });

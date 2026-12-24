@@ -30,7 +30,9 @@ CREATE INDEX IF NOT EXISTS idx_riddle_attempts_user  ON riddle_attempts(user_log
 CREATE INDEX IF NOT EXISTS idx_riddle_attempts_level ON riddle_attempts(level);
 
 -- Boshlang'ich savollar (1-5 bosqich, har birida 5 tadan) — asl, o'zi yozilgan
-INSERT INTO riddle_questions (level, question, options, correct_index, difficulty, category, order_index) VALUES
+-- Faqat jadval bo'sh bo'lsa: migratsiya qayta ishlaganda savollar takrorlanmaydi
+INSERT INTO riddle_questions (level, question, options, correct_index, difficulty, category, order_index)
+SELECT v.level, v.question, v.options::jsonb, v.correct_index, v.difficulty, v.category, v.order_index FROM (VALUES
 (1, 'Tuni bilan yotadi, kunduzi yuradi. Bu nima?', '["Soat", "Eshik", "Ko''lanka", "Yulduz"]', 2, 'oson', 'topishmoq', 1),
 (1, 'Boshi bor, oyog'' yo''q, o''zi yeriga yopishib yotadi. Bu nima?', '["Ignabarg", "Mix", "Tosh", "Barg"]', 1, 'oson', 'topishmoq', 2),
 (1, '5 ta olma bor edi, 2 tasini yedingiz. Nechta olma qoldi?', '["2", "3", "5", "7"]', 1, 'oson', 'mantiq', 3),
@@ -48,4 +50,5 @@ INSERT INTO riddle_questions (level, question, options, correct_index, difficult
 (3, 'Nafas olmasa o''ladi, lekin o''zi tirik emas. Bu nima?', '["O''simlik", "Olov", "Baliq", "Robot"]', 1, 'qiyin', 'topishmoq', 3),
 (3, 'Quyosh sistemasida nechta sayyora bor?', '["7", "8", "9", "10"]', 1, 'orta', 'bilim', 4),
 (3, 'Meni kesing — yig''layman, lekin ko''zim yo''q. Bu nima?', '["Piyoz", "Daraxt", "Qog''oz", "Bulut"]', 0, 'oson', 'topishmoq', 5)
-ON CONFLICT DO NOTHING;
+) AS v(level, question, options, correct_index, difficulty, category, order_index)
+WHERE NOT EXISTS (SELECT 1 FROM riddle_questions);
