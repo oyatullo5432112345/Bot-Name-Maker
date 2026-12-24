@@ -48,6 +48,27 @@ router.get("/maktab-smena", async (req, res): Promise<void> => {
   res.json(await schoolShifts(schoolOf(u)));
 });
 
+// PUT /api/maktab-smena { first: { start, end }, second: { start, end } } — faqat admin va direktor.
+// Tugash vaqti bo'sh bo'lishi mumkin: 2-smenada u dars jadvaliga qarab keyinroq belgilanadi.
+router.put("/maktab-smena", async (req, res): Promise<void> => {
+  const u = getAuthUser(req.headers.authorization);
+  if (!u || !["admin", "director"].includes(String(u["role"]))) { res.status(403).json({ error: "Smena vaqtini faqat direktor yoki admin o'zgartiradi" }); return; }
+  const mid = schoolOf(u);
+  if (mid === null) { res.status(400).json({ error: "Avval maktabni tanlang" }); return; }
+  if (!(await schoolShifts(mid)).two) { res.status(400).json({ error: "Maktab bir smenali" }); return; }
+
+  const body = (req.body ?? {}) as Record<string, { start?: unknown; end?: unknown } | undefined>;
+  const [a, b] = ["first", "second"].map((k) => ({ start: String(body[k]?.start ?? ""), end: String(body[k]?.end ?? "") })) as [Record<"start" | "end", string>, Record<"start" | "end", string>];
+  const wrong = [a, b].findIndex((s) => !HM.test(s.start) || (s.end && (!HM.test(s.end) || s.end <= s.start)));
+  if (wrong >= 0) { res.status(400).json({ error: `${wrong + 1}-smena: boshlanish vaqtini kiriting, tugashi undan keyin bo'lsin` }); return; }
+  if (b.start <= a.start) { res.status(400).json({ error: "2-smena 1-smenadan keyin boshlanishi kerak" }); return; }
+
+  await query(
+    "UPDATE maktablar SET smena1_boshi = $2, smena1_oxiri = $3, smena2_boshi = $4, smena2_oxiri = $5, updated_at = NOW() WHERE id = $1",
+    [mid, a.start, a.end || null, b.start, b.end || null]);
+  res.json(await schoolShifts(mid));
+});
+
 // PUT /api/maktab-periods { periods: [{ period, start, end }], shift?: 2 }
 router.put("/maktab-periods", async (req, res): Promise<void> => {
   const u = getAuthUser(req.headers.authorization);

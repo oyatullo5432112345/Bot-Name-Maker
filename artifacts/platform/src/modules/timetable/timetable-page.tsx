@@ -21,6 +21,7 @@ import { shiftOf, shiftTime, useSchoolShifts } from "@/lib/use-school-shifts";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LessonBreak } from "./lesson-break";
 import { PeriodsSettingsCard } from "./periods-settings-card";
+import { ShiftSettingsCard } from "./shift-settings-card";
 import { TeacherView } from "./teacher-timetable";
 import { TimetableBulkSection } from "./timetable-bulk-section";
 import { DAYS, subjectColor, type StaffItem, type TimetableEntry } from "./timetable-shared";
@@ -413,6 +414,7 @@ function AdminScheduleView() {
   return (
     <div className="space-y-6">
       {isEditor && <TimetableBulkSection onSaved={() => void loadTimetable(selectedClassId)} />}
+      {isEditor && <ShiftSettingsCard />}
       <PeriodsSettingsCard />
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Dars jadvali</h1>

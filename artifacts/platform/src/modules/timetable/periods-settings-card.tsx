@@ -106,11 +106,11 @@ export function PeriodsSettingsCard() {
         {shift === 2 && <p className="text-sm text-muted-foreground">2-smenada bo'lmaydigan darsning vaqtini bo'sh qoldiring.</p>}
         <div className="grid gap-2 sm:grid-cols-2">
           {rows.map((r) => (
-            <div key={r.period} className="flex items-center gap-2 rounded-lg border px-3 py-2">
-              <span className="w-16 text-sm font-semibold">{r.period}-dars</span>
-              <Input type="time" value={r.start} onChange={(e) => update(r.period, "start", e.target.value)} className="w-28" />
+            <div key={r.period} className="flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-2 sm:px-3">
+              <span className="w-12 shrink-0 text-sm font-semibold">{r.period}-dars</span>
+              <Input type="time" value={r.start} onChange={(e) => update(r.period, "start", e.target.value)} className="min-w-0 flex-1 px-1.5 text-sm" />
               <span className="text-muted-foreground">—</span>
-              <Input type="time" value={r.end} onChange={(e) => update(r.period, "end", e.target.value)} className="w-28" />
+              <Input type="time" value={r.end} onChange={(e) => update(r.period, "end", e.target.value)} className="min-w-0 flex-1 px-1.5 text-sm" />
             </div>
           ))}
         </div>
