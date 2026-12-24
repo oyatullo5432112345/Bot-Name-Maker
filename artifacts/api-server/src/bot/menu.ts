@@ -2,7 +2,7 @@
 import { InlineKeyboard, Keyboard, type Context } from "grammy";
 import { query } from "../lib/db.js";
 import { esc } from "../lib/tg-shared.js";
-import { isManagement, staffName, whoIs, type Who } from "./who.js";
+import { isRootAdmin, menuRole, staffName, whoIs, type MenuRole, type Who } from "./who.js";
 
 export let WEBSITE_URL = "";
 export const setWebsiteUrl = (url: string): void => { WEBSITE_URL = url.replace(/\/$/, ""); };
@@ -25,6 +25,11 @@ export const B = {
   mChats: "🔗 Guruh va kanallar",
   game: "🎮 Sinf o'yini",
   gameProfile: "🎮 O'yin profilim",
+  games: "🎮 O'yinlar",
+  mStaff: "👥 Xodimlar",
+  inbox: "📨 Murojaatlar",
+  settings: "⚙️ Sozlamalar",
+  register: "📝 Ro'yxatdan o'tish",
 } as const;
 export const MENU_BUTTONS = new Set<string>(Object.values(B));
 
@@ -38,85 +43,78 @@ export async function schoolsKeyboard(prefix: string): Promise<InlineKeyboard> {
 
 // ─── Menyular ────────────────────────────────────────────────────────────────
 
-function appButton(kb: Keyboard): Keyboard {
-  if (WEBSITE_URL.startsWith("https://")) return kb.webApp(B.app, WEBSITE_URL);
-  return kb.text(B.app);
-}
+// Har rolning menyusi, qatorma-qator. Ruxsatlar access.ts da
+const MENUS: Record<MenuRole, string[][]> = {
+  guest: [[B.register], [B.help]],
+  student: [[B.lessons, B.grades], [B.att, B.games], [B.help, B.app]],
+  teacher: [[B.tSchedule, B.tAttendance], [B.tMessage, B.game], [B.news, B.help], [B.app]],
+  head: [[B.tClass, B.tAttendance], [B.tSchedule, B.tMessage], [B.game, B.news], [B.help, B.app]],
+  staff: [[B.news, B.help], [B.app]],
+  boss: [[B.mToday, B.mStaff], [B.mPost, B.mChats], [B.help, B.app]],
+  admin: [[B.mToday, B.mPost], [B.inbox, B.mChats], [B.app]],
+};
 
-function menuFor(who: Who): Keyboard {
+function menuFor(role: MenuRole, root: boolean): Keyboard {
   const kb = new Keyboard();
-  if (who.kind === "student") {
-    kb.text(B.lessons).text(B.grades).row()
-      .text(B.att).text(B.rating).row()
-      .text(B.news).text(B.gameProfile).row()
-      .text(B.help);
-  } else if (isManagement(who)) {
-    kb.text(B.mToday).text(B.tAttendance).row()
-      .text(B.mPost).text(B.tMessage).row()
-      .text(B.game).text(B.mChats).row()
-      .text(B.tSchedule).text(B.news).row()
-      .text(B.help);
-  } else {
-    kb.text(B.tSchedule).text(B.tAttendance).row()
-      .text(B.tMessage).text(B.tClass).row()
-      .text(B.game).text(B.news).row()
-      .text(B.help);
+  const rows = root ? [...MENUS[role].slice(0, -1), [B.settings, ...MENUS[role].at(-1)!]] : MENUS[role];
+  for (const row of rows) {
+    for (const label of row) {
+      if (label === B.app && WEBSITE_URL.startsWith("https://")) kb.webApp(label, WEBSITE_URL);
+      else kb.text(label);
+    }
+    kb.row();
   }
-  return appButton(kb).resized().persistent();
+  return kb.resized().persistent();
 }
 
-/** Asosiy menyuni ko'rsatish — bot.ts dan ham chaqiriladi (akkaunt ulangandan keyin). */
-export async function sendMainMenu(ctx: Context, tgId: number): Promise<void> {
+/** Asosiy menyu. text berilmasa — odamning ismi va qisqa taklif */
+export async function sendMainMenu(ctx: Context, tgId: number, text?: string): Promise<void> {
   const who = await whoIs(tgId);
-  if (!who) {
-    await ctx.reply("Menyudan foydalanish uchun avval akkauntingizni ulang: /start");
-    return;
-  }
-  const title =
-    who.kind === "student"
+  const title = !who
+    ? "Boshlash uchun ro'yxatdan o'ting."
+    : who.kind === "student"
       ? `👨‍🎓 <b>${esc(who.full_name)}</b> · ${esc(who.class_name)} sinf`
       : `👨‍🏫 <b>${esc(staffName(who))}</b>`;
-  await ctx.reply(`${title}\n\nQuyidagi menyudan kerakli bo'limni tanlang 👇`, {
+  await ctx.reply(text ?? `${title}\n\nKerakli bo'limni tanlang 👇`, {
     parse_mode: "HTML",
-    reply_markup: menuFor(who),
+    reply_markup: menuFor(menuRole(who), isRootAdmin(tgId)),
   });
 }
 
-export function helpText(who: Who | null): string {
-  const common =
-    `\n\n<b>Umumiy buyruqlar</b>\n` +
-    `/menu — asosiy menyu\n/sertifikat — sertifikat olish\n/yordam — adminga savol yozish`;
-  if (!who) return "Avval /start orqali akkauntingizni ulang." + common;
-  if (who.kind === "student") {
-    return (
-      `❓ <b>O'quvchi uchun qo'llanma</b>\n\n` +
-      `${B.lessons} — bugungi va ertangi darslar\n` +
-      `${B.grades} — oxirgi baholar va fanlar bo'yicha o'rtacha\n` +
-      `${B.att} — shu oydagi davomatingiz\n` +
-      `${B.rating} — sinfdagi haftalik o'rningiz\n` +
-      `${B.news} — maktab e'lonlari\n` +
-      `${B.app} — to'liq platforma (Telegram ichida ochiladi)\n\n` +
-      `🎮 "Bilimlar jangi" — sinf guruhidagi jonli bellashuv. Tez va to'g'ri javob bering: reyting to'playsiz, ligangiz ko'tariladi (Bronza → Afsona), g'oliblar tanga oladi.\n` +
-      `${B.gameProfile} — ligangiz, reytingingiz va statistikangiz (/profil), sinf ligasi — /liga\n` +
-      `🔔 Baho qo'yilsa yoki darsga kelmagan deb belgilansangiz, bot darhol xabar beradi.` +
-      common
-    );
-  }
-  return (
-    `❓ <b>O'qituvchi uchun qo'llanma</b>\n\n` +
-    `${B.tAttendance} — sinf davomatini 1 daqiqada belgilash (o'quvchilarga avtomatik xabar boradi)\n` +
-    `${B.tMessage} — uy vazifasi, rasm, fayl yoki ovozli xabarni sinf guruhiga va har bir o'quvchiga yuborish\n` +
-    `${B.tClass} — o'quvchilar ro'yxati, o'rtacha baho, qoldirilgan darslar\n` +
-    `${B.tSchedule} — bugungi/ertangi darslaringiz (har kuni 7:00 da o'zi keladi)\n` +
-    `${B.game} — "Bilimlar jangi": sinf guruhida jonli bellashuv. Savollarni bot o'zi tuzadi (Tez hisob) yoki o'zingiz yozasiz. G'oliblarga tanga 🪙\n\n` +
-    `<b>Sinf guruhini ulash</b>\n` +
-    `1. Botni sinf guruhiga qo'shing\n` +
-    `2. Bot o'zi "qaysi sinf?" deb so'raydi — sinfni bosing (yoki <code>/boglash 7-A</code> yozing)\n` +
-    `Shundan keyin guruhga har kuni ertalab dars jadvali, tug'ilgan kun tabriklari va haftalik reyting chiqadi.\n` +
-    `Guruhdagi buyruqlar: /jadval, /reyting, /oyin, /natija, /sozlamalar, /uzish` +
-    (isManagement(who)
-      ? `\n\n<b>Maktab kanali</b>\nBotni kanalga admin qiling — bot sizga "ulash" tugmasini yuboradi. Yoki: <code>/kanal @kanal_nomi</code>`
-      : "") +
-    common
-  );
-}
+const APP_HELP = `${B.app} — to'liq platforma`;
+const CLASS_GROUP_HELP =
+  `\n\n<b>Sinf guruhini ulash</b>\n` +
+  `1. Botni sinf guruhiga qo'shing\n` +
+  `2. Bot "qaysi sinf?" deb so'raydi — sinfni bosing\n` +
+  `Guruhga dars jadvali, tabriklar va haftalik reyting chiqib turadi.`;
+const TEACHER_HELP = [
+  `${B.tAttendance} — sinf davomatini 1 daqiqada belgilash`,
+  `${B.tMessage} — uy vazifasi, rasm yoki faylni sinfga yuborish`,
+  `${B.tSchedule} — bugungi va ertangi darslaringiz`,
+  `${B.game} — sinf guruhida "Bilimlar jangi"`,
+  `${B.news} — maktab e'lonlari`,
+  APP_HELP,
+];
+const HELP: Record<MenuRole, string> = {
+  guest: `Botdan foydalanish uchun "${B.register}" tugmasini bosing va maktab bergan ID bilan kiring.\n\nID yo'qmi? Sinf rahbaringizdan so'rang.`,
+  student: [
+    `${B.lessons} — bugungi va ertangi darslar`,
+    `${B.grades} — oxirgi baholar va o'rtacha`,
+    `${B.att} — shu oydagi davomatingiz`,
+    `${B.games} — o'yin profili, sinf ligasi va haftalik reyting`,
+    APP_HELP,
+  ].join("\n"),
+  teacher: TEACHER_HELP.join("\n") + CLASS_GROUP_HELP,
+  head: [`${B.tClass} — o'quvchilar, o'rtacha baho, qoldirilgan darslar`, ...TEACHER_HELP].join("\n") + CLASS_GROUP_HELP,
+  staff: `${B.news} — maktab e'lonlari\n${APP_HELP}`,
+  boss: [
+    `${B.mToday} — davomat va baholar bir qarashda`,
+    `${B.mStaff} — xodimlar soni va rahbarsiz sinflar`,
+    `${B.mPost} — sinf va ustozlar guruhlariga e'lon`,
+    `${B.mChats} — ulangan guruh va kanallar`,
+    APP_HELP,
+    `\n/davomat — davomat belgilash\n/xabar — sinfga xabar\n/kanal — maktab kanalini ulash`,
+  ].join("\n"),
+  admin: "Hamma bo'lim menyuda. Qo'shimcha buyruqlar chatdagi / ro'yxatida.",
+};
+export const helpText = (role: MenuRole): string => `❓ <b>Yordam</b>\n\n${HELP[role]}\n\nSavolingiz bo'lsa, pastdagi tugmani bosing.`;

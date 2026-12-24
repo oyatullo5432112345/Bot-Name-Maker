@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { esc } from "../lib/tg-shared.js";
 import { payloadByTelegram } from "../modules/auth/account.js";
 import { createMagicToken, createTgBindToken } from "../modules/auth/session.js";
-import { sendMainMenu } from "./menu.js";
+import { B, sendMainMenu } from "./menu.js";
 import { channelNames, missingChannels, subscribeKeyboard } from "./membership.js";
 import { loadSettings } from "./settings.js";
 
@@ -16,6 +16,9 @@ const LOGO_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 
 // Ilgarigi ro'yxatdan o'tish tugmalari — eski xabarlarda qolgan
 const OLD_BUTTONS = /^(ob:|reg_|login_with_creds$|cancel_login$)/;
+
+const REGISTER_TEXT =
+  "Saytda maktab bergan ID bilan kiring va so'ralganda Telegramni ulang. Shundan keyin baho, davomat va jadval shu yerga keladi.\n\nID yo'qmi? Sinf rahbaringizdan so'rang.";
 
 interface Options { websiteUrl: string; adminId: number }
 
@@ -32,6 +35,12 @@ async function sendWelcome(ctx: Context, reply_markup: InlineKeyboard): Promise<
   await ctx.reply(text, { parse_mode: "Markdown", reply_markup }).catch(() => ctx.reply(text, { reply_markup }));
 }
 
+const loginButton = (ctx: Context, o: Options): { name: string; kb: InlineKeyboard } => {
+  const from = ctx.from!;
+  const name = [from.first_name, from.last_name].filter(Boolean).join(" ");
+  return { name, kb: new InlineKeyboard().url("🚀 Platformaga kirish", `${o.websiteUrl}/login?tg=${createTgBindToken(from.id, name)}`) };
+};
+
 async function sendLogin(ctx: Context, o: Options): Promise<void> {
   const from = ctx.from!;
   const account = await payloadByTelegram(from.id, o.adminId);
@@ -45,12 +54,9 @@ async function sendLogin(ctx: Context, o: Options): Promise<void> {
     return;
   }
 
-  const name = [from.first_name, from.last_name].filter(Boolean).join(" ");
-  const kb = new InlineKeyboard().url("🚀 Platformaga kirish", `${o.websiteUrl}/login?tg=${createTgBindToken(from.id, name)}`);
+  const { name, kb } = loginButton(ctx, o);
   await sendWelcome(ctx, kb);
-  await ctx.reply(
-    "Saytda maktab bergan ID bilan kiring va so'ralganda Telegramni ulang. Shundan keyin baho, davomat va jadval shu yerga keladi.\n\nID yo'qmi? Sinf rahbaringizdan so'rang."
-  );
+  await sendMainMenu(ctx, from.id, REGISTER_TEXT);
   if (o.adminId > 0) {
     await ctx.api.sendMessage(
       o.adminId,
@@ -69,6 +75,12 @@ export function registerStart(bot: Bot, o: Options): void {
   bot.command("start", async (ctx) => {
     if (!ctx.from) return;
     await start(ctx);
+  });
+  // Hisobi allaqachon ulangan odamga — odatdagi kirish havolasi va yangi menyu
+  bot.hears(B.register, async (ctx) => {
+    if (!ctx.from) return;
+    if (await payloadByTelegram(ctx.from.id, o.adminId)) await sendLogin(ctx, o);
+    else await ctx.reply(REGISTER_TEXT, { reply_markup: loginButton(ctx, o).kb });
   });
   bot.callbackQuery("check_membership", async (ctx) => {
     await ctx.answerCallbackQuery();

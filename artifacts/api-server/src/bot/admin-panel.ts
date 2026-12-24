@@ -2,6 +2,7 @@
 import { InlineKeyboard, type Bot, type Context } from "grammy";
 import { query } from "../lib/db.js";
 import { esc, isRealTelegramId, sleep } from "../lib/tg-shared.js";
+import { B } from "./menu.js";
 import { channelNames, subscribeKeyboard } from "./membership.js";
 import { createSessionStore } from "./session-store.js";
 import { addChannel, loadSettings, removeChannel, setWelcomeMessage } from "./settings.js";
@@ -45,10 +46,12 @@ export function registerAdminPanel(bot: Bot, o: { websiteUrl: string; isAdmin: (
     });
   const welcomeButton = () => new InlineKeyboard().url("🌐 Toshloq tuman platformasi", `${o.websiteUrl}/login`);
 
-  bot.command("admin", async (ctx) => {
-    if (!o.isAdmin(ctx.from?.id ?? 0)) { await ctx.reply("⛔ Ruxsat yo'q."); return; }
-    await ctx.reply(PANEL_TEXT, { parse_mode: "HTML", reply_markup: panelMenu() });
-  });
+  // Boshqalarga bu bo'lim borligi ham bilinmaydi (access.ts)
+  const openPanel = async (ctx: Context) => {
+    if (o.isAdmin(ctx.from?.id ?? 0)) await ctx.reply(PANEL_TEXT, { parse_mode: "HTML", reply_markup: panelMenu() });
+  };
+  bot.command("admin", openPanel);
+  bot.hears(B.settings, openPanel);
 
   button("admin_panel", async (ctx) => {
     resetAdminPanel(ctx.from!.id);
@@ -85,7 +88,7 @@ export function registerAdminPanel(bot: Bot, o: { websiteUrl: string; isAdmin: (
   bot.callbackQuery("noop", (ctx) => ctx.answerCallbackQuery());
 
   bot.command(["majburiy_yubor", "eslatma"], async (ctx) => {
-    if (!o.isAdmin(ctx.from?.id ?? 0)) { await ctx.reply("⛔ Faqat admin uchun."); return; }
+    if (!o.isAdmin(ctx.from?.id ?? 0)) return;
     await sendMembershipReminder(ctx);
   });
 

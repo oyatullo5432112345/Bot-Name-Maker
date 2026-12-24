@@ -1,5 +1,5 @@
 // Yordam suhbati: sayt va Telegram bot bitta jadvalga (support_messages) yozadi.
-import { queryOne } from "../../lib/db.js";
+import { query, queryOne } from "../../lib/db.js";
 import { isoUtc } from "../../lib/iso-utc.js";
 import { esc, isRealTelegramId, sendToChat } from "../../lib/tg-shared.js";
 
@@ -11,7 +11,18 @@ export function addSupportMessage(userId: string, name: string, role: string, me
   );
 }
 
-export const supportReplyText = (reply: string): string => `📬 <b>Admin javobi:</b>\n\n${esc(reply)}`;
+/** Oxirgi so'z odamda qolgan suhbatlar: eng uzoq kutgani birinchi */
+export function unansweredChats(limit: number) {
+  return query<{ user_name: string; message: string; telegram_id: number | null }>(
+    `SELECT m.user_name, m.message, COALESCE(u.telegram_id, s.telegram_id) AS telegram_id
+       FROM (SELECT DISTINCT ON (user_id) user_id, user_name, message, is_from_admin, created_at
+               FROM support_messages ORDER BY user_id, created_at DESC) m
+       LEFT JOIN users u ON u.id::text = m.user_id
+       LEFT JOIN staff s ON s.id::text = m.user_id
+      WHERE NOT m.is_from_admin ORDER BY m.created_at LIMIT $1`, [limit]);
+}
+
+export const supportReplyText = (reply: string): string => `📬 <b>Yordam xizmati javobi:</b>\n\n${esc(reply)}`;
 
 /** Admin saytda javob berdi: odamning Telegrami ulangan bo'lsa, o'sha yerga ham yuboramiz */
 export async function sendReplyToTelegram(userId: string, reply: string): Promise<void> {

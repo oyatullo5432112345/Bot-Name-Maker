@@ -3,6 +3,7 @@ import { InlineKeyboard, type Composer, type Context } from "grammy";
 import { query, queryOne } from "../../lib/db.js";
 import { esc, getLinkedChat } from "../../lib/tg-shared.js";
 import { B, MENU_BUTTONS } from "../menu.js";
+import { sendRating } from "../rating.js";
 import { isManagement, whoIs } from "../who.js";
 import { onAnswer } from "./engine.js";
 import { sendClassLeague, sendProfile } from "./league.js";
@@ -38,13 +39,28 @@ export function registerGameSetup(priv: Composer<Context>): void {
   };
   priv.command("profil", profile);
   priv.hears(B.gameProfile, profile);
-  priv.command("liga", async (ctx) => {
+  const league = async (ctx: Context) => {
     if (!ctx.from) return;
     const st = await queryOne<{ class_name: string }>("SELECT class_name FROM tg_player_stats WHERE tg_id = $1", [ctx.from.id]).catch(() => null);
     const who = await whoIs(ctx.from.id);
     const cls = st?.class_name || (who?.kind === "student" ? (who as GameWho & { class_name?: string }).class_name : "") || "";
     if (!cls) { await ctx.reply("Sinfingiz aniqlanmadi. Sinf guruhida /liga yozing."); return; }
     await sendClassLeague(ctx, cls, who?.maktab_id ?? null);
+  };
+  priv.command("liga", league);
+
+  // O'quvchining "O'yinlar" bo'limi
+  priv.hears(B.games, (ctx) => ctx.reply(
+    "🎮 <b>O'yinlar</b>\n\n\"Bilimlar jangi\" sinf guruhida o'tadi. Tez va to'g'ri javob bering — ligangiz ko'tariladi.",
+    {
+      parse_mode: "HTML",
+      reply_markup: new InlineKeyboard().text("👤 Profilim", "g:profil").text("🥇 Sinf ligasi", "g:liga").row().text("🏆 Haftalik reyting", "g:reyting"),
+    }
+  ));
+  const sections = { profil: profile, liga: league, reyting: sendRating };
+  priv.callbackQuery(/^g:(profil|liga|reyting)$/, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await sections[ctx.match[1] as keyof typeof sections](ctx);
   });
 
   // Guruhdan "Botni ochish" havolasi: /start oyin_<chatId>
