@@ -243,10 +243,28 @@ export default function MergeGame() {
                   </div>
                 );
               })}
-              <p style={{ fontSize: 11.5, color: "rgba(243,238,226,0.45)", margin: "4px 0 0", lineHeight: 1.5 }}>
-                Tangani platformada ishlab topasiz (baho, faollik). Buyumlar bepul paydo bo'lmaydi — tanga bilan sotib olinadi.
-              </p>
             </div>
+
+            {/* Qoidalar: sonlar serverdagi zanjirlardan olinadi */}
+            <section style={{ marginTop: 14, background: PANEL, borderRadius: 18, padding: 14, border: "1px solid rgba(255,255,255,0.07)", fontSize: 13.5, lineHeight: 1.55, color: "rgba(243,238,226,0.8)" }}>
+              <h2 style={{ margin: "0 0 6px", fontSize: 15, fontWeight: 700, color: CREAM }}>Qoidalar</h2>
+              <ul style={{ margin: 0, paddingLeft: 18, listStyle: "disc" }}>
+                <li>Bir xil ikki buyum birlashsa, keyingi darajadagi bitta buyum chiqadi.</li>
+                <li>Birinchi darajadagi buyum tangaga sotib olinadi. Birlashtirish va joyini o'zgartirish bepul.</li>
+                <li>Zanjirning oxirgi buyumi yig'ilsa, mukofot bir marta beriladi.</li>
+              </ul>
+              <p style={{ margin: "10px 0 4px", fontWeight: 700, color: CREAM }}>Zanjirni to'liq yig'ish narxi va mukofoti</p>
+              {Object.entries(st.chains).map(([key, def]) => {
+                const count = 2 ** (def.tiers.length - 1);
+                return (
+                  <div key={key} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "5px 0", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+                    <span>{def.name}: {count} ta {def.tiers[0]!.toLowerCase()}</span>
+                    <b style={{ whiteSpace: "nowrap" }}>{count * def.base_cost} → {def.reward} 🪙</b>
+                  </div>
+                );
+              })}
+              <p style={{ margin: "8px 0 0" }}>Mukofot sarflangan tangadan kam. Bu o'yin tanga ishlash uchun emas, kolleksiya yig'ish uchun.</p>
+            </section>
           </>
         )}
       </div>
