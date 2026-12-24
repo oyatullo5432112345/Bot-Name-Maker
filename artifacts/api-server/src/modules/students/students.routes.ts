@@ -81,6 +81,8 @@ router.post("/students", requireManager, async (req, res): Promise<void> => {
 
   const mid = schoolOf(getAuthUser(req.headers.authorization)) ?? 3; // yaratuvchining maktabi
   const { full_name, phone_number, class_name } = parsed.data;
+  const born = (req.body as { birthday?: unknown }).birthday;
+  const birthday = typeof born === "string" && /^\d{4}-\d{2}-\d{2}$/.test(born) && !Number.isNaN(Date.parse(born)) ? born : null;
   const parts = full_name.trim().toLowerCase().split(" ");
   const base = parts[0] ?? "user";
   const login = `${base}${Math.floor(100 + Math.random() * 900)}`;
@@ -91,9 +93,9 @@ router.post("/students", requireManager, async (req, res): Promise<void> => {
     const login_id = await genUniqueLoginId(mid, "student");
     const passwordHash = await hashPassword(password);
     const data = await queryOne(
-      `INSERT INTO users (telegram_id, full_name, phone_number, class_name, login, password, login_id, maktab_id, registration_date)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING ${SELECT}, login_id`,
-      [telegram_id, full_name, phone_number, class_name, login, passwordHash, login_id, mid, new Date().toISOString()]
+      `INSERT INTO users (telegram_id, full_name, phone_number, class_name, login, password, login_id, maktab_id, registration_date, birthday)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING ${SELECT}, login_id`,
+      [telegram_id, full_name, phone_number, class_name, login, passwordHash, login_id, mid, new Date().toISOString(), birthday]
     );
 
     if (!data) {

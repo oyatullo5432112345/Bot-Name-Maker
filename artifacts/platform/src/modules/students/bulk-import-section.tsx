@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fold } from "@/components/fold";
+import { Sorov } from "@/components/forma";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -53,6 +54,7 @@ export function BulkImportSection() {
   const [fileName, setFileName] = useState("");
   const [parsing, setParsing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [ask, setAsk] = useState(false);
   const [rows, setRows] = useState<ImportRow[]>([]);
   const [preview, setPreview] = useState<PreviewResp | null>(null);
   const [result, setResult] = useState<CommitResp | null>(null);
@@ -95,8 +97,6 @@ export function BulkImportSection() {
 
   const commit = async () => {
     if (!preview || preview.counts.new === 0) return;
-    const extra = preview.new_classes.length ? ` va ${preview.new_classes.length} ta yangi sinf` : "";
-    if (!confirm(`${preview.counts.new} ta o'quvchi${extra} qo'shilsinmi?`)) return;
     setBusy(true);
     try {
       const r = await call<CommitResp>("/bulk/commit", { rows });
@@ -174,40 +174,23 @@ export function BulkImportSection() {
               )}
             </div>
 
-            <div className="max-h-96 overflow-auto rounded-xl border">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-muted/80 backdrop-blur text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-2 text-left w-12">#</th>
-                    <th className="px-3 py-2 text-left w-20">Sinf</th>
-                    <th className="px-3 py-2 text-left">F.I.O</th>
-                    <th className="px-3 py-2 text-left w-28">Holat</th>
-                    <th className="px-3 py-2 text-left">Izoh</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {preview.rows.map((r) => (
-                    <tr key={r.index} className="border-t">
-                      <td className="px-3 py-1.5 text-muted-foreground tabular-nums">{r.index + 1}</td>
-                      <td className="px-3 py-1.5 font-semibold">{r.class_name}</td>
-                      <td className="px-3 py-1.5">{r.full_name}</td>
-                      <td className="px-3 py-1.5">
-                        <Badge variant="outline" className={STATUS_STYLE[r.status].cls}>
-                          {STATUS_STYLE[r.status].label}
-                        </Badge>
-                      </td>
-                      <td className="px-3 py-1.5 text-xs text-muted-foreground">{r.reason}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className="max-h-96 divide-y overflow-y-auto rounded-xl border px-3 text-sm">
+              {preview.rows.map((r) => (
+                <li key={r.index} className="flex items-start justify-between gap-3 py-2">
+                  <span className="min-w-0">
+                    <span className="block break-words font-medium">{r.full_name}</span>
+                    <span className="text-muted-foreground">{r.class_name}{r.reason && `, ${r.reason}`}</span>
+                  </span>
+                  <Badge variant="outline" className={`shrink-0 ${STATUS_STYLE[r.status].cls}`}>{STATUS_STYLE[r.status].label}</Badge>
+                </li>
+              ))}
+            </ul>
 
             <div className="flex flex-col sm:flex-row gap-2 sm:justify-end">
               <Button variant="outline" onClick={reset} disabled={busy}>
                 <RotateCcw className="w-4 h-4 mr-2" /> Boshqa fayl
               </Button>
-              <Button onClick={() => void commit()} disabled={busy || preview.counts.new === 0}>
+              <Button onClick={() => setAsk(true)} disabled={busy || preview.counts.new === 0}>
                 {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CheckCircle2 className="w-4 h-4 mr-2" />}
                 {preview.counts.new} ta o'quvchini qo'shish
               </Button>
@@ -252,6 +235,8 @@ export function BulkImportSection() {
           </div>
         )}
       </div>
+      <Sorov savol={ask && preview ? `${preview.counts.new} ta o'quvchi qo'shilsinmi?` : null} tugma="Qo'shish" xavfsiz yop={() => setAsk(false)} bajar={() => void commit()}
+        matn={preview?.new_classes.length ? `${preview.new_classes.length} ta yangi sinf ham ochiladi: ${preview.new_classes.join(", ")}` : "Mavjud o'quvchilar takror qo'shilmaydi."} />
     </Fold>
   );
 }
