@@ -77,6 +77,7 @@ export interface FrameMatch<P extends Person> {
   face: FaceResult;
   p: P | null; // ishonchli mos kelgan odam (yoki null)
   d: number; // eng yaqin masofa
+  gap: number; // ikkinchi eng yaqin (boshqa) odamgacha farq
   strong: boolean; // juda aniq — bitta kadr yetarli
 }
 
@@ -93,6 +94,7 @@ export function matchFrame<P extends Person>(faces: FaceResult[], idx: FaceIndex
       face: f,
       p: ok ? best!.p : null,
       d: best?.d ?? Infinity,
+      gap: best ? second - best.d : 0,
       strong: ok && best!.d < threshold * 0.8 && Math.abs(f.yaw) < 0.5,
     };
   });
