@@ -1,5 +1,4 @@
 // "Aql o'yinlari" ro'yxati: nomi, qoidasi va darajalar tavsifi. Qoida matni o'yin kodidagi sonlardan olinadi.
-import { Brain, Calculator, Droplets, Grid3x3, Lightbulb, ListOrdered, SpellCheck, type LucideIcon } from "lucide-react";
 import sudokuData from "./data/sudoku.json";
 import suvData from "./data/suv.json";
 
@@ -50,13 +49,13 @@ const QUIZ_POINTS = `Har to'g'ri javobga ${POINTS} ball, tez javobga yana ${SPEE
 
 export type GameId = "hisob" | "sonlar" | "sudoku" | "xotira" | "sozlar" | "suv" | "zukko";
 export type GameInfo = {
-  id: GameId; title: string; desc: string; icon: LucideIcon; color: string; image?: string;
+  id: GameId; title: string; desc: string; color: string;
   rules: string[]; level: (n: number) => string;
 };
 
 export const GAMES: GameInfo[] = [
   {
-    id: "hisob", title: "Tez hisob", desc: "Bir daqiqada iloji boricha ko'p misol yeching", icon: Calculator, color: "#38bdf8",
+    id: "hisob", title: "Tez hisob", desc: "Bir daqiqada iloji boricha ko'p misol yeching", color: "#38bdf8",
     rules: [
       `Vaqt: ${MATH_SECONDS} soniya. Javobni raqamli tugmalar bilan yozib, ✓ ni bosing.`,
       `Har to'g'ri javobga ${POINTS} ball. Xato javobda ball ayrilmaydi, keyingi misol chiqadi.`,
@@ -65,13 +64,13 @@ export const GAMES: GameInfo[] = [
     level: (n) => { const m = MATH_LEVELS[n - 1]!; return `${m.text}. Yulduzlar: ${m.stars.join(", ")} ta javob`; },
   },
   {
-    id: "sonlar", title: "Sonlar siri", desc: "Qatordagi qoidani topib, keyingi sonni ayting", icon: ListOrdered, color: "#a78bfa",
+    id: "sonlar", title: "Sonlar siri", desc: "Qatordagi qoidani topib, keyingi sonni ayting", color: "#a78bfa",
     rules: [`${QUIZ_COUNT} ta qator, har biriga ${QUIZ_SECONDS} soniya.`, QUIZ_POINTS, QUIZ_STARS(QUIZ_COUNT)],
     level: (n) => ["Bir xil son qo'shiladi", "Bir xil son ayriladi", "Ko'paytirish", "Navbat bilan qo'shish va ayirish", "O'sib boruvchi farq",
       "Kvadrat sonlar", "Ko'paytirish va qo'shish", "Oldingi ikki son yig'indisi", "Ikki qator aralash", "Navbat bilan ikki amal"][n - 1]!,
   },
   {
-    id: "sudoku", title: "Mini sudoku", desc: "Sonlar qator, ustun va blokda takrorlanmasin", icon: Grid3x3, color: "#34d399",
+    id: "sudoku", title: "Mini sudoku", desc: "Sonlar qator, ustun va blokda takrorlanmasin", color: "#34d399",
     rules: [
       "Har qator, har ustun va har blokda har son faqat bir marta bo'ladi.",
       "Takrorlangan son qizil rangda ko'rinadi. Boshida berilgan sonlar o'zgarmaydi.",
@@ -80,7 +79,7 @@ export const GAMES: GameInfo[] = [
     level: (n) => { const d = sudokuData[n - 1]!; return `${d.olcham}×${d.olcham}, ${d.jumboqlar[0]!.boshlangich.filter((x) => !x).length} ta bo'sh katak, ${d.daqiqa} daqiqa`; },
   },
   {
-    id: "xotira", title: "Xotira kartalari", desc: "Kartalarni ochib, juftlarini toping", icon: Brain, color: "#f472b6",
+    id: "xotira", title: "Xotira kartalari", desc: "Kartalarni ochib, juftlarini toping", color: "#f472b6",
     rules: [
       "Bir yurishda ikkita karta ochiladi. Juft bo'lsa ochiq qoladi, bo'lmasa yopiladi.",
       "1–5-darajada bir xil rasmlar, 6-darajadan misol va uning javobi juft bo'ladi.",
@@ -89,7 +88,7 @@ export const GAMES: GameInfo[] = [
     level: (n) => { const m = MEMORY_LEVELS[n - 1]!, l = memoryLimits(m.pairs); return `${m.pairs} juft, ${m.seconds} soniya. 3 yulduz: ${l.three} yurishgacha, 2 yulduz: ${l.two} gacha`; },
   },
   {
-    id: "sozlar", title: "So'z ustasi", desc: "Aralash harflardan to'g'ri so'z tuzing", icon: SpellCheck, color: "#fbbf24",
+    id: "sozlar", title: "So'z ustasi", desc: "Aralash harflardan to'g'ri so'z tuzing", color: "#fbbf24",
     rules: [
       `${WORD_COUNT} ta so'z, har biriga ${WORD_SECONDS} soniya. Rasm so'zning ma'nosini bildiradi.`,
       "sh, ch, o' va g' bitta harf hisoblanadi. Xato tuzilsa, vaqt tugaguncha qayta urinish mumkin.",
@@ -99,7 +98,7 @@ export const GAMES: GameInfo[] = [
       "7–8 harfli so'zlar", "7–8 harfli so'zlar", "8–9 harfli so'zlar", "9–10 harfli so'zlar"][n - 1]!,
   },
   {
-    id: "suv", title: "Suv o'lchash", desc: "Idishlar yordamida aniq miqdorda suv o'lchang", icon: Droplets, color: "#22d3ee", image: "suv-karta",
+    id: "suv", title: "Suv o'lchash", desc: "Idishlar yordamida aniq miqdorda suv o'lchang", color: "#22d3ee",
     rules: [
       "Idishni to'ldiring, bo'shating yoki suvini boshqasiga quying. Quyganda idish to'lguncha quyiladi.",
       "Vaqt cheklanmagan, lekin har harakat sanaladi. Bitta idishda kerakli miqdor bo'lsa, daraja tugaydi.",
@@ -108,7 +107,7 @@ export const GAMES: GameInfo[] = [
     level: (n) => { const p = suvData[n - 1]!; return `${p.idish.join(", ")} litrli idishlar bilan ${p.maqsad} litr. Eng kami ${p.engKam} harakat${p.jomrak ? "" : ", jo'mraksiz"}`; },
   },
   {
-    id: "zukko", title: "Zukko savollar", desc: "Topishmoq va mantiqiy masalalar", icon: Lightbulb, color: "#fb923c",
+    id: "zukko", title: "Zukko savollar", desc: "Topishmoq va mantiqiy masalalar", color: "#fb923c",
     rules: [`${QUIZ_COUNT} ta savol, har biriga ${QUIZ_SECONDS} soniya.`, QUIZ_POINTS, QUIZ_STARS(QUIZ_COUNT)],
     level: (n) => (n <= 3 ? "Topishmoqlar va yengil masalalar" : n <= 6 ? "O'rta masalalar" : "Murakkab masalalar"),
   },

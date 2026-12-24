@@ -1,10 +1,11 @@
 // Aql o'yini sahifasi: qoida va darajalar → o'yin → natija → keyingi daraja
 import { useState, type ComponentType } from "react";
 import { Link, Redirect, useParams } from "wouter";
-import { ArrowLeft, ArrowRight, Lock, RotateCcw, Star, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Lock, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/use-auth";
 import { playSound } from "@/modules/games/game-sounds";
+import { Stars, rasm } from "@/modules/games/rasm";
 import { GAMES, LEVELS, type GameId, type GameInfo, type PlayProps, type Result } from "./games";
 import { loadProgress, saveResult, summary } from "./progress";
 import { MathGame } from "./math-game";
@@ -17,14 +18,6 @@ import { WordsGame } from "./words-game";
 const PLAY: Record<GameId, ComponentType<PlayProps>> = {
   hisob: MathGame, sonlar: NumbersGame, sudoku: SudokuGame, xotira: MemoryGame, sozlar: WordsGame, suv: WaterGame, zukko: RiddlesGame,
 };
-
-function Stars({ n, big }: { n: number; big?: boolean }) {
-  return (
-    <span className="inline-flex justify-center gap-0.5" aria-label={`${n} yulduz`}>
-      {[1, 2, 3].map((k) => <Star key={k} className={`${big ? "h-12 w-12" : "h-3.5 w-3.5"} ${k <= n ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"}`} />)}
-    </span>
-  );
-}
 
 function ResultView({ game, level, result, record, best, onAgain, onNext, onLevels }: {
   game: GameInfo; level: number; result: Result; record: boolean; best: number; onAgain: () => void; onNext: () => void; onLevels: () => void;
@@ -66,7 +59,7 @@ function BrainGame({ game }: { game: GameInfo }) {
   const [level, setLevel] = useState(info.opened);
   const [round, setRound] = useState(0); // 0 — o'yin boshlanmagan
   const [end, setEnd] = useState<{ result: Result; record: boolean } | null>(null);
-  const Play = PLAY[game.id], Icon = game.icon;
+  const Play = PLAY[game.id];
 
   const start = (n: number) => { setLevel(n); setEnd(null); setRound((r) => r + 1); window.scrollTo(0, 0); };
   const toLevels = () => { setRound(0); setEnd(null); setLevel(summary(loadProgress(login), game.id).opened); };
@@ -101,9 +94,7 @@ function BrainGame({ game }: { game: GameInfo }) {
     <div className="mx-auto max-w-md space-y-5 pb-8">
       <Link href="/intellektual" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Intellektual o'yinlar</Link>
       <header className="flex items-center gap-3">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#12183a]">
-          {game.image ? <img src={`${import.meta.env.BASE_URL}imagine/${game.image}.webp`} alt="" className="h-full w-full object-cover" /> : <Icon className="h-7 w-7" style={{ color: game.color }} />}
-        </span>
+        <img src={rasm(`karta-${game.id}`)} alt="" className="h-24 w-20 shrink-0 rounded-2xl bg-[#12183a] object-cover shadow-lg" />
         <div className="min-w-0">
           <h1 className="text-2xl font-extrabold tracking-tight">{game.title}</h1>
           <p className="text-sm text-muted-foreground">{info.passed} / {LEVELS} daraja, {info.stars} yulduz</p>

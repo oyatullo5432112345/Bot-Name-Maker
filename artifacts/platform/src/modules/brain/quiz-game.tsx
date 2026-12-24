@@ -7,6 +7,7 @@ import sonlar from "./data/sonlar.json";
 import zukko from "./data/zukko.json";
 import { POINTS, QUIZ_COUNT, QUIZ_SECONDS, SPEED_POINTS, shuffle, starsByCorrect, type PlayProps } from "./games";
 import { TopLine, useCountdown } from "./play-parts";
+import { tosh } from "@/modules/games/rasm";
 
 type Question = { seq?: number[]; text: string; options: string[]; correct: number; why: string };
 
@@ -47,7 +48,7 @@ function Quiz({ make, onDone }: { make: () => Question[]; onDone: PlayProps["onD
         {q.seq && (
           <div className="mb-3 flex flex-wrap gap-1.5">
             {[...q.seq, "?"].map((n, k) => (
-              <span key={k} className={`flex h-10 min-w-10 items-center justify-center rounded-lg px-1.5 text-lg font-extrabold tabular-nums ${n === "?" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>{n}</span>
+              <span key={k} style={tosh(n === "?" ? "kokt" : "oqtosh", 10)} className={`flex h-12 min-w-12 items-center justify-center px-2 text-lg font-extrabold tabular-nums ${n === "?" ? "text-white" : "text-[#1c2140]"}`}>{n}</span>
             ))}
           </div>
         )}
@@ -57,9 +58,9 @@ function Quiz({ make, onDone }: { make: () => Question[]; onDone: PlayProps["onD
         {q.options.map((o, n) => {
           const right = picked !== null && n === q.correct, wrong = picked === n && !right;
           return (
-            <button key={n} onClick={() => answer(n)} disabled={picked !== null}
-              className={`flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 px-3 py-2 font-bold transition active:scale-95 ${right ? "border-emerald-500 bg-emerald-500/15" : wrong ? "border-rose-500 bg-rose-500/15" : "bg-card hover:border-primary/50"}`}>
-              {right && <Check className="h-5 w-5 shrink-0 text-emerald-500" />}{wrong && <X className="h-5 w-5 shrink-0 text-rose-500" />} {o}
+            <button key={n} onClick={() => answer(n)} disabled={picked !== null} style={tosh("oqtosh")}
+              className={`flex min-h-14 items-center justify-center gap-2 rounded-2xl px-4 py-2.5 font-bold text-[#1c2140] ${o.length <= 12 ? "text-xl" : ""} transition active:translate-y-0.5 active:scale-95 ${right ? "ring-4 ring-emerald-500" : wrong ? "ring-4 ring-rose-500" : ""}`}>
+              {right && <Check className="h-5 w-5 shrink-0 text-emerald-600" />}{wrong && <X className="h-5 w-5 shrink-0 text-rose-600" />} {o}
             </button>
           );
         })}

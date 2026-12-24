@@ -1,11 +1,11 @@
 // Intellektual o'yinlar — o'yinlarning yagona sahifasi. Aql va tanga o'yinlari hammaga, jamoa o'yinlari o'qituvchi va rahbariyatga.
 import type { ReactNode } from "react";
 import { Link } from "wouter";
-import { ChevronRight, Dices, Gift, LayoutGrid, Star, Trophy } from "lucide-react";
+import { ChevronRight, Gift, Trophy } from "lucide-react";
 import { useAuth } from "@/lib/use-auth";
 import { GAMES, LEVELS } from "@/modules/brain/games";
 import { loadProgress, summary } from "@/modules/brain/progress";
-import { Medallion } from "./merge-medallion";
+import { rasm } from "./rasm";
 
 const STAFF_ROLES = ["admin", "director", "zam_direktor", "zavuch", "teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
 
@@ -19,10 +19,10 @@ function Section({ title, note, children }: { title: string; note: string; child
   );
 }
 
-function GameCard({ href, title, desc, art, foot }: { href: string; title: string; desc: string; art: ReactNode; foot?: ReactNode }) {
+function GameCard({ href, title, desc, art, foot }: { href: string; title: string; desc: string; art: string; foot?: ReactNode }) {
   return (
     <Link href={href} className="flex min-h-28 items-stretch overflow-hidden rounded-2xl border bg-card transition active:scale-[0.98] hover:border-primary/50">
-      <div className="flex w-24 shrink-0 items-center justify-center overflow-hidden bg-[#12183a]">{art}</div>
+      <img src={art.includes("/") ? art : rasm(art)} alt="" loading="lazy" className="min-h-32 w-28 shrink-0 self-stretch bg-[#12183a] object-cover" />
       <div className="flex min-w-0 flex-1 items-center gap-2 p-3.5">
         <div className="min-w-0 flex-1">
           <h3 className="font-bold leading-tight">{title}</h3>
@@ -63,12 +63,12 @@ export default function BrainGamesPage() {
           const { passed, stars } = summary(saved, g.id);
           return (
             <GameCard key={g.id} href={`/intellektual/${g.id}`} title={g.title} desc={g.desc}
-              art={g.image ? <img src={`${import.meta.env.BASE_URL}imagine/${g.image}.webp`} alt="" loading="lazy" className="h-full w-full object-cover" /> : <g.icon className="h-10 w-10" style={{ color: g.color }} />}
+              art={`karta-${g.id}`}
               foot={(
                 <div className="mt-2 flex items-center gap-2 text-xs font-bold tabular-nums">
                   <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary"><span className="block h-full rounded-full" style={{ width: `${(passed / LEVELS) * 100}%`, background: g.color }} /></span>
                   <span>{passed}/{LEVELS}</span>
-                  <span className="inline-flex items-center gap-0.5"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />{stars}</span>
+                  <span className="inline-flex items-center gap-0.5"><img src={rasm("yulduz")} alt="" className="h-4 w-4" />{stars}</span>
                 </div>
               )} />
           );
@@ -77,19 +77,17 @@ export default function BrainGamesPage() {
 
       <Section title="Tanga o'yinlari" note="Yig'gan tangangizni sarflab o'ynaysiz">
         <GameCard href="/oyin" title="Maktab olami" desc="Binolar quring, ular har soatda tanga keltiradi"
-          art={<img src={`${import.meta.env.BASE_URL}imagine/maktab-olami-bola.webp`} alt="" className="h-full w-full object-cover object-top" />} />
+          art={`${import.meta.env.BASE_URL}imagine/maktab-olami-bola.webp`} />
         <GameCard href="/oyin/merge" title="Milliy hunar" desc="Bir xil buyumlarni birlashtirib, milliy xazinani to'ldiring"
-          art={<div className="grid w-20 grid-cols-2 gap-1">
-            {["atlas", "doppi", "dasturxan", "cholgu"].map((c, i) => <Medallion key={c} chain={c} tier={i + 1} top={false} />)}
-          </div>} />
+          art="karta-hunar" />
       </Section>
 
       {isStaff && (
         <Section title="Jamoa o'yinlari" note="O'qituvchi darsda sinf bilan o'tkazadi">
           <GameCard href="/games/board" title="Zukko jamoalar" desc="2 yoki 3 jamoa savolli kataklarni ochib, ball yig'adi"
-            art={<LayoutGrid className="h-10 w-10 text-amber-400" />} />
+            art="karta-jamoa" />
           <GameCard href="/games/wheel" title="Omadli charxpalak" desc="Charxpalak savol yoki o'quvchini tasodifan tanlaydi"
-            art={<Dices className="h-10 w-10 text-rose-400" />} />
+            art="karta-charx" />
         </Section>
       )}
     </div>
