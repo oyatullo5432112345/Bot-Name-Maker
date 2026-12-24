@@ -7,8 +7,10 @@ export const addDays = (date: string, days: number) =>
 const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 const WEEKDAYS = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];
 
+export const uzWeekday = (date: string) => WEEKDAYS[new Date(date).getUTCDay()];
+
 /** "24-dekabr, payshanba". Brauzerlarning ko'pida o'zbekcha oy nomlari yo'q ("M12"), shuning uchun o'zimizniki. */
 export function uzDayText(date = uzToday()): string {
   const d = new Date(date);
-  return `${d.getUTCDate()}-${MONTHS[d.getUTCMonth()]}, ${WEEKDAYS[d.getUTCDay()]}`;
+  return `${d.getUTCDate()}-${MONTHS[d.getUTCMonth()]}, ${uzWeekday(date)}`;
 }
