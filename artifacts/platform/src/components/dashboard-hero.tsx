@@ -99,7 +99,7 @@ export function DashboardHero({
             {greeting}
           </p>
         </div>
-        {aside && <div className="mt-3 shrink-0 sm:mt-0 sm:w-80">{aside}</div>}
+        {aside && <div className="mt-3 shrink-0 sm:mt-0 sm:w-64">{aside}</div>}
       </div>
 
       {/* Kartalar ro'yxati */}

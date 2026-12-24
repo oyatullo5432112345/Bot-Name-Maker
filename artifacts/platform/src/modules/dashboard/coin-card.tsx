@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { Link } from "wouter";
+import { GoldCoin } from "@/components/gold-coin";
 import { api } from "@/lib/face";
 import { uzToday } from "@/lib/uz-date";
 
@@ -28,7 +29,7 @@ function gapText(list: Leader[], me: Leader): string {
 export function CoinCard({ login }: { login: string }) {
   const { data: mine } = useQuery<MyCoins>({ queryKey: ["tanga-my"], queryFn: () => api("/tanga/my") });
   const { data: list } = useQuery<Leader[]>({ queryKey: ["tanga-leaderboard"], queryFn: () => api("/tanga/leaderboard") });
-  if (!mine || !list) return <div className="h-40 animate-pulse rounded-2xl bg-white/5" />;
+  if (!mine || !list) return <div className="h-36 animate-pulse rounded-2xl bg-white/5" />;
 
   const today = uzToday();
   const daily = mine.history.find((h) => h.source === "daily_login" && uzDate(h.created_at) === today);
@@ -36,21 +37,18 @@ export function CoinCard({ login }: { login: string }) {
   const top = list.filter((e) => e.rank <= 3).sort((a, b) => a.rank - b.rank);
 
   return (
-    <Link href="/reyting" className="block rounded-2xl border border-amber-300/30 bg-[#0b1530]/80 p-3 text-white">
-      <div className="flex items-center justify-between gap-2 text-sm font-bold text-amber-300">
+    <Link href="/reyting" className="block rounded-2xl border border-amber-300/30 bg-[#0b1530]/80 px-3 py-2 text-white">
+      <div className="flex items-center justify-between gap-2 text-xs font-bold text-amber-300">
         <span>{daily ? `Bugun +${daily.amount} tanga` : "Tanga va reyting"}</span>
         <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
       </div>
 
-      <div className="mt-2 flex items-center gap-3">
-        <div className="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-full border-4 border-amber-400 bg-amber-500/10">
-          <span className={`font-black leading-none tabular-nums ${mine.total > 9999 ? "text-base" : "text-xl"}`}>{mine.total}</span>
-          <span className="mt-1 text-[11px] text-amber-200">tanga</span>
-        </div>
+      <div className="mt-1 flex items-center gap-2.5">
+        <GoldCoin value={mine.total} className="h-14 w-14 shrink-0 drop-shadow-[0_3px_6px_rgba(0,0,0,0.5)]" />
         {me ? (
           <div className="min-w-0">
-            <p className="text-lg font-extrabold leading-tight">{me.rank}-o'rin</p>
-            <p className="mt-0.5 text-sm leading-snug text-slate-300">{gapText(list, me)}</p>
+            <p className="text-base font-extrabold leading-tight">{me.rank}-o'rin</p>
+            <p className="text-xs leading-snug text-slate-300">{gapText(list, me)}</p>
           </div>
         ) : (
           <p className="text-sm text-slate-300">Hali tanga yo'q</p>
@@ -58,9 +56,9 @@ export function CoinCard({ login }: { login: string }) {
       </div>
 
       {top.length > 0 && (
-        <ol className="mt-3 space-y-1">
+        <ol className="mt-1.5 space-y-0.5">
           {top.map((e) => (
-            <li key={e.login} className={`flex items-center gap-2 rounded-lg px-2 py-1 text-sm ${e.login === login ? "bg-amber-400/20 font-bold ring-1 ring-amber-300/60" : "bg-white/5"}`}>
+            <li key={e.login} className={`flex items-center gap-2 rounded-lg px-2 py-0.5 text-xs ${e.login === login ? "bg-amber-400/20 font-bold ring-1 ring-amber-300/60" : "bg-white/5"}`}>
               <span className="shrink-0" aria-label={`${e.rank}-o'rin`}>{MEDALS[e.rank - 1]}</span>
               <span className="min-w-0 flex-1 truncate">{e.name}{e.login === login && " (siz)"}</span>
               <span className="shrink-0 tabular-nums text-amber-300">{e.total}</span>
