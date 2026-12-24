@@ -94,7 +94,7 @@ export async function showSources(ctx: Context, tgId: number, editMsg = false): 
         WHERE t.status <> 'open' AND ($2::boolean OR t.created_by_login = $1) AND ${VALID_MON_Q}`,
       [login, mgmt]
     ).catch(() => null),
-    queryOne<{ n: number }>("SELECT COUNT(*)::int AS n FROM riddle_questions").catch(() => null),
+    queryOne<{ n: number }>("SELECT COUNT(DISTINCT question)::int AS n FROM riddle_questions").catch(() => null),
   ]);
 
   const lvl = suggestLevel(s.className);

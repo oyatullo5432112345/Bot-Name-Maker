@@ -34,7 +34,9 @@ export async function loadQuestions(src: Src, count: number): Promise<GQ[]> {
   }
 
   const rows = await query<{ question: string; options: unknown; correct_index: number }>(
-    "SELECT question, options, correct_index FROM riddle_questions ORDER BY random() LIMIT $1",
+    // Jadvalda bir savol ko'p marta takrorlangan: har biri bir marta olinadi
+    `SELECT * FROM (SELECT DISTINCT ON (question) question, options, correct_index FROM riddle_questions ORDER BY question) q
+      ORDER BY random() LIMIT $1`,
     [count]
   );
   return rows.map((r) =>
