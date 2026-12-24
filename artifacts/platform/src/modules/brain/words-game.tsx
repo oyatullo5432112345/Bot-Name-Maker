@@ -6,6 +6,7 @@ import { playSound } from "@/modules/games/game-sounds";
 import data from "./data/sozlar.json";
 import { POINTS, SPEED_POINTS, WORD_COUNT, WORD_SECONDS, shuffle, starsByCorrect, type PlayProps } from "./games";
 import { TopLine, useCountdown } from "./play-parts";
+import { tosh } from "@/modules/games/rasm";
 
 type Word = { soz: string; belgi: string; yana?: string[] };
 const letters = (w: string) => w.match(/sh|ch|[og]'|./g) ?? [];
@@ -56,9 +57,10 @@ export function WordsGame({ level, onDone }: PlayProps) {
       <TopLine left={left} total={WORD_SECONDS} info={`${i + 1} / ${list.length}`} score={`${score} ball`} />
       <div className="rounded-2xl border bg-card p-4 text-center">
         <div className="text-6xl leading-tight" data-word={w.soz}>{w.belgi}</div>
-        <div className="mt-3 flex min-h-12 flex-wrap justify-center gap-1.5" aria-live="polite">
+        <div className="mt-3 flex min-h-12 flex-wrap justify-center gap-2" aria-live="polite">
           {w.tiles.map((_, k) => (
-            <span key={k} className={`flex items-center justify-center rounded-lg border-b-4 px-1 font-extrabold ${size} ${state === "right" ? "border-emerald-500 bg-emerald-500/15" : wrong || state === "missed" ? "border-rose-500 bg-rose-500/10" : "border-primary/50 bg-secondary"}`}>{shown[k] ?? ""}</span>
+            <span key={k} style={shown[k] ? tosh("yogoch", 10) : undefined}
+              className={`flex items-center justify-center rounded-xl px-1 font-extrabold text-[#4a2208] ${size} ${shown[k] ? "" : "border bg-secondary shadow-inner"} ${state === "right" ? "ring-3 ring-emerald-500" : wrong || state === "missed" ? "ring-3 ring-rose-500" : ""}`}>{shown[k] ?? ""}</span>
           ))}
         </div>
         <p className="mt-2 h-5 text-sm font-semibold text-muted-foreground">
@@ -69,8 +71,8 @@ export function WordsGame({ level, onDone }: PlayProps) {
         <>
           <div className="flex flex-wrap justify-center gap-2">
             {w.tiles.map((l, k) => (
-              <button key={k} onClick={() => (wrong ? (setWrong(false), setUsed([k])) : add(k))} disabled={!wrong && used.includes(k)}
-                className="flex h-14 min-w-14 touch-manipulation items-center justify-center rounded-2xl border bg-card px-2 text-2xl font-extrabold shadow-sm transition active:scale-95 disabled:opacity-25">{l}</button>
+              <button key={k} onClick={() => (wrong ? (setWrong(false), setUsed([k])) : add(k))} disabled={!wrong && used.includes(k)} style={tosh("yogoch")}
+                className="flex h-14 min-w-14 touch-manipulation items-center justify-center px-2 text-2xl font-extrabold text-[#4a2208] transition active:translate-y-0.5 active:scale-95 disabled:opacity-25">{l}</button>
             ))}
           </div>
           <div className="grid grid-cols-2 gap-2.5">

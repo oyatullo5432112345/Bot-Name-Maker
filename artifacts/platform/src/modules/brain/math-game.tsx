@@ -4,6 +4,7 @@ import { Check, Delete } from "lucide-react";
 import { playSound } from "@/modules/games/game-sounds";
 import { MATH_LEVELS, MATH_SECONDS, POINTS, type PlayProps } from "./games";
 import { TopLine, useCountdown } from "./play-parts";
+import { tosh } from "@/modules/games/rasm";
 
 const r = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
 type Task = { text: string; answer: number };
@@ -73,14 +74,15 @@ export function MathGame({ level, onDone }: PlayProps) {
   return (
     <div className="space-y-4">
       <TopLine left={left} total={MATH_SECONDS} info={`${ok} ta to'g'ri`} score={`${ok * POINTS} ball`} />
-      <div className="rounded-2xl border bg-card p-5 text-center">
-        <p className="text-3xl font-extrabold tabular-nums" data-task={task.text}>{task.text} = <span className="inline-block min-w-14 border-b-2 border-primary text-primary">{text || "\u00A0"}</span></p>
-        <p className={`mt-3 h-5 text-sm font-semibold ${last?.good ? "text-emerald-500" : "text-rose-500"}`}>{last && (last.good ? `✓ ${last.text}` : `✗ To'g'risi: ${last.text}`)}</p>
+      <div className="rounded-2xl border-4 border-[#1d3f9e] bg-gradient-to-b from-[#0b2f2c] to-[#041513] p-5 text-center text-[#8dffdc] shadow-inner">
+        <p className="text-3xl font-extrabold tabular-nums" data-task={task.text}>{task.text} = <span className="inline-block min-w-14 border-b-2 border-[#8dffdc]/60 text-white">{text || "\u00A0"}</span></p>
+        <p className={`mt-3 h-5 text-sm font-semibold ${last?.good ? "text-emerald-300" : "text-rose-300"}`}>{last && (last.good ? `✓ ${last.text}` : `✗ To'g'risi: ${last.text}`)}</p>
       </div>
       <div className="grid grid-cols-3 gap-2">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "ok"].map((k) => (
           <button key={k} onClick={() => press(k)} aria-label={k === "del" ? "O'chirish" : k === "ok" ? "Tasdiqlash" : k}
-            className={`flex h-14 touch-manipulation items-center justify-center rounded-2xl border text-xl font-extrabold transition active:scale-95 ${k === "ok" ? "bg-primary text-primary-foreground" : "bg-card"}`}>
+            style={tosh(k === "ok" ? "kokt" : "oqtosh")}
+            className={`flex h-15 touch-manipulation items-center justify-center text-2xl font-extrabold transition active:translate-y-0.5 active:scale-95 ${k === "ok" ? "text-white" : "text-[#1c2140]"}`}>
             {k === "del" ? <Delete className="h-6 w-6" /> : k === "ok" ? <Check className="h-6 w-6" /> : k}
           </button>
         ))}

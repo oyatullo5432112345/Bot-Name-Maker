@@ -4,6 +4,7 @@ import { playSound } from "@/modules/games/game-sounds";
 import words from "./data/sozlar.json";
 import { MEMORY_LEVELS, memoryLimits, shuffle, type PlayProps } from "./games";
 import { TopLine, useCountdown } from "./play-parts";
+import { rasm } from "@/modules/games/rasm";
 
 type Card = { pair: number; face: string };
 
@@ -66,9 +67,12 @@ export function MemoryGame({ level, onDone }: PlayProps) {
           const done = found.includes(c.pair), up = done || open.includes(i);
           return (
             <button key={i} onClick={() => flip(i)} data-pair={c.pair} aria-label={up ? c.face : "Yopiq karta"}
-              className={`flex touch-manipulation items-center justify-center rounded-2xl border-2 font-extrabold transition active:scale-95 ${pairs > 8 ? "h-[4.25rem]" : "h-20"} ${math ? "text-lg tabular-nums" : "text-4xl"}
-                ${done ? "border-emerald-500/60 bg-emerald-500/10" : up ? "border-primary bg-card" : "border-white/10 bg-gradient-to-br from-indigo-500 to-violet-700 text-white/60"}`}>
-              {up ? c.face : "?"}
+              className={`touch-manipulation transition [perspective:600px] active:scale-95 ${pairs > 8 ? "h-[4.75rem]" : "h-24"} ${done ? "opacity-70" : ""}`}>
+              <span aria-hidden className={`relative block h-full transition-transform duration-300 [transform-style:preserve-3d] motion-reduce:transition-none ${up ? "[transform:rotateY(180deg)]" : ""}`}>
+                <span className="absolute inset-0 [backface-visibility:hidden]" style={{ background: `url(${rasm("orqa")}) center / 100% 100%` }} />
+                <span className={`absolute inset-0 flex items-center justify-center rounded-lg font-extrabold text-[#1c2140] [backface-visibility:hidden] [transform:rotateY(180deg)] ${math ? "text-xl tabular-nums" : "text-4xl"} ${done ? "ring-3 ring-emerald-500" : ""}`}
+                  style={{ background: `url(${rasm("old")}) center / 100% 100%` }}>{c.face}</span>
+              </span>
             </button>
           );
         })}

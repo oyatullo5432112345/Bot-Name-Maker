@@ -570,3 +570,8 @@ html.dark[data-skin="orange"] { --primary: 24 92% 58%; }
 @media (prefers-reduced-motion: reduce) {
   .tilt-card { transition: none; }
 }
+
+/* O'yin natijasidagi yulduzlar sakrab tushadi */
+@keyframes yulduz-tush { from { opacity: 0; transform: translateY(-40px) scale(0.3) rotate(-60deg); } }
+.yulduz-tush { animation: yulduz-tush 0.6s cubic-bezier(0.34, 1.7, 0.6, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .yulduz-tush { animation: none; } }
