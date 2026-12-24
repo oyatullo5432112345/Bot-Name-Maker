@@ -483,7 +483,7 @@ function findFontsDir(): string | null {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
     path.resolve(here, "../assets/fonts"), // dist/ → artifacts/api-server/assets/fonts
-    path.resolve(here, "../../assets/fonts"), // src/bot/ → artifacts/api-server/assets/fonts
+    path.resolve(here, "../../../assets/fonts"), // src/bot/games/ → artifacts/api-server/assets/fonts
     path.resolve(process.cwd(), "artifacts/api-server/assets/fonts"),
     path.resolve(process.cwd(), "assets/fonts"),
   ];

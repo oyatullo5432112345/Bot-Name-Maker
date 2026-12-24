@@ -1,0 +1,230 @@
+// Rejalashtirilgan xabarlar (O'zbekiston vaqti).
+import { InlineKeyboard } from "grammy";
+import { query, queryOne } from "../lib/db.js";
+import { logger } from "../lib/logger.js";
+import {
+  claimJob, esc, getChatsByPurpose, isRealTelegramId, nextSchoolDay, sendToChat, sleep, uzDateStr, uzDay,
+  uzHourMin,
+} from "../lib/tg-shared.js";
+import { purgeExpiredSchools } from "../modules/admin/archive.js";
+import {
+  checkHourLimits, faceidArchiveToTelegram, faceidArrivedCount, faceidChronicNotify, faceidDepartureSummary,
+  faceidGroupSummary, faceidUnexcusedNotify,
+} from "../modules/faceid/jobs.js";
+import { WEBSITE_URL } from "./menu.js";
+import { rankIcon, topListText, weeklyTop } from "./rating.js";
+import { classTimetableText, teacherTimetableText } from "./timetable.js";
+
+function inWindow(hour: number, min: number, h: number, m: number, width = 15): boolean {
+  const now = hour * 60 + min;
+  const start = h * 60 + m;
+  return now >= start && now < start + width;
+}
+
+export function startScheduler(): void {
+  let running = false;
+  setInterval(async () => {
+    if (running) return;
+    running = true;
+    try {
+      const { hour, min } = uzHourMin();
+      const day = uzDay();
+      const date = uzDateStr();
+      const schoolDay = day >= 1 && day <= 6;
+
+      if (schoolDay && inWindow(hour, min, 7, 0) && (await claimJob(`teacher-morning:${date}`))) {
+        await jobTeacherSchedules(day);
+      }
+      if (schoolDay && inWindow(hour, min, 7, 5) && (await claimJob(`cls-morning:${date}`))) {
+        await jobMorningSchedules(day);
+      }
+      if (inWindow(hour, min, 8, 0) && (await claimJob(`bday:${date}`))) {
+        await jobBirthdays();
+      }
+      if (schoolDay && inWindow(hour, min, 15, 30) && (await claimJob(`att-remind:${date}`))) {
+        await jobAttendanceReminder(date);
+      }
+      // Face ID — har MAKTAB uchun alohida ishlaydi (ko'p-maktab).
+      // Faol maktablar; bo'lmasa/jadval bo'sh bo'lsa — 3-maktab (standart).
+      const faceSchools = async (): Promise<number[]> => {
+        const rows = await query<{ id: number }>("SELECT id FROM maktablar WHERE is_active ORDER BY id").catch(() => [] as { id: number }[]);
+        return rows.length ? rows.map((r) => r.id) : [3];
+      };
+      // 08:00: darslar boshlandi, maktab guruhiga kelganlar soni (qisqa snapshot)
+      if (schoolDay && inWindow(hour, min, 8, 0)) {
+        for (const mid of await faceSchools()) {
+          if (await claimJob(`faceid-arrived:${date}:${mid}`)) {
+            await faceidArrivedCount(mid).catch((err) => logger.warn({ err, mid }, "faceid 08:00 kelganlar soni"));
+          }
+        }
+      }
+      // 10:00: to'liq xulosa (keldi/kech/sababli/sababsiz) + muntazam kelmaydiganlar
+      if (schoolDay && inWindow(hour, min, 10, 0)) {
+        for (const mid of await faceSchools()) {
+          if (await claimJob(`faceid-summary:${date}:${mid}`)) {
+            await faceidGroupSummary(mid).catch((err) => logger.warn({ err, mid }, "faceid 10:00 to'liq xulosa"));
+            await faceidUnexcusedNotify(mid).catch((err) => logger.warn({ err, mid }, "faceid sababsizlar (o'qituvchilarga)"));
+            await faceidChronicNotify(mid).catch((err) => logger.warn({ err, mid }, "faceid muntazam kelmaydiganlar"));
+          }
+        }
+      }
+      // 14:30: kun yakuni (ketgan/qochgan/javob so'ragan) + kunlik arxiv (Word) Telegramga
+      if (schoolDay && inWindow(hour, min, 14, 30)) {
+        for (const mid of await faceSchools()) {
+          if (await claimJob(`faceid-departures:${date}:${mid}`)) {
+            await faceidDepartureSummary(mid).catch((err) => logger.warn({ err, mid }, "faceid 14:30 kun yakuni"));
+            await faceidArchiveToTelegram(mid).catch((err) => logger.warn({ err, mid }, "faceid kunlik arxiv"));
+          }
+        }
+      }
+      // #11: har kuni 14:40 da — chorakda 36 soat chegarasidan o'tganlarni tekshirish
+      if (schoolDay && inWindow(hour, min, 14, 40)) {
+        for (const mid of await faceSchools()) {
+          if (await claimJob(`faceid-hourlimit:${date}:${mid}`)) {
+            await checkHourLimits(mid).catch((err) => logger.warn({ err, mid }, "faceid 36 soat chegara"));
+          }
+        }
+      }
+      if (day === 6 && inWindow(hour, min, 16, 0) && (await claimJob(`weekly:${date}`))) {
+        await jobWeeklyTop();
+      }
+      // #4: har kuni 03:10 da — 15 kundan oshган arxiv maktablarni butunlay o'chirish
+      if (inWindow(hour, min, 3, 10) && (await claimJob(`purge-schools:${date}`))) {
+        await purgeExpiredSchools().catch((err) => logger.warn({ err }, "arxiv maktablarni tozalash"));
+      }
+    } catch (err) {
+      logger.error({ err }, "Rejalashtirilgan Telegram xabarida xato");
+    } finally {
+      running = false;
+    }
+  }, 60 * 1000);
+}
+
+/** O'qituvchiga bugungi darslari; darsi yo'q odam bezovta qilinmaydi */
+async function jobTeacherSchedules(day: number): Promise<void> {
+  const teachers = await query<{ id: string; full_name: string; telegram_id: number }>(
+    `SELECT id, full_name, telegram_id FROM staff s
+      WHERE telegram_id IS NOT NULL AND EXISTS (SELECT 1 FROM timetable t WHERE t.teacher_id = s.id AND t.day_of_week = $1)`, [day]);
+  for (const t of teachers) {
+    const kb = new InlineKeyboard().text("📆 Ertangi jadval", `f:les:${nextSchoolDay(day)}`);
+    if (WEBSITE_URL) kb.row().url("🌐 Platforma", `${WEBSITE_URL}/dars-jadvali`);
+    await sendToChat(
+      t.telegram_id,
+      `☀️ <b>Xayrli tong, ${esc(t.full_name.split(" ")[1] ?? t.full_name)}!</b>\n\n${await teacherTimetableText(t.id, day)}`,
+      { reply_markup: kb }
+    );
+    await sleep(60);
+  }
+  logger.info({ count: teachers.length }, "O'qituvchilarga ertalabki jadval yuborildi");
+}
+
+async function jobMorningSchedules(day: number): Promise<void> {
+  const chats = await getChatsByPurpose("class");
+  let sent = 0;
+  for (const chat of chats) {
+    if (!chat.class_id || chat.settings?.morning_schedule === false) continue;
+    const cls = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [chat.class_id]);
+    if (!cls) continue;
+    // Bu kunga jadval kiritilmagan bo'lsa, guruhni bezovta qilmaymiz
+    if (!(await queryOne("SELECT 1 FROM timetable WHERE class_id = $1 AND day_of_week = $2 LIMIT 1", [chat.class_id, day]))) continue;
+    const text = await classTimetableText(chat.class_id, cls.name, day);
+    sent++;
+    await sendToChat(chat.chat_id, `☀️ <b>Xayrli tong!</b>\n\n${text}\n\nBugun ham omad! 💪`);
+    await sleep(80);
+  }
+  logger.info({ count: sent }, "Sinf guruhlariga ertalabki jadval yuborildi");
+}
+
+async function jobBirthdays(): Promise<void> {
+  const md = uzDateStr().slice(5); // MM-DD
+  const students = await query<{ full_name: string; class_id: string | null; telegram_id: number }>(
+    `SELECT u.full_name, c.id AS class_id, u.telegram_id
+       FROM users u LEFT JOIN classes c ON c.name = u.class_name AND c.maktab_id = u.maktab_id
+      WHERE u.birthday IS NOT NULL AND to_char(u.birthday, 'MM-DD') = $1`,
+    [md]
+  );
+  const staff = await query<{ full_name: string; telegram_id: number | null; maktab_id: number | null }>(
+    "SELECT full_name, telegram_id, maktab_id FROM staff WHERE birthday IS NOT NULL AND to_char(birthday, 'MM-DD') = $1",
+    [md]
+  );
+  if (students.length === 0 && staff.length === 0) return;
+
+  // O'quvchilar → sinf guruhi + shaxsiy tabrik
+  const byClass = new Map<string, string[]>();
+  for (const s of students) {
+    if (s.class_id) byClass.set(s.class_id, [...(byClass.get(s.class_id) ?? []), s.full_name]);
+    if (isRealTelegramId(s.telegram_id)) {
+      await sendToChat(s.telegram_id, `🎂 <b>Tug'ilgan kuningiz bilan, ${esc(s.full_name.split(" ")[1] ?? s.full_name)}!</b>\n\nMaktabingiz sizni chin dildan tabriklaydi. Bilim, omad va quvonch tilaymiz! 🎉`);
+    }
+  }
+  const classChats = await getChatsByPurpose("class");
+  for (const chat of classChats) {
+    if (!chat.class_id || chat.settings?.birthdays === false) continue;
+    const names = byClass.get(chat.class_id);
+    if (!names?.length) continue;
+    await sendToChat(
+      chat.chat_id,
+      `🎉 <b>Bugun tug'ilgan kun!</b>\n\n${names.map((n) => `🎂 ${esc(n)}`).join("\n")}\n\nSinfdoshlar, tabriklashni unutmang! 🥳`
+    );
+    await sleep(80);
+  }
+
+  // Xodimlar → ustozlar guruhi
+  if (staff.length) {
+    for (const chat of await getChatsByPurpose("teachers")) {
+      const colleagues = staff.filter((s) => s.maktab_id === chat.maktab_id);
+      if (colleagues.length === 0) continue;
+      await sendToChat(chat.chat_id, `🎉 <b>Bugun hamkasbimizning tug'ilgan kuni!</b>\n\n${colleagues.map((s) => `💐 ${esc(s.full_name)}`).join("\n")}`);
+    }
+    for (const s of staff) {
+      if (s.telegram_id) await sendToChat(s.telegram_id, `💐 <b>Tug'ilgan kuningiz muborak, ${esc(s.full_name)}!</b>\n\nJamoamiz sizga sog'lik va zafarlar tilaydi.`);
+    }
+  }
+}
+
+async function jobAttendanceReminder(date: string): Promise<void> {
+  const heads = await query<{ telegram_id: number; class_id: string; class_name: string; full_name: string }>(
+    `SELECT s.telegram_id, s.class_id, c.name AS class_name, s.full_name
+       FROM staff s JOIN classes c ON c.id = s.class_id
+      WHERE s.telegram_id IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM attendance a WHERE a.class_id::text = s.class_id::text AND a.date = $1::date)
+        AND EXISTS (SELECT 1 FROM users u WHERE u.class_name = c.name AND u.maktab_id = c.maktab_id)`,
+    [date]
+  );
+  for (const h of heads) {
+    await sendToChat(h.telegram_id, `⏰ <b>${esc(h.class_name)}</b> sinfining bugungi davomati hali belgilanmagan.\n\n1 daqiqada belgilab qo'yasizmi?`, {
+      reply_markup: { inline_keyboard: [[{ text: "✅ Davomat qilish", callback_data: `f:pick:att:${h.class_id}` }]] },
+    });
+    await sleep(60);
+  }
+}
+
+async function jobWeeklyTop(): Promise<void> {
+  for (const chat of await getChatsByPurpose("school")) {
+    const top = await weeklyTop(chat.maktab_id, null, 10);
+    if (top.length === 0) continue;
+    const bestClasses = await query<{ class_name: string; avg: string }>(
+      `SELECT u.class_name, ROUND(AVG(g.grade)::numeric, 2)::text AS avg
+         FROM grades g JOIN users u ON u.login = g.student_login
+        WHERE g.created_at >= NOW() - INTERVAL '7 days' AND u.maktab_id = $1
+        GROUP BY u.class_name HAVING COUNT(*) >= 10
+        ORDER BY AVG(g.grade) DESC LIMIT 3`, [chat.maktab_id]
+    );
+    await sendToChat(chat.chat_id,
+      `🏆 <b>Haftaning eng yaxshi o'quvchilari</b>\n\n${topListText(top, true)}` +
+      (bestClasses.length
+        ? `\n\n🏫 <b>Eng kuchli sinflar</b> (o'rtacha baho)\n` + bestClasses.map((c, i) => `${rankIcon(i)} ${esc(c.class_name)} — ⭐${c.avg}`).join("\n")
+        : "") +
+      `\n\n<i>Ball: 5 → 3, 4 → 2, 3 → 1. Yangi hafta — yangi imkoniyat!</i>`);
+    await sleep(80);
+  }
+  for (const chat of await getChatsByPurpose("class")) {
+    if (!chat.class_id || chat.settings?.weekly_top === false) continue;
+    const cls = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [chat.class_id]);
+    if (!cls) continue;
+    const rows = await weeklyTop(chat.maktab_id, cls.name, 5);
+    if (rows.length === 0) continue;
+    await sendToChat(chat.chat_id, `🏆 <b>${esc(cls.name)} — haftaning TOP-5</b>\n\n${topListText(rows, false)}\n\nTabriklaymiz! 👏`);
+    await sleep(80);
+  }
+}
