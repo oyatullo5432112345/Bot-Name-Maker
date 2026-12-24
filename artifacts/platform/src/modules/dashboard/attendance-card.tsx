@@ -28,7 +28,7 @@ export function AttendanceCard({ data, students }: { data: Attendance; students:
           </div>
           {holiday
             ? <span className="rounded-full bg-amber-500/15 px-3 py-1 text-sm font-medium text-amber-700 dark:text-amber-300">Bugun ta'til</span>
-            : <Link href="/faceid/hisobot" className="py-1 text-sm text-primary hover:underline">Hisobot</Link>}
+            : <Link href="/faceid/hisobot" className="-my-2 inline-flex min-h-11 items-center px-1 text-sm font-medium text-primary hover:underline">Hisobot</Link>}
         </div>
 
         {!day ? (

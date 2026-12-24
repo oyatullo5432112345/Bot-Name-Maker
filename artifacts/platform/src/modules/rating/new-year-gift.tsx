@@ -108,7 +108,7 @@ function Countdown({ gift, onDone }: { gift: Gift; onDone: () => void }) {
         {parts.map(([n, label]) => (
           <div key={label} className="rounded-xl border border-sky-300/25 bg-sky-500/10 py-2">
             <div className="text-xl font-black tabular-nums">{n}</div>
-            <div className="text-[11px] text-slate-300">{label}</div>
+            <div className="text-xs text-slate-300">{label}</div>
           </div>
         ))}
       </div>

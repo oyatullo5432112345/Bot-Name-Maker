@@ -16,6 +16,7 @@ import { ShiftSettingsCard } from "@/modules/timetable/shift-settings-card";
 import { HolidayManager } from "./holiday-manager";
 import { MsgPauseCard } from "./msg-pause-card";
 import { DutyFold } from "./watch/duty-fold";
+import { tasdiqla } from "@/lib/tasdiq";
 
 export interface Settings {
   late_after: string; notify: boolean; threshold: number; min_stay: number; default_end: string;
@@ -32,7 +33,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <div className="space-y-1.5 min-w-0">
       <Label className="text-sm font-medium">{label}</Label>
       <div className="w-full">{children}</div>
-      {hint && <p className="text-[11px] leading-snug text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-xs leading-snug text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -118,7 +119,7 @@ export function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
   };
 
   const resetAll = async () => {
-    if (!confirm("DIQQAT: barcha yuz ma'lumotlari o'chadi. Qaytadan ro'yxatga olish kerak bo'ladi. Davom etasizmi?")) return;
+    if (!(await tasdiqla({ savol: "Barcha yuz ma'lumotlari o'chirilsinmi?", matn: "Hamma qaytadan ro'yxatdan o'tishi kerak bo'ladi. Buni ortga qaytarib bo'lmaydi.", tugma: "Hammasini o'chirish" }))) return;
     setResetting(true);
     try {
       const r = await api<{ deleted: number }>("/faceid/reset", { method: "POST" });

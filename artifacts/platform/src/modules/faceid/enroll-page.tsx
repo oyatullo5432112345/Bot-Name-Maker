@@ -17,6 +17,7 @@ import { currentViewMaktab } from "@/lib/view-school";
 import { CaptureDialog, type StudentRow } from "./capture-dialog";
 import { SAMPLES } from "./face-samples";
 import { SampleCheckCard } from "./sample-check-card";
+import { tasdiqla } from "@/lib/tasdiq";
 
 interface ClassRow { class_name: string; total: number; enrolled: number }
 
@@ -52,7 +53,7 @@ export default function FaceEnrollPage() {
   };
 
   const remove = async (s: StudentRow) => {
-    if (!confirm(`${s.full_name} — yuz ma'lumoti butunlay o'chirilsinmi?`)) return;
+    if (!(await tasdiqla({ savol: "Yuz ma'lumoti o'chirilsinmi?", matn: `${s.full_name} qaytadan ro'yxatdan o'tishi kerak bo'ladi.`, tugma: "O'chirish" }))) return;
     try {
       await api(`/faceid/enroll/${encodeURIComponent(s.login)}`, { method: "DELETE" });
       toast({ title: "O'chirildi", description: s.full_name });
@@ -82,21 +83,21 @@ export default function FaceEnrollPage() {
         <div className="font-medium truncate">{s.full_name}</div>
         {s.enrolled ? (
           <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-            <Badge variant="secondary" className="text-[11px]">Ro'yxatda · {s.samples} namuna</Badge>
+            <Badge variant="secondary" className="text-xs">Ro'yxatda · {s.samples} namuna</Badge>
             {s.samples < SAMPLES && (
-              <span className="text-[11px] text-amber-600 dark:text-amber-400">yon tomondan tanishi uchun qayta oling</span>
+              <span className="text-xs text-amber-600 dark:text-amber-400">yon tomondan tanishi uchun qayta oling</span>
             )}
           </div>
         ) : (
           <div className="text-xs text-muted-foreground">Ro'yxatga olinmagan</div>
         )}
       </div>
-      <Button size="sm" variant={s.enrolled ? "outline" : "default"} onClick={() => setActive(s)}>
+      <Button size="sm" variant={s.enrolled ? "outline" : "default"} aria-label={`${s.full_name}: yuzini ${s.enrolled ? "qayta olish" : "olish"}`} onClick={() => setActive(s)}>
         {s.enrolled ? <Camera className="w-4 h-4 sm:mr-1.5" /> : <UserPlus className="w-4 h-4 sm:mr-1.5" />}
         <span className="hidden sm:inline">{s.enrolled ? "Qayta olish" : "Yuzni olish"}</span>
       </Button>
       {s.enrolled && (
-        <Button size="icon" variant="ghost" className="text-muted-foreground" onClick={() => void remove(s)} title="O'chirish">
+        <Button size="icon" variant="ghost" className="text-muted-foreground" onClick={() => void remove(s)} title="O'chirish" aria-label={`${s.full_name}: yuz ma'lumotini o'chirish`}>
           <Trash2 className="w-4 h-4" />
         </Button>
       )}
@@ -106,7 +107,7 @@ export default function FaceEnrollPage() {
   return (
     <div className="space-y-4 max-w-3xl">
       <div className="flex items-center gap-3">
-        {isManager && <Link href="/faceid"><Button variant="ghost" size="icon"><ArrowLeft className="w-5 h-5" /></Button></Link>}
+        {isManager && <Link href="/faceid"><Button variant="ghost" size="icon" aria-label="Face ID bo'limiga qaytish"><ArrowLeft className="w-5 h-5" /></Button></Link>}
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2"><ScanFace className="w-5 h-5 text-primary" /> Yuzlarni ro'yxatga olish</h1>
           <p className="text-sm text-muted-foreground">Har bir o'quvchi uchun bir marta, ~15 soniya (7 burchak)</p>

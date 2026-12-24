@@ -43,7 +43,7 @@ export default function FaceOquvchiPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!login) { setError("O'quvchi tanlanmagan"); return; }
+    if (!login) { setError("Kunlik hisobotdan o'quvchini tanlang"); return; }
     let cancelled = false;
     const { from, to } = rangeFor(preset);
     setLoading(true);
@@ -63,7 +63,7 @@ export default function FaceOquvchiPage() {
 
   return (
     <div className="space-y-5">
-      <Link href="/faceid/hisobot" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link href="/faceid/hisobot" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground min-h-11">
         <ArrowLeft className="h-4 w-4" /> Kunlik hisobot
       </Link>
 

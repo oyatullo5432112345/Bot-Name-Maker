@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/use-auth";
 import { api } from "@/lib/face";
 import { uzDayText } from "@/lib/uz-date";
 import { SettingsPanel, type Settings } from "./settings-panel";
+import { tasdiqla } from "@/lib/tasdiq";
 
 interface Overview {
   date: string; time: string; holiday: boolean; settings: Settings;
@@ -32,7 +33,7 @@ const CSS = `
 .fidp .flogo{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(140deg,#fde047,#fb923c 50%,#ec4899);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -6px 12px rgba(160,20,90,.35)}
 .fidp h1{margin:0;font-size:21px;font-weight:800;letter-spacing:-.025em;line-height:1.1;color:#fff}
 .fidp .fsub{color:#9db0e6;font-size:12px;margin-top:4px}
-.fidp .flive{margin-left:auto;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:11px;font-weight:700;color:#34e0a1;background:rgba(52,224,161,.1);border:1px solid rgba(52,224,161,.3)}
+.fidp .flive{margin-left:auto;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:12px;font-weight:700;color:#34e0a1;background:rgba(52,224,161,.1);border:1px solid rgba(52,224,161,.3)}
 .fidp .flive i{width:7px;height:7px;border-radius:50%;background:#34e0a1;box-shadow:0 0 10px #34e0a1}
 .fidp .rest{--c:#ffc542}.fidp .off{--c:#ff6b8b}
 .fidp .rest,.fidp .off{color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-color:color-mix(in srgb,var(--c) 38%,transparent)}
@@ -59,20 +60,20 @@ const CSS = `
 .fidp .fstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
 @media(max-width:560px){.fidp .fstats{grid-template-columns:repeat(2,1fr)}}
 .fidp .fstat{padding:13px 12px 12px;border-radius:17px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,transparent),rgba(255,255,255,.045) 70%);border:1px solid rgba(255,255,255,.09);overflow:hidden}
-.fidp .fstat small{display:flex;align-items:center;gap:6px;color:#9db0e6;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.fidp .fstat small{display:flex;align-items:center;gap:6px;color:#9db0e6;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
 .fidp .fstat small i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
 .fidp .fstat b{display:block;font-size:26px;margin-top:5px;font-weight:800;letter-spacing:-.03em;color:var(--c);font-variant-numeric:tabular-nums}
 .fidp .fstat em{display:block;height:4px;border-radius:9px;margin-top:9px;background:rgba(255,255,255,.08);overflow:hidden}
 .fidp .fstat em::after{content:"";display:block;height:100%;width:var(--p,0%);border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 40%,transparent),var(--c));transition:width .6s}
 .fidp .fcard{margin-top:12px;padding:17px;border-radius:20px;background:rgba(255,255,255,.045)}
-.fidp .fcard h2{margin:0 0 14px;font-size:11.5px;color:#9db0e6;font-weight:700;letter-spacing:.07em;text-transform:uppercase;display:flex;justify-content:space-between}
+.fidp .fcard h2{margin:0 0 14px;font-size:12px;color:#9db0e6;font-weight:700;letter-spacing:.07em;text-transform:uppercase;display:flex;justify-content:space-between}
 .fidp .frow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.09)}
 .fidp .frow:first-child{border-top:0;padding-top:0}
 .fidp .fav{width:38px;height:38px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 40%,#0a1028))}
 .fidp .frow .fnm{font-size:14px;font-weight:600;color:#f1f5ff}
-.fidp .frow .fsm{display:block;color:#6678ad;font-size:11px;margin-top:2px;font-weight:500}
+.fidp .frow .fsm{display:block;color:#8fa0d3;font-size:12px;margin-top:2px;font-weight:500}
 .fidp .frow .ftm{margin-left:auto;font-size:13px;font-weight:700;color:#9db0e6;font-variant-numeric:tabular-nums}
-.fidp .ftag{margin-left:6px;flex-shrink:0;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
+.fidp .ftag{margin-left:6px;flex-shrink:0;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
 `;
 
 const P = (r: number, a: number): [number, number] => [500 + r * Math.cos((a * Math.PI) / 180), 500 + r * Math.sin((a * Math.PI) / 180)];
@@ -169,7 +170,7 @@ export default function FaceIdPage() {
   const [sending, setSending] = useState(false);
   const [summing, setSumming] = useState(false);
   const notifyAbsent = async () => {
-    if (!confirm("Hali kelmaganlar ro'yxati sinf rahbarlariga (va direktorga) yuborilsinmi?")) return;
+    if (!(await tasdiqla({ savol: "Kelmaganlar ro'yxati yuborilsinmi?", matn: "Sinf rahbarlari va direktor xabar oladi.", tugma: "Yuborish", xavfsiz: true }))) return;
     setSending(true);
     try {
       const r = await api<{ classes: number; sent: number }>("/faceid/notify-absent", { method: "POST" });
@@ -180,7 +181,7 @@ export default function FaceIdPage() {
   };
 
   const sendSummary = async () => {
-    if (!confirm("Bugungi xulosa har bir sinf guruhiga yuborilsinmi?")) return;
+    if (!(await tasdiqla({ savol: "Bugungi xulosa yuborilsinmi?", matn: "Har bir sinf guruhiga xabar boradi.", tugma: "Yuborish", xavfsiz: true }))) return;
     setSumming(true);
     try {
       const r = await api<{ classes: number; sent: number }>("/faceid/group-summary", { method: "POST" });

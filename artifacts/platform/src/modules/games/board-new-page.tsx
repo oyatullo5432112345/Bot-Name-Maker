@@ -1,9 +1,8 @@
 import { useState, useRef } from "react";
-import { useLocation, Link } from "wouter";
-import {
-  ArrowLeft, Users, Grid3x3, Upload, Loader2, Gift, Skull, Zap,
-  HelpCircle, TrendingDown, Sparkles, Copy, Check, FileText
-} from "lucide-react";
+import { useLocation } from "wouter";
+import { Check, ChevronLeft, Copy, FileText, Gift, HelpCircle, Loader2, Skull, TrendingDown, Upload, Zap } from "lucide-react";
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
+import { FormaKarta, FormaSahifa, Tanlov } from "@/components/forma";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,11 +29,11 @@ interface DraftCell {
 }
 
 const TYPE_META: Record<CellType, { label: string; icon: typeof HelpCircle; color: string }> = {
-  question: { label: "Savol", icon: HelpCircle, color: "text-blue-600 bg-blue-50 border-blue-200" },
-  bonus: { label: "Bonus/Sovg'a", icon: Gift, color: "text-emerald-600 bg-emerald-50 border-emerald-200" },
-  penalty: { label: "Jarima", icon: TrendingDown, color: "text-amber-600 bg-amber-50 border-amber-200" },
-  lose: { label: "Yutqazdingiz", icon: Skull, color: "text-red-600 bg-red-50 border-red-200" },
-  steal: { label: "O'g'irlash", icon: Zap, color: "text-purple-600 bg-purple-50 border-purple-200" },
+  question: { label: "Savol", icon: HelpCircle, color: "border-blue-500 bg-blue-500/15 text-blue-700 dark:text-blue-300" },
+  bonus: { label: "Bonus", icon: Gift, color: "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" },
+  penalty: { label: "Jarima", icon: TrendingDown, color: "border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300" },
+  lose: { label: "Yutqazish", icon: Skull, color: "border-red-500 bg-red-500/15 text-red-700 dark:text-red-300" },
+  steal: { label: "O'g'irlash", icon: Zap, color: "border-purple-500 bg-purple-500/15 text-purple-700 dark:text-purple-300" },
 };
 
 const DEFAULT_POINTS = { oson: 10, orta: 20, qiyin: 30 };
@@ -271,238 +270,133 @@ Javob: A`;
 
   if (step === 1) {
     return (
-      <div className="max-w-lg mx-auto space-y-6">
-        <Link href="/games/board" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground w-fit">
-          <ArrowLeft className="w-4 h-4" /> Orqaga
-        </Link>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">🏆 Yangi o'yin: Zukko jamoalar</h1>
-          <p className="text-muted-foreground text-sm mt-1">Avval jamoalar sonini va kataklar sonini tanlang</p>
-        </div>
-
-        <div className="space-y-1.5">
-          <Label>O'yin nomi</Label>
-          <Input placeholder="Masalan: Matematika — 5-sinf" value={title} onChange={e => setTitle(e.target.value)} />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
+      <FormaSahifa rasm="oyinlar" nom="Yangi o'yin" izoh="Zukko jamoalar" orqaga={{ href: "/games/board", nom: "O'yinlar" }}>
+        <FormaKarta>
           <div className="space-y-1.5">
-            <Label>Fan</Label>
-            <Input placeholder="Matematika" value={subject} onChange={e => setSubject(e.target.value)} />
+            <Label htmlFor="oy-nom">O'yin nomi</Label>
+            <Input id="oy-nom" placeholder="Matematika, 5-sinf" value={title} onChange={(e) => setTitle(e.target.value)} className="h-11" />
           </div>
           <div className="space-y-1.5">
-            <Label>Sinf</Label>
+            <Label htmlFor="oy-fan">Fan</Label>
+            <Input id="oy-fan" placeholder="Matematika" value={subject} onChange={(e) => setSubject(e.target.value)} className="h-11" />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="oy-sinf">Sinf</Label>
             <Select value={className} onValueChange={setClassName}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="oy-sinf" className="h-11"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="__all__">Belgilanmagan</SelectItem>
-                {classNames.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                <SelectItem value="__all__">Hamma sinf uchun</SelectItem>
+                {classNames.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
-        </div>
-
-        <div className="space-y-2">
-          <Label className="flex items-center gap-1.5"><Users className="w-4 h-4" /> Nechta jamoa?</Label>
-          <div className="grid grid-cols-2 gap-2">
-            {([2, 3] as const).map(n => (
-              <button
-                key={n}
-                onClick={() => { setTeamCount(n); setCellCount(cellOptions(n)[0]!); }}
-                className={`rounded-xl border-2 py-3 font-semibold transition-all ${teamCount === n ? "border-primary bg-primary/5" : "border-border"}`}
-              >
-                {n} ta jamoa
-              </button>
-            ))}
+          <div className="space-y-1.5">
+            <Label>Jamoalar soni</Label>
+            <Tanlov nom="Jamoalar soni" qiymat={String(teamCount)} variantlar={[["2", "2 ta jamoa"], ["3", "3 ta jamoa"]]}
+              tanla={(v) => { const n = Number(v) as 2 | 3; setTeamCount(n); setCellCount(cellOptions(n)[0]!); }} />
           </div>
-        </div>
-
-        <div className="space-y-2">
-          <Label className="flex items-center gap-1.5"><Grid3x3 className="w-4 h-4" /> Nechta katak?</Label>
-          <div className="grid grid-cols-3 gap-2">
-            {cellOptions(teamCount).map(n => (
-              <button
-                key={n}
-                onClick={() => setCellCount(n)}
-                className={`rounded-xl border-2 py-3 font-semibold transition-all ${cellCount === n ? "border-primary bg-primary/5" : "border-border"}`}
-              >
-                {n}
-              </button>
-            ))}
+          <div className="space-y-1.5">
+            <Label>Kataklar soni</Label>
+            <Tanlov nom="Kataklar soni" qiymat={String(cellCount)} tanla={(v) => setCellCount(Number(v))} variantlar={cellOptions(teamCount).map((n) => [String(n), `${n} ta`] as const)} />
           </div>
-        </div>
-
-        <Button className="w-full font-bold" size="lg" onClick={startBuilding} disabled={!title.trim()}>
-          Davom etish →
-        </Button>
-      </div>
+          <Button className="h-12 w-full text-base" onClick={startBuilding} disabled={!title.trim()}>Kataklarga o'tish</Button>
+        </FormaKarta>
+      </FormaSahifa>
     );
   }
 
+  const tolgan = cells.filter((c) => c.type !== "question" || c.question.trim()).length;
   return (
-    <div className="max-w-2xl mx-auto space-y-5 pb-10">
-      <button onClick={() => setStep(1)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground w-fit">
-        <ArrowLeft className="w-4 h-4" /> Sozlamalarga qaytish
-      </button>
+    <div className="mx-auto max-w-2xl space-y-4 pb-12">
+      <button type="button" onClick={() => setStep(1)} className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary cursor-pointer"><ChevronLeft className="h-5 w-5" /> Sozlamalar</button>
+      <BolimSarlavha rasm="oyinlar" nom={title} izoh={`${teamCount} jamoa, ${cellCount} katak. To'ldirildi: ${tolgan}/${cellCount}`} />
 
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div>
-          <h1 className="text-xl font-bold">{title}</h1>
-          <p className="text-muted-foreground text-sm">{teamCount} jamoa • {cellCount} katak</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setAiModalOpen(true)} className="gap-1.5 text-primary border-primary/30">
-            <Sparkles className="w-3.5 h-3.5" /> Matndan avtomatik to'ldirish
-          </Button>
-          <input ref={fileRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={e => void handleImportFile(e.target.files?.[0] ?? null)} />
-          <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()} disabled={importing} className="gap-1.5">
-            {importing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-            Fayldan o'qish
-          </Button>
-        </div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Button variant="outline" onClick={() => setAiModalOpen(true)} className="h-12"><FileText className="h-4 w-4" /> Matndan to'ldirish</Button>
+        <input ref={fileRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => void handleImportFile(e.target.files?.[0] ?? null)} />
+        <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={importing} className="h-12">
+          {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} Rasm yoki PDF dan o'qish
+        </Button>
       </div>
 
-      <p className="text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2 flex items-start gap-1.5">
-        <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5 text-primary" />
-        Katak turini (Savol, Bonus, Jarima, O'g'irlash) tugmalar orqali qo'lda tanlashingiz, yoki "Matndan avtomatik to'ldirish" orqali savol va maxsus kataklarni bir vaqtda matn ko'rinishida joylashingiz mumkin.
-      </p>
+      <ol className="space-y-3">
+        {cells.map((c, i) => (
+          <li key={i} className="space-y-3 rounded-2xl border bg-card p-4 shadow-sm">
+            <h2 className="font-semibold">{i + 1}-katak</h2>
+            <div role="group" aria-label={`${i + 1}-katak turi`} className="flex flex-wrap gap-1.5">
+              {(Object.keys(TYPE_META) as CellType[]).map((t) => {
+                const { icon: Icon, label, color } = TYPE_META[t];
+                return (
+                  <button key={t} type="button" aria-pressed={c.type === t} onClick={() => updateCell(i, { type: t })}
+                    className={`flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-medium transition-colors cursor-pointer ${c.type === t ? color : "text-muted-foreground hover:bg-muted"}`}>
+                    <Icon className="h-4 w-4" /> {label}
+                  </button>
+                );
+              })}
+            </div>
 
-      <div className="space-y-3">
-        {cells.map((c, i) => {
-          return (
-            <div key={i} className="rounded-xl border p-3 space-y-2.5 bg-card shadow-sm">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="w-7 h-7 rounded-lg bg-muted text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</span>
-                {(Object.keys(TYPE_META) as CellType[]).map(t => {
-                  const m = TYPE_META[t];
-                  const TIcon = m.icon;
-                  return (
-                    <button
-                      key={t}
-                      onClick={() => updateCell(i, { type: t })}
-                      className={`text-xs px-2.5 py-1 rounded-full border flex items-center gap-1 font-medium transition-colors ${c.type === t ? m.color : "border-border text-muted-foreground hover:bg-muted/50"}`}
-                    >
-                      <TIcon className="w-3 h-3" /> {m.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {c.type === "question" && (
-                <div className="pl-9 space-y-2">
-                  <Input placeholder="Savol matni" value={c.question} onChange={e => updateCell(i, { question: e.target.value })} className="h-9 text-sm" />
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={() => updateCell(i, { variant: "choice" })}
-                      className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium ${c.variant === "choice" ? "bg-primary/10 border-primary text-primary" : "border-border text-muted-foreground"}`}
-                    >
-                      Variantli (4 ta javob)
-                    </button>
-                    <button
-                      onClick={() => updateCell(i, { variant: "open" })}
-                      className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium ${c.variant === "open" ? "bg-primary/10 border-primary text-primary" : "border-border text-muted-foreground"}`}
-                    >
-                      Variantsiz (og'zaki javob)
-                    </button>
-                  </div>
-
-                  {c.variant === "choice" ? (
-                    <div className="grid grid-cols-2 gap-2">
-                      {c.options.map((opt, oi) => (
-                        <div key={oi} className="flex items-center gap-1.5">
-                          <input type="radio" name={`correct-${i}`} checked={c.correct_index === oi} onChange={() => updateCell(i, { correct_index: oi })} className="accent-primary shrink-0" />
-                          <Input placeholder={`Variant ${oi + 1}`} value={opt} onChange={e => updateOption(i, oi, e.target.value)} className="h-8 text-xs" />
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <Input placeholder="To'g'ri javob (namuna, o'qituvchi uchun)" value={c.correct_text} onChange={e => updateCell(i, { correct_text: e.target.value })} className="h-8 text-xs" />
-                  )}
-
-                  <div className="flex items-center gap-1.5 pt-1">
-                    {(["oson", "orta", "qiyin"] as const).map(d => (
-                      <button
-                        key={d}
-                        onClick={() => updateCell(i, { difficulty: d, points: DEFAULT_POINTS[d] })}
-                        className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium ${c.difficulty === d ? "bg-primary/10 border-primary text-primary" : "border-border text-muted-foreground"}`}
-                      >
-                        {d === "oson" ? "Oson" : d === "orta" ? "O'rta" : "Qiyin"} • {DEFAULT_POINTS[d]} ball
-                      </button>
+            {c.type === "question" && (
+              <div className="space-y-3">
+                <Textarea aria-label={`${i + 1}-savol`} rows={2} placeholder="Savol" value={c.question} onChange={(e) => updateCell(i, { question: e.target.value })} className="text-base" />
+                <Tanlov nom="Javob turi" qiymat={c.variant} tanla={(v) => updateCell(i, { variant: v })} variantlar={[["choice", "4 ta variant"], ["open", "Og'zaki javob"]]} />
+                {c.variant === "choice" ? (
+                  <div className="space-y-2">
+                    <p className="text-sm text-muted-foreground">To'g'ri javobni belgilang</p>
+                    {c.options.map((opt, oi) => (
+                      <div key={oi} className="flex items-center gap-1">
+                        <label className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center">
+                          <input type="radio" name={`correct-${i}`} aria-label={`${oi + 1}-variant to'g'ri`} checked={c.correct_index === oi} onChange={() => updateCell(i, { correct_index: oi })} className="h-5 w-5 accent-primary" />
+                        </label>
+                        <Input aria-label={`${oi + 1}-variant`} placeholder={`${oi + 1}-variant`} value={opt} onChange={(e) => updateOption(i, oi, e.target.value)} className={`h-11 ${c.correct_index === oi ? "border-emerald-500" : ""}`} />
+                      </div>
                     ))}
                   </div>
-                </div>
-              )}
-
-              {(c.type === "bonus" || c.type === "penalty") && (
-                <div className="pl-9 flex items-center gap-2">
-                  <Label className="text-xs">Ball miqdori:</Label>
-                  <Input type="number" min={5} max={100} step={5} value={c.points} onChange={e => updateCell(i, { points: Number(e.target.value) })} className="h-8 w-24 text-xs font-bold" />
-                </div>
-              )}
-
-              {c.type === "steal" && (
-                <div className="pl-9 flex items-center gap-2">
-                  <Label className="text-xs">O'g'irlanadigan foiz:</Label>
-                  <Input type="number" min={10} max={100} step={5} value={c.steal_percent} onChange={e => updateCell(i, { steal_percent: Number(e.target.value) })} className="h-8 w-24 text-xs font-bold" />
-                  <span className="text-xs text-muted-foreground">%</span>
-                </div>
-              )}
-
-              {c.type === "lose" && (
-                <p className="pl-9 text-xs text-muted-foreground font-medium">Bu katakni ochgan jamoaning barcha jamg'argan ballari nolga tushadi 💀</p>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      <Button className="w-full font-bold" size="lg" onClick={handleSave} disabled={saving}>
-        {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
-        O'yinni saqlash va boshlash
-      </Button>
-
-      {/* AI Matn orqali to'ldirish modali */}
-      <Dialog open={aiModalOpen} onOpenChange={setAiModalOpen}>
-        <DialogContent className="max-w-lg space-y-4">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-primary">
-              <Sparkles className="w-5 h-5" /> Matndan avtomatik to'ldirish
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="space-y-3 text-xs">
-            <div className="bg-muted p-3 rounded-xl space-y-2 border">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-foreground">1-qadam: Tayyor topshiriqni nusxalang</span>
-                <Button variant="secondary" size="sm" onClick={copyPrompt} className="h-7 text-xs gap-1">
-                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? "Nusxalandi" : "Topshiriqni nusxalash"}
-                </Button>
+                ) : (
+                  <Input aria-label="To'g'ri javob" placeholder="To'g'ri javob (o'qituvchi uchun)" value={c.correct_text} onChange={(e) => updateCell(i, { correct_text: e.target.value })} className="h-11" />
+                )}
+                <Tanlov nom="Qiyinligi" qiymat={c.difficulty} tanla={(d) => updateCell(i, { difficulty: d, points: DEFAULT_POINTS[d] })}
+                  variantlar={([["oson", "Oson"], ["orta", "O'rta"], ["qiyin", "Qiyin"]] as const).map(([d, nom]) => [d, `${nom}, ${DEFAULT_POINTS[d]}`] as const)} />
               </div>
-              <p className="text-muted-foreground">ChatGPT yoki Gemini'ga kirib, shu topshiriqni yuboring.</p>
-            </div>
+            )}
+            {(c.type === "bonus" || c.type === "penalty") && (
+              <label className="flex items-center justify-between gap-3">{c.type === "bonus" ? "Qo'shiladigan ball" : "Ayiriladigan ball"}
+                <Input type="number" inputMode="numeric" min={5} max={100} step={5} value={c.points} onChange={(e) => updateCell(i, { points: Number(e.target.value) })} className="h-11 w-24 text-center" /></label>
+            )}
+            {c.type === "steal" && (
+              <label className="flex items-center justify-between gap-3">Raqibdan olinadigan foiz
+                <Input type="number" inputMode="numeric" min={10} max={100} step={5} value={c.steal_percent} onChange={(e) => updateCell(i, { steal_percent: Number(e.target.value) })} className="h-11 w-24 text-center" /></label>
+            )}
+            {c.type === "lose" && <p className="text-muted-foreground">Bu katakni ochgan jamoaning ballari nolga tushadi.</p>}
+          </li>
+        ))}
+      </ol>
 
+      <Button className="h-12 w-full text-base" onClick={handleSave} disabled={saving}>{saving && <Loader2 className="h-5 w-5 animate-spin" />} Saqlash va boshlash</Button>
+
+      <Dialog open={aiModalOpen} onOpenChange={setAiModalOpen}>
+        <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto [&>*]:min-w-0">
+          <DialogHeader><DialogTitle>Matndan to'ldirish</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2 rounded-2xl bg-muted p-4">
+              <p>Savollarni ChatGPT yoki Gemini tuzib berishi mumkin: topshiriqni nusxalab, unga yuboring.</p>
+              <Button variant="outline" onClick={copyPrompt} className="h-11 w-full bg-background">{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? "Nusxalandi" : "Topshiriqni nusxalash"}</Button>
+            </div>
             <div className="space-y-1.5">
-              <Label className="font-bold text-xs">2-qadam: AI qaytargan matnni (yoki o'zingiz yozgan matnni) bu yerga tashlang</Label>
-              <Textarea
-                rows={12}
-                placeholder={"1. O'zbekiston poytaxti qaysi?\na) Samarqand\nb) Toshkent\nc) Buxoro\nd) Xiva\nJavob: B\n\n2. Bu qanday hayvon? (rasmga qarab ayting)\nJavob: Sher\n\nBONUS: 20\n\nJARIMA: 15\n\nYUTQAZISH\n\nOG'IRLASH: 30"}
-                value={rawText}
-                onChange={e => setRawText(e.target.value)}
-                className="font-mono text-xs"
-              />
-              <p className="text-[11px] text-muted-foreground font-semibold leading-relaxed">
-                Variantli savolni yuqoridagi namunadek yozing. <span className="font-mono">a) b) c) d)</span> variantlarsiz, faqat savol va <span className="font-mono">Javob: matn</span> yozsangiz — variantsiz (og'zaki javob) savol sifatida qo'shiladi.
-                Boshqa turdagi kataklarni ham shu yerdan qo'shishingiz mumkin — alohida qatorga:
-                <span className="font-mono"> BONUS: 20</span> (bonus ball), <span className="font-mono">JARIMA: 15</span> (ball ayirish),
-                <span className="font-mono"> YUTQAZISH</span> (mag'lubiyat — ballar nolga tushadi), <span className="font-mono">OG'IRLASH: 30</span> (raqibdan foiz o'g'irlash).
-                Har bir blok navbat bilan keyingi katakka joylanadi.
-              </p>
+              <Label htmlFor="oy-matn">Savollar matni</Label>
+              <Textarea id="oy-matn" rows={9} value={rawText} onChange={(e) => setRawText(e.target.value)} className="text-base"
+                placeholder={"1. O'zbekiston poytaxti qaysi?\na) Samarqand\nb) Toshkent\nc) Buxoro\nd) Xiva\nJavob: B"} />
             </div>
-
-            <Button onClick={handleParseRawText} disabled={!rawText.trim()} className="w-full font-bold gap-2">
-              <FileText className="w-4 h-4" /> Kataklarga joylash
-            </Button>
+            <Button onClick={handleParseRawText} disabled={!rawText.trim()} className="h-12 w-full text-base">Kataklarga joylash</Button>
+            <details className="rounded-2xl border p-4">
+              <summary className="min-h-6 cursor-pointer font-medium">Maxsus kataklar qanday yoziladi?</summary>
+              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+                <dt className="font-semibold">BONUS: 20</dt><dd>ball qo'shiladi</dd>
+                <dt className="font-semibold">JARIMA: 15</dt><dd>ball ayiriladi</dd>
+                <dt className="font-semibold">OG'IRLASH: 30</dt><dd>raqibdan 30 foiz olinadi</dd>
+                <dt className="font-semibold">YUTQAZISH</dt><dd>ballar nolga tushadi</dd>
+              </dl>
+              <p className="mt-3 text-sm text-muted-foreground">Har birini alohida qatorga yozing, oralarida bo'sh qator qoldiring. Variantsiz savolda faqat savol va "Javob: matn" yoziladi.</p>
+            </details>
           </div>
         </DialogContent>
       </Dialog>

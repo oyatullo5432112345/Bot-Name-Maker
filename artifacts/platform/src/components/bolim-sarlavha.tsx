@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 export type BolimRasm = "jadval" | "baho" | "kutubxona" | "olimpiada" | "kurs" | "monitoring" | "elon" | "video"
-  | "xodim" | "sinflar" | "faollik" | "maktablar" | "xabar" | "tanga" | "oquvchi";
+  | "xodim" | "sinflar" | "faollik" | "maktablar" | "oyinlar" | "xabar" | "tanga" | "oquvchi";
 
 /** Bo'lim rasmi manzili. Maktablar rasmi SVG (scripts/maktab-rasmi.mjs) */
 export const bolimRasmi = (nom: string) => `${import.meta.env.BASE_URL}imagine/bolim/${nom}.${nom === "maktablar" ? "svg" : "webp"}`;

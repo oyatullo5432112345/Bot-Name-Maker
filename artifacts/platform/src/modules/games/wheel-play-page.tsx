@@ -246,7 +246,7 @@ export default function WheelSpinPage() {
               {isCurrent && (
                 <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping m-1.5" />
               )}
-              <p className="text-[11px] font-black truncate uppercase tracking-wider" style={{ color: TEAM_COLORS[i] }}>
+              <p className="text-xs font-black truncate uppercase tracking-wider" style={{ color: TEAM_COLORS[i] }}>
                 {t.name}
               </p>
               <p className="text-2xl font-black mt-0.5">{t.score}</p>

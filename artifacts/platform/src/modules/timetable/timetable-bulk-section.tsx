@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { parseTimetableWorkbook, type TimetableRow } from "./timetable-file";
+import { tasdiqla } from "@/lib/tasdiq";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 
@@ -103,7 +104,7 @@ export function TimetableBulkSection({ onSaved }: { onSaved: () => void }) {
     if (!preview) return;
     const total = preview.counts.new + preview.counts.update + preview.counts.warning;
     if (total === 0) return;
-    if (!confirm(`${total} ta dars saqlansinmi? (${preview.counts.update} tasi mavjudini yangilaydi)`)) return;
+    if (!(await tasdiqla({ savol: `${total} ta dars saqlansinmi?`, matn: `${preview.counts.update} tasi mavjud darsni yangilaydi.`, tugma: "Saqlash", xavfsiz: true }))) return;
     setBusy(true);
     try {
       const r = await call<{ saved: number }>("/timetable/bulk/commit", { rows: payload(rows) });
@@ -208,13 +209,13 @@ export function TimetableBulkSection({ onSaved }: { onSaved: () => void }) {
                               <UserX className="w-3.5 h-3.5" /> Yozilmagan
                             </span>
                           )}
-                          {note && <div className="text-[11px] text-muted-foreground mt-0.5">{note}</div>}
+                          {note && <div className="text-xs text-muted-foreground mt-0.5">{note}</div>}
                         </td>
                         <td className="px-3 py-1.5">
                           <Badge variant="outline" className={STATUS_STYLE[r.status].cls}>
                             {STATUS_STYLE[r.status].label}
                           </Badge>
-                          {r.reason && <div className="text-[11px] text-muted-foreground mt-0.5">{r.reason}</div>}
+                          {r.reason && <div className="text-xs text-muted-foreground mt-0.5">{r.reason}</div>}
                         </td>
                       </tr>
                     );

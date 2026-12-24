@@ -34,6 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { tasdiqla } from "@/lib/tasdiq";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const getToken = () => localStorage.getItem("talim_auth_token");
@@ -335,7 +336,7 @@ export default function StaffList() {
   };
 
   const handleNewPassword = async (member: StaffMember) => {
-    if (!confirm(`${member.full_name} uchun yangi parol berilsinmi?\n\nEski parol ishlamay qoladi.`)) return;
+    if (!(await tasdiqla({ savol: "Yangi parol berilsinmi?", matn: `${member.full_name}ning eski paroli ishlamay qoladi.`, tugma: "Yangi parol berish", xavfsiz: true }))) return;
     try {
       setCreds([await api<Credentials>(`/staff/${member.id}/new-password`, { method: "POST" })]);
       refresh();
@@ -345,7 +346,7 @@ export default function StaffList() {
   };
 
   const handleOpenSignup = async (member: StaffMember) => {
-    if (!confirm(`${member.full_name} parolni o'zi yaratsinmi?\n\nHozirgi paroli ishlamay qoladi. ID ni o'ziga berasiz.`)) return;
+    if (!(await tasdiqla({ savol: `${member.full_name} parolni o'zi yaratsinmi?`, matn: "Hozirgi paroli ishlamay qoladi. ID raqamni o'ziga berasiz.", tugma: "Ha, o'zi yaratsin", xavfsiz: true }))) return;
     try {
       setCreds([await api<Credentials>(`/staff/${member.id}/open-signup`, { method: "POST" })]);
       refresh();

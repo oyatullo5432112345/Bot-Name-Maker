@@ -138,7 +138,7 @@ export default function MergeGame() {
       <div style={{ maxWidth: 480, margin: "0 auto", padding: "16px 16px 40px" }}>
         {/* Sarlavha + balans */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-          <Link href="/intellektual" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "rgba(243,238,226,0.7)", fontSize: 14 }}>
+          <Link href="/intellektual" style={{ display: "inline-flex", minHeight: 44, alignItems: "center", gap: 6, color: "rgba(243,238,226,0.7)", fontSize: 14 }}>
             <ArrowLeft size={18} /> O'yinlar
           </Link>
           <div style={{ display: "flex", gap: 8 }}>

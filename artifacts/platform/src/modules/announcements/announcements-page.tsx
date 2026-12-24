@@ -14,6 +14,7 @@ import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { formatDistanceToNow } from "date-fns";
 import { uz } from "date-fns/locale";
+import { tasdiqla } from "@/lib/tasdiq";
 
 type Priority = "normal" | "important" | "urgent";
 
@@ -217,7 +218,7 @@ export default function AnnouncementsPage() {
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     {canPin && (
-                      <Button variant="ghost" size="icon" className="h-7 w-7" title={a.pinned ? "Pinni olib tashlash" : "Pinlash"}
+                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={a.pinned ? "Tepadan olish" : "Tepaga qadash"} title={a.pinned ? "Tepadan olish" : "Tepaga qadash"}
                         onClick={() => pinMutation.mutate({ id: a.id, pinned: !a.pinned })}>
                         <Pin className={`w-3.5 h-3.5 ${a.pinned ? "text-primary" : "text-muted-foreground"}`} />
                       </Button>
@@ -225,7 +226,7 @@ export default function AnnouncementsPage() {
                     {a.can_delete && (
                       <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive"
                         aria-label="E'lonni o'chirish"
-                        onClick={() => { if (window.confirm(`"${a.title}" e'loni o'chirilsinmi?`)) deleteMutation.mutate(a.id); }}>
+                        onClick={async () => { if (await tasdiqla({ savol: "E'lon o'chirilsinmi?", matn: a.title, tugma: "O'chirish" })) deleteMutation.mutate(a.id); }}>
                         <Trash2 className="w-3.5 h-3.5" />
                       </Button>
                     )}

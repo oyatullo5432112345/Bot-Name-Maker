@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Search, Users, Grid3x3, Trophy, ArrowLeft, Loader2, Trash2, PlayCircle, ChevronDown, ChevronUp } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { ChevronLeft, Grid3x3, Play, Plus, Search, Trophy, Users } from "lucide-react";
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
+import { AmalMenyu, Royxat, Yorliq } from "@/components/royxat";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/use-auth";
 import { api } from "@/lib/face";
+import { uzKun } from "@/lib/uz-date";
 import { useToast } from "@/hooks/use-toast";
 
 interface BoardGameRow {
@@ -21,7 +23,6 @@ export default function BoardGameListPage() {
   const { toast } = useToast();
   const [search, setSearch] = useState("");
   const [mineOnly, setMineOnly] = useState(false);
-  const [statsOpenId, setStatsOpenId] = useState<string | null>(null);
 
   const { data: games = [], isLoading, error } = useQuery<BoardGameRow[]>({
     queryKey: ["board-games", search, mineOnly],
@@ -33,122 +34,47 @@ export default function BoardGameListPage() {
     },
   });
 
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!confirm("Bu o'yinni butunlay o'chirasizmi?")) return;
+  const ochir = async (id: string) => {
     try { await api(`/board-games/${id}`, { method: "DELETE" }); }
     catch (e) { toast({ variant: "destructive", title: "O'chirib bo'lmadi", description: (e as Error).message }); return; }
-    qc.invalidateQueries({ queryKey: ["board-games"] });
+    void qc.invalidateQueries({ queryKey: ["board-games"] });
   };
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
-      <Link href="/intellektual" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground w-fit">
-        <ArrowLeft className="w-4 h-4" /> Intellektual o'yinlar
-      </Link>
+    <div className="mx-auto max-w-4xl space-y-4 pb-10">
+      <Link href="/intellektual" className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Intellektual o'yinlar</Link>
+      <BolimSarlavha rasm="oyinlar" nom="Zukko jamoalar" izoh="Jamoalar savolli kataklarni navbat bilan ochadi" />
 
-      <div className="relative rounded-2xl overflow-hidden border border-blue-500/20 bg-gradient-to-br from-blue-950/40 via-card to-card p-6 sm:p-7 shadow-xl">
-        <div className="absolute -top-20 -right-16 w-56 h-56 rounded-full bg-blue-500/[0.08] blur-3xl" />
-        <div className="relative flex items-start justify-between gap-4 flex-wrap">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
-              <Trophy className="w-6 h-6 text-blue-400" strokeWidth={1.75} />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-blue-400/80 uppercase tracking-widest mb-1">Guruh o'yini</p>
-              <h1 className="text-2xl font-bold tracking-tight">Zukko jamoalar</h1>
-              <p className="text-muted-foreground text-sm mt-1.5 max-w-md">Jamoalar savolli kataklarni navbat bilan ochadi. Bonus, jarima va ball o'g'irlash kataklari ham bor</p>
-            </div>
-          </div>
-          <Link href="/games/board/new">
-            <Button className="gap-2 font-bold shadow-lg shadow-primary/20"><Plus className="w-4 h-4" /> Yangi o'yin</Button>
-          </Link>
+      <Button asChild className="h-12 w-full text-base sm:w-auto"><Link href="/games/board/new"><Plus className="h-5 w-5" /> Yangi o'yin</Link></Button>
+      <div className="flex gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input aria-label="Qidirish" placeholder="Nomi yoki fani" value={search} onChange={(e) => setSearch(e.target.value)} className="h-11 pl-9" />
         </div>
+        <Button variant={mineOnly ? "default" : "outline"} aria-pressed={mineOnly} onClick={() => setMineOnly(!mineOnly)} className="h-11 shrink-0">Meniki</Button>
       </div>
 
-      <div className="flex items-center gap-2 flex-wrap">
-        <div className="relative flex-1 min-w-[180px]">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Nomi yoki fani bo'yicha qidirish" value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
-        </div>
-        <Button
-          variant={mineOnly ? "default" : "outline"}
-          size="sm"
-          onClick={() => setMineOnly(m => !m)}
-          className="shrink-0"
-        >
-          Mening o'yinlarim
-        </Button>
-      </div>
-
-      {isLoading ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
-      ) : error ? (
-        <Card className="border-dashed"><CardContent className="py-10 text-center text-destructive text-sm">{error.message}</CardContent></Card>
-      ) : games.length === 0 ? (
-        <Card className="border-dashed">
-          <CardContent className="py-10 text-center text-muted-foreground text-sm">
-            {mineOnly ? "Siz hali o'yin yaratmagansiz" : "Hali o'yin yaratilmagan"}
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {games.map(g => {
-            const isOwner = g.created_by_login === user?.login;
-            const statsOpen = statsOpenId === g.id;
-            return (
-              <Card key={g.id} className="overflow-hidden hover:border-primary/50 transition-colors">
-                <CardContent className="p-4">
-                  <Link href={`/games/board/${g.id}`}>
-                    <div className="cursor-pointer">
-                      <div className="flex items-center gap-1.5 flex-wrap mb-2">
-                        <span className="text-xs font-semibold bg-primary/10 text-primary rounded-full px-2 py-0.5 flex items-center gap-1">
-                          <Users className="w-3 h-3" /> {g.team_count} jamoa
-                        </span>
-                        <span className="text-xs font-medium bg-muted rounded-full px-2 py-0.5 flex items-center gap-1">
-                          <Grid3x3 className="w-3 h-3" /> {g.cell_count} katak
-                        </span>
-                        {g.session_status === "finished" && (
-                          <span className="text-xs font-medium bg-emerald-100 text-emerald-700 rounded-full px-2 py-0.5 flex items-center gap-1">
-                            <Trophy className="w-3 h-3" /> Yakunlangan
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="font-bold truncate text-base">{g.title}</h3>
-                      {g.subject && <p className="text-muted-foreground text-sm truncate">{g.subject}</p>}
-                      {g.class_name && <p className="text-xs text-muted-foreground mt-0.5">{g.class_name}</p>}
-                    </div>
-                  </Link>
-
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t">
-                    <button
-                      onClick={() => setStatsOpenId(statsOpen ? null : g.id)}
-                      className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                    >
-                      <PlayCircle className="w-3.5 h-3.5" /> {g.play_count ?? 0} marta o'ynalgan
-                      {statsOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                    </button>
-                    {isOwner && (
-                      <button onClick={(e) => handleDelete(g.id, e)} className="text-red-500 hover:text-red-600 p-1">
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-
-                  {statsOpen && (
-                    <div className="mt-2 text-xs text-muted-foreground bg-muted/40 rounded-lg px-3 py-2">
-                      {g.last_played_at
-                        ? `Oxirgi marta: ${new Date(g.last_played_at).toLocaleString("uz-UZ", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}`
-                        : "Hali o'ynalmagan"}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+      <Royxat rasm="oyinlar" yuklanmoqda={isLoading}
+        bosh={error ? error.message : games.length === 0 && (search ? "Bunday o'yin topilmadi" : mineOnly ? "Siz hali o'yin yaratmagansiz" : "Hali o'yin yaratilmagan")}>
+        {games.map((g) => (
+          <li key={g.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
+            <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <h2 className="break-words text-lg font-bold leading-tight">{g.title}</h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">{[g.subject, g.class_name].filter(Boolean).join(", ") || "Fan tanlanmagan"}</p>
+              </div>
+              <AmalMenyu kim={g.title} amallar={[]} ochirish={g.created_by_login === user?.login ? { matn: "O'yin va uning savollari butunlay o'chadi.", bajar: () => void ochir(g.id) } : undefined} />
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <Yorliq><Users className="mr-1 h-3.5 w-3.5" />{g.team_count} jamoa</Yorliq>
+              <Yorliq><Grid3x3 className="mr-1 h-3.5 w-3.5" />{g.cell_count} katak</Yorliq>
+              {g.session_status === "finished" && <Yorliq><Trophy className="mr-1 h-3.5 w-3.5" />Yakunlangan</Yorliq>}
+            </div>
+            <p className="text-sm text-muted-foreground">{g.last_played_at ? `${g.play_count ?? 0} marta o'ynalgan, oxirgisi ${uzKun(g.last_played_at)}` : "Hali o'ynalmagan"}</p>
+            <Button asChild className="mt-auto h-11 w-full"><Link href={`/games/board/${g.id}`}><Play className="h-4 w-4 fill-current" /> {g.session_status === "finished" ? "Ochish" : "O'ynash"}</Link></Button>
+          </li>
+        ))}
+      </Royxat>
     </div>
   );
 }

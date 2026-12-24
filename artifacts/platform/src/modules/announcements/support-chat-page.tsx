@@ -60,7 +60,7 @@ function MessageBubble({ msg, isMe }: { msg: Msg; isMe: boolean }) {
         )}
       >
         <p className="whitespace-pre-wrap">{msg.message}</p>
-        <p className={cn("text-[10px] mt-1 text-right", isMe ? "text-primary-foreground/70" : "text-muted-foreground")}>
+        <p className={cn("text-xs mt-1 text-right", isMe ? "text-primary-foreground/70" : "text-muted-foreground")}>
           {formatTime(msg.created_at)}
           {isMe && <span className="ml-1">{msg.is_read ? "✓✓" : "✓"}</span>}
         </p>
@@ -151,7 +151,7 @@ function UserChat() {
           rows={1}
           className="resize-none min-h-[40px] max-h-[120px]"
         />
-        <Button size="icon" onClick={send} disabled={!text.trim() || sending} className="shrink-0 h-10 w-10">
+        <Button size="icon" aria-label="Yuborish" onClick={send} disabled={!text.trim() || sending} className="shrink-0 h-10 w-10">
           <Send className="w-4 h-4" />
         </Button>
       </div>
@@ -236,7 +236,7 @@ function AdminChat() {
         <div className="px-4 py-3 border-b font-semibold text-sm bg-background">
           💬 Barcha chatlar
           {chatUsers.some(u => u.unread_count > 0) && (
-            <span className="ml-2 bg-red-500 text-white text-[10px] rounded-full px-1.5 py-0.5">
+            <span className="ml-2 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5">
               {chatUsers.reduce((s, u) => s + u.unread_count, 0)}
             </span>
           )}
@@ -263,13 +263,13 @@ function AdminChat() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1">
                     <p className="font-medium text-sm truncate">{u.user_name}</p>
-                    <span className="text-[10px] text-muted-foreground shrink-0">{formatTime(u.last_time)}</span>
+                    <span className="text-xs text-muted-foreground shrink-0">{formatTime(u.last_time)}</span>
                   </div>
                   <p className="text-xs text-muted-foreground truncate">{ROLE_LABELS[u.user_role] ?? u.user_role}</p>
                   <p className="text-xs text-muted-foreground truncate mt-0.5">{u.last_message}</p>
                 </div>
                 {u.unread_count > 0 && (
-                  <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 mt-1">
+                  <span className="bg-primary text-primary-foreground text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 mt-1">
                     {u.unread_count > 9 ? "9+" : u.unread_count}
                   </span>
                 )}
@@ -321,7 +321,7 @@ function AdminChat() {
                 rows={1}
                 className="resize-none min-h-[40px] max-h-[120px]"
               />
-              <Button size="icon" onClick={send} disabled={!text.trim() || sending} className="shrink-0 h-10 w-10">
+              <Button size="icon" aria-label="Yuborish" onClick={send} disabled={!text.trim() || sending} className="shrink-0 h-10 w-10">
                 <Send className="w-4 h-4" />
               </Button>
             </div>

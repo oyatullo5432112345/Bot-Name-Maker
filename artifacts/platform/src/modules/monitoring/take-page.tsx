@@ -185,7 +185,7 @@ export default function MonitoringTakePage() {
               {isSurvey ? <MessageSquareText className="w-8 h-8 text-white" /> : <ClipboardCheck className="w-8 h-8 text-primary-foreground" />}
             </div>
             <div className="space-y-2">
-              <span className={`inline-block text-[11px] font-semibold rounded-full px-3 py-1 ${isSurvey ? "bg-violet-500/10 text-violet-600 dark:text-violet-400" : "bg-primary/10 text-primary"}`}>
+              <span className={`inline-block text-xs font-semibold rounded-full px-3 py-1 ${isSurvey ? "bg-violet-500/10 text-violet-600 dark:text-violet-400" : "bg-primary/10 text-primary"}`}>
                 {isSurvey ? "So'rovnoma" : `${test.subject} · ${test.quarter}-chorak`}
               </span>
               <h1 className="text-2xl font-black leading-tight">{test.title}</h1>
@@ -201,7 +201,7 @@ export default function MonitoringTakePage() {
               </div>
             ) : (
               <div className="rounded-2xl bg-muted/50 border px-4 py-3">
-                <p className="text-[11px] text-muted-foreground uppercase tracking-wider">Topshiruvchi</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">Topshiruvchi</p>
                 <p className="text-xl font-black mt-0.5">{user?.full_name ?? "O'quvchi"}</p>
               </div>
             )}
@@ -311,7 +311,7 @@ export default function MonitoringTakePage() {
           <CardContent className="p-5 sm:p-6 space-y-5">
             <div className="space-y-2">
               {!isSurvey && (
-                <span className="inline-block text-[11px] font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-md">{DIFFICULTY_LABEL[q.difficulty]} daraja</span>
+                <span className="inline-block text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-md">{DIFFICULTY_LABEL[q.difficulty]} daraja</span>
               )}
               <h2 className="text-lg sm:text-xl font-bold leading-relaxed">{q.question}</h2>
             </div>

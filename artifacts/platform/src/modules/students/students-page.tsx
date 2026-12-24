@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Users, CreditCard, Crown, Phone, ScanFace } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { tasdiqla } from "@/lib/tasdiq";
 
 /** Bir martada chiqadigan kartalar soni */
 const QADAM = 60;
@@ -140,7 +141,7 @@ export default function StudentsList() {
   // O'quvchi Face ID (yuz ma'lumoti) ni o'chirish — direktor/rahbariyat uchun
   const [fidBusy, setFidBusy] = useState<string | null>(null);
   const handleDeleteFaceId = async (login: string, name: string) => {
-    if (!window.confirm(`${name} — Face ID (yuz ma'lumoti) o'chirilsinmi? O'quvchi qayta ro'yxatdan o'tishi mumkin.`)) return;
+    if (!(await tasdiqla({ savol: "Yuz ma'lumoti o'chirilsinmi?", matn: `${name} keyin qayta ro'yxatdan o'tishi mumkin.`, tugma: "O'chirish" }))) return;
     setFidBusy(login);
     try {
       const t = getToken();

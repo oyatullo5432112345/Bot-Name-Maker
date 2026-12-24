@@ -42,18 +42,18 @@ function TestCard({ t, onEdit, onResults, onToggle, onDelete, busy }: {
     <Card className="overflow-hidden hover-lift">
       <CardContent className="p-4 space-y-3.5">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${meta.cls}`}>
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${meta.cls}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${meta.dot}`} /> {meta.label}
           </span>
-          {!isSurvey && <span className="rounded-full bg-primary/10 text-primary px-2.5 py-1 text-[11px] font-semibold">{t.quarter}-chorak</span>}
+          {!isSurvey && <span className="rounded-full bg-primary/10 text-primary px-2.5 py-1 text-xs font-semibold">{t.quarter}-chorak</span>}
           {!isSurvey && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium">
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium">
               {t.has_options ? <ListChecks className="w-3 h-3" /> : <PenLine className="w-3 h-3" />}
               {t.has_options ? "Variantli" : "Yozma"}
             </span>
           )}
           {t.is_anonymous && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium"><EyeOff className="w-3 h-3" /> Anonim</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium"><EyeOff className="w-3 h-3" /> Anonim</span>
           )}
         </div>
 

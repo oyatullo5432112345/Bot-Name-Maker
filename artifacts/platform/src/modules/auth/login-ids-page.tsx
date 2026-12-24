@@ -242,7 +242,7 @@ function StaffIds() {
         <div className="flex items-center justify-between gap-4 border-b-4 border-[#1e2a5a] pb-3 mb-4">
           <img src="/tuman-logo.jpg" alt="" className="h-20 w-20 object-contain" />
           <div className="text-center flex-1">
-            <div className="text-[11px] uppercase tracking-[0.25em] text-slate-500">Toshloq tumani</div>
+            <div className="text-xs uppercase tracking-[0.25em] text-slate-500">Toshloq tumani</div>
             <div className="text-lg font-black text-[#1e2a5a] leading-tight">
               Maktabgacha va maktab ta'limi bo'limi
             </div>
@@ -273,7 +273,7 @@ function StaffIds() {
           </div>
         </div>
 
-        <div className="mt-8 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-[11px] text-rose-800">
+        <div className="mt-8 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800">
           <b>Diqqat:</b> ushbu kirish IDlari maxfiy. Har bir ID faqat tegishli xodimga beriladi
           va uchinchi shaxslarga berilmaydi.
         </div>

@@ -18,6 +18,7 @@ import { useAuth } from "@/lib/use-auth";
 import { api } from "@/lib/face";
 import { downloadDayReport } from "./report-download";
 import { uzToday } from "@/lib/uz-date";
+import { matnSora } from "@/lib/tasdiq";
 
 interface ClassRow { class_name: string; total?: number; enrolled?: number }
 interface TodayRow {
@@ -109,7 +110,7 @@ export default function FaceTodayPage() {
   const act = (login: string, action: Action, name: string) => async () => {
     let reason: string | undefined;
     if (action === "absent_excused") {
-      const r = window.prompt(`${name} — bugun sababli (kela olmaydi).\nSababini yozing (guruhga shu matn chiqadi):`, "");
+      const r = await matnSora({ savol: `${name}: bugun sababli`, matn: "Sababini yozing. Shu matn guruhga chiqadi.", tugma: "Belgilash" });
       if (r === null) return;
       reason = r.trim() || undefined;
     }
@@ -160,7 +161,7 @@ export default function FaceTodayPage() {
   const toggleChronic = (login: string, name: string, on: boolean) => async () => {
     let note: string | undefined;
     if (on) {
-      const r = window.prompt(`${name} — "Muntazam kelmaydigan" deb belgilansinmi?\nIzoh (ixtiyoriy):`, "");
+      const r = await matnSora({ savol: `${name}: muntazam kelmaydigan`, matn: "Izoh yozishingiz mumkin, shart emas.", tugma: "Belgilash" });
       if (r === null) return;
       note = r.trim() || undefined;
     }
@@ -204,7 +205,7 @@ export default function FaceTodayPage() {
       <div className="flex items-center gap-3">
         {isManager && (
           <Link href="/faceid">
-            <Button variant="ghost" size="icon"><ArrowLeft className="w-5 h-5" /></Button>
+            <Button variant="ghost" size="icon" aria-label="Face ID bo'limiga qaytish"><ArrowLeft className="w-5 h-5" /></Button>
           </Link>
         )}
         <div className="flex-1 min-w-0">
@@ -275,15 +276,15 @@ export default function FaceTodayPage() {
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 p-2 text-center">
-                <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase">Keldi</div>
+                <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase">Keldi</div>
                 <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{stats.arrived}</div>
               </div>
               <div className="rounded-lg bg-amber-500/15 border border-amber-500/30 p-2 text-center">
-                <div className="text-[10px] font-bold text-amber-700 dark:text-amber-300 uppercase">Sababli</div>
+                <div className="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase">Sababli</div>
                 <div className="text-lg font-black text-amber-600 dark:text-amber-400 tabular-nums">{stats.excused}</div>
               </div>
               <div className="rounded-lg bg-rose-500/15 border border-rose-500/30 p-2 text-center">
-                <div className="text-[10px] font-bold text-rose-700 dark:text-rose-300 uppercase">Kelmagan</div>
+                <div className="text-xs font-bold text-rose-700 dark:text-rose-300 uppercase">Kelmagan</div>
                 <div className="text-lg font-black text-rose-600 dark:text-rose-400 tabular-nums">{stats.absent}</div>
               </div>
             </div>
@@ -295,7 +296,7 @@ export default function FaceTodayPage() {
                 style={{ width: `${stats.pct}%` }}
               />
             </div>
-            <p className="text-[11px] text-muted-foreground mt-1.5 text-center">
+            <p className="text-xs text-muted-foreground mt-1.5 text-center">
               Jami {stats.total} o'quvchi · {stats.arrived + stats.excused} ta hisobga olindi
             </p>
           </CardContent>
@@ -370,14 +371,14 @@ export default function FaceTodayPage() {
                   <div className="font-medium truncate flex items-center gap-2 flex-wrap">
                     {r.full_name}
                     {r.chronic && (
-                      <span className="text-[10px] font-bold uppercase tracking-wide text-rose-600 bg-rose-500/10 border border-rose-500/30 rounded px-1.5 py-0.5">
+                      <span className="text-xs font-bold uppercase tracking-wide text-rose-600 bg-rose-500/10 border border-rose-500/30 rounded px-1.5 py-0.5">
                         Muntazam
                       </span>
                     )}
                     {tab === "archive" && (
                       r.face_seen
-                        ? <span className="text-[10px] font-bold uppercase tracking-wide text-violet-600 bg-violet-500/10 border border-violet-500/30 rounded px-1.5 py-0.5 flex items-center gap-1"><ScanFace className="w-3 h-3" />Face ID</span>
-                        : <span className="text-[10px] font-bold uppercase tracking-wide text-amber-600 bg-amber-500/10 border border-amber-500/30 rounded px-1.5 py-0.5">Qo'lda</span>
+                        ? <span className="text-xs font-bold uppercase tracking-wide text-violet-600 bg-violet-500/10 border border-violet-500/30 rounded px-1.5 py-0.5 flex items-center gap-1"><ScanFace className="w-3 h-3" />Face ID</span>
+                        : <span className="text-xs font-bold uppercase tracking-wide text-amber-600 bg-amber-500/10 border border-amber-500/30 rounded px-1.5 py-0.5">Qo'lda</span>
                     )}
                   </div>
                   <div className="text-xs mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">

@@ -92,7 +92,7 @@ export default function ZakovatTab() {
       <Royxat rasm="olimpiada" yuklanmoqda={loading} bosh={sessions.length === 0 && "Hali Zakovat o'yini yaratilmagan"}>
         {sessions.map((s) => (
           <Karta key={s.id}
-            belgi={<span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 font-bold leading-none text-white">{s.jamoalar}<span className="mt-0.5 text-[10px] font-medium">jamoa</span></span>}
+            belgi={<span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 font-bold leading-none text-white">{s.jamoalar}<span className="mt-0.5 text-xs font-medium">jamoa</span></span>}
             menyu={canEdit && <AmalMenyu kim={s.nomi} amallar={[]} ochirish={{ matn: `"${s.nomi}" o'yini, jamoalari va ballari o'chadi.`, bajar: () => void delSession(s.id) }} />}>
             <button onClick={() => setActiveSession(s.id)} className="block w-full text-left">
               <span className="block break-words font-bold leading-snug">{s.nomi}</span>
@@ -243,7 +243,7 @@ function SessionDetail({ sessionId, onBack }: { sessionId: string; onBack: () =>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {raundlar.map((r) => {
                 const sc = getScore(t.id, r);
-                const katak = <><span className="block text-[11px] font-medium opacity-70">{r}-raund</span><span className="font-bold">{sc ?? "—"}</span></>;
+                const katak = <><span className="block text-xs font-medium opacity-70">{r}-raund</span><span className="font-bold">{sc ?? "—"}</span></>;
                 const uslub = `min-h-11 min-w-[54px] rounded-xl px-1.5 text-center text-sm leading-tight tabular-nums ${sc !== null ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`;
                 if (editingScore?.teamId === t.id && editingScore.raund === r) return (
                   <Input key={r} autoFocus type="number" aria-label={`${t.jamoa_nomi}, ${r}-raund bali`} className="h-11 w-[72px] text-center" value={editingScore.val}

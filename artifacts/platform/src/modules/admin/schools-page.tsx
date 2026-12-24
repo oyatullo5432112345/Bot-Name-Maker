@@ -13,6 +13,7 @@ import { SchoolCard } from "./school-card";
 import { DirectorDialog, SchoolForm, SubscriptionDialog } from "./school-dialogs";
 import { TurniketDialog } from "./turniket-dialog";
 import { post, showError, son, type School } from "./school-types";
+import { tasdiqla } from "@/lib/tasdiq";
 
 interface Archived { id: number; nom: string; tuman: string; purge_in_days: number }
 type Oyna = { tur: "yangi" } | { tur: "tahrir" | "obuna" | "direktor" | "turniket"; school: School };
@@ -67,8 +68,8 @@ export default function MaktablarPage() {
       s.is_active ? `${s.nom} kirish sahifasidan yashirildi` : `${s.nom} kirish sahifasida ko'rinadi`),
     toggleSmena: () => void act(s.id, () => api(`/maktablar/${s.id}/smena`, post({ ikki_smena: !s.ikki_smena })),
       `${s.nom}: ${s.ikki_smena ? "bir" : "ikki"} smenali`),
-    remove: () => {
-      if (!window.confirm(`${s.nom} o'chirilsinmi?\n\nMaktab 2 kun ARXIVDA saqlanadi — shu vaqtda tiklash mumkin. Keyin butunlay o'chadi.`)) return;
+    remove: async () => {
+      if (!(await tasdiqla({ savol: `${s.nom} arxivga o'tkazilsinmi?`, matn: "Maktab 2 kun arxivda turadi, shu vaqtda tiklash mumkin. Keyin butunlay o'chadi.", tugma: "Arxivga o'tkazish" }))) return;
       void act(s.id, () => api(`/maktablar/${s.id}`, { method: "DELETE" }), "Arxivga o'tkazildi");
     },
   });

@@ -75,7 +75,7 @@ export default function TangaPage() {
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-medium transition-all ${
+            className={`flex-1 flex items-center justify-center min-h-11 gap-1.5 py-2 px-2 rounded-lg text-sm font-medium transition-all ${
               tab === t.id ? "bg-background shadow text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -107,15 +107,15 @@ export default function TangaPage() {
               <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                 <div className="bg-white/20 rounded-xl p-2">
                   <p className="text-xl font-bold">{myData.grade_tanga}</p>
-                  <p className="text-[10px] text-white/70">📝 Baholar</p>
+                  <p className="text-xs text-white/70">📝 Baholar</p>
                 </div>
                 <div className="bg-white/20 rounded-xl p-2">
                   <p className="text-xl font-bold">{myData.bonus_tanga}</p>
-                  <p className="text-[10px] text-white/70">🎁 Bonuslar</p>
+                  <p className="text-xs text-white/70">🎁 Bonuslar</p>
                 </div>
                 <div className="bg-white/20 rounded-xl p-2">
                   <p className="text-xl font-bold">{myData.spent}</p>
-                  <p className="text-[10px] text-white/70">🛍️ Sarflangan</p>
+                  <p className="text-xs text-white/70">🛍️ Sarflangan</p>
                 </div>
               </div>
             </div>
@@ -238,14 +238,14 @@ export default function TangaPage() {
                         <span className="text-base">{s.unvon.emoji}</span>
                         <p className={`font-semibold text-sm truncate ${s.login === myLogin ? "text-amber-600 dark:text-amber-400" : ""}`}>
                           {s.name} {s.look.emoji}
-                          {s.login === myLogin && <span className="text-[10px] ml-1 text-amber-500">(Sen)</span>}
+                          {s.login === myLogin && <span className="text-xs ml-1 text-amber-500">(Sen)</span>}
                         </p>
                       </div>
                       <p className="text-xs text-muted-foreground">{s.class_name} · {s.unvon.title}{s.look.boost_until && " · 📈 Ro'yxat boshida"}</p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-lg font-black text-amber-600 dark:text-amber-400 tabular-nums">{s.total}</p>
-                      <p className="text-[10px] text-muted-foreground">🪙 tanga</p>
+                      <p className="text-xs text-muted-foreground">🪙 tanga</p>
                     </div>
                   </div>
                 </CardContent>

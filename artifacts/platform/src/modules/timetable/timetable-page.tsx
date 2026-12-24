@@ -29,6 +29,7 @@ import { ShiftSettingsCard } from "./shift-settings-card";
 import { TeacherView } from "./teacher-timetable";
 import { TimetableBulkSection } from "./timetable-bulk-section";
 import { DAYS, type StaffItem, type TimetableEntry } from "./timetable-shared";
+import { tasdiqla } from "@/lib/tasdiq";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const getToken = () => localStorage.getItem("talim_auth_token");
@@ -313,7 +314,7 @@ function AdminScheduleView() {
 
   // o'chirishdan oldin tasdiqlash
   const handleDelete = async (id: string) => {
-    if (!confirm("Bu darsni o'chirishni tasdiqlaysizmi?")) return;
+    if (!(await tasdiqla({ savol: "Dars o'chirilsinmi?", tugma: "O'chirish" }))) return;
     try {
       const res = await fetch(`${API_BASE}/timetable/${id}`, {
         method: "DELETE",

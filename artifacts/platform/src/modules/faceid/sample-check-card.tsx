@@ -58,7 +58,7 @@ export function SampleCheckCard({ onRetake, retaken }: { onRetake: (s: StudentRo
             {left.map((x) => (
               <div key={x.p.login} className="flex items-center gap-3 rounded-xl border px-3 py-2.5">
                 <div className="flex-1 min-w-0">
-                  <div className="font-medium">{x.p.name} <Badge variant="outline" className="ml-1 text-[11px]">{x.p.class_name}</Badge></div>
+                  <div className="font-medium">{x.p.name} <Badge variant="outline" className="ml-1 text-xs">{x.p.class_name}</Badge></div>
                   <div className="text-xs text-muted-foreground">{reason(x)}</div>
                 </div>
                 <Button size="sm" variant="outline" aria-label={`${x.p.name}: qayta olish`}
