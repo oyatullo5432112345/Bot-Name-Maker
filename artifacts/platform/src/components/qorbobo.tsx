@@ -65,7 +65,7 @@ export function Qorbobo() {
         const x = -w + (W + w) * (chap ? 1 - p : p);
         const y = H * (.08 + n * .24 + p * .2) + Math.sin(p * 9) * 10 - (n === 2 ? h * .6 : 0);
         el.style.transform = `translate3d(${x}px,${y}px,0) scaleX(${chap ? -1 : 1}) rotate(${5 + Math.cos(p * 9) * 3}deg)`;
-        const sx = x + w * (chap ? .85 : .15), sy = y + h * .85; // chana ostidan qor to'kiladi
+        const sx = x + w * (chap ? .75 : .25), sy = y + h * .85; // chana ostidan qor to'kiladi
         for (let i = 0; i < 2; i++) zarra.push({ x: sx + (Math.random() - .5) * w * .3, y: sy, vx: (chap ? 1 : -1) * Math.random() * .05, vy: .03 + Math.random() * .07, r: 1.2 + Math.random() * 2.6, umr: 2600 });
         if (p > tashla[n]!) {
           tashla[n] = 2;
@@ -100,8 +100,10 @@ export function Qorbobo() {
       {uchmoqda && (
         <div aria-hidden data-qorbobo className="pointer-events-none fixed inset-0 z-[26] overflow-hidden print:hidden">
           <canvas ref={qor} className="absolute inset-0 h-full w-full" />
-          <div ref={chana} className="absolute left-0 top-0 aspect-[804/300] w-[min(78vw,440px)] will-change-transform" style={{ transform: "translateX(-100%)" }}>
-            <div className="qor-yugur h-full w-full" style={{ backgroundImage: `url(${RASM}qish/uchish.webp)` }} />
+          <div ref={chana} className="absolute left-0 top-0 aspect-[1445/985] w-[min(84vw,480px)] will-change-transform" style={{ transform: "translateX(-100%)" }}>
+            <img src={`${RASM}qish/bugu.webp`} alt="" className="qor-chop absolute w-[22.1%]" style={{ left: "77.9%", top: "22.9%", animationDelay: "-0.42s" }} />
+            <img src={`${RASM}qish/bugu.webp`} alt="" className="qor-chop absolute w-[22.1%]" style={{ left: "61.6%", top: "24.7%", animationDelay: "-0.2s" }} />
+            <img src={`${RASM}qish/chana.webp`} alt="" className="absolute left-0 top-0 w-[70.9%]" />
           </div>
         </div>
       )}

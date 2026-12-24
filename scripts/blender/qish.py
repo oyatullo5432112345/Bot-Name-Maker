@@ -1,4 +1,4 @@
-# Qishki bezaklar: Qorbobo chanasi va bug'ular (4 kadr), archa, sovg'alar, guirlanda, sahifa osti manzarasi
+# Qishki bezaklar: archa, sovg'alar, guirlanda, sahifa osti manzarasi
 # Ishlatish: python qish.py <sifat> <papka> [nom ...]
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asos import *
@@ -13,95 +13,90 @@ def guruh(fn, loc=(0, 0, 0), s=1, rot=(0, 0, 0)):
     for o in set(C.objects) - old:
         if o is not e and o.parent is None: o.parent = e
     e.location = loc; e.scale = (s, s, s); e.rotation_euler = [math.radians(a) for a in rot]; return e
-def oyoq(x, y, a, b, m, up=.5, lo=.5, z=0):
-    """Ikki bo'g'imli oyoq: a son burchagi, b tizza burchagi"""
-    A, B = math.radians(a), math.radians(a + b); k = (x + up * math.sin(A), y, z - up * math.cos(A)); f = (k[0] + lo * math.sin(B), y, k[2] - lo * math.cos(B))
-    tube([(x, y, z + .1), ((x + k[0]) / 2, y, (z + k[2]) / 2), k], .1, m); ball(.095, m, k); tube([k, ((k[0] + f[0]) / 2, y, (k[2] + f[2]) / 2), f], .068, m); ball(.095, mat(DARK, .4), f, (1.15, 1, .8), (0, -(a + b), 0))
-def bugu(t, burun=False):
-    m, w = mat(DEER, .7, coat=.1, bump=50), mat((.8, .62, .45), .8, coat=0)
-    ball(.46, m, (0, 0, 0), (1.55, .82, .88)); ball(.36, m, (.48, 0, .06), (1, .95, 1.05)); ball(.3, w, (.62, 0, -.06), (.8, .85, 1))
-    tube([(.5, 0, .1), (.72, 0, .4), (.86, 0, .78)], .19, m); ball(.27, m, (.95, 0, .98), (1.15, .92, .95)); ball(.17, w, (1.22, 0, .88), (1.15, .95, .85))
-    ball(.085 if burun else .065, mat((.95, .02, .02), .15, emit=1.6) if burun else mat(DARK, .2), (1.41, 0, .93))
-    for q in (-1, 1):
-        ball(.062, mat(WHITE, .1), (1.06, q * .19, 1.07), (1, .6, 1.2)); ball(.04, mat(DARK, .05), (1.085, q * .225, 1.07))
-        ball(.12, m, (.74, q * .27, 1.13), (.75, 1.3, .5), (q * -20, 0, 0))
-        tube([(.84, q * .12, 1.18), (.72, q * .3, 1.48), (.86, q * .42, 1.82)], .036, mat(HORN, .5)); tube([(.75, q * .26, 1.42), (1.02, q * .32, 1.6)], .028, mat(HORN, .5)); tube([(.78, q * .36, 1.62), (.55, q * .4, 1.82)], .026, mat(HORN, .5))
-    ball(.13, w, (-.72, 0, .2), (1, .8, 1.1)); tube([(.62 + .05 * math.cos(a), .24 * math.sin(a), .34 + .05 * math.cos(a)) for a in [i * math.pi / 8 for i in range(16)]], .05, mat(RED, .4), cyclic=True); ball(.085, gold(), (.86, 0, .2))
-    tube([(-.05, .41 * math.sin(a), .43 * math.cos(a)) for a in [i * math.pi / 10 for i in range(20)]], .045, mat(RED, .4), cyclic=True)
-    s = math.sin(t); c = math.cos(t)
-    for x, y, f in ((.45, -.2, s), (.5, .2, s * .8 + c * .3)): oyoq(x, y, 38 * f + 14, -48 + 28 * f, m, z=-.22)
-    for x, y, f in ((-.42, -.2, -s), (-.38, .2, -s * .8 - c * .3)): oyoq(x, y, 38 * f - 12, -8 - 34 * max(0, f + .3), m, z=-.22)
 def quti(col, tas, s=1):
     box((1, 1, .82), mat(col, .25, coat=.8), (0, 0, .41), bevel=.05); box((1.1, 1.1, .2), mat(col, .22, coat=.8), (0, 0, .86), bevel=.05); t = mat(tas, .25, .5 if tas == GOLD else 0, coat=.8)
     box((.2, 1.13, .99), t, (0, 0, .49), bevel=.02); box((1.13, .2, .99), t, (0, 0, .49), bevel=.02); ball(.12, t, (0, 0, 1.04))
     for q in (-1, 1): put_loop(q, t)
 def put_loop(q, t):
     tube([(0, 0, 1.02), (q * .22, -.03, 1.38), (q * .5, -.06, 1.36), (q * .46, -.05, 1.1), (0, 0, 1.02)], .055, t); tube([(0, -.02, 1.02), (q * .16, -.3, 1.0), (q * .3, -.5, .99)], .045, t)
-def qorbobo():
-    S, F, sk = mat(SUIT, .7, coat=0, bump=40), fur(), mat(SKIN, .5)
-    ball(.62, S, (0, 0, .5), (1, .92, 1.1)); tube([(.62 * math.cos(a), .58 * math.sin(a), .36) for a in [i * math.pi / 12 for i in range(24)]], .075, mat(DARK, .3), cyclic=True); box((.06, .22, .2), gold(), (.62, -.1, .36), bevel=.03)
-    ball(.36, sk, (.1, 0, 1.33)); ball(.34, F, (.22, 0, 1.12), (.95, 1.02, 1.05)); ball(.2, F, (.34, 0, .9), (.8, 1.1, 1.3)); ball(.075, mat((.95, .3, .2), .4), (.47, 0, 1.36))
-    for q in (-1, 1):
-        ball(.13, F, (.42, q * .11, 1.25), (.7, 1.2, .55), (q * 18, 0, 0)); ball(.045, mat(DARK, .05), (.40, q * .14, 1.44)); ball(.07, F, (.38, q * .15, 1.55), (.5, 1.2, .5)); ball(.07, mat((.95, .25, .2), .6), (.36, q * .24, 1.33), (.5, 1, 1))
-    ball(.36, F, (.02, 0, 1.54), (1.05, 1.05, .33)); lathe([(.33, 0), (.31, .14), (.23, .36), (.12, .52), (0, .6)], S, (0, 0, 1.58), (0, -24, 0)); tube([(-.18, 0, 2.02), (-.36, 0, 2.06), (-.52, 0, 1.9)], .085, S); ball(.13, F, (-.56, 0, 1.8))
-    tube([(.1, -.5, .85), (.42, -.62, .72), (.72, -.4, .82)], .15, S); ball(.15, F, (.68, -.42, .81), (.7, 1, 1)); ball(.14, mat((.02, .22, .08), .7), (.84, -.38, .85))
-    tube([(.05, .45, .9), (.35, .62, 1.2), (.6, .62, 1.58)], .15, S); ball(.155, F, (.58, .62, 1.53), (1, 1, .7)); ball(.15, mat((.02, .22, .08), .7), (.66, .62, 1.72), (.9, .7, 1.15))
-def chana():
-    r, g = mat((.62, .01, .03), .16, coat=1), gold()
-    P = [(-1.25, .1), (-1.42, .9), (-1.3, 1.25), (-1.1, 1.05), (-.95, .62), (-.3, .4), (.55, .42), (.95, .72), (1.28, .98), (1.32, .6), (1.05, .1), (.7, -.12), (-.9, -.12)]
-    for y in (-.62, .62): poly(P, .09, r, (0, y, 0), bevel=.03); tube([(x, y - .02 * (1 if y < 0 else -1), z) for x, z in P[:9]], .055, g)
-    box((2.2, 1.2, .12), r, (0, 0, 0)); box((.12, 1.2, .95), r, (-1.22, 0, .6), (0, -8, 0)); box((.12, 1.2, .75), r, (1.12, 0, .5), (0, 22, 0))
-    for y in (-.6, .6):
-        tube([(-1.5, y, -.5), (-.6, y, -.55), (.6, y, -.55), (1.35, y, -.45), (1.72, y, -.05), (1.52, y, .22), (1.4, y, .02)], .06, g)
-        for x in (-.75, .1, .8): tube([(x, y, -.1), (x + .06, y, -.54)], .045, g)
-    for x, z in ((-.75, .28), (-.1, .14), (.55, .15)):
-        for k in range(3): cyl(.018, .24, mat(WHITE, .4, emit=.3), (x, -.685, z), (0, 60 * k, 0), .004)
-def qop():
-    m = mat((.36, .13, .04), .8, coat=0, bump=30); ball(.62, m, (0, 0, .5), (1, .95, .95)); tube([(.42 * math.cos(a), .42 * math.sin(a), 1.0) for a in [i * math.pi / 10 for i in range(20)]], .09, m, cyclic=True)
-    guruh(lambda: quti(BLUE, GOLD), (-.22, -.15, .95), .42, (10, -12, 20)); guruh(lambda: quti((.06, .5, .12), RED), (.22, .12, .95), .4, (-8, 14, 50)); guruh(lambda: quti(VIOLET, GOLD), (-.02, .25, 1.1), .38, (0, 6, 10)); ball(.13, mat(RED, .15, coat=1), (.1, -.36, 1.1))
-def poyezd(k):
-    nur(); area((3, -6, -3), (6, 3), 260, (.6, .75, 1)); t = k * math.pi / 2
-    guruh(lambda: (chana(), guruh(qorbobo, (.12, 0, .1), 1.02), guruh(qop, (-.72, 0, .12), .92)), (-2.6, 0, .12), 1, (0, 4, 0))
-    for x, y, p in ((.62, .42, .9), (1.05, -.42, 0), (3.0, .42, 2.3), (3.45, -.42, 1.4)): guruh(lambda: bugu(t + p, x > 3.2), (x, y, .35 + .09 * math.sin(t + p)), .86, (0, -5, 0))
-    R = mat((.5, .24, .06), .5)
-    for y, a, b in ((-.78, 1.0, 3.4), (.05, .6, 2.95)): tube([(-1.72, y * .5, 1.02), (-.6, y, .55), (a, y, .5), ((a + b) / 2, y, .38), (b, y, .52)], .026, R)
-    kadr(9.7, .72, 1.6, .22)
-def uchish0(): poyezd(0)
-def uchish1(): poyezd(1)
-def uchish2(): poyezd(2)
-def uchish3(): poyezd(3)
-def daraxt(bezak=True, seed=1):
-    random.seed(seed); cyl(.2, .7, mat(WOOD, .7, coat=0, wood=True), (0, 0, .3)); G = [mat(c, .75, coat=.05) for c in (PINE, (.02, .23, .07), (.01, .12, .05))]; sn = mat((.9, .95, 1), .7, coat=0)
-    for i in range(8):
-        r = 1.35 * (1 - i / 8.6); z = .75 + i * .36; n = int(9 + r * 17)
+def igna_shox(seed, uzun=1.0):
+    """Haqiqiy archa shoxchasi: poya va uning atrofidagi yuzlab ignabarg (bitta mesh, keyin nusxalanadi)"""
+    random.seed(seed); v, f, mi = [], [], []
+    def igna(p, d, l, r, m):
+        d = d.normalized(); a = d.orthogonal().normalized() * r; b = d.cross(a).normalized() * r; k = len(v)
+        for q in (a, -a * .5 + b * .87, -a * .5 - b * .87): v.append(p + q)
+        for q in (a, -a * .5 + b * .87, -a * .5 - b * .87): v.append(p + d * l * .6 + q * .9)
+        v.append(p + d * l)
+        for t in range(3): u = (t + 1) % 3; f.append((k + t, k + u, k + 3 + u, k + 3 + t)); f.append((k + 3 + t, k + 3 + u, k + 6)); mi.extend((m, m))
+    def novda(p0, d, L, n, r):
+        d = d.normalized(); u = d.orthogonal().normalized(); w = d.cross(u); igna(p0, d, L, r, 0)
+        for i in range(n):
+            t = i / n; a = i * 2.4 + random.uniform(-.3, .3); s = u * math.cos(a) + w * math.sin(a)
+            igna(p0 + d * L * t, (d * random.uniform(.55, .85) + s), random.uniform(.085, .12) * (1.05 - .35 * t), .0062, random.choice((1, 1, 2, 3)))
+        for i in range(12): igna(p0 + d * L * .97, d + (u * math.cos(i) + w * math.sin(i)) * .5, .08, .0062, 3)
+    novda(Vector((0, 0, 0)), Vector((1, 0, 0)), uzun, 260, .017)
+    for i in range(7):
+        t = .22 + i * .105; q = 1 if i % 2 else -1; novda(Vector((uzun * t, 0, 0)), Vector((.75, q * random.uniform(.55, .8), random.uniform(-.16, .1))), uzun * (1 - t) * .72 + .1, 110, .009)
+    me = bpy.data.meshes.new('shox'); me.from_pydata([tuple(p) for p in v], [], f); me.polygons.foreach_set('material_index', mi); return me
+def igna_mat(qor=0):
+    """qor — yuqoriga qaragan ignalarga qo'nadigan qor miqdori (0..1)"""
+    ms = [mat((.16, .07, .025), .9, coat=0)] + [mat(c, .42, coat=.15) for c in ((.012, .085, .028), (.02, .13, .038), (.045, .20, .06))]
+    for m in ms if qor else []:
+        n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']; g = n.new('ShaderNodeNewGeometry'); x = n.new('ShaderNodeSeparateXYZ'); z = n.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value = 3.2
+        a = n.new('ShaderNodeMath'); a.operation = 'MULTIPLY_ADD'; a.inputs[1].default_value = 1.5; rp = n.new('ShaderNodeValToRGB'); rp.color_ramp.elements[0].position = 1 - qor * .55; rp.color_ramp.elements[1].position = 1.0; rp.color_ramp.elements[0].color = b.inputs['Base Color'].default_value; rp.color_ramp.elements[1].color = (.86, .92, 1, 1)
+        l.new(g.outputs['Normal'], x.inputs[0]); l.new(z.outputs[0], a.inputs[0]); q = n.new('ShaderNodeMath'); q.operation = 'MULTIPLY'; q.inputs[1].default_value = .55; l.new(x.outputs[2], q.inputs[0]); l.new(q.outputs[0], a.inputs[2]); d = n.new('ShaderNodeMath'); d.operation = 'MULTIPLY'; d.inputs[1].default_value = .86; l.new(a.outputs[0], d.inputs[0]); l.new(d.outputs[0], rp.inputs[0]); l.new(rp.outputs[0], b.inputs['Base Color'])
+    return ms
+def daraxt(bezak=True, seed=1, qor=.35):
+    C = bpy.context.scene.collection; ms = igna_mat(qor); sh = [igna_shox(seed * 10 + k) for k in range(4)]
+    for m in sh: [m.materials.append(x) for x in ms]
+    random.seed(seed); cyl(.15, 3.6, mat((.10, .045, .018), .9, coat=0, bump=14), (0, 0, 1.75), r2=.02, bevel=0)
+    H, B = 3.75, 1.42
+    for i in range(21):
+        t = i / 20; z = .52 + t * 3.0; r = B * (1 - t) ** .92 + .13; n = max(5, int(17 * (1 - t) + 5))
         for j in range(n):
-            a = 2 * math.pi * (j + .5 * (i % 2)) / n + random.uniform(-.06, .06); l = r * random.uniform(.88, 1.08); c, s = math.cos(a), math.sin(a)
-            tube([(0, 0, z + .28), (c * l * .5, s * l * .5, z + .14), (c * l, s * l, z - .1)], .085, random.choice(G)).data.bevel_depth = .085
-            for e in (-.24, .24): c2, s2 = math.cos(a + e), math.sin(a + e); tube([(c * l * .45, s * l * .45, z + .13), (c2 * l * .86, s2 * l * .86, z - .1)], .055, random.choice(G))
-            if random.random() < .3: ball(.1, sn, (c * l * .86, s * l * .86, z + .02), (1.3, 1.3, .5))
-    lathe([(.0, 3.75), (.12, 3.55), (.3, 3.2), (0, 3.2)], G[0])
+            a = 2 * math.pi * (j + .5 * (i % 2)) / n + random.uniform(-.13, .13); l = r * random.uniform(.86, 1.1); o = bpy.data.objects.new('s', random.choice(sh)); C.objects.link(o)
+            o.location = (0, 0, z + random.uniform(-.05, .05)); o.rotation_mode = 'XYZ'; o.rotation_euler = (random.uniform(-.35, .35), math.radians(20 - 62 * t ** 2.2) + random.uniform(-.08, .08), a); o.scale = (l, max(.42, l * .8), max(.42, l * .8))
     if bezak:
-        C = [(.85, .02, .03), GOLD, (.03, .2, .85), (.6, .05, .6), (.9, .92, 1)]
-        for i in range(34): f = i / 34; z = .72 + f * 2.7; r = 1.42 * (1 - (z - .75) / 3.1) + .06; a = i * 2.4; ball(.115 - .035 * f, mat(C[i % 5], .1, .35, coat=1), (r * math.cos(a), r * math.sin(a), z - .1))
-        tube([((1.4 * (1 - i / 128) + .05) * math.cos(i * .33), (1.4 * (1 - i / 128) + .05) * math.sin(i * .33), .72 + i / 120 * 2.75) for i in range(120)], .022, gold())
-        for i in range(60): z = .72 + i / 60 * 2.75; r = 1.4 * (1 - i / 64) + .1; a = i * .67; ball(.05, mat([(1, .7, .2), (1, .2, .15), (.3, .8, 1), (.4, 1, .4)][i % 4], .3, emit=5), (r * math.cos(a), r * math.sin(a), z))
-        star(.36, .12, mat(GOLD, .2, .6, emit=.9), (0, 0, 3.98))
+        R = [mat((.62, .004, .012), .06, .85, coat=1), mat((1, .46, .07), .24, .55, coat=1), mat((.62, .004, .012), .38, .5), mat((.88, .9, .95), .22, .5, coat=1), mat((.02, .12, .55), .12, .4, coat=1)]; cp = mat(GOLD, .25, 1); W = mat((1, .55, .16), .3, emit=14)
+        chet = lambda z: B * (1 - (z - .52) / 3.0) ** .92 + .13 if z < 3.5 else .1
+        for i in range(46):
+            f = (i + .5) / 46; z = .45 + f * 2.75; r = chet(z + .1) * .97; a = i * 2.39996; k = .125 - .05 * f; x, y = r * math.cos(a), r * math.sin(a); zz = z - .16 * (1 - f)
+            ball(k, R[i % 5], (x, y, zz)); cyl(k * .26, k * .3, cp, (x, y, zz + k * 1.05), bevel=.004)
+        for i in range(150):
+            f = i / 150; z = .5 + f * 3.0; r = chet(z) * 1.0; a = i * .47; ball(.021, W, (r * math.cos(a), r * math.sin(a), z - .1 * (1 - f)))
+        P = [(chet(.55 + i / 160 * 2.8) * 1.0 * math.cos(i * .245), chet(.55 + i / 160 * 2.8) * math.sin(i * .245), .42 + i / 160 * 2.8 + .05 * math.cos(i * 1.5)) for i in range(160)]
+        for i, p in enumerate(P[:-1]):
+            for q in range(3): g = q / 3; ball(.0185, cp, [p[k] * (1 - g) + P[i + 1][k] * g for k in range(3)])
+        s_ = mat((1, .50, .08), .22, .8, emit=.25); star(.3, .1, s_, (0, 0, 3.92), inner=.42, bevel=.03); cyl(.03, .3, cp, (0, 0, 3.62))
 def archa():
     nur(); daraxt()
-    for x, y, c, t, s, a in ((-.95, -.9, RED, GOLD, .6, 18), (.95, -.95, BLUE, WHITE, .52, -20), (.12, -1.35, (.05, .5, .12), RED, .45, 8)): guruh(lambda: quti(c, t), (x, y, -.05), s, (0, 0, a))
+    for x, y, c, t, s, a in ((-.85, -.75, (.5, .006, .012), GOLD, .62, 18), (.85, -.8, (.86, .8, .68), RED, .54, -20), (.1, -1.25, (.01, .16, .06), GOLD, .46, 8)): guruh(lambda: quti(c, t), (x, y, -.05), s, (0, 0, a))
     kadr(4.75, 2.05, 2.6)
 def sovga0(): nur(); guruh(lambda: quti(RED, GOLD), rot=(0, 0, 26)); kadr(1.95, .68, 4.2)
 def sovga1(): nur(); guruh(lambda: quti(BLUE, WHITE), rot=(0, 0, 26)); kadr(1.95, .68, 4.2)
 def sovga2(): nur(); guruh(lambda: quti((.04, .45, .1), RED), rot=(0, 0, 26)); kadr(1.95, .68, 4.2)
+def notekis(o, kuch, katta, urug=0):
+    """Yuzani tabiiy notekis qiladi (qo'lda dumalatilgan qor, ko'mir, sabzi)"""
+    from mathutils import noise
+    for v in o.data.vertices:
+        p = v.co.normalized(); q = p * katta + Vector((urug, urug * 2, 0)); v.co += p * v.co.length * kuch * (noise.noise(q) + .5 * noise.noise(q * 2.3) + .25 * noise.noise(q * 6))
 def qorodam():
-    w = mat((.88, .93, 1), .6, coat=.1, bump=25); ball(.75, w, (0, 0, .62)); ball(.55, w, (0, 0, 1.6)); ball(.42, w, (0, 0, 2.4)); D = mat(DARK, .4)
-    lathe([(0, 0), (.09, 0), (0, .5)], mat(ORANGE, .5), (0, -.38, 2.38), (90, 0, 0))
-    for x in (-.15, .15): ball(.05, D, (x, -.38, 2.52))
-    for i in range(5): a = -.5 + i * .25; ball(.032, D, (.24 * math.sin(a), -.385, 2.28 - .06 * math.cos(a * 2)))
-    for z in (1.4, 1.65, 1.88): ball(.055, D, (0, -.54 + abs(z - 1.6) * .1, z))
-    tube([(.44 * math.cos(a), .44 * math.sin(a), 2.05) for a in [i * math.pi / 10 for i in range(20)]], .1, mat(RED, .7), cyclic=True); box((.2, .1, .62), mat(RED, .7), (.24, -.5, 1.74), (-8, 8, 0), .04)
-    cyl(.46, .06, D, (0, 0, 2.72)); cyl(.31, .45, D, (0, 0, 2.95)); cyl(.32, .1, mat(RED, .4), (0, 0, 2.8))
-    for q in (-1, 1): tube([(q * .5, 0, 1.7), (q * .85, -.05, 1.95), (q * 1.1, -.1, 2.2)], .035, mat(WOOD, .8)); tube([(q * .9, -.05, 2.0), (q * 1.12, -.1, 1.98)], .025, mat(WOOD, .8))
+    w = mat((.86, .91, .98), .75, coat=0, bump=55); w.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = .35; w.node_tree.nodes['Principled BSDF'].inputs['Subsurface Radius'].default_value = (.05, .08, .12)
+    D = mat((.012, .012, .014), .45, coat=.2, bump=18); W = mat((.16, .075, .03), .95, coat=0, bump=30); R = mat((.50, .012, .016), .95, coat=0, bump=45)
+    def shar(r, m, loc, k, kt, u, sc=(1, 1, 1)):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6 if r > .2 else 3, radius=r, location=loc); o = bpy.context.object; o.scale = sc; o.data.materials.append(m); notekis(o, k, kt, u); [setattr(f, 'use_smooth', True) for f in o.data.polygons]; return o
+    shar(.78, w, (0, 0, .62), .055, 2.2, 1, (1, 1, .9)); shar(.56, w, (.02, 0, 1.55), .06, 2.4, 4, (1, 1, .93)); shar(.41, w, (-.01, 0, 2.3), .05, 2.2, 7)
+    for i in range(16): a = i * 2.4; shar(.07 + .05 * (i % 3), w, (.8 * math.cos(a), .75 * math.sin(a), .1), .12, 3, i, (1.3, 1.2, .7))
+    c = mat((.85, .22, .02), .6, coat=.1, bump=14); lathe([(0, 0), (.075, 0), (.085, .04), (.07, .12), (.074, .15), (.055, .26), (.058, .29), (.035, .42), (.012, .53), (0, .55)], c, (-.01, -.36, 2.3), (84, 4, 0))
+    for x in (-.14, .13): shar(.052, D, (x, -.375, 2.43), .35, 2.5, x * 9)
+    for i in range(6): a = -.55 + i * .22; shar(.028, D, (.25 * math.sin(a) - .01, -.375, 2.2 - .07 * math.cos(a * 1.7)), .4, 2.5, i)
+    for k, z in enumerate((1.36, 1.6, 1.82)): shar(.055, D, (0, -.555 + abs(z - 1.55) * .14, z), .35, 2.5, k + 3)
+    for t in range(3): tube([((.40 + .02 * t) * math.cos(a), (.40 + .02 * t) * math.sin(a), 1.99 + t * .055 + .015 * math.sin(a * 3)) for a in [i * math.pi / 10 for i in range(20)]], .065, R, cyclic=True)
+    for k in range(5): tube([(.14 + k * .045, -.42, 1.98), (.17 + k * .046, -.56, 1.76), (.19 + k * .05, -.6, 1.5), (.2 + k * .053, -.6, 1.28)], .03, R)
+    for k in range(9): tube([(.2 + k * .026, -.6, 1.28), (.2 + k * .028 + .01 * (-1) ** k, -.61, 1.17)], .009, R)
+    H = mat((.02, .02, .024), .85, coat=0, bump=60); lathe([(0, 0), (.47, .02), (.5, .045), (.47, .06), (.3, .055), (.285, .2), (.3, .46), (.29, .49), (0, .47)], H, (-.02, 0, 2.62), (0, -7, 0)); lathe([(.298, .06), (.302, .16), (.29, .16)], R, (-.02, 0, 2.62), (0, -7, 0)); shar(.2, w, (-.08, 0, 3.1), .1, 3, 2, (1.2, 1.2, .28))
+    for q in (-1, 1):
+        tube([(q * .45, 0, 1.62), (q * .68, -.05, 1.84), (q * .8, -.03, 1.9), (q * 1.12, -.12, 2.24)], .034, W); tube([(q * .82, -.04, 1.92), (q * 1.0, -.07, 1.94), (q * 1.16, -.05, 1.9)], .02, W); tube([(q * .98, -.09, 2.08), (q * .97, -.1, 2.24), (q * 1.02, -.1, 2.36)], .016, W); tube([(q * .66, -.05, 1.82), (q * .66, -.08, 1.95)], .014, W)
 def qorbola(): nur(); qorodam(); kadr(3.4, 1.6, 2)
 def konfet():
     nur(); m, w = mat(RED, .15, coat=1), mat(WHITE, .15, coat=1); P = [(-.45, 0, .55), (-.45, 0, 1.0), (-.1, 0, 1.4), (.35, 0, 1.25), (.42, 0, .8)] ; n = 60
@@ -114,28 +109,30 @@ def mandarin():
     kadr(2.25, .75, 5)
 def guirlanda(lit):
     """Bir davri 6 birlik, chap va o'ng cheti ulanadi"""
-    nur(); random.seed(5); G = [mat(c, .75, coat=.05) for c in (PINE, (.02, .24, .07), (.01, .12, .05))]; Z = lambda x: .42 * math.cos(2 * math.pi * x / 3) ; sn = mat((.9, .95, 1), .7, coat=0)
-    for i in range(420):
-        x = random.uniform(0, 6); a = random.uniform(0, 6.28); l = random.uniform(.24, .38); q = random.choice((-1, 1)); m = random.choice(G)
+    nur(); C = bpy.context.scene.collection; Z = lambda x: .42 * math.cos(2 * math.pi * x / 3); sh = [igna_shox(k + 50) for k in range(4)]
+    for m in sh: [m.materials.append(x) for x in igna_mat()]
+    random.seed(5); cp = mat(GOLD, .25, 1); R = [mat((.62, .004, .012), .06, .85, coat=1), mat((1, .46, .07), .24, .55, coat=1)]
+    for i in range(110):
+        x = i / 110 * 6; a = random.uniform(0, 360); q = i % 2 * 180; m = random.choice(sh); s = random.uniform(.5, .72); e = random.uniform(-38, 38)
         for d in (-6, 0, 6):
-            if -3.6 < x + d - 3 < 3.6: tube([(x + d - 3, 0, Z(x)), (x + d - 3 + q * l * .7, l * math.cos(a), Z(x) + l * math.sin(a))], .035, m)
+            if -3.9 < x + d - 3 < 3.9: o = bpy.data.objects.new('g', m); C.objects.link(o); o.location = (x + d - 3, 0, Z(x)); o.rotation_euler = (math.radians(a), math.radians(e), math.radians(q)); o.scale = (s, s, s)
     for i in range(18):
-        x = i / 3 + .16; c = [RED, GOLD, (.05, .25, 1), (.05, .75, .15)][i % 4 if i < 16 else (i + 1) % 4]; on = i % 2 == lit
+        x = i / 3 + .16; c = [(1, .04, .02), (1, .5, .08), (.04, .22, 1), (.04, .8, .14)][i % 4 if i < 16 else (i + 1) % 4]; on = i % 2 == lit
         for d in (-6, 0, 6):
-            if -3.4 < x + d - 3 < 3.4: X = x + d - 3; z = Z(x) - .36; cyl(.045, .1, mat(DARK), (X, -.25, z + .1)); ball(.095, mat(c, .15, emit=7 if on else .25, coat=1), (X, -.25, z - .03), (1, 1, 1.35))
+            if -3.4 < x + d - 3 < 3.4: X = x + d - 3; z = Z(x) - .34; cyl(.04, .1, mat((.02, .08, .03), .5), (X, -.42, z + .09)); ball(.085, mat(c, .08, emit=9 if on else .12, coat=1), (X, -.42, z - .04), (1, 1, 1.4))
     for i in range(4):
         x = i * 1.5 + .75
         for d in (-6, 0, 6):
-            if -3.6 < x + d - 3 < 3.6: ball(.21, mat((RED, GOLD)[i % 2], .1, .4, coat=1), (x + d - 3, -.3, Z(x) - .42)); cyl(.06, .08, gold(), (x + d - 3, -.3, Z(x) - .2))
+            if -3.6 < x + d - 3 < 3.6: ball(.2, R[i % 2], (x + d - 3, -.45, Z(x) - .4)); cyl(.055, .07, cp, (x + d - 3, -.45, Z(x) - .18))
     kadr(6, -.19, 0)
 def gir0(): guirlanda(0)
 def gir1(): guirlanda(1)
 def manzara():
     nur(); S = mat((.8, .89, 1), .7, coat=0, bump=12); ball(1, S, (0, 1.2, -1.25), (7.5, 2.6, 1.5)); ball(1, S, (-3.6, .3, -1.35), (3.6, 2, 1.45)); ball(1, S, (3.7, .4, -1.3), (3.5, 2, 1.35))
-    guruh(lambda: daraxt(), (0, 1.0, .1), .92); guruh(lambda: daraxt(False, 2), (-2.4, 1.2, 0), .66); guruh(lambda: daraxt(False, 3), (2.5, 1.4, 0), .72); guruh(lambda: daraxt(False, 4), (-4.1, 1.3, -.2), .5); guruh(lambda: daraxt(False, 5), (4.3, 1.3, -.2), .52)
+    guruh(lambda: daraxt(), (0, 1.0, .1), .92); guruh(lambda: daraxt(False, 2, .9), (-2.4, 1.2, 0), .66); guruh(lambda: daraxt(False, 3, .9), (2.5, 1.4, 0), .72); guruh(lambda: daraxt(False, 4, .9), (-4.1, 1.3, -.2), .5); guruh(lambda: daraxt(False, 5, .9), (4.3, 1.3, -.2), .52)
     guruh(qorodam, (-1.55, -.5, -.02), .52); guruh(lambda: quti(RED, GOLD), (.55, -.75, -.12), .42, (0, 0, 20)); guruh(lambda: quti(BLUE, WHITE), (1.12, -.6, -.1), .34, (0, 0, -18)); guruh(lambda: quti((.04, .45, .1), RED), (.05, -.95, -.14), .3, (0, 0, 10))
     kadr(10.2, 1.75, 2)
-O = dict(archa=(420, 460), gir0=(720, 190), gir1=(720, 190), manzara=(1100, 520), **{f"uchish{i}": (880, 330) for i in range(4)})
+O = dict(archa=(420, 460), gir0=(720, 190), gir1=(720, 190), manzara=(1100, 520))
 if __name__ == "__main__":
     s, out = int(sys.argv[1]), sys.argv[2]
     for n in sys.argv[3:]: new(*O.get(n, (200, 200)), s, True); globals()[n](); save(f"{out}/{n}.png")
