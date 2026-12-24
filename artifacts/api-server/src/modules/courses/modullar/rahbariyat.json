@@ -14,22 +14,42 @@
    {
     "sarlavha": "Tartib",
     "matn": "Avval sinflar, keyin o'quvchilar, so'ng xodimlar kiritiladi. Shunda har bir o'quvchi o'z sinfiga tushadi.",
-    "rasm": "sinflar"
+    "rasm": "sinflar",
+    "audio": "/audio/kurs/rahbariyat-boshlash-1-ca343d9a.mp3",
+    "vaqt": [
+     0.0,
+     5.02
+    ]
    },
    {
     "sarlavha": "Ro'yxatdan yuklash",
     "matn": "Ko'p odamni ro'yxatdan birdaniga qo'shing. Yuklashdan oldin ism va sinflarni ko'zdan kechiring.",
-    "rasm": "oquvchi"
+    "rasm": "oquvchi",
+    "audio": "/audio/kurs/rahbariyat-boshlash-2-dc039052.mp3",
+    "vaqt": [
+     0.0,
+     3.32
+    ]
    },
    {
     "sarlavha": "Lavozim va huquq",
     "matn": "Xodim ko'radigan bo'limlar lavozimiga bog'liq. Har kim faqat o'z ishiga kerakli narsani ko'rsin.",
-    "rasm": "xodim"
+    "rasm": "xodim",
+    "audio": "/audio/kurs/rahbariyat-boshlash-3-e08b1d61.mp3",
+    "vaqt": [
+     0.0,
+     3.66
+    ]
    },
    {
     "sarlavha": "Hisoblar",
     "matn": "Bitta hisobni ikki kishi ishlatmasin. Ishdan ketgan xodimning hisobini o'sha kuni yoping.",
-    "rasm": "xabar"
+    "rasm": "xabar",
+    "audio": "/audio/kurs/rahbariyat-boshlash-4-1493f179.mp3",
+    "vaqt": [
+     0.0,
+     3.18
+    ]
    }
   ],
   "misol": {
@@ -214,22 +234,41 @@
    {
     "sarlavha": "Uch raqam",
     "matn": "Hisobotda avval uch narsaga qarang: sababsiz kelmaganlar, kechikkanlar va takrorlanayotgan ismlar.",
-    "rasm": "faollik"
+    "rasm": "faollik",
+    "audio": "/audio/kurs/rahbariyat-davomat-1-6b2d883d.mp3",
+    "vaqt": [
+     0.0
+    ]
    },
    {
     "sarlavha": "Bayram kunlari",
     "matn": "Bayram va ta'til kunlari belgilansa, Face ID o'sha kunni kelmagan deb hisoblamaydi. Buni oldindan qiling.",
-    "rasm": "jadval"
+    "rasm": "jadval",
+    "audio": "/audio/kurs/rahbariyat-davomat-2-d14f2c36.mp3",
+    "vaqt": [
+     0.0,
+     6.5
+    ]
    },
    {
     "sarlavha": "Haftalik odat",
     "matn": "Har dushanba o'n daqiqa ajratib, o'tgan haftani ko'rib chiqing. Oy oxirida yig'ilgan muammo kattaroq bo'ladi.",
-    "rasm": "monitoring"
+    "rasm": "monitoring",
+    "audio": "/audio/kurs/rahbariyat-davomat-3-570a1735.mp3",
+    "vaqt": [
+     0.0,
+     4.79
+    ]
    },
    {
     "sarlavha": "Qaror",
     "matn": "Raqam jazo uchun emas. U qaysi sinf yoki bolaga yordam kerakligini ko'rsatadi.",
-    "rasm": "sinflar"
+    "rasm": "sinflar",
+    "audio": "/audio/kurs/rahbariyat-davomat-4-f5ff1f15.mp3",
+    "vaqt": [
+     0.0,
+     2.48
+    ]
    }
   ],
   "misol": {
@@ -414,22 +453,41 @@
    {
     "sarlavha": "Turniket nima qiladi",
     "matn": "Turniket o'tgan odam haqida platformaga xabar yuboradi. Platforma turniketni ochmaydi va yopmaydi, faqat xabarni qabul qiladi.",
-    "rasm": "maktablar"
+    "rasm": "maktablar",
+    "audio": "/audio/kurs/rahbariyat-turniket-1-4b6440aa.mp3",
+    "vaqt": [
+     0.0,
+     4.55
+    ]
    },
    {
     "sarlavha": "Maxfiy manzil",
     "matn": "Har bir turniketga alohida manzil beriladi. Ichida kalit bor, shuning uchun uni faqat o'rnatuvchi mutaxassisga bering.",
-    "rasm": "xabar"
+    "rasm": "xabar",
+    "audio": "/audio/kurs/rahbariyat-turniket-2-f089efd0.mp3",
+    "vaqt": [
+     0.0,
+     3.72
+    ]
    },
    {
     "sarlavha": "Aloqa belgisi",
     "matn": "Turniket oynasida Aloqada degan yozuv bo'lsa, qurilma so'nggi o'n daqiqada xabar yuborgan.",
-    "rasm": "faollik"
+    "rasm": "faollik",
+    "audio": "/audio/kurs/rahbariyat-turniket-3-65399ecf.mp3",
+    "vaqt": [
+     0.0
+    ]
    },
    {
     "sarlavha": "Nosozlik tartibi",
     "matn": "Avval tok, keyin internet, keyin manzil tekshiriladi. Shu tartib ko'p vaqtni tejaydi.",
-    "rasm": "monitoring"
+    "rasm": "monitoring",
+    "audio": "/audio/kurs/rahbariyat-turniket-4-ca314e7c.mp3",
+    "vaqt": [
+     0.0,
+     4.76
+    ]
    }
   ],
   "misol": {

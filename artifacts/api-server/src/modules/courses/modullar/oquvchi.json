@@ -14,22 +14,44 @@
    {
     "sarlavha": "Sizning kalitingiz",
     "matn": "Platformaga to'rt xonali ID raqam bilan kirasiz. Bu raqam uy kalitiga o'xshaydi. U faqat sizniki.",
-    "rasm": "xodim"
+    "rasm": "xodim",
+    "audio": "/audio/kurs/oquvchi-kirish-1-d6466585.mp3",
+    "vaqt": [
+     0.0,
+     3.99,
+     6.89
+    ]
    },
    {
     "sarlavha": "Qanday kiriladi",
     "matn": "Avval maktabingizni, keyin sinfingizni tanlang. Ro'yxatdan o'z ismingizni toping va ID raqamni yozing.",
-    "rasm": "maktablar"
+    "rasm": "maktablar",
+    "audio": "/audio/kurs/oquvchi-kirish-2-9dedb631.mp3",
+    "vaqt": [
+     0.0,
+     4.04
+    ]
    },
    {
     "sarlavha": "Hech kimga aytmang",
     "matn": "Raqamni do'stingiz ham so'rashi mumkin. Unga ham aytmang. Raqamni bilgan odam sizning nomingizdan kirib oladi.",
-    "rasm": "xabar"
+    "rasm": "xabar",
+    "audio": "/audio/kurs/oquvchi-kirish-3-9b9aaf88.mp3",
+    "vaqt": [
+     0.0,
+     3.17,
+     5.16
+    ]
    },
    {
     "sarlavha": "Raqam esdan chiqsa",
     "matn": "Xavotir olmang. Sinf rahbaringizga ayting, u raqamni topib beradi yoki yangisini qilib beradi.",
-    "rasm": "oquvchi"
+    "rasm": "oquvchi",
+    "audio": "/audio/kurs/oquvchi-kirish-4-49aa24d0.mp3",
+    "vaqt": [
+     0.0,
+     1.84
+    ]
    }
   ],
   "misol": {
@@ -214,22 +236,44 @@
    {
     "sarlavha": "Baholaringiz",
     "matn": "Baholash bo'limida o'qituvchilar qo'ygan baholar turadi. Baho birdan beshgacha bo'ladi. Izohini ham o'qing.",
-    "rasm": "baho"
+    "rasm": "baho",
+    "audio": "/audio/kurs/oquvchi-baho-1-7e8f6b1f.mp3",
+    "vaqt": [
+     0.0,
+     4.23,
+     7.07
+    ]
    },
    {
     "sarlavha": "Dars jadvali",
     "matn": "Dars jadvali bo'limida haftalik darslaringiz bor. Kechqurun ertangi kunni ko'rib, sumkangizni tayyorlang.",
-    "rasm": "jadval"
+    "rasm": "jadval",
+    "audio": "/audio/kurs/oquvchi-baho-2-e6eeac5f.mp3",
+    "vaqt": [
+     0.0,
+     3.88
+    ]
    },
    {
     "sarlavha": "Baho xato bo'lsa",
     "matn": "Shu fan o'qituvchisiga tinch va aniq ayting. Bahoni faqat uni qo'ygan o'qituvchi tuzatadi.",
-    "rasm": "xodim"
+    "rasm": "xodim",
+    "audio": "/audio/kurs/oquvchi-baho-3-51eda03c.mp3",
+    "vaqt": [
+     0.0,
+     3.67
+    ]
    },
    {
     "sarlavha": "Tanga",
     "matn": "Yaxshi baho, har kungi kirish va darsni qoldirmaslik uchun tanga beriladi. Tangaga do'kondan bezak olasiz. Tanga pul emas.",
-    "rasm": "tanga"
+    "rasm": "tanga",
+    "audio": "/audio/kurs/oquvchi-baho-4-7de7023d.mp3",
+    "vaqt": [
+     0.0,
+     5.77,
+     8.75
+    ]
    }
   ],
   "misol": {
@@ -414,22 +458,43 @@
    {
     "sarlavha": "Kitob tanlash",
     "matn": "Kutubxonadan o'zingizga yoqqan kitobni oling. Bir vaqtda bitta kitob olinadi.",
-    "rasm": "kutubxona"
+    "rasm": "kutubxona",
+    "audio": "/audio/kurs/oquvchi-kutubxona-1-38aca986.mp3",
+    "vaqt": [
+     0.0,
+     3.67
+    ]
    },
    {
     "sarlavha": "O'n kun",
     "matn": "Kitobni o'qishga o'n kun beriladi. Har kuni ozdan o'qisangiz, bemalol ulgurasiz.",
-    "rasm": "jadval"
+    "rasm": "jadval",
+    "audio": "/audio/kurs/oquvchi-kutubxona-2-8412559d.mp3",
+    "vaqt": [
+     0.0,
+     3.03
+    ]
    },
    {
     "sarlavha": "Kitobdan test",
     "matn": "O'qib bo'lgach test topshirasiz. Savollar kitob mazmunidan bo'ladi. Shoshilmang, savolni oxirigacha o'qing.",
-    "rasm": "monitoring"
+    "rasm": "monitoring",
+    "audio": "/audio/kurs/oquvchi-kutubxona-3-c7a129b4.mp3",
+    "vaqt": [
+     0.0,
+     2.81,
+     5.92
+    ]
    },
    {
     "sarlavha": "Halol natija",
     "matn": "Testni o'zingiz yeching. Maqsad ball emas, kitobni tushunganingizni bilish.",
-    "rasm": "olimpiada"
+    "rasm": "olimpiada",
+    "audio": "/audio/kurs/oquvchi-kutubxona-4-4826a754.mp3",
+    "vaqt": [
+     0.0,
+     2.38
+    ]
    }
   ],
   "misol": {

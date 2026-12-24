@@ -14,22 +14,42 @@
    {
     "sarlavha": "Sizning hisobingiz",
     "matn": "Siz ID raqam va parol bilan kirasiz. Tizimdagi har bir baho sizning nomingiz bilan yoziladi.",
-    "rasm": "xodim"
+    "rasm": "xodim",
+    "audio": "/audio/kurs/oqituvchi-hisob-1-bfa3a3fe.mp3",
+    "vaqt": [
+     0.0,
+     3.41
+    ]
    },
    {
     "sarlavha": "Kuchli parol",
     "matn": "Tug'ilgan yil yoki telefon raqamini parol qilmang. Harf va raqam aralash, boshqa joyda ishlatilmagan parol tanlang.",
-    "rasm": "monitoring"
+    "rasm": "monitoring",
+    "audio": "/audio/kurs/oqituvchi-hisob-2-2f1ca0f3.mp3",
+    "vaqt": [
+     0.0,
+     4.03
+    ]
    },
    {
     "sarlavha": "Umumiy kompyuter",
     "matn": "Sinfdagi kompyuterda ishlab bo'lgach, Chiqish tugmasini bosing. Oynani yopishning o'zi yetarli emas.",
-    "rasm": "video"
+    "rasm": "video",
+    "audio": "/audio/kurs/oqituvchi-hisob-3-d47b0879.mp3",
+    "vaqt": [
+     0.0,
+     4.74
+    ]
    },
    {
     "sarlavha": "Shubha bo'lsa",
     "matn": "Hisobingizga begona kirgan deb o'ylasangiz, parolni almashtiring va ma'muriyatga ayting. Kutmang.",
-    "rasm": "xabar"
+    "rasm": "xabar",
+    "audio": "/audio/kurs/oqituvchi-hisob-4-d38f9be1.mp3",
+    "vaqt": [
+     0.0,
+     6.04
+    ]
    }
   ],
   "misol": {
@@ -214,22 +234,42 @@
    {
     "sarlavha": "Baho qo'yish",
     "matn": "Baholash bo'limida sinf va fanni tanlang, keyin o'quvchiga birdan beshgacha baho qo'ying. Iloji bo'lsa, shu kunning o'zida.",
-    "rasm": "baho"
+    "rasm": "baho",
+    "audio": "/audio/kurs/oqituvchi-baho-1-586ac1ee.mp3",
+    "vaqt": [
+     0.0,
+     6.39
+    ]
    },
    {
     "sarlavha": "Izoh yozish",
     "matn": "Yaxshi izoh ikki narsani aytadi: nima yaxshi va nimani takrorlash kerak. Bir gap yetadi.",
-    "rasm": "xabar"
+    "rasm": "xabar",
+    "audio": "/audio/kurs/oqituvchi-baho-2-631f38c9.mp3",
+    "vaqt": [
+     0.0,
+     5.91
+    ]
    },
    {
     "sarlavha": "Xatoni tuzatish",
     "matn": "Xato qo'yilgan bahoni o'zingiz tahrirlaysiz. Boshqa o'qituvchining bahosini o'zgartira olmaysiz.",
-    "rasm": "xodim"
+    "rasm": "xodim",
+    "audio": "/audio/kurs/oqituvchi-baho-3-bc3e8737.mp3",
+    "vaqt": [
+     0.0,
+     3.83
+    ]
    },
    {
     "sarlavha": "Maxfiylik",
     "matn": "Baho o'quvchining shaxsiy ma'lumoti. Uni butun sinf oldida muhokama qilmang va ochiq guruhga joylamang.",
-    "rasm": "oquvchi"
+    "rasm": "oquvchi",
+    "audio": "/audio/kurs/oqituvchi-baho-4-c41f7886.mp3",
+    "vaqt": [
+     0.0,
+     3.22
+    ]
    }
   ],
   "misol": {
@@ -414,22 +454,42 @@
    {
     "sarlavha": "Nega o'yin",
     "matn": "O'yin o'tilgan mavzuni mustahkamlaydi. Yangi mavzuni tushuntirishning o'rnini esa bosmaydi.",
-    "rasm": "sinflar"
+    "rasm": "sinflar",
+    "audio": "/audio/kurs/oqituvchi-oyin-1-fba9a2e8.mp3",
+    "vaqt": [
+     0.0,
+     3.44
+    ]
    },
    {
     "sarlavha": "Oldindan tayyorlang",
     "matn": "O'yinlar bo'limida jamoalar sonini va kataklarni tanlang, savollarni kiriting. Buni darsdan oldin qiling.",
-    "rasm": "monitoring"
+    "rasm": "monitoring",
+    "audio": "/audio/kurs/oqituvchi-oyin-2-b870cc46.mp3",
+    "vaqt": [
+     0.0,
+     5.92
+    ]
    },
    {
     "sarlavha": "Jamoalar",
     "matn": "Kuchli va qiynalayotgan o'quvchilarni aralash joylang. Har safar boshqa o'quvchi javob bersin.",
-    "rasm": "oquvchi"
+    "rasm": "oquvchi",
+    "audio": "/audio/kurs/oqituvchi-oyin-3-9f54ab26.mp3",
+    "vaqt": [
+     0.0,
+     4.17
+    ]
    },
    {
     "sarlavha": "Yakun",
     "matn": "Oxirgi besh daqiqada eng ko'p xato qilingan savolni birga ko'rib chiqing. Bilim shu yerda mustahkamlanadi.",
-    "rasm": "olimpiada"
+    "rasm": "olimpiada",
+    "audio": "/audio/kurs/oqituvchi-oyin-4-91d88194.mp3",
+    "vaqt": [
+     0.0,
+     5.47
+    ]
    }
   ],
   "misol": {

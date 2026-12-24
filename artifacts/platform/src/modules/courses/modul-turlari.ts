@@ -2,7 +2,7 @@ export interface Sertifikat { kod: string; modul_id: string; modul_nom: string; 
 export interface ModulQisqa { id: string; nom: string; rasm: string; daqiqa: number; bosqich: number }
 export interface Modullar { rol: string; kurs_nomi: string; modullar: ModulQisqa[]; sertifikatlar: Sertifikat[] }
 
-export interface Slayd { sarlavha: string; matn: string; rasm: string; audio?: string }
+export interface Slayd { sarlavha: string; matn: string; rasm: string; audio?: string; /** Har gap fayl ichida nechanchi soniyada boshlanadi */ vaqt?: number[] }
 export interface Savol { id: string; savol: string; variantlar: string[] }
 /** Bosqich hali ochilmagan bo'lsa, uning qismi null keladi */
 export interface ModulToliq extends ModulQisqa {

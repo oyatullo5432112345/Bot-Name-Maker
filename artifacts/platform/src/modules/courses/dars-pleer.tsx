@@ -24,6 +24,8 @@ export function DarsPleer({ video, slaydlar, tr, korildi }: { video: string | nu
   const oxirgi = joy.slayd === slaydlar.length - 1;
   const [audioXato, setAudioXato] = useState(false);
   const fayl = s.audio && !audioXato ? s.audio : null;
+  /** Gap fayl ichida boshlanadigan soniya. Aniq vaqt yozilmagan bo'lsa harf soniga qarab taxmin qilinadi */
+  const gapVaqti = (gap: number, davom: number) => s.vaqt?.[gap] ?? (davom * gaplar.slice(0, gap).join(" ").length) / s.matn.length;
 
   useEffect(() => { if (oxirgi) korildi(); }, [oxirgi]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -43,21 +45,20 @@ export function DarsPleer({ video, slaydlar, tr, korildi }: { video: string | nu
     const a = audio.current;
     if (!a || !fayl) return;
     a.playbackRate = tezlik;
-    if (oynayapti) a.play().catch(() => setAudioXato(true)); else a.pause();
+    // Tez-tez bosilganda chiqadigan AbortError xato emas
+    if (oynayapti) a.play().catch((e: Error) => { if (e.name !== "AbortError") setAudioXato(true); }); else a.pause();
   }, [oynayapti, fayl, tezlik, joy.slayd]);
 
   const otish = (slayd: number, gap = 0) => {
     setTugadi(false);
     setJoy({ slayd: Math.min(slaydlar.length - 1, Math.max(0, slayd)), gap });
     const a = audio.current;
-    if (a && fayl && slayd === joy.slayd && a.duration) a.currentTime = (a.duration * gaplar.slice(0, gap).join(" ").length) / s.matn.length;
+    if (a && fayl && slayd === joy.slayd && a.duration) a.currentTime = gapVaqti(gap, a.duration);
   };
   // Fayldan o'qilganda subtitr vaqtga qarab suriladi
   const audioVaqt = (a: HTMLAudioElement) => {
     if (!a.duration) return;
-    const belgi = (a.currentTime / a.duration) * s.matn.length;
-    let jami = 0;
-    const gap = gaplar.findIndex((g) => (jami += g.length + 1) > belgi);
+    const gap = gaplar.findLastIndex((_, i) => gapVaqti(i, a.duration) <= a.currentTime + 0.05);
     if (gap >= 0 && gap !== joy.gap) setJoy({ ...joy, gap });
   };
   const bosish = () => {
