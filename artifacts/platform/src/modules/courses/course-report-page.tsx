@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Download, RotateCcw } from "lucide-react";
-import { HolidayManager } from "@/components/holiday-manager";
+import { HolidayManager } from "@/modules/faceid/holiday-manager";
 import { api } from "@/lib/face";
 
 const ROL_OPTIONS: [string, string][] = [

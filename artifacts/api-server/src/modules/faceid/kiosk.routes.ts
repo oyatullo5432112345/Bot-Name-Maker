@@ -9,6 +9,7 @@ import { schoolActive } from "../admin/subscription.js";
 import { schoolOf } from "../auth/session.js";
 import { MANAGE, allow, type AuthUser } from "./access.js";
 import { scan, type ScanMode, type ScanResult } from "./checkins.js";
+import { uzMoment } from "./clock.js";
 import { exitApprovedSql } from "./excuses.js";
 import { classStarts, outTimes } from "./lessons.js";
 import { STAFF_GROUP, personFor } from "./people.js";
@@ -68,25 +69,40 @@ async function openTurnstile(mid: number, event: "in" | "out", login: string, na
   });
 }
 
+const LATE_DELIVERY_MS = 60_000;
+
+/**
+ * Internet uzilganda kiosk belgini saqlab, keyin yuboradi (at — belgilangan payt, ms).
+ * Kech yetib kelgan belgi o'z vaqti bilan yoziladi; o'tgan kunniki bugunga yozilmaydi.
+ */
+function markedTime(at: unknown): string | null {
+  if (typeof at !== "number" || !Number.isFinite(at) || Math.abs(at) > 8e15 || Date.now() - at < LATE_DELIVERY_MS) return null;
+  const { day, time } = uzMoment(at);
+  if (day !== uzDateStr()) throw new Refusal(409, "Bu belgi o'tgan kunga tegishli");
+  return time;
+}
+
 async function scanRequest(u: AuthUser, body: unknown, forced?: ScanMode): Promise<ScanResult> {
   if (!(await schoolActive(schoolOf(u)))) {
     throw new Refusal(402, "Maktab obunasi tugagan. Face ID vaqtincha yopiq — to'lovni amalga oshiring.");
   }
-  const b = (body ?? {}) as { student_login?: string; mode?: string; distance?: number; device?: string };
+  const b = (body ?? {}) as { student_login?: string; mode?: string; distance?: number; device?: string; at?: number };
   const person = await personFor(u, b.student_login);
   const mode = forced ?? (b.mode === "in" || b.mode === "out" ? b.mode : "auto");
+  const time = markedTime(b.at);
   const r = await scan(person, mode, {
     distance: typeof b.distance === "number" ? b.distance : null,
     device: String(b.device ?? "").slice(0, 60),
+    time,
   });
-  if (r.event === "in" || r.event === "out") {
+  if (!time && (r.event === "in" || r.event === "out")) {
     void openTurnstile(person.maktab_id, r.event, person.login, r.name)
       .catch((err) => logger.warn({ err }, "turniket signali yuborilmadi"));
   }
   return r;
 }
 
-// POST /faceid/scan { student_login, mode: "auto" | "in" | "out", distance, device }
+// POST /faceid/scan { student_login, mode: "auto" | "in" | "out", distance, device, at? }
 router.post("/faceid/scan", allow(MANAGE, (u, req) => scanRequest(u, req.body)));
 
 // POST /faceid/checkin — eski versiya bilan moslik (faqat "keldi")

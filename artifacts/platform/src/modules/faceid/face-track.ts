@@ -2,7 +2,7 @@
 // ham barqaror tanish. Kadrlar orasida har bir yuzni kuzatamiz, ovozlarni yig'amiz,
 // ikkita ishonchli kadr (yoki bitta juda aniq kadr) bo'lsa — tasdiqlaymiz.
 
-import { distance, matchIndex, type Box, type FaceIndex, type FaceResult, type Person } from "./face";
+import { distance, matchIndex, type Box, type FaceIndex, type FaceResult, type Person } from "@/lib/face";
 
 export interface Track {
   id: number;

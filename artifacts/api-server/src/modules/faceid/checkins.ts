@@ -142,7 +142,7 @@ export async function scan(p: FacePerson, mode: ScanMode, o: MarkOptions): Promi
     if (row.left) return { ...base, event: "already_out", time: row.left };
     if (Date.now() - (row.arrived_ms ?? 0) < RESCAN_GUARD_MS) return alreadyIn;
     // 2 smena: smenasi tugamagan o'quvchi "ketdi" bo'lmaydi (ketishga ruxsat olganlar bundan mustasno)
-    if (twoShift && uzTime() < outFrom(s) && !(await approvedExit(p.login, uzDateStr()))) return alreadyIn;
+    if (twoShift && (o.time ?? uzTime()) < outFrom(s) && !(await approvedExit(p.login, uzDateStr()))) return alreadyIn;
   }
   return { ...base, event: "out", arrived: row.arrived, ...(await markOut(p, s, o)) };
 }

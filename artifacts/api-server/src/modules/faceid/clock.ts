@@ -9,6 +9,12 @@ export function uzTime(): string {
   return `${String(hour).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
 }
 
+/** Vaqt nuqtasi (ms) → Toshkent bo'yicha sana va "HH:MM" */
+export function uzMoment(ms: number): { day: string; time: string } {
+  const iso = new Date(ms + 5 * 3_600_000).toISOString(); // Toshkent = UTC+5
+  return { day: iso.slice(0, 10), time: iso.slice(11, 16) };
+}
+
 /** So'rovdagi sana; noto'g'ri yoki berilmagan bo'lsa — bugun */
 export function dateOrToday(v: unknown): string {
   return DATE_RE.test(String(v ?? "")) ? String(v) : uzDateStr();
