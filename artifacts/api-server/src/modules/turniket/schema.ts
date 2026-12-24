@@ -2,9 +2,10 @@
 import { query } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 
-// migrations/026_turniket.sql bilan bir xil
+// migrations/026_turniket.sql va 027_planshet.sql bilan bir xil
 const SCHEMA = `
 ALTER TABLE maktablar ADD COLUMN IF NOT EXISTS turniket_bor BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE maktablar ADD COLUMN IF NOT EXISTS planshet_bor BOOLEAN;
 CREATE TABLE IF NOT EXISTS turniket_qurilmalar (
   id             UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   maktab_id      INT         NOT NULL,
