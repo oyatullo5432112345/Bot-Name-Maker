@@ -30,6 +30,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [linkNotice, setLinkNotice] = useState("");
   const [registered, setRegistered] = useState<(Record<string, unknown> & { token: string }) | null>(null);
   const [schools, setSchools] = useState<School[]>([]);
   const [classes, setClasses] = useState<string[]>([]);
@@ -48,13 +49,30 @@ export default function Login() {
       l.href = "https://fonts.googleapis.com/css2?family=Rubik:wght@500;600&display=swap";
       document.head.appendChild(l);
     }
-    if (new URLSearchParams(window.location.search).has("register")) setSheet("register");
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("register")) setSheet("register");
+    const magic = params.get("token");
+    if (magic) void loginByLink(magic);
     fetch(`${API_BASE}/maktablar/public`).then(r => (r.ok ? r.json() : [])).then(setSchools).catch(() => setSchools([]));
   }, []);
 
   function done(d: Record<string, unknown> & { token: string }) {
     authLogin(d as unknown as Parameters<typeof authLogin>[0]);
     setLocation("/dashboard");
+  }
+
+  // Botdagi "Platformaga kirish" tugmasi, havola 15 daqiqa amal qiladi
+  async function loginByLink(token: string) {
+    window.history.replaceState(null, "", window.location.pathname); // havola tarixda qolmasin
+    setLinkNotice("Kirilmoqda…");
+    try {
+      const r = await fetch(`${API_BASE}/auth/bot-login?token=${encodeURIComponent(token)}`);
+      const d = (await r.json().catch(() => ({}))) as Record<string, unknown> & { token?: string };
+      if (r.ok && d.token) { done(d as Record<string, unknown> & { token: string }); return; }
+      setLinkNotice("Havola eskirgan. Botga /start yuborib, yangisini oling yoki ID bilan kiring.");
+    } catch {
+      setLinkNotice("Internet aloqasini tekshiring va havolani qayta oching.");
+    }
   }
 
   function openSheet(s: Exclude<Sheet, null>) {
@@ -158,6 +176,12 @@ export default function Login() {
           style={{ top: pct(830), fontSize: "3.7cqw" }}>
           Avtorizatsiya
         </h1>
+
+        {linkNotice && (
+          <p role="status" className="absolute inset-x-[5%] top-[4%] rounded-2xl bg-white/95 text-[#14307f] text-center text-sm font-medium px-4 py-3">
+            {linkNotice}
+          </p>
+        )}
 
         <MainButton top={895} onClick={() => openSheet("student")} label="O‘quvchi" icon="student" />
         <MainButton top={971} onClick={() => openSheet("teacher")} label="O‘qituvchi" icon="teacher" />

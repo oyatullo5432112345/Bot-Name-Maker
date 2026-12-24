@@ -2,12 +2,12 @@
 // Bu fayl bot.ts ga bog'liq emas — routes/ ichidan ham xavfsiz import qilinadi
 // (aylanma import bo'lmaydi). Xabar yuborish grammy `Api` orqali.
 
-import { Api, InputFile } from "grammy";
+import { InputFile } from "grammy";
 import { query, queryOne } from "./db.js";
 import { logger } from "./logger.js";
+import { tgApi } from "./telegram-api.js";
 
-const BOT_TOKEN = process.env["TELEGRAM_BOT_TOKEN"];
-export const tgApi = BOT_TOKEN ? new Api(BOT_TOKEN) : null;
+export { tgApi };
 
 // index.ts va bot.ts dagi mantiq bilan bir xil: production'da REPLIT_DOMAINS,
 // bo'lmasa WEBSITE_URL (Render'da shu ishlatiladi).

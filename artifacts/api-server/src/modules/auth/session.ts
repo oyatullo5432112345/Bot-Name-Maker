@@ -111,11 +111,10 @@ export function parseMagicToken(token: string): MagicTokenData | null {
   return data;
 }
 
-// Bot /start dan kelgan Telegram foydalanuvchisini platformadagi akkauntga bog'lash uchun
-// qisqa muddatli imzolangan token. pin-login o'quvchini "o'zim" deb tanlab PIN qo'yganda
-// telegram_id ni shu token orqali bog'laydi (bildirishnomalar ishlashi uchun).
-export function createTgBindToken(tg: number): string {
-  return createSignedToken({ tg, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
+// Bot /start havolasidagi token: odam saytga kirgach, shu Telegram akkaunti hisobiga ulanadi
+// (POST /auth/telegram-link). `name` — ulashdan oldin odamga ko'rsatiladi.
+export function createTgBindToken(tg: number, name: string): string {
+  return createSignedToken({ tg, name, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
 }
 export function parseTgBindToken(token: string): number | null {
   const d = parseSignedToken<{ tg?: number; exp?: number }>(token);

@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth";
+import { TelegramLinkDialog, captureTelegramLink } from "@/modules/auth/telegram-link-dialog";
 import { ThemeProvider } from "@/lib/theme";
 import { BirthdayBanner } from "@/modules/announcements/birthday-banner";
 import { PwaUpdatePrompt } from "@/components/pwa-update-prompt";
@@ -13,6 +14,8 @@ import { useAuth } from "@/lib/use-auth";
 import { AuthGuard } from "@/components/auth-guard";
 import { AppLayout, FaceLockGuard } from "@/components/layout";
 import { SkeletonPage } from "@/components/skeleton-page";
+
+captureTelegramLink();
 
 const Login = lazy(() => import("@/modules/auth/login-page"));
 const Dashboard = lazy(() => import("@/modules/dashboard/dashboard-page"));
@@ -221,6 +224,7 @@ function App() {
               <WinterScene />
               <PwaUpdatePrompt />
             </WouterRouter>
+            <TelegramLinkDialog />
             <Toaster />
           </TooltipProvider>
         </AuthProvider>
