@@ -74,6 +74,9 @@ function sign(data: string): string {
   return crypto.createHmac("sha256", SECRET).update(data).digest("base64url");
 }
 
+/** Kirishga aloqasi yo'q kalitlar uchun imzo. `soha` har xil maqsaddagi imzolar bir-birining o'rniga o'tib ketmasligi uchun */
+export const sohaImzosi = (soha: string, data: string): string => sign(`${soha}\n${data}`);
+
 function createSignedToken(payload: unknown): string {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
   return `${body}.${sign(body)}`;

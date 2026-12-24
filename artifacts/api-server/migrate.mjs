@@ -60,6 +60,7 @@ const SQL_FILES = [
   "027_planshet.sql",
   "028_kurs_modullar.sql",
   "029_kurs_qulf.sql",
+  "030_ota_ona.sql",
 ];
 
 // Qo'shimcha ustunlar (agar mavjud bo'lmasa qo'shiladi)

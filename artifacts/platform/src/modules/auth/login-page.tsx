@@ -11,7 +11,7 @@ import { KodKataklar, TogriMuhr, togriKutish, type KodNatija } from "./kod-katak
 import { Guirlanda } from "@/components/qish-bezak";
 import { LoginFace } from "./login-face";
 import { StaffSignup } from "./staff-signup";
-import { CheckCircle2, ChevronLeft, ChevronRight, X, Loader2, Hash, Eye, EyeOff, ScanFace, Search, UserPlus } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, X, Loader2, Hash, Eye, EyeOff, ScanFace, Search, UserPlus, UsersRound } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const RASM = import.meta.env.BASE_URL + "imagine/kirish/";
@@ -198,6 +198,8 @@ export default function Login() {
             <Qator onClick={() => openSheet("register")} label="Ro‘yxatdan o‘tish" izoh="Birinchi marta kirayotganlar uchun" Belgi={UserPlus} />
             <div className="mx-4 h-px bg-white/15" />
             <Qator onClick={() => openSheet("face")} label="Face ID orqali kirish" izoh="Yuzingizni kameraga ko‘rsating" Belgi={ScanFace} />
+            <div className="mx-4 h-px bg-white/15" />
+            <Qator onClick={() => setLocation("/ota-ona")} label="Ota-onalar uchun" izoh="Farzandingiz davomati va baholari" Belgi={UsersRound} />
           </div>
         </div>
       </main>

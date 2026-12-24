@@ -8,10 +8,10 @@ import { ensureLoginId, genUniqueLoginId } from "./login-id.js";
 import { getAuthUser, hashPassword, MANAGE_ROLES, requireRole, schoolOf } from "./session.js";
 
 const router: IRouter = Router();
-const guard = requireRole(...MANAGE_ROLES, "sinf_rahbari", "boshlangich_oqituvchi", "teacher");
+export const guard = requireRole(...MANAGE_ROLES, "sinf_rahbari", "boshlangich_oqituvchi", "teacher");
 
 /** Foydalanuvchi qaysi maktab va sinfni boshqara oladi; ruxsat bo'lmasa javobni o'zi yuboradi */
-async function scopeOf(req: Request, res: Response, wanted: unknown): Promise<{ mid: number; cls: string } | null> {
+export async function scopeOf(req: Request, res: Response, wanted: unknown): Promise<{ mid: number; cls: string } | null> {
   const u = getAuthUser(req.headers.authorization)!;
   const mid = schoolOf(u);
   if (mid === null) {
