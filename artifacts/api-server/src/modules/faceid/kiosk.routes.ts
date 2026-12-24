@@ -14,6 +14,7 @@ import { exitApprovedSql } from "./excuses.js";
 import { classStarts, outTimes } from "./lessons.js";
 import { STAFF_GROUP, personFor } from "./people.js";
 import { getSettings } from "./settings.js";
+import { shiftRuns } from "../timetable/shifts.js";
 
 const router: IRouter = Router();
 
@@ -26,7 +27,7 @@ router.get("/faceid/descriptors", allow(MANAGE, async (u, req, res) => {
   const mid = schoolOf(u);
   const light = req.query["light"] === "1";
   const today = uzDateStr();
-  const [rows, settings, starts, out_from] = await Promise.all([
+  const [rows, base, starts, out_from, runs] = await Promise.all([
     query<{ d: number[][] | null }>(
       `SELECT fp.student_login AS login,
               COALESCE(u.full_name, s.full_name) AS name,
@@ -44,8 +45,11 @@ router.get("/faceid/descriptors", allow(MANAGE, async (u, req, res) => {
           AND ($2::int IS NULL OR fp.maktab_id = $2)`,
       [today, mid, light, STAFF_GROUP],
     ),
-    getSettings(mid), classStarts(mid), outTimes(mid),
+    getSettings(mid), classStarts(mid), outTimes(mid), mid === null ? [] : shiftRuns(mid),
   ]);
+  // 2-smenada sinfi bor maktabda kiosk oxirgi smena tugaguncha ochiq turadi
+  const closes = runs.at(-1)?.departAt ?? "";
+  const settings = runs.length > 1 && closes > base.close_after ? { ...base, close_after: closes } : base;
   const people = rows.map((r) => ({ ...r, d: (r.d ?? []).map(compact) }));
   const gz = zlib.gzipSync(JSON.stringify({ date: today, now: Date.now(), settings, starts, out_from, people }), { level: 6 });
   res.setHeader("Cache-Control", "no-store");

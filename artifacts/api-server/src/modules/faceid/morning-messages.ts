@@ -4,9 +4,10 @@ import { esc, getClassChats, sendToChat, sleep, uzDateStr } from "../../lib/tg-s
 import { dotDate, uzTime } from "./clock.js";
 import { classRecipients, dailyAttendanceChats, mgmtRecipients, schoolName } from "./recipients.js";
 import { rosterByClass } from "./roster.js";
+import { WHOLE_SCHOOL, type ShiftRun } from "../timetable/shifts.js";
 
-/** 08:00 — maktab guruhiga: shu paytgacha kelganlar soni */
-export async function sendArrivedCount(mid: number): Promise<{ sent: number; arrived: number; total: number }> {
+/** Smena boshida (08:00) — maktab guruhiga: shu paytgacha kelganlar soni */
+export async function sendArrivedCount(mid: number, run: ShiftRun = WHOLE_SCHOOL): Promise<{ sent: number; arrived: number; total: number }> {
   const today = uzDateStr();
   const dateStr = dotDate(today);
   const agg = await queryOne<{ total: number; arrived: number; late: number }>(
@@ -14,27 +15,27 @@ export async function sendArrivedCount(mid: number): Promise<{ sent: number; arr
             COUNT(fc.checked_at)::int AS arrived,
             COUNT(fc.checked_at) FILTER (WHERE fc.status = 'late')::int AS late
        FROM users u LEFT JOIN face_checkins fc ON fc.student_login = u.login AND fc.date = $1::date
-      WHERE u.class_name <> '' AND u.maktab_id = $2`,
-    [today, mid]
+      WHERE u.class_name <> '' AND u.maktab_id = $2 AND ($3::text[] IS NULL OR u.class_name = ANY($3))`,
+    [today, mid, run.classes]
   );
   const total = agg?.total ?? 0, arrived = agg?.arrived ?? 0, late = agg?.late ?? 0;
   const schoolChats = await dailyAttendanceChats(mid);
   const sName = await schoolName(mid);
   let sent = 0;
   const text =
-    `🏫 <b>${esc(sName)} — darslar boshlandi (08:00)</b> (${dateStr})\n\n` +
+    `🏫 <b>${esc(sName)} — darslar boshlandi (${run.arrivedAt})${run.label}</b> (${dateStr})\n\n` +
     `✅ Hozirgacha kelganlar: <b>${arrived}</b>/${total}` +
     (late ? `\n⏰ Shundan kech kelganlar: ${late}` : "") +
-    `\n\n<i>To'liq ro'yxat (kech/sababli/sababsiz) soat 10:00 da chiqadi.</i>`;
+    `\n\n<i>To'liq ro'yxat (kech/sababli/sababsiz) soat ${run.summaryAt} da chiqadi.</i>`;
   for (const ch of schoolChats) { if (await sendToChat(ch.chat_id, text)) sent++; await sleep(80); }
   return { sent, arrived, total };
 }
 
-/** 10:00 — har bir sinf guruhiga to'liq ro'yxat, maktab guruhiga umumiy xulosa */
-export async function sendGroupSummary(mid: number): Promise<{ classes: number; sent: number }> {
+/** Smena boshlanganidan 2 soat keyin (10:00) — har bir sinf guruhiga to'liq ro'yxat, maktab guruhiga umumiy xulosa */
+export async function sendGroupSummary(mid: number, run: ShiftRun = WHOLE_SCHOOL): Promise<{ classes: number; sent: number }> {
   const today = uzDateStr();
   const dateStr = dotDate(today);
-  const classes = await rosterByClass(mid, today);
+  const classes = await rosterByClass(mid, today, run.classes);
   let sent = 0, done = 0;
   let sTotal = 0, sArrived = 0, sLate = 0, sExcused = 0, sUnexcused = 0;
   const schoolExcused: string[] = [];   // "7-A — Ism F. (sabab)"
@@ -78,7 +79,7 @@ export async function sendGroupSummary(mid: number): Promise<{ classes: number; 
   if (schoolChats.length) {
     const sName = await schoolName(mid);
     const lines: string[] = [
-      `🏫 <b>${esc(sName)} — bugungi davomat (Face ID, ${uzTime()})</b> (${dateStr})`,
+      `🏫 <b>${esc(sName)} — bugungi davomat (Face ID, ${uzTime()})${run.label}</b> (${dateStr})`,
       ``,
       `👥 Jami: <b>${sTotal}</b>`,
       `✅ Keldi: <b>${sArrived}</b>${sLate ? ` (shundan kech: ${sLate})` : ""}`,
@@ -100,9 +101,9 @@ export async function sendGroupSummary(mid: number): Promise<{ classes: number; 
 }
 
 /** 10:00 — "muntazam kelmaydigan" o'quvchilar har kuni sinf guruhiga eslatiladi */
-export async function sendChronic(mid: number): Promise<{ classes: number; sent: number }> {
+export async function sendChronic(mid: number, run: ShiftRun = WHOLE_SCHOOL): Promise<{ classes: number; sent: number }> {
   const today = uzDateStr();
-  const classes = await query<{ id: string; name: string }>("SELECT id, name FROM classes WHERE name <> '' AND maktab_id = $1 ORDER BY name", [mid]);
+  const classes = await query<{ id: string; name: string }>("SELECT id, name FROM classes WHERE name <> '' AND maktab_id = $1 AND ($2::text[] IS NULL OR name = ANY($2)) ORDER BY name", [mid, run.classes]);
   let sent = 0, done = 0;
   for (const c of classes) {
     const chats = await getClassChats(c.id);
@@ -125,10 +126,10 @@ export async function sendChronic(mid: number): Promise<{ classes: number; sent:
 }
 
 /** 10:00 — sababsiz kelmaganlar: sinf rahbari, fan o'qituvchilari va rahbariyatga */
-export async function sendUnexcused(mid: number): Promise<{ classes: number; recipients: number }> {
+export async function sendUnexcused(mid: number, run: ShiftRun = WHOLE_SCHOOL): Promise<{ classes: number; recipients: number }> {
   const today = uzDateStr();
   const dateStr = dotDate(today);
-  const classes = await rosterByClass(mid, today);
+  const classes = await rosterByClass(mid, today, run.classes);
   let recipients = 0;
   let affected = 0;
   const schoolLines: string[] = [];
@@ -150,7 +151,7 @@ export async function sendUnexcused(mid: number): Promise<{ classes: number; rec
   if (schoolLines.length) {
     const total = schoolLines.length;
     const text =
-      `⛔️ <b>Maktab — bugungi sababsiz kelmaganlar</b> (${dateStr}, ${uzTime()})\n\n` +
+      `⛔️ <b>Maktab — bugungi sababsiz kelmaganlar${run.label}</b> (${dateStr}, ${uzTime()})\n\n` +
       schoolLines.join("\n") +
       `\n\n<b>Jami:</b> ${total} sinfda sababsiz kelmaganlar bor.`;
     for (const id of await mgmtRecipients(mid)) { if (await sendToChat(id, text)) recipients++; await sleep(60); }

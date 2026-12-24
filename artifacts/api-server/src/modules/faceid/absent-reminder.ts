@@ -4,10 +4,11 @@ import { query } from "../../lib/db.js";
 import { esc, isRealTelegramId, sendToChat, uzDateStr } from "../../lib/tg-shared.js";
 import { dotDate, uzTime } from "./clock.js";
 import { rosterByClass } from "./roster.js";
+import { startedClasses } from "../timetable/shifts.js";
 
 export async function remindAbsent(mid: number): Promise<{ classes: number; sent: number }> {
   const today = uzDateStr();
-  const absent = (await rosterByClass(mid, today))
+  const absent = (await rosterByClass(mid, today, await startedClasses(mid, uzTime())))
     .map((c) => ({ ...c, rows: c.rows.filter((r) => r.state === "unexcused") }))
     .filter((c) => c.rows.length);
   let sent = 0;

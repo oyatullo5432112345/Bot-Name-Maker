@@ -15,6 +15,13 @@ export function uzMoment(ms: number): { day: string; time: string } {
   return { day: iso.slice(0, 10), time: iso.slice(11, 16) };
 }
 
+/** "HH:MM" + daqiqa (kun ichida qoladi) */
+export function plusMin(time: string, n: number): string {
+  const [h, m] = time.split(":").map(Number);
+  const t = Math.min(23 * 60 + 59, Math.max(0, (h || 0) * 60 + (m || 0) + n));
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+
 /** So'rovdagi sana; noto'g'ri yoki berilmagan bo'lsa — bugun */
 export function dateOrToday(v: unknown): string {
   return DATE_RE.test(String(v ?? "")) ? String(v) : uzDateStr();
