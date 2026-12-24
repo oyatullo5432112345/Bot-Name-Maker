@@ -182,6 +182,7 @@ let areaCanvas: HTMLCanvasElement | null = null;
 
 /**
  * Yuzni kadrning faqat bitta kvadratidan qidiradi (to'liq kadr 195 ms, kvadrat 56 ms — GPU'siz o'lchov).
+ * Kioskda, hali tanilmagan yuzda, o'rtacha kadr ~50 ms qisqardi (479 → 430 va 498 → 441 ms).
  * Joylar to'liq kadr koordinatasida qaytadi. Topilmasa yoki yuz kvadrat chetiga tegib kesilgan
  * bo'lsa — null: shu kadrning o'zi to'liq qidiriladi.
  */
