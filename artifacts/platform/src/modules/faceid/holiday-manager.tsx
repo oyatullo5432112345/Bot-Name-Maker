@@ -6,24 +6,37 @@ import { toast } from "@/hooks/use-toast";
 import { API_BASE, authHeaders } from "@/lib/face";
 import { addDays } from "@/lib/uz-date";
 
-interface Tatil { id: string; sana: string; izoh: string }
+interface Tatil {
+  id: string; sana: string; izoh: string;
+  maktablar?: number; maktab?: string | null; // faqat "hamma maktab" ro'yxatida
+}
+
+/** Ro'yxatda bir xil ko'rinadigan kunlar kaliti */
+const turi = (t: Tatil) => `${t.izoh}|${t.maktablar ?? ""}|${t.maktab ?? ""}`;
 
 const kun = (sana: string) => sana.split("-").reverse().join(".");
 
 /** Ketma-ket va izohi bir xil kunlar bitta guruhda, sanasi bo'yicha tartiblangan */
 function guruhla(items: Tatil[]): Tatil[][] {
   const out: Tatil[][] = [];
+  const ochiq = new Map<string, Tatil[]>(); // har bir turning oxirgi guruhi
   for (const t of [...items].sort((a, b) => a.sana.localeCompare(b.sana))) {
-    const last = out.at(-1)?.at(-1);
-    if (last && last.izoh === t.izoh && addDays(last.sana, 1) === t.sana) out.at(-1)!.push(t);
-    else out.push([t]);
+    const g = ochiq.get(turi(t));
+    if (g && addDays(g.at(-1)!.sana, 1) === t.sana) { g.push(t); continue; }
+    const yangi = [t];
+    ochiq.set(turi(t), yangi);
+    out.push(yangi);
   }
   return out;
 }
 
+const qayerda = (t: Tatil) => t.maktab ?? `${t.maktablar} ta maktab`;
+
 // Maktab bayram kunlari. Admin va maktab rahbariyati belgilaydi; Face ID kechikish va
 // sababsiz soat hisobida bu kunlar e'tiborga olinmaydi.
-export function HolidayManager() {
+// hamma: bosh admin bir marta kiritadi, kunlar hamma maktabga yoziladi.
+export function HolidayManager({ hamma = false }: { hamma?: boolean }) {
+  const manzil = `${API_BASE}/kurs/tatillar${hamma ? "/hamma" : ""}`;
   const [items, setItems] = useState<Tatil[]>([]);
   const [dan, setDan] = useState("");
   const [gacha, setGacha] = useState("");
@@ -35,7 +48,7 @@ export function HolidayManager() {
 
   const yuklash = async () => {
     try {
-      const res = await fetch(`${API_BASE}/kurs/tatillar`, { headers: authHeaders() });
+      const res = await fetch(manzil, { headers: authHeaders() });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Bayram kunlari yuklanmadi");
       setItems(data);
@@ -44,20 +57,24 @@ export function HolidayManager() {
     }
   };
 
-  useEffect(() => { void yuklash(); }, []);
+  useEffect(() => { void yuklash(); }, [manzil]);
 
   const qoshish = async () => {
     if (!dan) { xato("Boshlanish sanasini tanlang"); return; }
+    if (hamma && !confirm(`${kun(dan)}${gacha && gacha !== dan ? ` – ${kun(gacha)}` : ""} HAMMA maktab uchun ta'til bo'lsinmi?`)) return;
     setBand(true);
     try {
-      const res = await fetch(`${API_BASE}/kurs/tatillar`, {
+      const res = await fetch(manzil, {
         method: "POST",
         headers: { ...authHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ dan, gacha: gacha || dan, izoh }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Saqlanmadi");
-      toast({ title: `Bayram saqlandi (${data.kunlar} kun)` });
+      toast(hamma
+        ? { title: `${data.yozildi} ta maktabga yozildi (${data.kunlar} kun)`,
+            description: data.yozildi < data.jami ? `${data.jami - data.yozildi} ta maktabda bu kunlar avvaldan bor edi.` : undefined }
+        : { title: `Bayram saqlandi (${data.kunlar} kun)` });
       setDan(""); setGacha(""); setIzoh("");
       await yuklash();
     } catch (e) {
@@ -69,10 +86,15 @@ export function HolidayManager() {
 
   const ochirish = async (kunlar: Tatil[]) => {
     const oraliq = kunlar.length > 1 ? `${kun(kunlar[0]!.sana)} – ${kun(kunlar.at(-1)!.sana)} (${kunlar.length} kun)` : kun(kunlar[0]!.sana);
-    if (!confirm(`${oraliq} bayram ro'yxatidan o'chirilsinmi?`)) return;
+    const qayerdan = hamma ? `${qayerda(kunlar[0]!)} bayram ro'yxatidan` : "bayram ro'yxatidan";
+    if (!confirm(`${oraliq} ${qayerdan} o'chirilsinmi?`)) return;
     setBand(true);
     try {
-      for (const t of kunlar) {
+      if (hamma) {
+        const q = new URLSearchParams({ dan: kunlar[0]!.sana, gacha: kunlar.at(-1)!.sana, izoh: kunlar[0]!.izoh });
+        const res = await fetch(`${manzil}?${q}`, { method: "DELETE", headers: authHeaders() });
+        if (!res.ok) throw new Error((await res.json()).error ?? "O'chmadi");
+      } else for (const t of kunlar) {
         const res = await fetch(`${API_BASE}/kurs/tatillar/${t.id}`, { method: "DELETE", headers: authHeaders() });
         if (!res.ok) throw new Error("Hammasi o'chmadi. Qayta urinib ko'ring.");
       }
@@ -93,6 +115,7 @@ export function HolidayManager() {
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
+        {hamma && "Bir marta kiritasiz, hamma maktabga yoziladi. Maktab o'zi kiritgan kunlar o'zgarmaydi. "}
         Bayram va tatil kunlarida Face ID kechikish va sababsiz qoldirilgan soatni hisoblamaydi.
       </p>
       <div className="grid gap-2 sm:grid-cols-4">
@@ -108,7 +131,7 @@ export function HolidayManager() {
             const nomi = bosh.izoh || "Dars yo'q";
             if (g.length === 1) return (
               <li key={bosh.id} className="flex items-center justify-between gap-2 py-1.5 pl-3 pr-1.5 text-sm">
-                <span className="min-w-0 break-words"><b className="font-medium">{nomi}</b><span className="block text-muted-foreground">{kun(bosh.sana)}</span></span>
+                <span className="min-w-0 break-words"><b className="font-medium">{nomi}</b><span className="block text-muted-foreground">{kun(bosh.sana)}{hamma && ` · ${qayerda(bosh)}`}</span></span>
                 {ochirishTugmasi(g)}
               </li>
             );
@@ -118,7 +141,7 @@ export function HolidayManager() {
                   <summary className="flex cursor-pointer list-none items-center gap-2 py-2.5 pl-3 pr-14 [&::-webkit-details-marker]:hidden">
                     <span className="min-w-0 flex-1 break-words">
                       <b className="font-medium">{nomi}</b>
-                      <span className="block text-muted-foreground">{kun(bosh.sana)} – {kun(oxir.sana)} · {g.length} kun</span>
+                      <span className="block text-muted-foreground">{kun(bosh.sana)} – {kun(oxir.sana)} · {g.length} kun{hamma && <span className="block">{qayerda(bosh)}</span>}</span>
                     </span>
                     <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open/kun:rotate-180" />
                   </summary>

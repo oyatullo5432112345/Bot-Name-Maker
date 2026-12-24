@@ -1,7 +1,8 @@
 // Face ID sozlamalari: vaqtlar, tanish, chorak, Telegram xabarlari, ta'til kunlari.
 import { useEffect, useState, type ReactNode } from "react";
+import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarOff, ChevronDown, Loader2, ShieldCheck, Trash2 } from "lucide-react";
+import { CalendarOff, Loader2, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
+import { Fold } from "@/components/fold";
 import { HolidayManager } from "./holiday-manager";
 import { MsgPauseCard } from "./msg-pause-card";
 
@@ -39,23 +41,6 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
       <h2 className="font-semibold">{title}</h2>
       <div className="grid grid-cols-2 items-start gap-x-3 gap-y-4 [&_input]:px-2 [&_input]:text-sm">{children}</div>
     </section>
-  );
-}
-
-/** Kam ishlatiladigan bo'lim: bosilganda ochiladi */
-function Fold({ icon, title, hint, danger, children }: { icon: ReactNode; title: string; hint: string; danger?: boolean; children: ReactNode }) {
-  return (
-    <details className={`group rounded-xl border bg-card ${danger ? "border-destructive/30" : ""}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
-        <span className={danger ? "text-destructive" : "text-primary"}>{icon}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">{title}</span>
-          <span className="block text-sm text-muted-foreground">{hint}</span>
-        </span>
-        <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
-      </summary>
-      <div className="border-t p-4">{children}</div>
-    </details>
   );
 }
 
@@ -216,6 +201,7 @@ export function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
 
       <Fold icon={<CalendarOff className="h-5 w-5" />} title="Bayram va ta'til kunlari" hint="Kun qo'shish va o'chirish">
         <HolidayManager />
+        {isAdmin && <Link href="/admin/maktablar" className="mt-3 inline-block py-2 text-sm text-primary hover:underline">Hamma maktab uchun birdaniga belgilash</Link>}
       </Fold>
 
       {isAdmin && (
