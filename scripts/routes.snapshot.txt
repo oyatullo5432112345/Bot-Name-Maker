@@ -273,6 +273,7 @@ POST /wheel-games/:id/session/start  requireRole
 POST /wheel-games/:id/spin  requireRole
 PUT /grades/:id  -
 PUT /maktab-periods  -
+PUT /maktab-smena  -
 PUT /maktablar/:id  -
 PUT /monitoring/tests/:id  -
 PUT /sayohat/admin/questions/:id  -

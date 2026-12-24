@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { Fold } from "@/components/fold";
+import { ShiftSettingsCard } from "@/modules/timetable/shift-settings-card";
 import { HolidayManager } from "./holiday-manager";
 import { MsgPauseCard } from "./msg-pause-card";
 
@@ -129,6 +130,7 @@ export function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <div className="space-y-4">
+      <ShiftSettingsCard />
       <Card>
         <CardContent className="space-y-5 p-4 sm:p-6">
           {isTwoShift && (
@@ -152,12 +154,12 @@ export function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
                 <Field label="Kamera yopilishi" hint="Shu vaqtdan keyin kun yakunlanadi.">
                   <Input type="time" value={closeAfter} onChange={(e) => setCloseAfter(e.target.value)} />
                 </Field>
-                <Field label="Kech qolish vaqti" hint="Shu vaqtdan keyin kelgan — kech.">
+                {!isTwoShift && <><Field label="Kech qolish vaqti" hint="Shu vaqtdan keyin kelgan — kech.">
                   <Input type="time" value={lateAfter} onChange={(e) => setLateAfter(e.target.value)} />
                 </Field>
                 <Field label="Darslar tugashi" hint="Shu vaqtdan oldin ketsa — erta ketdi.">
                   <Input type="time" value={defaultEnd} onChange={(e) => setDefaultEnd(e.target.value)} />
-                </Field>
+                </Field></>}
               </Group>
               <Group title="Tanish va ogohlantirish">
                 <Field label="Tanish aniqligi" hint={THRESHOLDS.find((t) => String(t.v) === threshold)?.hint ?? ""}>

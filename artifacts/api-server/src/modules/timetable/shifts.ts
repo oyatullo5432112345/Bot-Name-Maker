@@ -22,8 +22,8 @@ export async function schoolShifts(mid: number | null): Promise<SchoolShifts> {
        FROM maktablar m WHERE id = $1`, [mid]);
   // Bir smenali maktabda smena sozlamasi emas, maktabning umumiy sozlamasi ishlaydi
   const face = await getSettings(mid, m?.two ? 1 : 0);
-  const first: Shift = { start: m?.s1 || face.late_after, end: m?.e1 || face.default_end, own: !!m?.s1 };
-  if (!m?.two) return { two: false, first, second: null };
+  if (!m?.two) return { two: false, first: { start: face.late_after, end: face.default_end, own: false }, second: null };
+  const first: Shift = { start: m.s1 || face.late_after, end: m.e1 || face.default_end, own: !!m.s1 };
 
   const [saved] = await query<{ data: Partial<FaceSettings> }>(
     "SELECT data FROM face_settings_school WHERE maktab_id = $1 AND smena = 2", [mid]);
@@ -78,14 +78,20 @@ const SUMMARY_AFTER_MIN = 120;
 export async function shiftRuns(mid: number): Promise<ShiftRun[]> {
   const [shifts, classes] = await Promise.all([schoolShifts(mid), classShifts(mid)]);
   const second = [...classes].filter(([, s]) => s === 2).map(([name]) => name);
-  if (!shifts.second || !second.length) return [WHOLE_SCHOOL];
+  const { first } = shifts;
+  // Rahbariyat 1-smena vaqtini o'zi belgilagan bo'lsa, xulosa vaqtlari ham shunga suriladi
+  const whole: ShiftRun = !first.own ? WHOLE_SCHOOL : {
+    ...WHOLE_SCHOOL, arrivedAt: first.start, summaryAt: plusMin(first.start, SUMMARY_AFTER_MIN),
+    departAt: first.end && first.end >= WHOLE_SCHOOL.departAt ? plusMin(first.end, AFTER_END_MIN) : WHOLE_SCHOOL.departAt,
+  };
+  if (!shifts.second || !second.length) return [whole];
 
   const names = await query<{ class_name: string }>(
     "SELECT DISTINCT class_name FROM users WHERE maktab_id = $1 AND class_name <> ''", [mid]);
   const s2 = await shiftSettings(mid, 2);
   const { start } = shifts.second;
   return [
-    { ...WHOLE_SCHOOL, classes: names.map((n) => n.class_name).filter((n) => classes.get(n) !== 2), label: " · 1-smena", last: false },
+    { ...whole, classes: names.map((n) => n.class_name).filter((n) => classes.get(n) !== 2), label: " · 1-smena", last: false },
     {
       classes: second, label: " · 2-smena", last: true,
       arrivedAt: start, summaryAt: plusMin(start, SUMMARY_AFTER_MIN), departAt: s2.close_after,
