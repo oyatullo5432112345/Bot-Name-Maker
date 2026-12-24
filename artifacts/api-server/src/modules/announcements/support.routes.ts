@@ -2,8 +2,10 @@
 import { Router, type IRouter, type Request } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { isoUtc } from "../../lib/iso-utc.js";
+import { logger } from "../../lib/logger.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { getAuthUser } from "../auth/session.js";
+import { addSupportMessage, sendReplyToTelegram } from "./support.js";
 
 const router: IRouter = Router();
 
@@ -35,14 +37,6 @@ async function readChat(userId: string, reader: "admin" | "user") {
   return rows;
 }
 
-function addMessage(userId: string, name: string, role: string, message: string, fromAdmin: boolean) {
-  return queryOne<{ id: string; created_at: string }>(
-    `INSERT INTO support_messages (user_id, user_name, user_role, message, is_from_admin)
-     VALUES ($1, $2, $3, $4, $5) RETURNING id, ${isoUtc("created_at")} AS created_at`,
-    [userId, name, role, message, fromAdmin]
-  );
-}
-
 // ─── Foydalanuvchi ───────────────────────────────────────────────────────────
 router.get("/support/messages", async (req, res): Promise<void> => {
   try {
@@ -55,7 +49,7 @@ router.get("/support/messages", async (req, res): Promise<void> => {
 router.post("/support/messages", async (req, res): Promise<void> => {
   try {
     const u = currentUser(req);
-    res.json({ ok: true, ...(await addMessage(u.id, u.name, u.role, messageText(req), false)) });
+    res.json({ ok: true, ...(await addSupportMessage(u.id, u.name, u.role, messageText(req), false)) });
   } catch (err) {
     replyError(res, err);
   }
@@ -113,7 +107,8 @@ router.post("/support/chats/:userId/reply", async (req, res): Promise<void> => {
       "SELECT user_name, user_role FROM support_messages WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1", [userId]
     );
     if (!person) throw new Refusal(404, "Foydalanuvchi topilmadi");
-    res.json({ ok: true, ...(await addMessage(userId, person.user_name, person.user_role, message, true)) });
+    res.json({ ok: true, ...(await addSupportMessage(userId, person.user_name, person.user_role, message, true)) });
+    void sendReplyToTelegram(userId, message).catch((err) => logger.warn({ err }, "Yordam javobi Telegramga yuborilmadi"));
   } catch (err) {
     replyError(res, err);
   }

@@ -59,7 +59,7 @@ async function sendLogin(ctx: Context, o: Options): Promise<void> {
   }
 }
 
-export function registerStart(bot: Bot, o: Options, onStart: (userId: number) => void): void {
+export function registerStart(bot: Bot, o: Options): void {
   const start = async (ctx: Context) => {
     const missing = ctx.from!.id === o.adminId ? [] : await missingChannels(ctx, ctx.from!.id);
     if (missing.length > 0) await askToSubscribe(ctx, missing);
@@ -68,7 +68,6 @@ export function registerStart(bot: Bot, o: Options, onStart: (userId: number) =>
 
   bot.command("start", async (ctx) => {
     if (!ctx.from) return;
-    onStart(ctx.from.id);
     await start(ctx);
   });
   bot.callbackQuery("check_membership", async (ctx) => {
