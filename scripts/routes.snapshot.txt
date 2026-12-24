@@ -25,6 +25,7 @@ DELETE /staff/:id  requireRole
 DELETE /students/:id  requireRole
 DELETE /teacher-subjects/:id  requireRole
 DELETE /timetable/:id  requireRole
+DELETE /uy-vazifa/:id  -
 DELETE /wheel-games/:id  requireRole
 GET /admin/reset/counts  -
 GET /admin/staff-ids  requireRole
@@ -154,6 +155,9 @@ GET /tanga/my  requireRole
 GET /tanga/shop  requireAuth
 GET /teacher-subjects  requireAuth
 GET /timetable  requireAuth
+GET /uy-vazifa  -
+GET /uy-vazifa/:id/bajarganlar  -
+GET /uy-vazifa/tanlov  -
 GET /wheel-games  requireRole
 GET /wheel-games/:id  requireRole
 PATCH /announcements/:id/pin  requireAuth
@@ -291,6 +295,8 @@ POST /timetable/import  -
 POST /turniket/hodisa  -
 POST /turniket/hodisa/:token  -
 POST /turniketlar/:id/kalit  -
+POST /uy-vazifa  -
+POST /uy-vazifa/:id/bajardim  -
 POST /wheel-games  requireRole
 POST /wheel-games/:id/judge  requireRole
 POST /wheel-games/:id/session/finish  requireRole
@@ -304,6 +310,7 @@ PUT /maktablar/:id  -
 PUT /monitoring/tests/:id  -
 PUT /sayohat/admin/questions/:id  -
 PUT /timetable/:id  requireRole
+PUT /uy-vazifa/:id  -
 
 ## Tartibi muhim endpointlar (chapdagisi oldin turadi)
 DELETE /kurs/tatillar/hamma  <  /kurs/tatillar/:id
@@ -325,6 +332,7 @@ GET /students/public  <  /students/:id
 /staff/new  <ProtectedRoute component={NewStaff} roles={["admin","director","zam_direktor","zavuch"]} />
 /staff/bulk-new  <ProtectedRoute component={BulkNewStaff} roles={["admin","director","zam_direktor","zavuch"]} />
 /staff/:id/subjects  <ProtectedRoute component={StaffSubjectsPage} roles={["admin","director","zam_direktor","zavuch"]} />
+/uy-vazifa  <ProtectedRoute component={UyVazifaSahifa} roles={["student","admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
 /baholash  <ProtectedRoute component={BaholashPage} />
 /dars-jadvali  <ProtectedRoute component={DarsJadvaliPage} />
 /rozilik  <ProtectedRoute component={RozilikPage} />

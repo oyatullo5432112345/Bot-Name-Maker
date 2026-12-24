@@ -20,7 +20,7 @@ import {
   CalendarDays,
   MessageSquare,
   KeyRound,
-  Megaphone,
+  Megaphone, NotebookPen,
   Sun,
   Moon,
   X,
@@ -611,6 +611,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {!isMudir && (
           <NavSection label="Ta'lim">
             <NavLink href="/baholash" icon={ClipboardList} label="Baholash" kalit="baho kundalik" active={isActive("/baholash")} />
+            {user.role !== "kutubxonachi" && (!isAdminRole || adminInSchool) && <NavLink href="/uy-vazifa" icon={NotebookPen} label="Uy vazifasi" kalit="topshiriq mashq" active={isActive("/uy-vazifa")} />}
             {canUseFaceId && <NavLink href={(user.role === "sinf_rahbari" || user.role === "boshlangich_oqituvchi") ? "/faceid/enroll" : "/faceid"} icon={ScanFace} label="Face ID" kalit="davomat yuz" active={isActive("/faceid")} />}
             {canSeeLoginIds && <NavLink href="/admin/login-ids" icon={KeyRound} label="Kirish IDlari" kalit="parol login raqam ota-ona havola qr" active={isActive("/admin/login-ids")} />}
             {(!isAdminRole || adminInSchool) && <NavLink href="/dars-jadvali" icon={CalendarDays} label="Dars jadvali" kalit="soat" active={isActive("/dars-jadvali")} />}

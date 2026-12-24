@@ -7,12 +7,13 @@ import { Sorov, Tanlov } from "@/components/forma";
 import { Button } from "@/components/ui/button";
 import { API_BASE } from "@/lib/face";
 import { addDays, uzDayText, uzKun, uzWeekday } from "@/lib/uz-date";
+import { muddatMatni, type OquvchiVazifa } from "@/modules/uy-vazifa/shared";
 import { useBolalar } from "./bolalar";
 
 interface Kun { sana: string; holat: string; keldi: string | null; ketdi: string | null }
 interface Baho { fan: string; baho: number; izoh: string; ustoz: string; sana: string }
 interface Dars { kun: number; dars: number; fan: string; ustoz: string; vaqt: string }
-interface Malumot { ism: string; sinf: string; maktab: string; bugun: string; davomat: Kun[]; baholar: Baho[]; jadval: Dars[] }
+interface Malumot { ism: string; sinf: string; maktab: string; bugun: string; davomat: Kun[]; baholar: Baho[]; vazifalar: Omit<OquvchiVazifa, "id">[]; jadval: Dars[] }
 
 const KUNLAR = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
 const birinchiIsm = (ism: string) => ism.trim().split(/\s+/)[1] ?? ism.trim();
@@ -122,6 +123,7 @@ function Bola({ d, eskirgan }: { d: Malumot; eskirgan: boolean }) {
         )}
       </header>
       {eskirgan && <p role="status" className="rounded-xl bg-amber-500/15 p-3 text-sm">Internet yo'q, oxirgi olingan ma'lumot turibdi.</p>}
+      <Vazifalar vazifalar={d.vazifalar} bugun={d.bugun} />
       <Davomat kunlar={d.davomat} />
       <Baholar baholar={d.baholar} />
       <Jadval jadval={d.jadval} bugun={d.bugun} />
@@ -137,6 +139,25 @@ const Bolim = ({ nom, izoh, children }: { nom: string; izoh?: string; children: 
 );
 const Yoq = ({ children }: { children: React.ReactNode }) => <p className="py-3 text-muted-foreground">{children}</p>;
 const Hammasi = ({ bos, children }: { bos: () => void; children: React.ReactNode }) => <Button variant="outline" className="mt-3 h-11 w-full" onClick={bos}>{children}</Button>;
+
+function Vazifalar({ vazifalar, bugun }: { vazifalar: Malumot["vazifalar"]; bugun: string }) {
+  const korinadi = vazifalar.filter((v) => v.muddat >= bugun || !v.bajardi);
+  return (
+    <Bolim nom="Uy vazifasi">
+      {!korinadi.length ? <Yoq>{vazifalar.length ? "Hammasi bajarilgan." : "Hozircha vazifa berilmagan."}</Yoq> : (
+        <ul className="divide-y">
+          {korinadi.map((v, i) => (
+            <li key={i} className="py-2.5">
+              <div className="flex items-baseline justify-between gap-3"><h3 className="min-w-0 break-words font-semibold">{v.fan}</h3>
+                <span className={`shrink-0 text-sm font-semibold ${v.bajardi ? HOLAT["kelgan"]!.rang : v.muddat < bugun ? HOLAT["kelmagan"]!.rang : "text-muted-foreground"}`}>{v.bajardi ? "Bajardi" : v.muddat < bugun ? "Belgilamagan" : muddatMatni(v.muddat, bugun)}</span></div>
+              <p className="mt-0.5 whitespace-pre-line break-words">{v.matn}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Bolim>
+  );
+}
 
 function Davomat({ kunlar }: { kunlar: Kun[] }) {
   const [hammasi, setHammasi] = useState(false);

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/use-auth";
+import { VazifaKarta } from "@/modules/uy-vazifa/oquvchi-vazifalar";
 import { KunJadvali } from "./kun-jadvali";
 import { MyAttendanceCard } from "./my-attendance-card";
 import { API_BASE, authHeaders, type TimetableEntry } from "./dashboard-shared";
@@ -41,6 +42,7 @@ export function StudentDashboard() {
   return (
     <div className="space-y-4">
       <MyAttendanceCard />
+      <VazifaKarta />
 
       <Card>
         <CardContent className="p-4">

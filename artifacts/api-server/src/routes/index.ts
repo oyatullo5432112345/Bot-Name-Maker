@@ -67,6 +67,7 @@ import courseCheckRouter from "../modules/courses/tekshir.routes.js";
 import savollarBankiRouter from "../modules/savollar/savollar.routes.js";
 import otaOnaRouter from "../modules/ota-ona/ota-ona.routes.js";
 import otaOnaHavolaRouter from "../modules/ota-ona/havola.routes.js";
+import uyVazifaRouter from "../modules/uy-vazifa/uy-vazifa.routes.js";
 import courseReportRouter from "../modules/courses/report.routes.js";
 // 🔴 YANGI: login sahifasi uchun ochiq (public) ma'lumotlar
 import publicRouter from "../modules/auth/public-lists.routes.js";
@@ -101,6 +102,7 @@ router.use(dashboardRouter);
 router.use(dashboardOverviewRouter);
 router.use(teacherSubjectsRouter);
 router.use(gradesRouter);
+router.use(uyVazifaRouter);
 router.use(timetableRouter);
 router.use(timetableImportRouter);
 router.use(timetableBulkRouter);

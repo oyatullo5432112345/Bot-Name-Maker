@@ -7,6 +7,7 @@ import { replyError } from "../../lib/reply-error.js";
 import { uzDateStr } from "../../lib/tg-shared.js";
 import { addDays } from "../faceid/clock.js";
 import { periodLines } from "../faceid/own-attendance.routes.js";
+import { sinfVazifalari } from "../uy-vazifa/vazifalar.js";
 import { bolaniTop } from "./kalit.js";
 
 const router: IRouter = Router();
@@ -17,7 +18,7 @@ router.get("/ota-ona", async (req, res): Promise<void> => {
   try {
     const bola = await bolaniTop(req);
     const bugun = uzDateStr();
-    const [davomat, baholar, darslar] = await Promise.all([
+    const [davomat, baholar, darslar, vazifalar] = await Promise.all([
       periodLines(bola.maktab_id, [bola], addDays(bugun, -DAVOMAT_KUN), bugun),
       query<{ fan: string; baho: number; izoh: string; ustoz: string; sana: string }>(
         `SELECT subject AS fan, grade AS baho, COALESCE(comment, '') AS izoh, COALESCE(teacher_name, '') AS ustoz,
@@ -28,12 +29,14 @@ router.get("/ota-ona", async (req, res): Promise<void> => {
         `SELECT t.day_of_week AS kun, t.period AS dars, t.subject AS fan, COALESCE(s.full_name, '') AS ustoz, ${SHIFT_SQL} AS smena
            FROM timetable t JOIN classes c ON c.id = t.class_id LEFT JOIN maktablar m ON m.id = c.maktab_id LEFT JOIN staff s ON s.id = t.teacher_id
           WHERE c.maktab_id = $1 AND c.name = $2 ORDER BY t.day_of_week, t.period`, [bola.maktab_id, bola.class_name]),
+      sinfVazifalari(bola),
     ]);
     const vaqtlar = darslar.length ? await shiftTimesFor(bola.maktab_id, darslar[0]!.smena) : {};
     res.set("Cache-Control", "no-store").set("X-Robots-Tag", "noindex").json({
       ism: bola.full_name, sinf: bola.class_name, maktab: bola.maktab, bugun,
       davomat: davomat.map((d) => ({ sana: d.date, holat: d.state, keldi: d.arrived, ketdi: d.left })),
       baholar,
+      vazifalar: vazifalar.map(({ id: _, ...v }) => v),
       jadval: darslar.map(({ smena: _, ...d }) => ({ ...d, vaqt: vaqtlar[d.dars] ?? "" })),
     });
   } catch (err) { replyError(res, err); }

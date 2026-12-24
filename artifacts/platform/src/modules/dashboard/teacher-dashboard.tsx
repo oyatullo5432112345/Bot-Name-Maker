@@ -1,6 +1,8 @@
 // O'qituvchi bosh sahifasi: rahbarlik sinfi, fanlari va dars jadvali
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, NotebookPen } from "lucide-react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
 import { AttendanceDownload } from "@/components/attendance-download";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -62,6 +64,7 @@ export function TeacherDashboard() {
 
   return (
     <div className="space-y-4">
+      <Button asChild variant="outline" className="h-12 w-full justify-start rounded-2xl bg-card text-base"><Link href="/uy-vazifa"><NotebookPen className="h-5 w-5 text-primary" /> Uy vazifasi berish</Link></Button>
       {myClass && (
         <Card>
           <CardContent className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
