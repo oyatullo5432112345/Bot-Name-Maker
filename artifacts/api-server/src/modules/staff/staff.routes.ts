@@ -7,7 +7,7 @@ import {
   UpdateStaffBody,
   DeleteStaffParams,
 } from "@workspace/api-zod";
-import { MANAGE_ROLES, requireAuth, requireManager, hashPassword, getAuthUser, schoolOf } from "../auth/session.js";
+import { MANAGE_ROLES, SELF_SIGNUP_ROLES, requireAuth, requireManager, hashPassword, getAuthUser, schoolOf } from "../auth/session.js";
 import { ensureLoginId, genUniqueLoginId } from "../auth/login-id.js";
 import { classOfStaff, clearStaffClass, setClassTeacher } from "./class-teacher.js";
 
@@ -96,11 +96,11 @@ router.post("/staff/bulk", requireManager, async (req, res): Promise<void> => {
     const parts = (s.full_name ?? "").trim().toLowerCase().split(" ");
     const base = parts[0] ?? "staff";
     const login = `${base}${Math.floor(100 + Math.random() * 900)}`;
-    const password = newPassword();
+    const password = SELF_SIGNUP_ROLES.includes(s.role) ? "" : newPassword(); // o'qituvchi parolni o'zi yaratadi
     const can_teach = s.can_teach ?? (s.role === "teacher" || s.role === "sinf_rahbari" || s.role === "boshlangich_oqituvchi");
     try {
       const login_id = await genUniqueLoginId(mid);
-      const passwordHash = await hashPassword(password);
+      const passwordHash = password && (await hashPassword(password));
       await query(
         "INSERT INTO staff (full_name, role, login, password, login_id, telegram_id, subjects, can_teach, maktab_id) VALUES ($1,$2,$3,$4,$5,NULL,$6,$7,$8)",
         // subjects — TEXT[] ustun: pg massivni o'zi to'g'ri yozadi. JSON.stringify QILMAYMIZ
@@ -127,14 +127,14 @@ router.post("/staff", requireManager, async (req, res): Promise<void> => {
   const parts = parsed.data.full_name.trim().toLowerCase().split(" ");
   const base = parts[0] ?? "staff";
   const login = `${base}${Math.floor(100 + Math.random() * 900)}`;
-  const password = newPassword();
+  const password = SELF_SIGNUP_ROLES.includes(parsed.data.role) ? "" : newPassword(); // o'qituvchi parolni o'zi yaratadi
   const mid = schoolOf(getAuthUser(req.headers.authorization)) ?? 3; // yaratuvchining maktabi
   const classId = parsed.data.class_id ?? null;
   if (classId && !(await classAllowed(classId, mid))) { res.status(400).json({ error: "Sinf topilmadi" }); return; }
 
   try {
     const login_id = await genUniqueLoginId(mid);
-    const passwordHash = await hashPassword(password);
+    const passwordHash = password && (await hashPassword(password));
     const data = await queryOne<StaffRow>(
       `INSERT INTO staff (full_name, role, class_id, login, password, login_id, telegram_id, subjects, can_teach, maktab_id)
        VALUES ($1,$2,NULL,$3,$4,$5,NULL,$6,$7,$8) RETURNING ${SELECT}`,
@@ -233,6 +233,18 @@ router.post("/staff/:id/new-password", requireManager, async (req, res): Promise
   const password = newPassword();
   await query("UPDATE staff SET password = $1 WHERE id = $2", [await hashPassword(password), s.id]);
   res.json({ full_name: s.full_name, login_id: await ensureLoginId("staff", s.id), password });
+});
+
+// POST /api/staff/:id/open-signup — eski parolni bekor qiladi, o'qituvchi yangisini o'zi yaratadi
+router.post("/staff/:id/open-signup", requireManager, async (req, res): Promise<void> => {
+  const mid = schoolOf(getAuthUser(req.headers.authorization));
+  const s = await queryOne<{ id: string; role: string; full_name: string }>(
+    "SELECT id, role, full_name FROM staff WHERE id::text = $1 AND ($2::int IS NULL OR maktab_id = $2)", [req.params["id"], mid]
+  );
+  if (!s) { res.status(404).json({ error: "Xodim topilmadi" }); return; }
+  if (!SELF_SIGNUP_ROLES.includes(s.role)) { res.status(403).json({ error: "Rahbariyat hisobiga parol beriladi, o'zi yaratmaydi" }); return; }
+  await query("UPDATE staff SET password = '' WHERE id = $1", [s.id]);
+  res.json({ full_name: s.full_name, login_id: await ensureLoginId("staff", s.id), password: "" });
 });
 
 // DELETE /api/staff/:id

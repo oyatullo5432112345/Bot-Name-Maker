@@ -1,0 +1,133 @@
+// O'qituvchining ro'yxatdan o'tishi: maktab → ism → rahbariyat bergan ID → o'zi yaratgan parol.
+import { useState, type FormEvent } from "react";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { List } from "./login-page";
+
+const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+const INPUT = "w-full h-14 px-4 rounded-2xl bg-white text-[#14307f] text-lg font-semibold outline-none focus:ring-4 focus:ring-cyan-300/50";
+
+type Session = Record<string, unknown> & { token: string };
+interface Named { id: string; full_name: string }
+
+/** Serverdagi qoida bilan bir xil (staff-signup.routes.ts) */
+function passwordProblem(p: string): string | null {
+  if (p.length < 8) return "Parol kamida 8 belgi bo'lsin";
+  if (/\s/.test(p)) return "Parolda bo'sh joy bo'lmasin";
+  if (/^\d+$/.test(p)) return "Parolda kamida bitta harf bo'lsin";
+  return null;
+}
+
+export function StaffSignup({ schools, onSuccess, onLogin }: {
+  schools: { id: number; nom: string }[];
+  onSuccess: (d: Session) => void;
+  onLogin: () => void;
+}) {
+  const [names, setNames] = useState<Named[] | null>(null);
+  const [me, setMe] = useState<Named | null>(null);
+  const [loginId, setLoginId] = useState("");
+  const [password, setPassword] = useState("");
+  const [repeat, setRepeat] = useState("");
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [session, setSession] = useState<Session | null>(null);
+
+  async function pickSchool(id: number) {
+    setLoading(true);
+    setError("");
+    const r = await fetch(`${API_BASE}/staff-signup/names?maktab_id=${id}`).catch(() => null);
+    if (r?.ok) setNames(await r.json());
+    else setError("Ro'yxatni yuklab bo'lmadi. Internetni tekshirib, qayta urining.");
+    setLoading(false);
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!me || loading) return;
+    const problem = !/^\d{4,8}$/.test(loginId) ? "ID ni to'g'ri yozing"
+      : passwordProblem(password) ?? (password !== repeat ? "Ikkala parol bir xil emas" : null);
+    if (problem) { setError(problem); return; }
+    setLoading(true);
+    setError("");
+    try {
+      const r = await fetch(`${API_BASE}/staff-signup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ staff_id: me.id, login_id: loginId, password }),
+      });
+      const d = (await r.json().catch(() => ({}))) as Partial<Session> & { error?: string };
+      if (!r.ok || !d.token) { setError(d.error ?? "Ro'yxatdan o'tib bo'lmadi. Qayta urinib ko'ring."); return; }
+      localStorage.setItem("talim_auth_token", d.token);
+      setSession(d as Session);
+    } catch {
+      setError("Internet aloqasini tekshiring.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (session) return (
+    <div className="text-center py-2">
+      <CheckCircle2 className="w-14 h-14 mx-auto text-emerald-300" />
+      <p className="font-semibold mt-3">{me?.full_name}, ro‘yxatdan o‘tdingiz</p>
+      <p className="text-white/70 text-sm mt-2">Keyingi safar <b>O‘qituvchi</b> tugmasini bosib, ID <b>{loginId}</b> va o‘zingiz yaratgan parol bilan kirasiz.</p>
+      <button onClick={() => onSuccess(session)} className="w-full h-14 mt-5 rounded-2xl bg-white text-[#14307f] font-bold">Davom etish</button>
+    </div>
+  );
+
+  return (
+    <div>
+      {error && <div role="alert" className="mb-3 p-3 rounded-xl text-sm bg-red-500/30 border border-red-300/50">{error}</div>}
+
+      {!names && (
+        <>
+          <p className="text-white/70 text-sm mb-3">Maktabingizni tanlang</p>
+          <List loading={loading} empty="Maktablar topilmadi"
+            items={schools.map((s) => ({ key: String(s.id), label: s.nom, onClick: () => void pickSchool(s.id) }))} />
+        </>
+      )}
+
+      {names && !me && (
+        <>
+          {names.length > 0 && <p className="text-white/70 text-sm mb-3">Ismingizni tanlang</p>}
+          <List loading={false} empty="Bu maktabda ro‘yxatdan o‘tishni kutayotgan o‘qituvchi yo‘q."
+            items={names.map((n) => ({ key: n.id, label: n.full_name, onClick: () => { setMe(n); setError(""); } }))} />
+          <p className="text-white/70 text-sm mt-4">
+            Ismingiz yo‘qmi? Demak, sizga parol allaqachon berilgan yoki hali qo‘shilmagansiz. Direktor yoki zavuchdan so‘rang.
+          </p>
+          <button onClick={onLogin} className="mt-3 text-white/80 text-sm underline">Parolim bor, kirish</button>
+          <button onClick={() => { setNames(null); setError(""); }} className="mt-3 ml-5 text-white/80 text-sm underline">Boshqa maktab</button>
+        </>
+      )}
+
+      {me && (
+        <form onSubmit={submit} noValidate className="space-y-3">
+          <p className="font-semibold">{me.full_name}</p>
+          <label className="block">
+            <span className="block text-white/80 text-sm mb-1.5">Direktor yoki zavuch bergan 5 xonali ID</span>
+            <input value={loginId} onChange={(e) => { setLoginId(e.target.value.replace(/\D/g, "").slice(0, 8)); setError(""); }}
+              inputMode="numeric" autoComplete="username" autoFocus placeholder="12345" className={`${INPUT} tracking-[0.2em]`} />
+          </label>
+          <label className="block">
+            <span className="block text-white/80 text-sm mb-1.5">Yangi parol (kamida 8 belgi, harf ham bo‘lsin)</span>
+            <input type={show ? "text" : "password"} value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }}
+              autoComplete="new-password" maxLength={64} className={INPUT} />
+          </label>
+          <label className="block">
+            <span className="block text-white/80 text-sm mb-1.5">Parolni takrorlang</span>
+            <input type={show ? "text" : "password"} value={repeat} onChange={(e) => { setRepeat(e.target.value); setError(""); }}
+              autoComplete="new-password" maxLength={64} className={INPUT} />
+          </label>
+          <label className="flex items-center gap-2 text-white/80 text-sm">
+            <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="w-4 h-4" /> Parolni ko‘rsatish
+          </label>
+          <button type="submit" disabled={loading}
+            className="w-full h-14 rounded-2xl bg-white text-[#14307f] font-bold disabled:opacity-40 flex items-center justify-center gap-2">
+            {loading && <Loader2 className="w-5 h-5 animate-spin" />} Ro‘yxatdan o‘tish
+          </button>
+          <button type="button" onClick={() => { setMe(null); setError(""); }} className="text-white/70 text-sm underline">Ismni qayta tanlash</button>
+        </form>
+      )}
+    </div>
+  );
+}

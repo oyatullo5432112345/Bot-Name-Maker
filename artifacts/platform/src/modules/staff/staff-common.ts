@@ -18,3 +18,5 @@ export const ROLE_LABELS: Record<string, string> = {
 };
 
 export const TEACHING_ROLES = ["teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
+/** Parolni "Ro'yxatdan o'tish"da o'zi yaratadigan lavozimlar (serverda: SELF_SIGNUP_ROLES) */
+export const SELF_SIGNUP_ROLES = [...TEACHING_ROLES, "kutubxonachi"];

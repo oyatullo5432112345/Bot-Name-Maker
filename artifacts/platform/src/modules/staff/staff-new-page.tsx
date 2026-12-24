@@ -280,7 +280,7 @@ export default function NewStaff() {
                   </div>
                 )}
                 <div className="rounded-md bg-blue-50 border border-blue-200 p-3 text-sm text-muted-foreground">
-                  Qo'shilgandan so'ng ID va parol ko'rinadi, keyin fanlarni sinflarga biriktirasiz.
+                  Qo'shilgandan so'ng kirish ID si ko'rinadi, keyin fanlarni sinflarga biriktirasiz.
                 </div>
               </div>
             )}

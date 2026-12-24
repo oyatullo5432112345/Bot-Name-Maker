@@ -21,10 +21,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, Search, Trash2, Pencil, BookOpen, Filter, Users, X, KeyRound } from "lucide-react";
+import { Loader2, Plus, Search, Trash2, Pencil, BookOpen, Filter, Users, X, KeyRound, UserPlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
-import { COMMON_SUBJECTS, ROLE_LABELS, TEACHING_ROLES } from "./staff-common";
+import { COMMON_SUBJECTS, ROLE_LABELS, SELF_SIGNUP_ROLES, TEACHING_ROLES } from "./staff-common";
 import { StaffCredentials, type Credentials } from "./staff-credentials";
 import {
   AlertDialog,
@@ -354,6 +354,15 @@ export default function StaffList() {
     }
   };
 
+  const handleOpenSignup = async (member: StaffMember) => {
+    if (!confirm(`${member.full_name} parolni o'zi yaratsinmi?\n\nHozirgi paroli ishlamay qoladi. ID ni o'ziga berasiz.`)) return;
+    try {
+      setCreds(await api<Credentials>(`/staff/${member.id}/open-signup`, { method: "POST" }));
+    } catch (e) {
+      toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
+    }
+  };
+
   const handleToggleCanTeach = async (member: StaffMember) => {
     setTogglingId(member.id);
     try {
@@ -554,6 +563,17 @@ export default function StaffList() {
                           >
                             <KeyRound className="w-4 h-4" />
                           </Button>
+                          {SELF_SIGNUP_ROLES.includes(member.role) && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => void handleOpenSignup(member)}
+                              title="Parolni o'zi yaratsin"
+                            >
+                              <UserPlus className="w-4 h-4" />
+                            </Button>
+                          )}
                           <Button
                             variant="ghost"
                             size="icon"
@@ -601,7 +621,7 @@ export default function StaffList() {
       {creds && (
         <Dialog open onOpenChange={(o) => !o && setCreds(null)}>
           <DialogContent className="max-w-lg">
-            <DialogHeader><DialogTitle>Yangi parol berildi</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{creds.password ? "Yangi parol berildi" : "Parolni o'zi yaratadi"}</DialogTitle></DialogHeader>
             <StaffCredentials items={[creds]} />
           </DialogContent>
         </Dialog>

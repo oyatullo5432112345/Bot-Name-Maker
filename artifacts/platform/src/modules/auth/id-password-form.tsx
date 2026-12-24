@@ -8,9 +8,10 @@ const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 interface Props {
   onSuccess: (data: Record<string, unknown> & { token: string }) => void;
   onLegacy?: () => void;
+  onRegister?: () => void;
 }
 
-export function IdPasswordForm({ onSuccess, onLegacy }: Props) {
+export function IdPasswordForm({ onSuccess, onLegacy, onRegister }: Props) {
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -125,8 +126,14 @@ export function IdPasswordForm({ onSuccess, onLegacy }: Props) {
       <div className="mt-6 p-3.5 rounded-xl text-white/55 text-sm flex gap-2.5"
         style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
         <HelpCircle className="w-4 h-4 mt-0.5 shrink-0 text-cyan-300" />
-        <span>ID yoki parolni unutdingizmi? Sinf rahbari yoki maktab ma'muriyatiga murojaat qiling.</span>
+        <span>ID yoki parolni unutdingizmi? Direktor yoki zavuchga murojaat qiling.</span>
       </div>
+
+      {onRegister && (
+        <button type="button" onClick={onRegister} className="w-full mt-4 h-12 rounded-xl text-white font-semibold text-sm border border-white/25">
+          Birinchi marta kiryapsizmi? Parol yarating
+        </button>
+      )}
 
       {onLegacy && (
         <button type="button" onClick={onLegacy}
