@@ -1,0 +1,602 @@
+[
+ {
+  "id": "rahbar-id",
+  "nom": "ID raqamlarni xavfsiz tarqatish",
+  "rasm": "oquvchi",
+  "daqiqa": 8,
+  "video": null,
+  "maqsad": [
+   "Har bir o'quvchiga o'z raqamini berish",
+   "Raqam oshkor bo'lsa almashtirish",
+   "Ro'yxatni to'g'ri saqlash"
+  ],
+  "slaydlar": [
+   {
+    "sarlavha": "Raqamlar qayerda",
+    "matn": "Kirish IDlari bo'limida sinfingizdagi har bir o'quvchining to'rt xonali raqami turadi.",
+    "rasm": "oquvchi"
+   },
+   {
+    "sarlavha": "Qanday tarqatiladi",
+    "matn": "Har bir o'quvchiga faqat o'zinikini bering. Chop etilgan varaqni kesib, alohida qog'ozda tarqating.",
+    "rasm": "xabar"
+   },
+   {
+    "sarlavha": "Nima qilmaslik kerak",
+    "matn": "Umumiy ro'yxatni devorga ilmang, sinf guruhiga yubormang va o'quvchiga tarqattirmang.",
+    "rasm": "elon"
+   },
+   {
+    "sarlavha": "Raqam bilinib qolsa",
+    "matn": "O'sha o'quvchiga yangi raqam bering. Eskisi ishlamay qoladi.",
+    "rasm": "xodim"
+   }
+  ],
+  "misol": {
+   "vaziyat": "Sinf rahbari o'ttizta raqamni bitta rasm qilib guruhga yubormoqchi bo'ldi.",
+   "qadamlar": [
+    "U to'xtab o'yladi: guruhda oltmish kishi bor.",
+    "Varaqni chop etib, har bir raqamni kesib oldi.",
+    "Tarbiyaviy soatda har biriga o'z qog'ozini berdi."
+   ],
+   "xato": "Ro'yxatni guruhga rasm qilib yuborish",
+   "togri": "Har kimga faqat o'z raqamini berish"
+  },
+  "oqitish": [
+   {
+    "id": "o1",
+    "savol": "O'quvchi darsga kelmagan, raqami sizda qoldi. Nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Kelganda o'ziga beraman yoki ota-onasiga shaxsan aytaman",
+      "izoh": "To'g'ri. Raqam faqat egasi va ota-onasiga boradi.",
+      "togri": true
+     },
+     {
+      "matn": "Partadoshidan berib yuboraman",
+      "izoh": "Partadoshi raqamni bilib oladi."
+     },
+     {
+      "matn": "Guruhga yozaman",
+      "izoh": "Raqam butun guruhga oshkor bo'ladi."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "savol": "Bolaning raqamini sinfdoshi bilib qoldi.",
+    "variantlar": [
+     {
+      "matn": "Yangi raqam beraman",
+      "izoh": "To'g'ri. Eski raqam darrov ishlamay qoladi.",
+      "togri": true
+     },
+     {
+      "matn": "Sinfdoshiga \"ishlatma\" deyman",
+      "izoh": "Gapning o'zi himoya qilmaydi. Raqamni almashtirish ishonchli."
+     },
+     {
+      "matn": "E'tibor bermayman",
+      "izoh": "Boshqa nomdan kirish va tangani sarflash mumkin."
+     }
+    ]
+   }
+  ],
+  "keys": {
+   "nom": "Sirli xarid",
+   "holat": "Dushanba. O'quvchi yig'lab keldi.",
+   "dalil": "O'quvchi: \"Tangalarim yo'q bo'lib qolibdi. Do'kondan men olmagan ramka bor.\"\nU raqamini o'tgan hafta do'stiga aytgan.",
+   "bosqichlar": [
+    {
+     "id": "k1",
+     "savol": "Birinchi ish nima?",
+     "variantlar": [
+      {
+       "matn": "Unga yangi raqam beraman",
+       "izoh": "To'g'ri. Avval eshik yopiladi.",
+       "togri": true
+      },
+      {
+       "matn": "Do'stini sinf oldida jazolayman",
+       "izoh": "Hali hech nima aniqlanmagan. Avval hisobni himoya qiling."
+      },
+      {
+       "matn": "Tangasini o'zim qaytaraman",
+       "izoh": "Tanga hisobini sinf rahbari o'zgartirmaydi. Avval raqam almashtiriladi."
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "savol": "Keyin nima qilasiz?",
+     "variantlar": [
+      {
+       "matn": "Ikkala bola bilan alohida gaplashaman",
+       "izoh": "To'g'ri. Tinch suhbatda haqiqat tezroq ochiladi.",
+       "togri": true
+      },
+      {
+       "matn": "Guruhga yozaman",
+       "izoh": "Bolalarning ismi oshkor bo'ladi, nizo kattalashadi."
+      },
+      {
+       "matn": "Hech nima",
+       "izoh": "Holat takrorlanadi."
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "savol": "Boshqa bolalarda ham shunday bo'lmasligi uchun nima qilasiz?",
+     "variantlar": [
+      {
+       "matn": "Sinf bilan raqamni sir saqlash haqida suhbat qilaman",
+       "izoh": "To'g'ri. Onlayn kursdagi \"Xavfsiz kirish\" moduli ham yordam beradi.",
+       "togri": true
+      },
+      {
+       "matn": "Hamma raqamni o'zimga yig'ib olaman",
+       "izoh": "Bolalar mustaqil kira olmay qoladi."
+      },
+      {
+       "matn": "Platformadan foydalanishni taqiqlayman",
+       "izoh": "Muammo platformada emas, raqamni sir saqlashda."
+      }
+     ]
+    }
+   ]
+  },
+  "yakuniy": [
+   {
+    "id": "y1",
+    "savol": "O'quvchi raqamlarini qaysi bo'limdan olasiz?",
+    "javoblar": [
+     "Kirish IDlari",
+     "Kutubxona",
+     "Olimpiada"
+    ],
+    "izoh": "Birinchi slaydga qarang."
+   },
+   {
+    "id": "y2",
+    "savol": "Raqam kimga beriladi?",
+    "javoblar": [
+     "Faqat egasiga",
+     "Sinf sardoriga",
+     "Guruhga"
+    ],
+    "izoh": "Har kimga faqat o'zinikini."
+   },
+   {
+    "id": "y3",
+    "savol": "Raqam oshkor bo'lsa nima qilinadi?",
+    "javoblar": [
+     "Yangi raqam beriladi",
+     "Hisob o'chiriladi",
+     "Kutiladi"
+    ],
+    "izoh": "Yangi raqam eskisini bekor qiladi."
+   },
+   {
+    "id": "y4",
+    "savol": "Ro'yxatni devorga ilish mumkinmi?",
+    "javoblar": [
+     "Yo'q",
+     "Ha",
+     "Faqat tanaffusda"
+    ],
+    "izoh": "Hamma ko'radi va suratga oladi."
+   },
+   {
+    "id": "y5",
+    "savol": "Yangi o'quvchi keldi, ro'yxatda yo'q.",
+    "javoblar": [
+     "Ma'muriyatga aytaman",
+     "Boshqa o'quvchi raqamini beraman",
+     "Yil oxirini kutaman"
+    ],
+    "izoh": "Uni avval ro'yxatga qo'shish kerak."
+   }
+  ]
+ },
+ {
+  "id": "rahbar-davomat",
+  "nom": "Davomat va Face ID",
+  "rasm": "jadval",
+  "daqiqa": 9,
+  "video": null,
+  "maqsad": [
+   "Rozilik olish tartibini bilish",
+   "Yuzni sifatli ro'yxatdan o'tkazish",
+   "Kelmagan o'quvchi bilan to'g'ri ishlash"
+  ],
+  "slaydlar": [
+   {
+    "sarlavha": "Avval rozilik",
+    "matn": "Yuzni ro'yxatdan o'tkazishdan oldin ota-onaning yozma roziligi olinadi. Roziliksiz bola ham maktabga bemalol keladi, davomati qo'lda belgilanadi.",
+    "rasm": "xabar"
+   },
+   {
+    "sarlavha": "Yaxshi surat",
+    "matn": "Bola yorug' joyda tursin, kameraga to'g'ri qarasin. Niqob, qora ko'zoynak va bosh kiyim soyasi xalaqit beradi.",
+    "rasm": "oquvchi"
+   },
+   {
+    "sarlavha": "Har kuni tekshirish",
+    "matn": "Face ID bo'limida bugun kelmagan va kechikkanlar ko'rinadi. Birinchi soatdan keyin ro'yxatni ko'rib chiqing.",
+    "rasm": "jadval"
+   },
+   {
+    "sarlavha": "Sababini so'rash",
+    "matn": "Kelmagan bolaning ota-onasiga o'sha kuni bog'laning. Sababini yozib qo'ying: hisobot shunda to'g'ri chiqadi.",
+    "rasm": "faollik"
+   }
+  ],
+  "misol": {
+   "vaziyat": "Kiosk Dilnozani ikki kun tanimadi.",
+   "qadamlar": [
+    "Sinf rahbari uning suratini ko'rdi: qorong'i va yon tomondan olingan.",
+    "Deraza yonida, to'g'ri qaratib qayta ro'yxatdan o'tkazdi.",
+    "Ertasiga kiosk uni darrov tanidi."
+   ],
+   "xato": "Kioskni aybdor deb, har kuni qo'lda belgilash",
+   "togri": "Suratni yorug' joyda qayta olish"
+  },
+  "oqitish": [
+   {
+    "id": "o1",
+    "savol": "Ota-ona yuzni ro'yxatdan o'tkazishga rozi emas.",
+    "variantlar": [
+     {
+      "matn": "Davomatini qo'lda belgilaymiz",
+      "izoh": "To'g'ri. Rozilik ixtiyoriy, bola hech narsadan qolmaydi.",
+      "togri": true
+     },
+     {
+      "matn": "Baribir ro'yxatdan o'tkazaman",
+      "izoh": "Yuz shaxsiy ma'lumot, roziliksiz olib bo'lmaydi."
+     },
+     {
+      "matn": "Bolani maktabga kiritmayman",
+      "izoh": "Bolaning o'qish huquqi Face ID ga bog'liq emas."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "savol": "Suratga olish uchun qaysi joy yaxshiroq?",
+    "variantlar": [
+     {
+      "matn": "Yorug' xona, yuz kameraga to'g'ri",
+      "izoh": "To'g'ri. Yorug'lik yuzga tushsin.",
+      "togri": true
+     },
+     {
+      "matn": "Orqasida kuchli yorug'lik bor joy",
+      "izoh": "Yuz qorong'i chiqadi. Yorug'lik oldidan tushishi kerak."
+     },
+     {
+      "matn": "Yarim qorong'i yo'lak",
+      "izoh": "Surat xira bo'ladi, kiosk keyin tanimaydi."
+     }
+    ]
+   }
+  ],
+  "keys": {
+   "nom": "Uchta kelmagan",
+   "holat": "Seshanba, birinchi soatdan keyin Face ID ro'yxatini ochdingiz.",
+   "dalil": "Kelmagan: 3\nAziza: kecha ham kelmagan\nBekzod: sinfda o'tiribdi\nLola: ota-onasi kasal deb yozgan",
+   "bosqichlar": [
+    {
+     "id": "k1",
+     "savol": "Bekzod sinfda, lekin \"kelmagan\". Nima qilasiz?",
+     "variantlar": [
+      {
+       "matn": "Kelganini qo'lda belgilatib, nega tanimaganini tekshiraman",
+       "izoh": "To'g'ri. Avval yozuv to'g'rilanadi, keyin sabab topiladi.",
+       "togri": true
+      },
+      {
+       "matn": "Uyiga jo'nataman, kioskdan qayta o'tsin",
+       "izoh": "Bola darsdan qoladi. Yozuvni qo'lda tuzatish mumkin."
+      },
+      {
+       "matn": "E'tibor bermayman",
+       "izoh": "Hisobotda sababsiz kelmagan bo'lib qoladi."
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "savol": "Aziza ikkinchi kun yo'q va xabar ham yo'q.",
+     "variantlar": [
+      {
+       "matn": "Ota-onasiga hoziroq qo'ng'iroq qilaman",
+       "izoh": "To'g'ri. Ikki kun xabarsizlik jiddiy belgi.",
+       "togri": true
+      },
+      {
+       "matn": "Hafta oxirigacha kutaman",
+       "izoh": "Bolaga yordam kerak bo'lishi mumkin, kutib bo'lmaydi."
+      },
+      {
+       "matn": "Guruhda ismini yozib so'rayman",
+       "izoh": "Bolaning holati hammaga oshkor bo'ladi. Shaxsan qo'ng'iroq qiling."
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "savol": "Lola bo'yicha nima qilasiz?",
+     "variantlar": [
+      {
+       "matn": "Sababli deb belgilab, sababini yozaman",
+       "izoh": "To'g'ri. Hisobotda sababli bo'lib chiqadi.",
+       "togri": true
+      },
+      {
+       "matn": "Hech nima, ota-onasi aytgan",
+       "izoh": "Yozib qo'yilmasa, tizim sababsiz deb hisoblaydi."
+      },
+      {
+       "matn": "Kelgan deb belgilayman",
+       "izoh": "Bu noto'g'ri ma'lumot. Bola maktabda emas."
+      }
+     ]
+    }
+   ]
+  },
+  "yakuniy": [
+   {
+    "id": "y1",
+    "savol": "Yuzni ro'yxatdan o'tkazishdan oldin nima olinadi?",
+    "javoblar": [
+     "Ota-ona roziligi",
+     "Baho",
+     "Tanga"
+    ],
+    "izoh": "Birinchi slaydni eslang."
+   },
+   {
+    "id": "y2",
+    "savol": "Surat qanday joyda olinadi?",
+    "javoblar": [
+     "Yorug' joyda",
+     "Qorong'ida",
+     "Orqadan yorug'lik tushgan joyda"
+    ],
+    "izoh": "Yorug'lik yuzga tushsin."
+   },
+   {
+    "id": "y3",
+    "savol": "Kelmagan bolaning ota-onasiga qachon bog'lanasiz?",
+    "javoblar": [
+     "O'sha kuni",
+     "Bir oydan keyin",
+     "Chorak oxirida"
+    ],
+    "izoh": "Tez bog'lanish bolani himoya qiladi."
+   },
+   {
+    "id": "y4",
+    "savol": "Kiosk bolani tanimayapti. Avval nimani tekshirasiz?",
+    "javoblar": [
+     "Suratining sifatini",
+     "Baholarini",
+     "Tangasini"
+    ],
+    "izoh": "Dilnozaning misolini eslang."
+   },
+   {
+    "id": "y5",
+    "savol": "Kasal bola qanday belgilanadi?",
+    "javoblar": [
+     "Sababli, sababi yoziladi",
+     "Kelgan",
+     "Hech qanday"
+    ],
+    "izoh": "Sabab hisobotda ko'rinadi."
+   }
+  ]
+ },
+ {
+  "id": "rahbar-otaona",
+  "nom": "Ota-ona bilan suhbat",
+  "rasm": "xabar",
+  "daqiqa": 8,
+  "video": null,
+  "maqsad": [
+   "Suhbatga dalil bilan tayyorlanish",
+   "Tinch va aniq gapirish",
+   "Suhbatni reja bilan tugatish"
+  ],
+  "slaydlar": [
+   {
+    "sarlavha": "O'z vaqtida",
+    "matn": "Baho tushsa yoki davomat yomonlashsa, chorak oxirini kutmang. O'sha haftada bog'laning.",
+    "rasm": "jadval"
+   },
+   {
+    "sarlavha": "Dalil bilan",
+    "matn": "Suhbatdan oldin baholar va davomatni ochib qo'ying. Qaysi kun, qaysi fan ekanini ayting.",
+    "rasm": "baho"
+   },
+   {
+    "sarlavha": "Ohang",
+    "matn": "Avval bolaning yaxshi tomonini ayting. Boshqa bolalar bilan solishtirmang.",
+    "rasm": "elon"
+   },
+   {
+    "sarlavha": "Reja",
+    "matn": "Suhbat oxirida kim nima qilishini va qachon qayta gaplashishni kelishib oling.",
+    "rasm": "monitoring"
+   }
+  ],
+  "misol": {
+   "vaziyat": "Kamola ikki haftada uchta uch oldi.",
+   "qadamlar": [
+    "Sinf rahbari qo'ng'iroqni yaxshi gap bilan boshladi: Kamola darsda faol.",
+    "Keyin aniq aytdi: matematikadan uchta uch, hammasi kasrlar mavzusida.",
+    "Kelishdilar: har kuni yigirma daqiqa mashq, juma kuni qayta qo'ng'iroq."
+   ],
+   "xato": "\"Bolangiz yomon o'qiyapti\"",
+   "togri": "\"Kasrlarda qiynalyapti, birga mana bunday yordam beramiz\""
+  },
+  "oqitish": [
+   {
+    "id": "o1",
+    "savol": "Suhbatni nima bilan boshlagan ma'qul?",
+    "variantlar": [
+     {
+      "matn": "Bolaning yaxshi tomoni bilan",
+      "izoh": "To'g'ri. Ota-ona himoyalanishga emas, eshitishga tayyor bo'ladi.",
+      "togri": true
+     },
+     {
+      "matn": "Ayblash bilan",
+      "izoh": "Ota-ona darrov himoyaga o'tadi va masala chetda qoladi."
+     },
+     {
+      "matn": "Boshqa bola bilan solishtirish bilan",
+      "izoh": "Solishtirish xafa qiladi, yechim bermaydi."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "savol": "Ota-ona jahl bilan gapiryapti.",
+    "variantlar": [
+     {
+      "matn": "Oxirigacha tinglab, keyin dalillarni ko'rsataman",
+      "izoh": "To'g'ri. Eshitilgan odam tinchlanadi.",
+      "togri": true
+     },
+     {
+      "matn": "Men ham ovozimni ko'taraman",
+      "izoh": "Bahs kuchayadi, bola haqida gap qolmaydi."
+     },
+     {
+      "matn": "Go'shakni qo'yaman",
+      "izoh": "Muammo qoladi, ishonch yo'qoladi. Kerak bo'lsa, boshqa vaqt taklif qiling."
+     }
+    ]
+   }
+  ],
+  "keys": {
+   "nom": "Tez-tez kechikish",
+   "holat": "Bir oylik hisobotni ko'ryapsiz.",
+   "dalil": "Olim: 6 marta kechikkan. Hammasi dushanba va payshanba, 10-15 daqiqa.",
+   "bosqichlar": [
+    {
+     "id": "k1",
+     "savol": "Hisobotda nimani payqadingiz?",
+     "variantlar": [
+      {
+       "matn": "Kechikish aniq ikki kunda takrorlanyapti",
+       "izoh": "To'g'ri. Demak, aynan o'sha kunlarda sabab bor.",
+       "togri": true
+      },
+      {
+       "matn": "Olim dangasa",
+       "izoh": "Raqamlar buni aytmaydi. Ular faqat kun va vaqtni ko'rsatadi."
+      },
+      {
+       "matn": "Hech nimani",
+       "izoh": "Kunlarga qarang: faqat dushanba va payshanba."
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "savol": "Ota-onaga nima deysiz?",
+     "variantlar": [
+      {
+       "matn": "\"Dushanba va payshanba kechikyapti. Shu kunlarda nima bo'ladi?\"",
+       "izoh": "To'g'ri. Aniq savol aniq javob keltiradi.",
+       "togri": true
+      },
+      {
+       "matn": "\"Bolangiz doim kechikadi\"",
+       "izoh": "Bu to'g'ri emas: oyda olti marta, ikki kunda."
+      },
+      {
+       "matn": "\"Yana kechiksa, kiritmaymiz\"",
+       "izoh": "Tahdid sababni ochmaydi, bola darsdan qoladi."
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "savol": "Ma'lum bo'ldi: shu kunlari u ukasini bog'chaga olib boradi. Endi nima qilasiz?",
+     "variantlar": [
+      {
+       "matn": "Ota-ona bilan vaqtni o'zgartirish yo'lini kelishaman",
+       "izoh": "To'g'ri. Sabab topildi, yechim ham aniq.",
+       "togri": true
+      },
+      {
+       "matn": "Kechikishni yozmayman",
+       "izoh": "Davomat haqiqatni ko'rsatishi kerak. Sababini yozib qo'ying."
+      },
+      {
+       "matn": "Olimga jazo beraman",
+       "izoh": "U ukasiga yordam beryapti, jazo adolatsiz."
+      }
+     ]
+    }
+   ]
+  },
+  "yakuniy": [
+   {
+    "id": "y1",
+    "savol": "Ota-onaga qachon bog'lanasiz?",
+    "javoblar": [
+     "Muammo sezilgan haftada",
+     "Yil oxirida",
+     "Bitiruvda"
+    ],
+    "izoh": "Birinchi slaydni eslang."
+   },
+   {
+    "id": "y2",
+    "savol": "Suhbatga nima bilan tayyorlanasiz?",
+    "javoblar": [
+     "Baholar va davomat bilan",
+     "Boshqa bolalar ro'yxati bilan",
+     "Tayyorgarlik kerak emas"
+    ],
+    "izoh": "Dalil suhbatni aniq qiladi."
+   },
+   {
+    "id": "y3",
+    "savol": "Suhbat nima bilan tugashi kerak?",
+    "javoblar": [
+     "Aniq reja bilan",
+     "Ayblov bilan",
+     "Jimlik bilan"
+    ],
+    "izoh": "Kim nima qiladi va qachon."
+   },
+   {
+    "id": "y4",
+    "savol": "Qaysi gap yaxshiroq?",
+    "javoblar": [
+     "\"Kasrlarda qiynalyapti\"",
+     "\"Yomon o'qiydi\"",
+     "\"Akasidek emas\""
+    ],
+    "izoh": "Aniq mavzu yordam beradi."
+   },
+   {
+    "id": "y5",
+    "savol": "Bolaning kamchiligini qayerda aytasiz?",
+    "javoblar": [
+     "Shaxsiy suhbatda",
+     "Ota-onalar guruhida",
+     "Butun sinf oldida"
+    ],
+    "izoh": "Shaxsiy ma'lumot guruhda aytilmaydi."
+   }
+  ]
+ }
+]

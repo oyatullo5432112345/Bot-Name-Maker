@@ -81,6 +81,9 @@ GET /grades  -
 GET /healthz  -
 GET /kurs/hisobot  -
 GET /kurs/holat  -
+GET /kurs/modul-sertifikat/:kod  -
+GET /kurs/modullar  -
+GET /kurs/modullar/:id  -
 GET /kurs/sertifikat  -
 GET /kurs/tatillar  -
 GET /kurs/tatillar/hamma  -
@@ -214,6 +217,9 @@ POST /faceid/scan  -
 POST /faceid/settings  -
 POST /faceid/today-archive  -
 POST /grades  -
+POST /kurs/modullar/:id/bosqich  -
+POST /kurs/modullar/:id/javob  -
+POST /kurs/modullar/:id/yakun  -
 POST /kurs/qayta-ruxsat  -
 POST /kurs/tatillar  -
 POST /kurs/tatillar/hamma  -
@@ -317,6 +323,7 @@ GET /students/public  <  /students/:id
 /kutubxona  <ProtectedRoute component={Kutubxona} />
 /olimpiada  <ProtectedRoute component={OlimpiyadaPage} />
 /kurs  <ProtectedRoute component={KursPage} />
+/kurs/modul/:id  <ProtectedRoute component={ModulPage} />
 /kurs/hisobot  <ProtectedRoute component={KursHisobotPage} roles={["admin","director","zam_direktor","zavuch"]} />
 /admin/codes  <Redirect to="/admin/login-ids" />
 /admin/reset  <ProtectedRoute component={AdminResetPage} roles={["admin"]} />
