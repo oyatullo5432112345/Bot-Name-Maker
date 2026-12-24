@@ -231,6 +231,7 @@ POST /lab/rooms/:id/unlock  -
 POST /lab/settings  -
 POST /maktablar  -
 POST /maktablar/:id/director  -
+POST /maktablar/:id/planshet  -
 POST /maktablar/:id/restore  -
 POST /maktablar/:id/smena  -
 POST /maktablar/:id/subscription  -

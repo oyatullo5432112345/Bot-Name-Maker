@@ -74,9 +74,12 @@ router.get("/maktablar", adminOnly(async () => {
   await turniketTayyor;
   const rows = await query<{
     id: number; nom: string; tuman: string; manzil: string; direktor: string;
-    is_active: boolean; ikki_smena: boolean; turniket_bor: boolean; pro_until: string | null; oquvchi: string; xodim: string; sinf: string;
+    is_active: boolean; ikki_smena: boolean; turniket_bor: boolean; planshet_bor: boolean; pro_until: string | null; oquvchi: string; xodim: string; sinf: string;
   }>(
     `SELECT m.id, m.nom, m.tuman, m.manzil, m.direktor, m.is_active, COALESCE(m.ikki_smena,false) AS ikki_smena, m.turniket_bor, m.pro_until::text AS pro_until,
+       -- Belgilanmagan bo'lsa: so'nggi 90 kunda Face ID plansheti yozuv qoldirganmi
+       COALESCE(m.planshet_bor, EXISTS (SELECT 1 FROM face_checkins_arxiv f WHERE f.maktab_id = m.id
+         AND f.date > CURRENT_DATE - 90 AND f.device NOT IN ('', 'manual'))) AS planshet_bor,
        (SELECT COUNT(*) FROM users u  WHERE u.maktab_id  = m.id) AS oquvchi,
        (SELECT COUNT(*) FROM staff s  WHERE s.maktab_id  = m.id) AS xodim,
        (SELECT COUNT(*) FROM classes c WHERE c.maktab_id = m.id) AS sinf
@@ -87,7 +90,7 @@ router.get("/maktablar", adminOnly(async () => {
   return Promise.all(rows.map(async (r) => ({
     tatil: await isHoliday(r.id),
     id: r.id, nom: r.nom, tuman: r.tuman, manzil: r.manzil, direktor: r.direktor,
-    is_active: r.is_active, ikki_smena: r.ikki_smena, turniket_bor: r.turniket_bor,
+    is_active: r.is_active, ikki_smena: r.ikki_smena, turniket_bor: r.turniket_bor, planshet_bor: r.planshet_bor,
     sub: subInfo(r.pro_until),
     counts: { oquvchi: Number(r.oquvchi), xodim: Number(r.xodim), sinf: Number(r.sinf) },
   })));

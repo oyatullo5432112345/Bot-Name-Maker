@@ -1,7 +1,7 @@
 // Bitta maktab kartasi: holati, sonlari, ichiga kirish tugmalari va "Boshqarish" menyusi.
 import {
-  CalendarDays, CalendarOff, ChevronRight, CreditCard, DoorClosed, DoorOpen, Loader2, Lock, Pencil, ScanFace, School as SchoolIcon,
-  SlidersHorizontal, Trash2, UserRound, Users, type LucideIcon,
+  CalendarDays, CalendarOff, ChevronRight, CreditCard, DoorOpen, Loader2, Lock, Pencil, ScanFace, School as SchoolIcon,
+  SlidersHorizontal, Tablet, TabletSmartphone, Trash2, UserRound, Users, type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,7 @@ export function SchoolCard({ s, busy, on }: { s: School; busy: boolean; on: Scho
             <DropdownMenuItem onSelect={on.edit}><Pencil /> Ma'lumotini tahrirlash</DropdownMenuItem>
             <DropdownMenuItem onSelect={on.director}><UserRound /> Direktor</DropdownMenuItem>
             <DropdownMenuItem onSelect={on.subscription}><CreditCard /> Obuna</DropdownMenuItem>
-            <DropdownMenuItem onSelect={on.turniket}><DoorOpen /> Turniket</DropdownMenuItem>
+            <DropdownMenuItem onSelect={on.turniket}><TabletSmartphone /> Qurilmalar</DropdownMenuItem>
             <DropdownMenuSeparator className="!min-h-0" />
             <DropdownMenuCheckboxItem checked={!!s.ikki_smena} onCheckedChange={on.toggleSmena}>Ikki smenali</DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem checked={s.is_active} onCheckedChange={on.toggleActive}>Kirish sahifasida ko'rinadi</DropdownMenuCheckboxItem>
@@ -83,7 +83,9 @@ export function SchoolCard({ s, busy, on }: { s: School; busy: boolean; on: Scho
         {!s.is_active && <Tag tone="gray">Kirish sahifasida yashirilgan</Tag>}
         {s.tatil && <Tag tone="amber" icon={CalendarOff}>Bugun ta'til</Tag>}
         <Tag tone="gray">{s.ikki_smena ? 2 : 1} smena</Tag>
-        {s.turniket_bor ? <Tag tone="green" icon={DoorOpen}>Turniket bor</Tag> : <Tag tone="gray" icon={DoorClosed}>Turniket yo'q</Tag>}
+        {s.turniket_bor && <Tag tone="green" icon={DoorOpen}>Turniket bor</Tag>}
+        {s.planshet_bor && <Tag tone="green" icon={Tablet}>Planshet bor</Tag>}
+        {!s.turniket_bor && !s.planshet_bor && <Tag tone="gray">Qurilma yo'q</Tag>}
         {sub && (!sub.active ? <Tag tone="red" icon={Lock}>Obuna tugagan, qulflangan</Tag>
           : sub.pro_until === null ? <Tag tone="gray">Obuna cheksiz</Tag>
           : <Tag tone={sub.warn ? "amber" : "gray"} icon={CreditCard}>Obuna: {sub.days_left} kun</Tag>)}

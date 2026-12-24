@@ -1,4 +1,4 @@
-// Maktab turniketlari: bor-yo'qligi, qurilma qo'shish, kaliti va oxirgi hodisalar. Turniketga buyruq yuborilmaydi.
+// Maktab qurilmalari: Face ID plansheti va turniket bor-yo'qligi, qurilma qo'shish, kaliti va oxirgi hodisalar. Turniketga buyruq yuborilmaydi.
 import { useCallback, useEffect, useState } from "react";
 import { DoorOpen, KeyRound, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ const payt = (iso: string) => new Date(iso).toLocaleString("ru-RU", { timeZone: 
 
 export function TurniketDialog({ school, onClose, onSaved }: { school: School; onClose: () => void; onSaved: () => Promise<void> }) {
   const [bor, setBor] = useState(!!school.turniket_bor);
+  const [planshet, setPlanshet] = useState(!!school.planshet_bor);
   const [malumot, setMalumot] = useState<{ qurilmalar: Qurilma[]; hodisalar: Hodisa[] } | null>(null);
   const [forma, setForma] = useState(false);
   const [nom, setNom] = useState("");
@@ -42,6 +43,11 @@ export function TurniketDialog({ school, onClose, onSaved }: { school: School; o
     setBor(v);
     await onSaved();
   });
+  const belgilaPlanshet = (v: boolean) => bajar(async () => {
+    await api(`/maktablar/${school.id}/planshet`, post({ bor: v }));
+    setPlanshet(v);
+    await onSaved();
+  });
   const qosh = () => bajar(async () => {
     const { token } = await api<{ token: string }>(`/maktablar/${school.id}/turniketlar`, post({ nom, yonalish }));
     setKalit(token); setForma(false); setNom(""); setBor(true);
@@ -55,8 +61,8 @@ export function TurniketDialog({ school, onClose, onSaved }: { school: School; o
       <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto [&>*]:min-w-0" onInteractOutside={(e) => { if (kalit) e.preventDefault(); }}>
           <DialogHeader>
-            <DialogTitle>{school.nom}: turniket</DialogTitle>
-            <DialogDescription>Turniket yuborgan hodisalar shu yerga keladi. Hozircha davomatga qo'shilmaydi.</DialogDescription>
+            <DialogTitle>{school.nom}: qurilmalar</DialogTitle>
+            <DialogDescription>Davomat Face ID plansheti orqali yuritiladi. Turniket hodisalari hozircha davomatga qo'shilmaydi.</DialogDescription>
           </DialogHeader>
 
           {kalit ? (
@@ -69,7 +75,11 @@ export function TurniketDialog({ school, onClose, onSaved }: { school: School; o
           ) : (
             <>
               <label className="flex min-h-12 items-center justify-between gap-3 rounded-xl border px-4 py-2 font-medium">
-                Maktabda turniket bor
+                Face ID plansheti bor
+                <Switch checked={planshet} disabled={band} onCheckedChange={(v) => void belgilaPlanshet(v)} />
+              </label>
+              <label className="flex min-h-12 items-center justify-between gap-3 rounded-xl border px-4 py-2 font-medium">
+                Turniket bor
                 <Switch checked={bor} disabled={band} onCheckedChange={(v) => void belgila(v)} />
               </label>
 

@@ -27,6 +27,15 @@ router.post("/maktablar/:id/turniket", adminOnly(async (req) => {
   return { ok: true, turniket_bor: bor };
 }));
 
+// POST /maktablar/:id/planshet { bor } — Face ID plansheti bor yoki yo'q
+router.post("/maktablar/:id/planshet", adminOnly(async (req) => {
+  const bor = (req.body as { bor?: unknown } | undefined)?.bor;
+  if (typeof bor !== "boolean") throw new Refusal(400, "Planshet bor yoki yo'qligini tanlang");
+  const [m] = await query("UPDATE maktablar SET planshet_bor = $2, updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL RETURNING id", [schoolId(req), bor]);
+  if (!m) throw new Refusal(404, "Maktab topilmadi");
+  return { ok: true, planshet_bor: bor };
+}));
+
 // GET /maktablar/:id/turniketlar — qurilmalar va oxirgi hodisalar. Shaxs raqami to'liq ko'rsatilmaydi.
 router.get("/maktablar/:id/turniketlar", adminOnly(async (req) => {
   const mid = schoolId(req);
