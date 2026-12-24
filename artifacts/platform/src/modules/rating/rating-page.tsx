@@ -48,7 +48,7 @@ export default function ReytingPage() {
   return (
     <div className="relative z-10 mx-auto max-w-2xl space-y-5 pb-12 text-white">
       <div className="flex items-center justify-between">
-        <Link href="/intellektual" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white">
+        <Link href="/intellektual" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white">
           <ArrowLeft className="h-4 w-4" /> O'yinlarga qaytish
         </Link>
       </div>
@@ -74,7 +74,7 @@ export default function ReytingPage() {
               </div>
             </div>
             <div className="rounded-xl border border-amber-300/40 bg-black/30 px-3.5 py-2 text-right">
-              <div className="text-[11px] text-slate-300">Tangangiz</div>
+              <div className="text-xs text-slate-300">Tangangiz</div>
               <div className="text-base font-black text-amber-300 tabular-nums">🪙 {myTotal}</div>
             </div>
           </div>}
@@ -115,7 +115,7 @@ export default function ReytingPage() {
                     </div>
                     <div className="shrink-0 text-right">
                       <div className="text-sm font-extrabold text-amber-300 tabular-nums">{item.total}</div>
-                      <div className="text-[10px] text-slate-400">🪙 tanga</div>
+                      <div className="text-xs text-slate-400">🪙 tanga</div>
                     </div>
                   </div>
                 );

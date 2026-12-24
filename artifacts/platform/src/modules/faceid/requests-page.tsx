@@ -74,7 +74,7 @@ export default function FaceSorovPage() {
 
   return (
     <div className="space-y-5">
-      <Link href="/faceid/hisobot" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link href="/faceid/hisobot" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground min-h-11">
         <ArrowLeft className="h-4 w-4" /> Kunlik hisobot
       </Link>
       <div>

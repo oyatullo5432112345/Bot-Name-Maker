@@ -72,20 +72,20 @@ export function UnvonSummary({ userCoins = 0 }: { userCoins?: number }) {
           <CurrentIcon className="h-7 w-7 text-white drop-shadow" />
         </div>
         <div className="min-w-0 flex-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300/90">
+          <span className="text-xs font-bold uppercase tracking-wider text-amber-300/90">
             Joriy unvoningiz · {current.tierName}
           </span>
           <h2 className="truncate text-xl font-extrabold text-white">{current.title}</h2>
           <p className="truncate text-xs text-slate-300">{current.subtitle}</p>
         </div>
         <div className="shrink-0 rounded-xl border border-amber-300/30 bg-black/30 px-3 py-1.5 text-right">
-          <div className="text-[10px] text-slate-400">Balans</div>
+          <div className="text-xs text-slate-400">Balans</div>
           <div className="text-sm font-black text-amber-300 tabular-nums">🪙 {userCoins.toLocaleString("uz-UZ")}</div>
         </div>
       </div>
 
       <div className="mt-3.5">
-        <div className="mb-1 flex items-center justify-between text-[11px] font-semibold">
+        <div className="mb-1 flex items-center justify-between text-xs font-semibold">
           {next ? (
             <>
               <span className="text-slate-300">
@@ -136,9 +136,9 @@ export function UnvonlarList({ userCoins = 0 }: { userCoins?: number }) {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <h3 className="truncate text-base font-extrabold text-white">{item.title}</h3>
-                    <span className={`rounded-md bg-white/5 px-1.5 py-0.5 text-[10px] font-bold ${item.badgeColor}`}>{item.tierName}</span>
+                    <span className={`rounded-md bg-white/5 px-1.5 py-0.5 text-xs font-bold ${item.badgeColor}`}>{item.tierName}</span>
                     {unlocked && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-300">
                         <CheckCircle2 className="h-3 w-3" /> Qo'lga kiritildi
                       </span>
                     )}

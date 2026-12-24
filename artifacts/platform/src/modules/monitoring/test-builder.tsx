@@ -393,7 +393,7 @@ export function TestBuilder({ open, onOpenChange, kind, editId, template, onSave
                             <Plus className="w-3 h-3" /> Variant qo'shish
                           </button>
                         )}
-                        {!isSurvey && <p className="text-[11px] text-muted-foreground">Yashil belgi — to'g'ri javob. Belgini bosib o'zgartiring.</p>}
+                        {!isSurvey && <p className="text-xs text-muted-foreground">Yashil belgi — to'g'ri javob. Belgini bosib o'zgartiring.</p>}
                       </div>
                     ) : (
                       <div className="pl-9 space-y-1.5">

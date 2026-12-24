@@ -72,7 +72,7 @@ function Mini({ label, value, tone }: { label: string; value: string | number; t
   return (
     <div className="text-center min-w-[64px]">
       <div className={`text-base font-bold tabular-nums ${cls}`}>{value}</div>
-      <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="text-xs uppercase tracking-wide text-muted-foreground">{label}</div>
     </div>
   );
 }
@@ -280,7 +280,7 @@ export default function AnalyticsPage() {
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
                       <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-violet-500" style={{ width: `${Math.min(100, pct)}%` }} />
                     </div>
-                    <div className="text-[11px] text-muted-foreground mt-1">{pct}% ro'yxatdagilardan faol</div>
+                    <div className="text-xs text-muted-foreground mt-1">{pct}% ro'yxatdagilardan faol</div>
                   </div>
                 )}
               </button>

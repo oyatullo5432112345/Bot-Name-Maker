@@ -565,6 +565,7 @@ export default function ClassesList() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label="Ro'yxatdan tanlash"
                           className="h-9 w-9 shrink-0"
                           onClick={() => { setShowCustomInput(false); setCustomSubject(""); setNewSubjectName(""); }}
                         >
@@ -640,6 +641,7 @@ export default function ClassesList() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label="Fanni olib tashlash"
                         className="h-7 w-7 text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={() => void handleRemoveSubject(ts.id)}
                       >

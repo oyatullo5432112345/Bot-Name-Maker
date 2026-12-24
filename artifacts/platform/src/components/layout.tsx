@@ -93,7 +93,7 @@ function SchoolBadge({ className = "" }: { className?: string }) {
         disabled={busy}
         onChange={(e) => switchSchool(e.target.value)}
         title="Ko'rilayotgan maktab (tuman admini)"
-        className={`text-[11px] font-bold text-primary bg-secondary border border-border rounded-lg px-2 py-1 cursor-pointer max-w-[180px] disabled:opacity-50 ${className}`}
+        className={`text-xs font-bold text-primary bg-secondary border border-border rounded-lg px-2 py-1 cursor-pointer max-w-[180px] disabled:opacity-50 ${className}`}
       >
         <option value="">🏫 Barcha maktablar</option>
         {schools.map((s) => <option key={s.id} value={String(s.id)}>🏫 {s.nom}</option>)}
@@ -102,7 +102,7 @@ function SchoolBadge({ className = "" }: { className?: string }) {
   }
 
   if (!mine?.nom) return null;
-  return <p className={`text-[11px] font-semibold text-primary/80 truncate ${className}`}>🏫 {mine.tuman ? `${mine.tuman} tumani · ${mine.nom}` : mine.nom}</p>;
+  return <p className={`text-xs font-semibold text-primary/80 truncate ${className}`}>🏫 {mine.tuman ? `${mine.tuman} tumani · ${mine.nom}` : mine.nom}</p>;
 }
 
 const roleDisplay: Record<string, string> = {
@@ -222,7 +222,7 @@ function NavSection({ label, children }: { label?: string; children: React.React
   return (
     <div className="space-y-0.5">
       {label && (
-        <p className={`px-3 py-1 text-[10px] font-semibold uppercase tracking-wider ${labelColor}`}>
+        <p className={`px-3 py-1 text-xs font-semibold uppercase tracking-wider ${labelColor}`}>
           {label}
         </p>
       )}
@@ -330,7 +330,7 @@ function QuickSheet({
               <div className="text-right shrink-0">
                 <p className="text-lg font-black" style={{ color: tanga.unvon.color }}>{tanga.total}</p>
                 <p className="text-xs text-muted-foreground">🪙 tanga</p>
-                <p className="text-[10px]" style={{ color: tanga.unvon.color }}>{tanga.unvon.emoji} {tanga.unvon.title}</p>
+                <p className="text-xs" style={{ color: tanga.unvon.color }}>{tanga.unvon.emoji} {tanga.unvon.title}</p>
               </div>
             )}
           </div>
@@ -641,7 +641,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <span className="text-lg">{tanga.unvon.emoji}</span>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold" style={{ color: tanga.unvon.color }}>{tanga.unvon.title}</p>
-                <p className="text-[10px] text-muted-foreground">{tanga.total} 🪙 tanga</p>
+                <p className="text-xs text-muted-foreground">{tanga.total} 🪙 tanga</p>
               </div>
               <ChevronRight className="w-3 h-3 text-muted-foreground" />
             </div>
@@ -796,7 +796,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                       ) : null}
                     </div>
                     <span
-                      className={`text-[10px] transition-all duration-150 ${active ? "font-bold" : "font-medium text-muted-foreground"}`}
+                      className={`text-[11px] transition-all duration-150 ${active ? "font-bold" : "font-medium text-muted-foreground"}`}
                       style={active ? { color: accent } : undefined}
                     >
                       {label}

@@ -14,6 +14,7 @@ import { useAuth } from "@/lib/use-auth";
 import { AuthGuard } from "@/components/auth-guard";
 import { AppLayout, FaceLockGuard } from "@/components/layout";
 import { SkeletonPage } from "@/components/skeleton-page";
+import { TasdiqOyna } from "@/lib/tasdiq";
 
 captureTelegramLink();
 
@@ -231,6 +232,7 @@ function App() {
             </WouterRouter>
             <TelegramLinkDialog />
             <Toaster />
+            <TasdiqOyna />
           </TooltipProvider>
         </AuthProvider>
         </SeasonProvider>

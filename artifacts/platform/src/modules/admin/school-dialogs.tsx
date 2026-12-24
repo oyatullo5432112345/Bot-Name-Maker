@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { post, showError, type School } from "./school-types";
+import { tasdiqla } from "@/lib/tasdiq";
 
 const warn = (title: string) => { toast({ variant: "destructive", title }); };
 
@@ -72,8 +73,8 @@ export function SubscriptionDialog({ school, onClose, onPick }: {
     if (!/^\d{1,3}$/.test(oy) || Number(oy) < 1) return warn("Oy sonini to'g'ri kiriting");
     pick({ months: Number(oy) });
   };
-  const lock = () => {
-    if (window.confirm(`${school.nom} hoziroq qulflansinmi?\n\nO'quvchi, o'qituvchi va direktor — hech kim ishlata olmaydi.`)) pick({ months: 0 });
+  const lock = async () => {
+    if (await tasdiqla({ savol: `${school.nom} hoziroq qulflansinmi?`, matn: "O'quvchi, o'qituvchi va direktor kira olmay qoladi.", tugma: "Qulflash" })) pick({ months: 0 });
   };
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>

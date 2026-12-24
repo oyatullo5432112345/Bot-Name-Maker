@@ -34,7 +34,7 @@ function SectionTitle({ icon: Icon, count, children }: { icon: typeof Archive; c
     <div className="flex items-center gap-2 px-1">
       <Icon className="w-4 h-4 text-muted-foreground" />
       <h2 className="text-sm font-semibold text-foreground/80">{children}</h2>
-      {count !== undefined && <span className="text-[11px] font-medium rounded-full bg-muted text-muted-foreground px-2 py-0.5">{count}</span>}
+      {count !== undefined && <span className="text-xs font-medium rounded-full bg-muted text-muted-foreground px-2 py-0.5">{count}</span>}
     </div>
   );
 }
@@ -108,10 +108,10 @@ export default function MonitoringPage() {
             <div className="absolute -right-10 -bottom-10 w-40 h-40 rounded-full bg-primary/10 blur-2xl" />
             <div className="relative">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary bg-primary/15 rounded-full px-2.5 py-1">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/15 rounded-full px-2.5 py-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" /> {featured.quarter}-chorak · Hozir ochiq
                 </span>
-                {featured.is_anonymous && <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-muted rounded-full px-2.5 py-1"><EyeOff className="w-3 h-3" /> Anonim</span>}
+                {featured.is_anonymous && <span className="inline-flex items-center gap-1 text-xs font-medium bg-muted rounded-full px-2.5 py-1"><EyeOff className="w-3 h-3" /> Anonim</span>}
               </div>
               <h3 className="font-bold text-2xl mt-3 leading-tight">{featured.subject}</h3>
               <p className="text-muted-foreground text-sm mt-0.5">{featured.title}</p>
@@ -206,7 +206,7 @@ export default function MonitoringPage() {
               </div>
               <div className={`text-right shrink-0 rounded-xl px-3 py-1.5 ${scoreTone(a.percentage)}`}>
                 <p className="font-bold text-sm tabular-nums leading-none">{a.percentage}%</p>
-                <p className="text-[10px] opacity-80 mt-0.5 tabular-nums">{a.score}/{a.total}</p>
+                <p className="text-xs opacity-80 mt-0.5 tabular-nums">{a.score}/{a.total}</p>
               </div>
             </div>
           ))}

@@ -104,7 +104,7 @@ export default function MaktabOlami() {
       <div style={{ maxWidth: 520, margin: "0 auto", padding: "16px 16px 40px" }}>
         {/* Yuqori panel */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-          <Link href="/intellektual" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "rgba(243,238,226,0.7)", fontSize: 14 }}>
+          <Link href="/intellektual" style={{ display: "inline-flex", minHeight: 44, alignItems: "center", gap: 6, color: "rgba(243,238,226,0.7)", fontSize: 14 }}>
             <ArrowLeft size={18} /> O'yinlar
           </Link>
           <div style={{ display: "flex", gap: 8 }}>
@@ -227,7 +227,7 @@ export default function MaktabOlami() {
                         </span>
                         {!maxed && (
                           <span className="mt-0.5 inline-flex items-center gap-1 text-base font-black text-amber-300 drop-shadow">
-                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-amber-200 bg-gradient-to-b from-yellow-300 to-amber-500 text-[10px] font-black text-amber-950">
+                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-amber-200 bg-gradient-to-b from-yellow-300 to-amber-500 text-xs font-black text-amber-950">
                               ↑
                             </span>
                             {b.next_cost}

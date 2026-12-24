@@ -130,7 +130,7 @@ export function DashboardHero({
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex items-center justify-between gap-1">
                     <span
-                      className="text-[11px] font-extrabold uppercase tracking-wider sm:text-xs"
+                      className="text-xs font-extrabold uppercase tracking-wider sm:text-xs"
                       style={{
                         background:
                           "linear-gradient(180deg, #ffffff 15%, #bae6fd 55%, #38bdf8 100%)",
@@ -166,7 +166,7 @@ export function DashboardHero({
                         >
                           {String(val).padStart(2, "0")}
                         </span>
-                        <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wide text-sky-200/90 sm:text-[10px]">
+                        <span className="mt-0.5 text-[11px] font-bold uppercase tracking-tight text-sky-200/90 sm:text-[10px]">
                           {label}
                         </span>
                       </div>
@@ -182,7 +182,7 @@ export function DashboardHero({
                 <button
                   type="button"
                   onClick={() => setWinter(!winter)}
-                  className="text-xs font-medium text-sky-300 transition-colors hover:text-sky-200"
+                  className="-my-2 min-h-11 text-sm font-medium text-sky-300 transition-colors hover:text-sky-200"
                 >
                   {winter ? "Qishki bezakni o‘chirish" : "Qishki bezakni yoqish"}
                 </button>
