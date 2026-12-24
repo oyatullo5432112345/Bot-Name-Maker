@@ -5,9 +5,10 @@ import { esc, getClassChats, isRealTelegramId, sendToChat, sleep, uzDateStr } fr
 import { dotDate } from "./clock.js";
 import { exitApprovedSql } from "./excuses.js";
 import { dailyAttendanceChats, schoolName } from "./recipients.js";
+import { WHOLE_SCHOOL, type ShiftRun } from "../timetable/shifts.js";
 
 /** Kelgan, lekin chiqishi belgilanmaganlar "ruxsatsiz ketgan" bo'ladi (sababli, to'garakda qolgan va ruxsat olganlardan tashqari) */
-export async function markTruants(mid: number): Promise<{ telegram_id: number | null }[]> {
+export async function markTruants(mid: number, run: ShiftRun = WHOLE_SCHOOL): Promise<{ telegram_id: number | null }[]> {
   return query<{ telegram_id: number | null }>(
     `UPDATE face_checkins fc
         SET left_at = NOW(), left_early = TRUE, truant = TRUE
@@ -15,17 +16,18 @@ export async function markTruants(mid: number): Promise<{ telegram_id: number | 
       WHERE fc.student_login = u.login AND u.maktab_id = $2
         AND fc.date = $1::date AND fc.checked_at IS NOT NULL AND fc.left_at IS NULL
         AND NOT fc.excused AND NOT fc.club
+        AND ($3::text[] IS NULL OR u.class_name = ANY($3))
         AND NOT ${exitApprovedSql("fc.student_login", "fc.date")}
       RETURNING u.telegram_id`,
-    [uzDateStr(), mid],
+    [uzDateStr(), mid, run.classes],
   );
 }
 
-/** 14:30 — kun yakuni: ketganlar, erta/ruxsatsiz ketganlar, javob so'raganlar va to'garakda qolganlar */
-export async function sendDepartureSummary(mid: number, truants: { telegram_id: number | null }[]): Promise<{ classes: number; sent: number }> {
+/** Smena yakunida (14:30) — kun yakuni: ketganlar, erta/ruxsatsiz ketganlar, javob so'raganlar va to'garakda qolganlar */
+export async function sendDepartureSummary(mid: number, truants: { telegram_id: number | null }[], run: ShiftRun = WHOLE_SCHOOL): Promise<{ classes: number; sent: number }> {
   const today = uzDateStr();
   const dateStr = dotDate(today);
-  const classes = await query<{ id: string; name: string }>("SELECT id, name FROM classes WHERE name <> '' AND maktab_id = $1 ORDER BY name", [mid]);
+  const classes = await query<{ id: string; name: string }>("SELECT id, name FROM classes WHERE name <> '' AND maktab_id = $1 AND ($2::text[] IS NULL OR name = ANY($2)) ORDER BY name", [mid, run.classes]);
   let sent = 0, done = 0;
   const schoolTruant: string[] = [];   // "7-A — Ism F. (chiqishi belgilanmagan)"
   const schoolExcusedOut: string[] = []; // "7-A — Ism F. — 12:30"
@@ -59,7 +61,7 @@ export async function sendDepartureSummary(mid: number, truants: { telegram_id: 
     ).catch(() => [] as { full_name: string }[]);
 
     if (chats.length === 0 || (left.length === 0 && clubRows.length === 0)) continue;
-    const lines: string[] = [`🏁 <b>${esc(c.name)} — kun yakuni (Face ID, 14:30)</b> (${dateStr})`];
+    const lines: string[] = [`🏁 <b>${esc(c.name)} — kun yakuni (Face ID, ${run.departAt})${run.label}</b> (${dateStr})`];
     if (normal.length) {
       lines.push(``, `🏠 <b>Ketganlar (${normal.length}):</b>`);
       normal.slice(0, 80).forEach((r, i) => lines.push(`${i + 1}. ${esc(r.full_name)} — ${r.t}`));
@@ -93,7 +95,7 @@ export async function sendDepartureSummary(mid: number, truants: { telegram_id: 
   if (schoolChats.length) {
     const sName = await schoolName(mid);
     const lines: string[] = [
-      `🏫 <b>${esc(sName)} — kun yakuni (Face ID, 14:30)</b> (${dateStr})`,
+      `🏫 <b>${esc(sName)} — kun yakuni (Face ID, ${run.departAt})${run.label}</b> (${dateStr})`,
       ``,
       `🏃 Erta / ruxsatsiz ketganlar: <b>${schoolTruant.length}</b>`,
       `📝 Javob so'raganlar (ruxsat bilan): <b>${schoolExcusedOut.length}</b>`,
@@ -106,7 +108,7 @@ export async function sendDepartureSummary(mid: number, truants: { telegram_id: 
       lines.push(``, `📝 <b>Javob so'raganlar:</b>`);
       schoolExcusedOut.slice(0, 120).forEach((s, i) => lines.push(`${i + 1}. ${esc(s)}`));
     }
-    lines.push(``, `🔒 <i>Kunlik Face ID yopildi. Ertaga 06:00 dan qayta ochiladi.</i>`);
+    if (run.last) lines.push(``, `🔒 <i>Kunlik Face ID yopildi. Ertaga 06:00 dan qayta ochiladi.</i>`);
     const text = lines.join("\n");
     for (const ch of schoolChats) { if (await sendToChat(ch.chat_id, text)) sent++; done++; await sleep(80); }
   }

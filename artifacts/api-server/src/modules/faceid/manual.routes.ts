@@ -8,16 +8,21 @@ import { schoolOf } from "../auth/session.js";
 import { CLASS_AND_MANAGE, ENROLL, allow, assertClass, isManager, nameOf, type AuthUser } from "./access.js";
 import { markIn, markOut, settingsFor } from "./checkins.js";
 import { postClassGroupClub, postClassGroupExcused } from "./class-posts.js";
-import { TIME_RE, schoolYearEnd, uzTime } from "./clock.js";
+import { TIME_RE, plusMin, schoolYearEnd, uzTime } from "./clock.js";
 import { excusedSql } from "./excuses.js";
 import { STAFF_GROUP, personFor, type FacePerson } from "./people.js";
 import { normalizeReason } from "./reasons.js";
-import { messagingAllowed } from "./settings.js";
+import { classSmena, messagingAllowed } from "./settings.js";
+import { schoolShifts } from "../timetable/shifts.js";
 
 const router: IRouter = Router();
 
-/** Sinf rahbari "sababli"ni shu vaqtgacha qo'ya oladi, keyin faqat rahbariyat */
+/** Sinf rahbari "sababli"ni shu vaqtgacha qo'ya oladi, keyin faqat rahbariyat. 2-smenada — dars boshlanganidan bir soat keyin */
 const EXCUSE_UNTIL = "09:00";
+async function excuseUntil(p: FacePerson): Promise<string> {
+  const second = (await schoolShifts(p.maktab_id)).second;
+  return second && (await classSmena(p.class_name, p.maktab_id)) === 2 ? plusMin(second.start, 60) : EXCUSE_UNTIL;
+}
 
 // GET /faceid/today-list?class_name= — sinf (yoki "Xodimlar") bo'yicha bugungi holat.
 // archived — "Arxiv" bo'limida: Face ID aniqlagan yoki qo'lda ishlov berilganlar.
@@ -126,8 +131,9 @@ const ACTIONS: Record<string, (m: Mark) => Promise<Record<string, unknown>>> = {
   },
 
   async absent_excused({ person, user, reason }) {
-    if (!isManager(user) && uzTime() > EXCUSE_UNTIL) {
-      throw new Refusal(403, `Sababli belgilashni sinf rahbari soat ${EXCUSE_UNTIL} gacha qila oladi. Undan keyin faqat maktab rahbariyati belgilaydi.`);
+    const until = isManager(user) ? null : await excuseUntil(person);
+    if (until && uzTime() > until) {
+      throw new Refusal(403, `Sababli belgilashni sinf rahbari soat ${until} gacha qila oladi. Undan keyin faqat maktab rahbariyati belgilaydi.`);
     }
     const by = nameOf(user);
     const saved = await query(

@@ -8,7 +8,8 @@ import { uzTime } from "./clock.js";
 import { approvedExit } from "./excuses.js";
 import { classStarts, isTwoShift, lessonsEnd, outFrom } from "./lessons.js";
 import type { FacePerson } from "./people.js";
-import { classSmena, getSettings, messagingAllowed, type FaceSettings } from "./settings.js";
+import { classSmena, messagingAllowed, type FaceSettings } from "./settings.js";
+import { shiftSettings } from "../timetable/shifts.js";
 
 export interface MarkOptions {
   /** "HH:MM" — bo'sh bo'lsa hozir */
@@ -23,7 +24,7 @@ export interface MarkOptions {
 
 /** O'quvchining maktabi va smenasi bo'yicha sozlama */
 export async function settingsFor(p: FacePerson): Promise<FaceSettings> {
-  return getSettings(p.maktab_id, await classSmena(p.class_name, p.maktab_id));
+  return shiftSettings(p.maktab_id, await classSmena(p.class_name, p.maktab_id));
 }
 
 const timestamp = (day: string, time?: string | null) => (time ? `${day}T${time}:00+05:00` : null); // Toshkent = UTC+5

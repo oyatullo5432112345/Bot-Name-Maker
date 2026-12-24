@@ -12,6 +12,7 @@ import {
   checkHourLimits, faceidArchiveToTelegram, faceidArrivedCount, faceidChronicNotify, faceidDepartureSummary,
   faceidGroupSummary, faceidUnexcusedNotify,
 } from "../modules/faceid/jobs.js";
+import { shiftRuns, type ShiftRun } from "../modules/timetable/shifts.js";
 import { WEBSITE_URL } from "./menu.js";
 import { sendNewUsersDigest } from "./new-users.js";
 import { alertAdmin } from "../lib/admin-alert.js";
@@ -24,6 +25,53 @@ function inWindow(hour: number, min: number, h: number, m: number, width = 15): 
   const now = hour * 60 + min;
   const start = h * 60 + m;
   return now >= start && now < start + width;
+}
+
+const RUNS_TTL_MS = 10 * 60_000;
+let runs: { at: number; list: { mid: number; run: ShiftRun }[] } = { at: 0, list: [] };
+
+/** Faol maktablarning bugungi smenalari (qisqa kesh: baza har daqiqada so'ralmaydi) */
+async function faceidRuns(): Promise<{ mid: number; run: ShiftRun }[]> {
+  if (Date.now() - runs.at < RUNS_TTL_MS) return runs.list;
+  const rows = await query<{ id: number }>("SELECT id FROM maktablar WHERE is_active ORDER BY id").catch(() => [] as { id: number }[]);
+  const ids = rows.length ? rows.map((r) => r.id) : [3]; // jadval bo'sh bo'lsa — 3-maktab
+  const list = await Promise.all(ids.map(async (mid) => (await shiftRuns(mid)).map((run) => ({ mid, run }))));
+  runs = { at: Date.now(), list: list.flat() };
+  return runs.list;
+}
+
+/**
+ * Face ID xabarlari har maktab va har smena uchun alohida. Bir smenali maktabda 08:00, 10:00, 14:30, 14:40;
+ * 2-smenada boshlanishi, +2 soat, yopilishi, +10 daqiqa.
+ */
+async function faceidJobs(date: string, now: number): Promise<void> {
+  const due = (time: string, delay = 0) => {
+    const [h, m] = time.split(":").map(Number);
+    return inWindow(Math.floor(now / 60), now % 60, h!, m! + delay);
+  };
+  for (const { mid, run } of await faceidRuns()) {
+    const once = (name: string) => claimJob(`${name}:${date}:${mid}${run.label && run.last ? ":2" : ""}`);
+    const warn = (msg: string) => (err: unknown) => logger.warn({ err, mid }, msg);
+    // Darslar boshlandi: maktab guruhiga kelganlar soni
+    if (due(run.arrivedAt) && (await once("faceid-arrived"))) {
+      await faceidArrivedCount(mid, run).catch(warn("faceid kelganlar soni"));
+    }
+    // To'liq xulosa (keldi/kech/sababli/sababsiz) va muntazam kelmaydiganlar
+    if (due(run.summaryAt) && (await once("faceid-summary"))) {
+      await faceidGroupSummary(mid, run).catch(warn("faceid to'liq xulosa"));
+      await faceidUnexcusedNotify(mid, run).catch(warn("faceid sababsizlar (o'qituvchilarga)"));
+      await faceidChronicNotify(mid, run).catch(warn("faceid muntazam kelmaydiganlar"));
+    }
+    // Kun yakuni (ketgan/qochgan/javob so'ragan); oxirgi smenadan keyin kunlik hujjat
+    if (due(run.departAt) && (await once("faceid-departures"))) {
+      await faceidDepartureSummary(mid, run).catch(warn("faceid kun yakuni"));
+      if (run.last) await faceidArchiveToTelegram(mid).catch(warn("faceid kunlik arxiv"));
+    }
+    // #11: chorakda 36 soat chegarasidan o'tganlar
+    if (run.last && due(run.departAt, 10) && (await once("faceid-hourlimit"))) {
+      await checkHourLimits(mid).catch(warn("faceid 36 soat chegara"));
+    }
+  }
 }
 
 export function startScheduler(): void {
@@ -49,47 +97,7 @@ export function startScheduler(): void {
       if (schoolDay && inWindow(hour, min, 15, 30) && (await claimJob(`att-remind:${date}`))) {
         await jobAttendanceReminder(date);
       }
-      // Face ID — har MAKTAB uchun alohida ishlaydi (ko'p-maktab).
-      // Faol maktablar; bo'lmasa/jadval bo'sh bo'lsa — 3-maktab (standart).
-      const faceSchools = async (): Promise<number[]> => {
-        const rows = await query<{ id: number }>("SELECT id FROM maktablar WHERE is_active ORDER BY id").catch(() => [] as { id: number }[]);
-        return rows.length ? rows.map((r) => r.id) : [3];
-      };
-      // 08:00: darslar boshlandi, maktab guruhiga kelganlar soni (qisqa snapshot)
-      if (schoolDay && inWindow(hour, min, 8, 0)) {
-        for (const mid of await faceSchools()) {
-          if (await claimJob(`faceid-arrived:${date}:${mid}`)) {
-            await faceidArrivedCount(mid).catch((err) => logger.warn({ err, mid }, "faceid 08:00 kelganlar soni"));
-          }
-        }
-      }
-      // 10:00: to'liq xulosa (keldi/kech/sababli/sababsiz) + muntazam kelmaydiganlar
-      if (schoolDay && inWindow(hour, min, 10, 0)) {
-        for (const mid of await faceSchools()) {
-          if (await claimJob(`faceid-summary:${date}:${mid}`)) {
-            await faceidGroupSummary(mid).catch((err) => logger.warn({ err, mid }, "faceid 10:00 to'liq xulosa"));
-            await faceidUnexcusedNotify(mid).catch((err) => logger.warn({ err, mid }, "faceid sababsizlar (o'qituvchilarga)"));
-            await faceidChronicNotify(mid).catch((err) => logger.warn({ err, mid }, "faceid muntazam kelmaydiganlar"));
-          }
-        }
-      }
-      // 14:30: kun yakuni (ketgan/qochgan/javob so'ragan) + kunlik arxiv (Word) Telegramga
-      if (schoolDay && inWindow(hour, min, 14, 30)) {
-        for (const mid of await faceSchools()) {
-          if (await claimJob(`faceid-departures:${date}:${mid}`)) {
-            await faceidDepartureSummary(mid).catch((err) => logger.warn({ err, mid }, "faceid 14:30 kun yakuni"));
-            await faceidArchiveToTelegram(mid).catch((err) => logger.warn({ err, mid }, "faceid kunlik arxiv"));
-          }
-        }
-      }
-      // #11: har kuni 14:40 da — chorakda 36 soat chegarasidan o'tganlarni tekshirish
-      if (schoolDay && inWindow(hour, min, 14, 40)) {
-        for (const mid of await faceSchools()) {
-          if (await claimJob(`faceid-hourlimit:${date}:${mid}`)) {
-            await checkHourLimits(mid).catch((err) => logger.warn({ err, mid }, "faceid 36 soat chegara"));
-          }
-        }
-      }
+      if (schoolDay && hour >= 7 && hour < 23) await faceidJobs(date, hour * 60 + min);
       if (day === 6 && inWindow(hour, min, 16, 0) && (await claimJob(`weekly:${date}`))) {
         await jobWeeklyTop();
       }
