@@ -10,10 +10,11 @@ import { useLocation } from "wouter";
 import { Clock, Loader2, WifiOff, XCircle } from "lucide-react";
 import {
   api, beep, speak, stopSpeak, buildIndex, detectFaces, freezeFrame, hasSsd, loadFaceApi, startCamera, stopCamera, warmup, listCameras,
-  type Detector, type FaceIndex, type FaceResult,
+  type Box, type Detector, type FaceIndex, type FaceResult,
 } from "@/lib/face";
 import { uzToday } from "@/lib/uz-date";
-import { associate, matchFrame, VoteBook, type Track } from "./face-track";
+import { associate, iou, matchFrame, planFrame, VoteBook, type FacePlan, type Track } from "./face-track";
+import { faceSharpness } from "./face-samples";
 import {
   PRECISION, RING_SEG, confPct, decide, mergePeople, shortName, toMin, uzClock,
   type Action, type DrawItem, type KPerson, type KioskEvent, type Mode, type PeopleReply, type Precision,
@@ -99,6 +100,8 @@ export default function FaceKioskPage() {
   const [announce, setAnnounce] = useState(""); // 08:00 "Darslar boshlandi" banneri
   const [online, setOnline] = useState(navigator.onLine);
   const [voice, setVoiceState] = useState(voiceRef.current);
+  const sharpRef = useRef(0); // shu kamerada tanilgan yuzlarning odatdagi tiniqligi
+  const blurRef = useRef<{ box: Box; at: number }[]>([]); // oldingi kadrda xira deb tashlangan yuzlar
   const [perf, setPerf] = useState<Perf>({
     det: detRef.current,
     fps: 0,
@@ -336,18 +339,37 @@ export default function FaceKioskPage() {
     return action;
   };
 
+  const minFaceOf = (video: HTMLVideoElement) => Math.max(40, Math.min(video.videoWidth, video.videoHeight) * 0.05);
+
+  /** Izi hisoblanadigan yuzlarni tanlaydi: juda kichik, xira va yaqinda tanilganlari tejaladi */
+  const makePlan = (boxes: Box[], frame: HTMLCanvasElement, video: HTMLVideoElement): FacePlan[] => {
+    const now = Date.now();
+    return planFrame(boxes, tracksRef.current, {
+      now,
+      minFace: minFaceOf(video),
+      settled: (t) => { const r = ringRef.current.get(t.id); return !!r && (!!r.confirmed || r.rejectUntil > now); },
+      sharpness: (b) => faceSharpness(frame, b),
+      sharpRef: sharpRef.current,
+      skippedBlur: blurRef.current.length > 0,
+    });
+  };
+
   // ── Bitta kadrni qayta ishlash: hamma yuzlar bir vaqtda
-  const processFrame = (faces: FaceResult[], video: HTMLVideoElement, startedAt: number) => {
+  const processFrame = (usable: FaceResult[], plan: FacePlan[], startedAt: number) => {
     const now = Date.now();
     // Warm-up: kamera ochilishining birinchi 1.2 soniyasida tanish/qo'shish ishlamaydi
     // (eski kadr, yarim ochilgan yuz — noto'g'ri "keldi"/"ketdi" shu yerdan kelardi).
     if (!warmStartRef.current) warmStartRef.current = now;
     if (now - warmStartRef.current < WARMUP_MS) return;
-    const minFace = Math.max(40, Math.min(video.videoWidth, video.videoHeight) * 0.05);
-    const usable = faces.filter((f) => f.box.width >= minFace);
-    const { tracks, pairs, expired } = associate(tracksRef.current, usable, now, TRACK_TTL_MS);
-    tracksRef.current = tracks;
-    perfRef.current.faces = faces.length;
+    // Izi tejalgan yuzlar: kuzatuvi joyida qoladi va boshqa yuzga berilmaydi
+    const held = plan.filter((x) => x.kind === "held" || (x.kind === "blurry" && x.track));
+    const heldTracks = new Set(held.map((x) => x.track!));
+    for (const { track, box } of held) { track!.box = box; track!.last = now; }
+    const { tracks, pairs, expired } = associate(tracksRef.current.filter((t) => !heldTracks.has(t)), usable, now, TRACK_TTL_MS);
+    tracksRef.current = [...tracks, ...heldTracks];
+    const wasBlurry = blurRef.current;
+    blurRef.current = plan.filter((x) => x.kind === "blurry").map((x) => ({ box: x.box, at: startedAt }));
+    perfRef.current.faces = plan.length;
     for (const t of expired) ringRef.current.delete(t.id); // tugagan kuzatuvlar aylanasini tozalaymiz
 
     // Chegara: server sozlamasi va aniqlik profilidan — qaysi qat'iyroq bo'lsa (kichikroq)
@@ -356,14 +378,37 @@ export default function FaceKioskPage() {
     const th = precisionRef.current.threshold;
     const margin = precisionRef.current.margin;
     const matches = matchFrame(usable, indexRef.current, th, margin);
+    // Bir odam kadrda ikki joyda bo'la olmaydi: tejalgan yuzning egasi boshqa yuzga berilmaydi
+    const heldLogins = new Set([...heldTracks].map((t) => ringRef.current.get(t.id)?.confirmed).filter(Boolean));
+    for (const m of matches) if (m.p && heldLogins.has(m.p.login)) { m.p = null; m.strong = false; }
+    // Odatdagi tiniqlik: faqat tanilgan yuzlardan o'rganamiz
+    for (const m of matches) {
+      const sharp = m.p ? plan.find((x) => x.box.x === m.face.box.x && x.box.y === m.face.box.y)?.sharp : 0;
+      if (sharp) sharpRef.current = sharpRef.current ? sharpRef.current * 0.9 + sharp * 0.1 : sharp;
+    }
     // Diagnostika: kadrdagi eng yaqin masofa (faqat ko'rsatish uchun, tanish mantig'iga ta'sir qilmaydi)
     const near = matches.filter((m) => Number.isFinite(m.d)).sort((a, b) => a.d - b.d)[0];
     perfRef.current.match = near ? { dist: near.d, th, gap: near.gap, margin } : null;
     const items: DrawItem[] = [];
 
+    for (const { track } of held) {
+      const rs = ringRef.current.get(track!.id);
+      if (!rs) continue;
+      rs.frames++;
+      rs.sbox = rs.sbox ? lerpBox(rs.sbox, track!.box, 0.4) : { ...track!.box };
+      if (rs.confirmed) items.push({ box: rs.sbox, green: RING_SEG, state: "ok", text: shortName(rs.confirmedName) });
+      else if (rs.rejectUntil > now) items.push({ box: rs.sbox, green: 0, state: "reject", text: "" });
+      else items.push({ box: rs.sbox, green: Math.round(rs.green), state: "scan", text: "" });
+    }
+
     for (const [face, track] of pairs) {
       let rs = ringRef.current.get(track.id);
-      if (!rs) { rs = { green: 0, cand: null, confirmed: null, confirmedName: "", rejectUntil: 0, sbox: null, miss: 0, seenAt: startedAt, frames: 0 }; ringRef.current.set(track.id, rs); }
+      if (!rs) {
+        // Birinchi kadri xira bo'lib tashlab ketilgan bo'lsa ham, vaqt o'sha kadrdan hisoblanadi
+        const seen = wasBlurry.find((b) => iou(b.box, face.box) > 0.2);
+        rs = { green: 0, cand: null, confirmed: null, confirmedName: "", rejectUntil: 0, sbox: null, miss: 0, seenAt: seen?.at ?? startedAt, frames: seen ? 1 : 0 };
+        ringRef.current.set(track.id, rs);
+      }
       rs.frames++;
       const m = matches.find((x) => x.face === face);
       const p = m?.p ?? null;
@@ -430,7 +475,7 @@ export default function FaceKioskPage() {
     }
 
     draw(items);
-    setHintOnce(faces.length === 0 ? "idle" : usable.length === 0 ? "closer" : "scan");
+    setHintOnce(plan.length === 0 ? "idle" : plan.every((x) => x.kind === "small") ? "closer" : "scan");
   };
 
   // ── Tezlikni kuzatish: SSD sekin bo'lsa — avtomatik Tez rejim
@@ -468,14 +513,19 @@ export default function FaceKioskPage() {
     try {
       if (video && fa && video.readyState >= 2 && video.videoWidth) {
         const det = detRef.current;
+        const frame = freezeFrame(video);
+        let plan: FacePlan[] = [];
         let faces: FaceResult[];
         try {
-          faces = await detectFaces(fa, freezeFrame(video), det, { inputSize: precisionRef.current.inputSize, maxFaces: 4, minScore: det === "ssd" ? 0.4 : 0.45 });
+          faces = await detectFaces(fa, frame, det, {
+            inputSize: precisionRef.current.inputSize, maxFaces: 4, minScore: det === "ssd" ? 0.4 : 0.45,
+            pick: (boxes) => { plan = makePlan(boxes, frame, video); return plan.map((x) => x.kind === "full"); },
+          });
         } catch (e) {
           if (det === "ssd") setDetector("tiny", false); // SSD ishlamasa — zaxira
           throw e;
         }
-        processFrame(faces, video, t0);
+        processFrame(faces, plan, t0);
         worked = true;
       }
     } catch {

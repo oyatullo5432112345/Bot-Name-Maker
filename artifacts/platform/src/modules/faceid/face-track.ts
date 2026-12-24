@@ -10,6 +10,7 @@ export interface Track {
   desc: Float32Array;
   first: number; // birinchi ko'rilgan vaqt (ms)
   last: number; // oxirgi ko'rilgan vaqt
+  described: number; // izi oxirgi marta hisoblangan vaqt
   frames: number;
   matched: boolean; // hech bo'lmasa bir marta ishonchli mos kelgan
   logins: { login: string; t: number }[]; // shu yuz uchun oxirgi mosliklar
@@ -51,6 +52,7 @@ export function associate(prev: Track[], faces: FaceResult[], now: number, ttlMs
     t.box = f.box;
     t.desc = f.descriptor;
     t.last = now;
+    t.described = now;
     t.frames++;
     pairs.push([f, t]);
   }
@@ -62,6 +64,7 @@ export function associate(prev: Track[], faces: FaceResult[], now: number, ttlMs
       desc: f.descriptor,
       first: now,
       last: now,
+      described: now,
       frames: 1,
       matched: false,
       logins: [],
@@ -71,6 +74,66 @@ export function associate(prev: Track[], faces: FaceResult[], now: number, ttlMs
     pairs.push([f, t]);
   });
   return { tracks: alive, pairs, expired };
+}
+
+/** Ikki ramkaning ustma-ustligi: 0 — tegmaydi, 1 — bir xil */
+export function iou(a: Box, b: Box): number {
+  const w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  if (w <= 0 || h <= 0) return 0;
+  return (w * h) / (a.width * a.height + b.width * b.height - w * h);
+}
+
+/** Kadrdagi bitta yuz bilan nima qilamiz: iz hisoblanadi (full) yoki tejaladi */
+export interface FacePlan {
+  box: Box;
+  kind: "full" | "small" | "held" | "blurry";
+  track: Track | null; // held va blurry uchun — shu joydagi kuzatuv
+  sharp: number;
+}
+
+export interface PlanOpts {
+  now: number;
+  minFace: number;
+  /** Natijasi ma'lum kuzatuv (tasdiqlangan yoki "Rad etildi" ko'rsatilayotgan) */
+  settled: (t: Track) => boolean;
+  sharpness: (b: Box) => number;
+  /** Shu kamerada tanilgan yuzlarning odatdagi tiniqligi; 0 — hali noma'lum */
+  sharpRef: number;
+  /** Oldingi kadrda xira yuz tashlab ketilganmi (ketma-ket ikki marta tashlanmaydi) */
+  skippedBlur: boolean;
+}
+
+const HELD_IOU = 0.5;
+const HELD_MS = 1000; // tanilgan yuz ham shu vaqtdan uzoq tekshiruvsiz qolmaydi (o'rniga boshqa odam kelishi mumkin)
+const BLUR_RATIO = 0.07; // odatdagi tiniqlikning shu ulushidan past — kadr yaroqsiz darajada xira
+
+/**
+ * Qaysi yuzlarga iz hisoblash kerak. Tanilgan yuz faqat yonida hali tanilmagan odam bo'lsa tejaladi:
+ * yolg'iz tursa, har kadr tekshiriladi — navbatdagi o'quvchi uning o'rniga kelsa kechikmasin.
+ */
+export function planFrame(boxes: Box[], tracks: Track[], o: PlanOpts): FacePlan[] {
+  const free = new Set(tracks);
+  const plans = boxes.map((box): FacePlan => {
+    if (box.width < o.minFace) return { box, kind: "small", track: null, sharp: 0 };
+    let track: Track | null = null;
+    let top = HELD_IOU;
+    for (const t of free) {
+      const v = iou(box, t.box);
+      if (v > top) { top = v; track = t; }
+    }
+    if (track) free.delete(track);
+    const held = !!track && o.settled(track) && o.now - track.described < HELD_MS;
+    return { box, kind: held ? "held" : "full", track, sharp: 0 };
+  });
+  if (!plans.some((p) => p.kind === "full")) for (const p of plans) if (p.kind === "held") p.kind = "full";
+  for (const p of plans) {
+    if (p.kind !== "full") continue;
+    p.sharp = o.sharpness(p.box);
+    const settled = !!p.track && o.settled(p.track);
+    if (!settled && !o.skippedBlur && p.sharp < o.sharpRef * BLUR_RATIO) p.kind = "blurry";
+  }
+  return plans;
 }
 
 export interface FrameMatch<P extends Person> {

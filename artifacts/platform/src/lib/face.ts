@@ -180,33 +180,35 @@ export function freezeFrame(video: HTMLVideoElement): HTMLCanvasElement {
 /**
  * Kadrdagi BARCHA yuzlar (kattasidan kichigiga): joylashuv, 128 sonli iz, bosh holati.
  * SSD — profil va bir nechta odam uchun; Tiny — tez zaxira.
+ * `pick` — topilgan joylardan qaysilariga iz hisoblashni tanlaydi (qolganlari natijaga kirmaydi).
  */
 export async function detectFaces(
   faceapi: any,
   input: HTMLVideoElement | HTMLCanvasElement,
   detector: Detector = "ssd",
-  opts: { inputSize?: number; minScore?: number; maxFaces?: number } = {}
+  opts: { inputSize?: number; minScore?: number; maxFaces?: number; pick?: (boxes: Box[]) => boolean[] } = {}
 ): Promise<FaceResult[]> {
   const maxFaces = opts.maxFaces ?? 6;
   const useSsd = detector === "ssd" && hasSsd(faceapi);
   const o = useSsd
     ? new faceapi.SsdMobilenetv1Options({ minConfidence: opts.minScore ?? 0.45, maxResults: maxFaces })
     : new faceapi.TinyFaceDetectorOptions({ inputSize: opts.inputSize ?? 416, scoreThreshold: opts.minScore ?? 0.45 });
-  const rs: any[] = await faceapi.detectAllFaces(input, o).withFaceLandmarks().withFaceDescriptors();
-  return rs
-    .map((r) => {
-      const b = r.detection.box;
-      const pose = headPose(r.landmarks?.positions ?? []);
-      return {
-        descriptor: r.descriptor as Float32Array,
-        score: r.detection.score as number,
-        box: { x: b.x, y: b.y, width: b.width, height: b.height },
-        yaw: pose.yaw,
-        pitch: pose.pitch,
-      };
-    })
-    .sort((a, b) => b.box.width - a.box.width)
-    .slice(0, maxFaces);
+  const found: any[] = [...(await faceapi.detectAllFaces(input, o))].sort((a, b) => b.box.width - a.box.width).slice(0, maxFaces);
+  const keep = opts.pick?.(found.map(({ box: b }) => ({ x: b.x, y: b.y, width: b.width, height: b.height })));
+  const chosen = (keep ? found.filter((_, i) => keep[i]) : found).map((d) => faceapi.extendWithFaceDetection({}, d));
+  if (!chosen.length) return [];
+  const rs: any[] = await new faceapi.DetectAllFaceLandmarksTask(Promise.resolve(chosen), input, false).withFaceDescriptors();
+  return rs.map((r) => {
+    const b = r.detection.box;
+    const pose = headPose(r.landmarks?.positions ?? []);
+    return {
+      descriptor: r.descriptor as Float32Array,
+      score: r.detection.score as number,
+      box: { x: b.x, y: b.y, width: b.width, height: b.height },
+      yaw: pose.yaw,
+      pitch: pose.pitch,
+    };
+  });
 }
 
 /** Kadrdagi eng katta (bitta) yuz — ro'yxatga olish uchun */
