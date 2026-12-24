@@ -5,6 +5,7 @@ import { Router, type IRouter } from "express";
 import { query } from "../../lib/db.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
 import { invalidatePeriodTimes } from "../../lib/period-times.js";
+import { schoolShifts } from "./shifts.js";
 
 const router: IRouter = Router();
 
@@ -35,6 +36,13 @@ router.get("/maktab-periods", async (req, res): Promise<void> => {
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
   }
+});
+
+// GET /api/maktab-smena — smenalar soni va vaqtlari
+router.get("/maktab-smena", async (req, res): Promise<void> => {
+  const u = getAuthUser(req.headers.authorization);
+  if (!u) { res.status(401).json({ error: "Avtorizatsiya talab etiladi" }); return; }
+  res.json(await schoolShifts(schoolOf(u)));
 });
 
 // PUT /api/maktab-periods { periods: [{ period, start, end }] }

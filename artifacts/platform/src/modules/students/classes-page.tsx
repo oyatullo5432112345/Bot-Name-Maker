@@ -71,6 +71,10 @@ interface TeacherSubject {
   teacher_role?: string | null;
 }
 
+interface Shift { start: string; end: string | null }
+interface Shifts { two: boolean; first: Shift; second: Shift | null }
+const shiftTime = (s: Shift) => (s.end ? `${s.start}–${s.end}` : `${s.start} dan`);
+
 export default function ClassesList() {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -117,6 +121,7 @@ export default function ClassesList() {
 
   // #13: maktab 2 smenali bo'lsagina sinflarni smenaga ajratish ko'rinadi
   const [isTwoShift, setIsTwoShift] = useState(false);
+  const [shifts, setShifts] = useState<Shifts | null>(null);
   const [smenaMap, setSmenaMap] = useState<Record<string, number | null>>({});
   useEffect(() => {
     if (!isAdmin) return;
@@ -129,6 +134,7 @@ export default function ClassesList() {
           const map: Record<string, number | null> = {};
           for (const r of rows) map[r.id] = r.smena;
           setSmenaMap(map);
+          setShifts(await api<Shifts>("/maktab-smena"));
         }
       } catch { /* jim */ }
     })();
@@ -146,8 +152,8 @@ export default function ClassesList() {
   };
 
   const cycleSmena = async (clsId: string) => {
-    const cur = smenaMap[clsId] ?? null;
-    const next = cur === null ? 1 : cur === 1 ? 2 : null; // — → 1 → 2 → —
+    const cur = smenaMap[clsId] ?? 1;
+    const next = cur === 1 ? 2 : 1;
     setSmenaMap((m) => ({ ...m, [clsId]: next }));
     try {
       await api(`/classes/${clsId}/smena`, { method: "PATCH", body: JSON.stringify({ smena: next }) });
@@ -332,6 +338,11 @@ export default function ClassesList() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Sinflar</h1>
           <p className="text-muted-foreground mt-1">Barcha sinflar va rahbarlar ro'yxati</p>
+          {shifts?.second && (
+            <p className="text-sm mt-1">
+              1-smena: <b>{shiftTime(shifts.first)}</b> · 2-smena: <b>{shiftTime(shifts.second)}</b>
+            </p>
+          )}
         </div>
         
         {isAdmin && (
@@ -490,11 +501,11 @@ export default function ClassesList() {
                           <Button
                             variant="outline"
                             size="icon"
-                            title="Smena (bosilsa: — → 1 → 2 → —)"
+                            title={`${smenaMap[cls.id] ?? 1}-smena (almashtirish uchun bosing)`}
                             onClick={() => void cycleSmena(cls.id)}
                             className="text-violet-600 font-bold"
                           >
-                            {smenaMap[cls.id] ? smenaMap[cls.id] : "—"}
+                            {smenaMap[cls.id] ?? 1}
                           </Button>
                         )}
                         <Button

@@ -126,14 +126,14 @@ router.delete("/classes/:id", requireManager, async (req, res): Promise<void> =>
   res.sendStatus(204);
 });
 
-// #13: sinflar smenasi ro'yxati (id, nom, smena) — 2 smenali maktab admin paneli uchun.
+// #13: sinflar smenasi ro'yxati (id, nom, smena) — 2 smenali maktab admin paneli uchun. Belgilanmagan sinf 1-smenada.
 router.get("/classes/smenalar", requireAuth, async (req, res): Promise<void> => {
   const mid = schoolOf(getAuthUser(req.headers.authorization));
   const wsql = mid !== null ? "WHERE maktab_id = $1 AND name <> ''" : "WHERE name <> ''";
-  const rows = await query<{ id: string; name: string; smena: number | null }>(
-    `SELECT id, name, smena FROM classes ${wsql} ORDER BY name`,
+  const rows = await query<{ id: string; name: string; smena: number }>(
+    `SELECT id, name, COALESCE(smena, 1) AS smena FROM classes ${wsql} ORDER BY name`,
     mid !== null ? [mid] : []
-  ).catch(() => [] as { id: string; name: string; smena: number | null }[]);
+  ).catch(() => [] as { id: string; name: string; smena: number }[]);
   res.json(rows);
 });
 
