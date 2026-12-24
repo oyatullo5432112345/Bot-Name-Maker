@@ -22,6 +22,7 @@ import { parseQuestions, type ImportMode } from "./import-parser";
 import type { SurveyTemplate } from "./survey-templates";
 import { SavolTanlash, type BankSavol } from "@/modules/savollar/savol-tanlash";
 import { tasdiqla } from "@/lib/tasdiq";
+import { useBandlik } from "@/lib/yangilanish";
 
 interface Props {
   open: boolean;
@@ -78,6 +79,7 @@ export function TestBuilder({ open, onOpenChange, kind, editId, template, onSave
   const [rawText, setRawText] = useState("");
   const [bankOchiq, setBankOchiq] = useState(false);
   const [ozgargan, setOzgargan] = useState(false);
+  useBandlik(open && ozgargan);
 
   // Oyna ochilganda holatni tiklaymiz: tahrirlash → serverdan; shablon → to'ldirish; aks holda bo'sh
   useEffect(() => {

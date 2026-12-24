@@ -14,14 +14,26 @@ if (Number.isNaN(port) || port <= 0) {
 
 const basePath = process.env.BASE_PATH ?? "/";
 
+// Versiya raqami dasturning ichiga ham, version.json ga ham yoziladi. Ochiq turgan sahifa ikkalasini solishtirib,
+// yangi versiya chiqqanini biladi (components/yangilash-oynasi.tsx)
+const versiya = (process.env.RENDER_GIT_COMMIT ?? "").slice(0, 12) || String(Date.now());
+
 export default defineConfig({
   base: basePath,
+  define: { __VERSIYA__: JSON.stringify(versiya) },
   plugins: [
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
+    {
+      name: "versiya-fayli",
+      generateBundle() {
+        this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ versiya }) });
+      },
+    },
     VitePWA({
-      registerType: "autoUpdate",
+      // Ro'yxatdan o'tkazish va yangilash oynasi o'zimizda: tayyor skript sahifani so'ramay qayta yuklab yuborardi
+      injectRegister: null,
       includeAssets: ["favicon.svg", "logo.png", "pwa-192.png", "pwa-512.png"],
       manifest: {
         name: "Talim Platform — Toshloq tumani",
@@ -39,6 +51,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Yangi versiya oldindan yuklab qo'yiladi. "Yangilash" bosilganda faqat sahifa qayta ochiladi
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         // Faqat Face ID sahifalariga kerak (1,3 MB) — hammaga oldindan yuklanmasin
         globIgnores: ["**/node_modules/**/*", "assets/face-api-*.js"],

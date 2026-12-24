@@ -10,7 +10,7 @@ import { AuthProvider } from "@/lib/auth";
 import { TelegramLinkDialog, captureTelegramLink } from "@/modules/auth/telegram-link-dialog";
 import { ThemeProvider } from "@/lib/theme";
 import { BirthdayBanner } from "@/modules/announcements/birthday-banner";
-import { PwaUpdatePrompt } from "@/components/pwa-update-prompt";
+import { YangilashOynasi } from "@/components/yangilash-oynasi";
 import { useAuth } from "@/lib/use-auth";
 import { AuthGuard } from "@/components/auth-guard";
 import { AppLayout, FaceLockGuard } from "@/components/layout";
@@ -234,7 +234,7 @@ function App() {
               <Router />
               <BirthdayBanner />
               <WinterScene />
-              <PwaUpdatePrompt />
+              <YangilashOynasi />
             </WouterRouter>
             <TelegramLinkDialog />
             <Toaster />

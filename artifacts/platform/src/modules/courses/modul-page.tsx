@@ -12,6 +12,7 @@ import { BOSQICHLAR, type ModulToliq } from "./modul-turlari";
 import { SavolKarta } from "./savol-karta";
 import { SertifikatOyna } from "./sertifikat-oyna";
 import { useYozuv } from "./yozuv";
+import { useBandlik } from "@/lib/yangilanish";
 
 interface Natija { ball: number; jami: number; otdi: boolean; qulflandi: boolean; sertifikat: string | null; natijalar: { id: string; savol: string; togri: boolean; izoh: string }[] }
 type Tr = (s: string) => string;
@@ -189,6 +190,7 @@ function Yakun({ m, tr, darsga, boshidan, yangila, berildi, sertifikatOch }: { m
   const [band, setBand] = useState(false);
   const savollar = m.yakuniy ?? [];
   const soni = Object.keys(javoblar).length;
+  useBandlik(soni > 0);
 
   async function topshir() {
     setBand(true);

@@ -12,6 +12,7 @@ import {
 import { Avatar, SceneBg, StarRow, sayohatStyles, LockedScreen } from "./journey-shared";
 import { playSound } from "../games/game-sounds";
 import { useAuth } from "@/lib/use-auth";
+import { useBandlik } from "@/lib/yangilanish";
 
 const SORTED = [...REGIONS].sort((a, b) => a.order - b.order);
 
@@ -25,6 +26,7 @@ export default function SayohatPlay() {
   const [questions, setQuestions] = useState<PlayQuestion[] | null>(null);
   const [phase, setPhase] = useState<"intro" | "task" | "done">("intro");
   const [idx, setIdx] = useState(0);
+  useBandlik(phase === "task");
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [showHint, setShowHint] = useState(false);
 
