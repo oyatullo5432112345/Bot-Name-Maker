@@ -11,7 +11,7 @@ import { getSettings } from "./settings.js";
 
 export interface DailyReport {
   date: string;
-  counts: { total: number; arrived: number; excusedAbsent: number; unexcusedAbsent: number; leftEarly: number; excusedOut: number };
+  counts: { total: number; arrived: number; excusedAbsent: number; unexcusedAbsent: number; leftEarly: number; noExit: number; excusedOut: number };
   excused: { class_name: string; full_name: string; reason: string }[];
   unexcused: { class_name: string; full_name: string; hours: number }[];
   chronic: { class_name: string; full_name: string; note: string }[];
@@ -23,8 +23,9 @@ export async function dailyReport(mid: number, date: string): Promise<DailyRepor
   const [roster, hours, left, chronic] = await Promise.all([
     schoolRoster(mid, date),
     unexcusedHours(mid, quarterStart, date),
-    queryOne<{ early: number; excused: number }>(
-      `SELECT COUNT(*) FILTER (WHERE fc.left_early AND NOT permit)::int AS early,
+    queryOne<{ early: number; no_exit: number; excused: number }>(
+      `SELECT COUNT(*) FILTER (WHERE fc.left_early AND NOT permit AND NOT fc.truant)::int AS early,
+              COUNT(*) FILTER (WHERE fc.truant AND NOT permit)::int AS no_exit,
               COUNT(*) FILTER (WHERE permit)::int AS excused
          FROM face_checkins fc JOIN users u ON u.login = fc.student_login
         CROSS JOIN LATERAL (SELECT fc.excused OR (fc.left_early AND ${exitApprovedSql("u.login", "fc.date")}) AS permit) p
@@ -50,6 +51,7 @@ export async function dailyReport(mid: number, date: string): Promise<DailyRepor
       excusedAbsent: excused.length,
       unexcusedAbsent: unexcused.length,
       leftEarly: left?.early ?? 0,
+      noExit: left?.no_exit ?? 0, // chiqishda kameraga qaramagan: "erta ketdi" emas
       excusedOut: left?.excused ?? 0,
     },
   };
