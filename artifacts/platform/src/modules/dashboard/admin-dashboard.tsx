@@ -4,8 +4,8 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { getGetDashboardStatsQueryKey, useGetDashboardStats } from "@workspace/api-client-react";
 import {
-  CheckCircle2, ChevronRight, ClipboardCheck, DoorOpen, FileSpreadsheet, GraduationCap, KeyRound, Loader2,
-  Megaphone, ScanFace, School, UserPlus, UserX, Users, type LucideIcon,
+  CheckCircle2, ChevronRight, ClipboardCheck, DoorOpen, FileSpreadsheet, KeyRound, Loader2,
+  Megaphone, ScanFace, UserPlus, UserX, type LucideIcon,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/face";
@@ -16,15 +16,15 @@ interface Overview {
   classes_without_teacher: number; pending_exits: number; attendance: Attendance | null;
 }
 
-function Stat({ href, icon: Icon, label, value, note, share, className = "" }: {
-  href: string; icon: LucideIcon; label: string; value: number; note?: string; share?: number; className?: string;
+function Stat({ href, rasm, label, value, note, share, className = "" }: {
+  href: string; rasm: string; label: string; value: number; note?: string; share?: number; className?: string;
 }) {
   return (
     <Link href={href} className={`block ${className}`}>
       <Card className="h-full hover-lift">
         <CardContent className="flex h-full flex-col p-4">
           <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-            {label}<Icon className="h-5 w-5 shrink-0 text-primary" />
+            {label}<img src={`${import.meta.env.BASE_URL}imagine/${rasm}.webp`} alt="" className="-my-1 h-10 w-10 shrink-0 object-contain" />
           </div>
           <div className="mt-1 text-3xl font-bold">{value.toLocaleString("ru-RU")}</div>
           {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
@@ -79,12 +79,12 @@ export function AdminDashboard() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Stat className="col-span-2 sm:col-span-1" href="/classes" icon={GraduationCap} label="O'quvchilar" value={stats.total_students}
+        <Stat className="col-span-2 sm:col-span-1" href="/classes" rasm="kirish/sumka" label="O'quvchilar" value={stats.total_students}
           note={more && `${more.with_face} tasining yuzi olingan`}
           share={more && (more.students ? Math.round((more.with_face / more.students) * 100) : 0)} />
-        <Stat href="/classes" icon={School} label="Sinflar" value={stats.total_classes}
+        <Stat href="/classes" rasm="bolim/sinflar" label="Sinflar" value={stats.total_classes}
           note={stats.total_classes ? `O'rtacha ${Math.round(stats.total_students / stats.total_classes)} o'quvchi` : undefined} />
-        <Stat href="/staff" icon={Users} label="Xodimlar" value={stats.total_staff}
+        <Stat href="/staff" rasm="bolim/xodim" label="Xodimlar" value={stats.total_staff}
           note={more && `${more.registered} tasi parolini yaratgan`} />
       </div>
 

@@ -1,12 +1,12 @@
 // O'qituvchi bosh sahifasi: rahbarlik sinfi, fanlari va dars jadvali
 import { useEffect, useState } from "react";
-import { BookOpen, CalendarDays, Loader2, School, Users } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { AttendanceDownload } from "@/components/attendance-download";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/use-auth";
-import { API_BASE, authHeaders, DAY_NAMES, type TeacherSubjectEntry, type TimetableEntry } from "./dashboard-shared";
+import { API_BASE, authHeaders, type TeacherSubjectEntry, type TimetableEntry } from "./dashboard-shared";
+import { KunJadvali } from "./kun-jadvali";
 
 export function TeacherDashboard() {
   const { user } = useAuth();
@@ -14,7 +14,6 @@ export function TeacherDashboard() {
   const [subjects, setSubjects] = useState<TeacherSubjectEntry[]>([]);
   const [timetable, setTimetable] = useState<TimetableEntry[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedDay, setSelectedDay] = useState(new Date().getDay() || 1);
 
   useEffect(() => {
     if (!user) return;
@@ -61,48 +60,34 @@ export function TeacherDashboard() {
 
   if (loading) return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
 
-  const todayEntries = timetable.filter(e => e.day_of_week === selectedDay).sort((a, b) => a.smena - b.smena || a.period - b.period);
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {myClass && (
-        <div className="grid gap-4 md:grid-cols-2">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Rahbarlik sinfim</CardTitle>
-              <School className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{myClass.class_name}</div>
-              {["sinf_rahbari", "boshlangich_oqituvchi"].includes(user?.role ?? "") && (
-                <div className="mt-3"><AttendanceDownload title={`${myClass.class_name} davomatini yuklab olish`} /></div>
-              )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">O'quvchilar soni</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{myClass.students.length}</div>
-            </CardContent>
-          </Card>
-        </div>
+        <Card>
+          <CardContent className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
+            <img src={`${import.meta.env.BASE_URL}imagine/bolim/sinflar.webp`} alt="" className="h-16 w-16 object-contain" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-muted-foreground">Rahbarlik sinfim</p>
+              <p className="text-2xl font-bold">{myClass.class_name}</p>
+              <p className="text-sm">{myClass.students.length} o'quvchi</p>
+            </div>
+            {["sinf_rahbari", "boshlangich_oqituvchi"].includes(user?.role ?? "") && (
+              <div className="w-full sm:w-auto"><AttendanceDownload title={`${myClass.class_name} davomatini yuklab olish`} /></div>
+            )}
+          </CardContent>
+        </Card>
       )}
+
+      <KunJadvali nom="Mening dars jadvalim" darslar={timetable}
+        izoh={(e) => [e.smena ? `${e.smena}-smena` : "", e.period_time || (e.smena ? "vaqti belgilanmagan" : ""), e.class_name ? `${e.class_name} sinf` : ""].filter(Boolean).join(" · ")} />
 
       {subjects.length > 0 && (
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4" />
-              Sinflarga biriktirilgan fanlar
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
+          <CardContent className="p-4">
+            <h2 className="font-semibold">Sinflarga biriktirilgan fanlar</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
               {subjects.map(s => (
-                <div key={s.id} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border bg-card text-sm">
+                <div key={s.id} className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm">
                   <span className="font-medium">{s.subject}</span>
                   {s.class_name && <Badge variant="secondary" className="text-xs">{s.class_name}</Badge>}
                 </div>
@@ -112,68 +97,19 @@ export function TeacherDashboard() {
         </Card>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CalendarDays className="w-4 h-4" />
-            Mening dars jadvalim
-          </CardTitle>
-          <div className="flex flex-wrap gap-1.5 mt-2">
-            {Object.entries(DAY_NAMES).map(([id, name]) => (
-              <button
-                key={id}
-                onClick={() => setSelectedDay(Number(id))}
-                className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${selectedDay === Number(id) ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/80"}`}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-        </CardHeader>
-        <CardContent>
-          {todayEntries.length === 0 ? (
-            <p className="text-center text-muted-foreground text-sm py-6">Bu kun dars yo'q</p>
-          ) : (
-            <div className="space-y-2">
-              {todayEntries.map(entry => (
-                <div key={entry.id} className="flex items-center gap-4 rounded-lg border px-4 py-3 bg-card">
-                  <div className="text-center min-w-[2rem]">
-                    <div className="text-lg font-bold text-primary">{entry.period}</div>
-                    <div className="text-xs text-muted-foreground">dars</div>
-                  </div>
-                  <div className="border-l pl-4">
-                    <div className="font-medium">{entry.subject}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {entry.smena ? `${entry.smena}-smena · ${entry.period_time || "vaqti belgilanmagan"}` : entry.period_time} {entry.class_name ? `· ${entry.class_name} sinf` : ""}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
       {myClass && myClass.students.length > 0 && (
         <Card>
-          <CardHeader><CardTitle>Sinf o'quvchilari</CardTitle></CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>F.I.O</TableHead>
-                  <TableHead>Login</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {myClass.students.map((s, i) => (
-                  <TableRow key={i}>
-                    <TableCell className="font-medium">{s.full_name}</TableCell>
-                    <TableCell className="font-mono text-sm">{s.login}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+          <CardContent className="p-4">
+            <h2 className="font-semibold">Sinf o'quvchilari</h2>
+            <ol className="mt-2 divide-y text-sm">
+              {myClass.students.map((s, i) => (
+                <li key={s.login} className="flex items-center gap-3 py-2.5">
+                  <span className="w-6 shrink-0 text-right tabular-nums text-muted-foreground">{i + 1}</span>
+                  <span className="min-w-0 flex-1 font-medium">{s.full_name}</span>
+                  <span className="max-w-[35%] shrink-0 truncate font-mono text-xs text-muted-foreground" title={s.login}>{s.login}</span>
+                </li>
+              ))}
+            </ol>
           </CardContent>
         </Card>
       )}

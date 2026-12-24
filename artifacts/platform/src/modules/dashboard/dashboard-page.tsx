@@ -6,6 +6,7 @@ import { Link } from "wouter";
 import { ConfirmCard } from "@/modules/activity/confirm-card";
 import { DashboardHero } from "@/components/dashboard-hero";
 import { AdminDashboard } from "./admin-dashboard";
+import { BolimTugmalar } from "./bolim-tugmalar";
 import { CoinCard } from "./coin-card";
 import { API_BASE } from "./dashboard-shared";
 import { GiftSpot } from "./gift-spot";
@@ -14,10 +15,10 @@ import { TeacherDashboard } from "./teacher-dashboard";
 
 function getMorningGreeting(name: string): string {
   const h = new Date().getHours();
-  if (h < 6) return `Hurmatli ${name}, erta tongda ham mehnat — buni qadrlaymiz! 🌙`;
-  if (h < 12) return `Xayrli tong, ${name}! 🌤️`;
-  if (h < 18) return `Xayrli kun, ${name}! ☀️`;
-  return `Xayrli kech, ${name}! 🌆`;
+  if (h < 6) return `Hurmatli ${name}, erta tongda ham mehnat — buni qadrlaymiz!\u00a0🌙`;
+  if (h < 12) return `Xayrli tong, ${name}!\u00a0🌤️`;
+  if (h < 18) return `Xayrli kun, ${name}!\u00a0☀️`;
+  return `Xayrli kech, ${name}!\u00a0🌆`;
 }
 
 type Announcement = {
@@ -142,15 +143,18 @@ export default function Dashboard() {
     : "Kirish-chiqish davomati va hisobotlar";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {isStudent && <GiftSpot place="top" />}
       <DashboardHero
-        greeting={getMorningGreeting(user.full_name ?? "")}
+        greeting={getMorningGreeting((user.full_name ?? "").split(/\s+/).slice(0, 2).join(" "))}
+        badge={user.class_name && `${user.class_name} sinf`}
         canUseFaceId={canUseFaceId}
         faceIdHref={faceIdHref}
         faceIdSub={faceIdSub}
         aside={isStudent && <CoinCard login={user.login} />}
       />
+
+      <BolimTugmalar role={user.role} />
 
       {isStudent && <GiftSpot place="below" />}
 
