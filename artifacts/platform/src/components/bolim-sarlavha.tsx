@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 export type BolimRasm = "jadval" | "baho" | "kutubxona" | "olimpiada" | "kurs" | "monitoring" | "elon" | "video"
   | "xodim" | "sinflar" | "faollik" | "maktablar" | "xabar" | "tanga" | "oquvchi";
 
-const manzil = (r: BolimRasm) => `${import.meta.env.BASE_URL}imagine/${r === "oquvchi" ? "kirish/sumka" : `bolim/${r}`}.webp`;
+/** Bo'lim rasmi manzili. Maktablar rasmi SVG (scripts/maktab-rasmi.mjs) */
+export const bolimRasmi = (nom: string) => `${import.meta.env.BASE_URL}imagine/bolim/${nom}.${nom === "maktablar" ? "svg" : "webp"}`;
+const manzil = (r: BolimRasm) => (r === "oquvchi" ? `${import.meta.env.BASE_URL}imagine/kirish/sumka.webp` : bolimRasmi(r));
 
 export function BolimSarlavha({ rasm, nom, izoh, children }: { rasm: BolimRasm; nom: ReactNode; izoh?: ReactNode; children?: ReactNode }) {
   return (

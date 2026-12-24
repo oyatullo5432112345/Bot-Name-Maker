@@ -180,7 +180,7 @@ export default function Login() {
 
         <div className="relative flex min-h-0 flex-1 items-center justify-center lg:h-full">
           <div aria-hidden className="absolute aspect-square w-[115%] rounded-full bg-[radial-gradient(closest-side,rgba(92,170,255,.5),transparent)]" />
-          <img src={RASM + "sahna.webp"} alt="" className="kirish-suzish relative max-h-full w-full object-contain py-2" />
+          <img src={import.meta.env.BASE_URL + "imagine/maktab-sahna.svg"} alt="" className="kirish-suzish relative max-h-full w-full object-contain py-2" />
         </div>
 
         <div className="lg:self-center">

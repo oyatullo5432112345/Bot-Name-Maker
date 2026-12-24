@@ -1,4 +1,5 @@
 // Bosh sahifadagi bo'limlar: 3D rasmli tugmalar. Har rol faqat o'zi ocha oladigan bo'limlarni ko'radi.
+import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { Link } from "wouter";
 
 type Bolim = [href: string, rasm: string, nom: string];
@@ -46,7 +47,7 @@ export function BolimTugmalar({ role }: { role: string }) {
       {list.map(([href, rasm, nom]) => (
         <Link key={href} href={href}
           className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border bg-card px-0.5 pb-2.5 pt-3 shadow-sm transition active:scale-95 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <img src={`${import.meta.env.BASE_URL}imagine/bolim/${rasm}.webp`} alt="" width={52} height={52} className="h-13 w-13 object-contain drop-shadow-[0_4px_5px_rgba(0,0,0,0.3)]" />
+          <img src={bolimRasmi(rasm)} alt="" width={52} height={52} className="h-13 w-13 object-contain drop-shadow-[0_4px_5px_rgba(0,0,0,0.3)]" />
           <span className="max-w-full truncate text-[10px] font-semibold min-[350px]:text-xs">{nom}</span>
         </Link>
       ))}
