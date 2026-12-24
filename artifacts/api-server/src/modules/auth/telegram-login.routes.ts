@@ -12,8 +12,8 @@ import crypto from "node:crypto";
 import { LoginResponse } from "@workspace/api-zod";
 import { query, queryOne } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
-import { createSessionToken, getAuthUser } from "./session.js";
-import { classOfStaff } from "../staff/class-teacher.js";
+import { createSessionToken, getAuthUser, parseTgBindToken } from "./session.js";
+import { payloadByTelegram } from "./account.js";
 
 const router: IRouter = Router();
 
@@ -58,58 +58,6 @@ function verifyInitData(initData: string): TgUser | null {
   }
 }
 
-async function buildPayloadByTelegramId(tgId: number): Promise<Record<string, unknown> | null> {
-  const staff = await queryOne<{
-    id: string; full_name: string; role: string; class_id: string | null; login: string;
-    subjects: string[] | null; can_teach: boolean | null; pro_expires_at: string | null;
-  }>(
-    "SELECT id, full_name, role, class_id, login, subjects, can_teach, pro_expires_at FROM staff WHERE telegram_id = $1 LIMIT 1",
-    [tgId]
-  );
-  if (staff) {
-    const cls = await classOfStaff(staff.id, staff.class_id);
-    const isTeachingRole = ["teacher", "sinf_rahbari"].includes(staff.role);
-    return {
-      id: staff.id,
-      role: staff.role,
-      full_name: staff.full_name,
-      login: staff.login,
-      class_name: cls?.name ?? null,
-      class_id: cls?.id ?? null,
-      telegram_id: tgId,
-      subjects: isTeachingRole ? (staff.subjects ?? []) : undefined,
-      can_teach: staff.can_teach ?? false,
-      pro_expires_at: staff.pro_expires_at ?? null,
-    };
-  }
-
-  if (ADMIN_ID > 0 && tgId === ADMIN_ID) {
-    return {
-      id: "admin", role: "admin", full_name: "Administrator", login: "admin",
-      class_name: null, class_id: null, telegram_id: tgId,
-    };
-  }
-
-  const student = await queryOne<{ id: string | null; telegram_id: number; full_name: string; class_name: string; login: string; pro_expires_at: string | null }>(
-    "SELECT id, telegram_id, full_name, class_name, login, pro_expires_at FROM users WHERE telegram_id = $1 LIMIT 1",
-    [tgId]
-  );
-  if (student) {
-    const cls = await queryOne<{ id: string }>("SELECT id FROM classes WHERE name = $1", [student.class_name]);
-    return {
-      id: student.id ?? String(student.telegram_id),
-      role: "student",
-      full_name: student.full_name,
-      login: student.login,
-      class_name: student.class_name,
-      class_id: cls?.id ?? null,
-      telegram_id: student.telegram_id,
-      pro_expires_at: student.pro_expires_at ?? null,
-    };
-  }
-  return null;
-}
-
 // POST /api/auth/telegram-webapp  { initData }
 router.post("/auth/telegram-webapp", async (req, res): Promise<void> => {
   const initData = String((req.body as { initData?: string })?.initData ?? "");
@@ -119,7 +67,7 @@ router.post("/auth/telegram-webapp", async (req, res): Promise<void> => {
     return;
   }
   try {
-    const payload = await buildPayloadByTelegramId(tgUser.id);
+    const payload = await payloadByTelegram(tgUser.id, ADMIN_ID);
     if (!payload) {
       // Akkaunt hali bog'lanmagan — frontend oddiy login formasini ko'rsatadi,
       // kirgandan keyin /auth/telegram-link orqali avtomatik bog'lanadi.
@@ -134,34 +82,25 @@ router.post("/auth/telegram-webapp", async (req, res): Promise<void> => {
   }
 });
 
-// POST /api/auth/telegram-link  { initData } + Authorization: Bearer <token>
-// Mini App ichida login/parol bilan kirilganda — Telegram akkauntini bog'laymiz,
-// keyingi safar avtomatik kiradi va bot bildirishnomalari keladi.
+// POST /api/auth/telegram-link  { initData } yoki { tg } + Authorization: Bearer <token>
+// Kirgan odamning hisobiga Telegram akkauntini ulaydi: xabarnomalar keladi, bot uni taniydi.
+//   initData — sayt Telegram ichida ochilgan; tg — botning /start havolasidagi token.
 router.post("/auth/telegram-link", async (req, res): Promise<void> => {
   const user = getAuthUser(req.headers.authorization);
-  if (!user) {
-    res.status(401).json({ error: "Avtorizatsiya talab etiladi" });
-    return;
-  }
-  const tgUser = verifyInitData(String((req.body as { initData?: string })?.initData ?? ""));
-  if (!tgUser) {
-    res.status(401).json({ error: "Telegram ma'lumotlari tasdiqlanmadi" });
-    return;
-  }
+  if (!user) { res.status(401).json({ error: "Avtorizatsiya talab etiladi" }); return; }
+  const body = (req.body ?? {}) as { initData?: unknown; tg?: unknown };
+  const tgId = typeof body.tg === "string" ? parseTgBindToken(body.tg) : verifyInitData(String(body.initData ?? ""))?.id;
+  if (!tgId) { res.status(401).json({ error: "Havola eskirgan. Botga qaytib, /start yuboring." }); return; }
+
+  const login = String(user["login"] ?? "");
+  if (user["role"] === "admin" && login === "admin") { res.json({ ok: true }); return; } // bosh admin ADMIN_ID orqali taniladi
+  const table = user["role"] === "student" ? "users" : "staff";
   try {
-    const role = String(user["role"] ?? "");
-    const login = String(user["login"] ?? "");
-    if (role === "student") {
-      // Boshqa akkauntda shu Telegram ID bo'lsa — to'qnashuv bo'lmasin
-      const taken = await queryOne<{ login: string }>("SELECT login FROM users WHERE telegram_id = $1", [tgUser.id]);
-      if (taken && taken.login !== login) {
-        res.status(409).json({ error: "Bu Telegram akkaunt boshqa o'quvchiga bog'langan" });
-        return;
-      }
-      await query("UPDATE users SET telegram_id = $1 WHERE login = $2", [tgUser.id, login]);
-    } else if (role !== "admin" || login !== "admin") {
-      await query("UPDATE staff SET telegram_id = $1 WHERE login = $2", [tgUser.id, login]);
-    }
+    const taken = await queryOne(
+      `SELECT 1 FROM users WHERE telegram_id = $1 AND NOT ($2 = 'users' AND login = $3)
+       UNION ALL SELECT 1 FROM staff WHERE telegram_id = $1 AND NOT ($2 = 'staff' AND login = $3)`, [tgId, table, login]);
+    if (taken) { res.status(409).json({ error: "Bu Telegram akkaunt boshqa hisobga ulangan" }); return; }
+    await query(`UPDATE ${table} SET telegram_id = $1 WHERE login = $2`, [tgId, login]);
     res.json({ ok: true });
   } catch (err) {
     logger.error({ err }, "Telegram link xatosi");

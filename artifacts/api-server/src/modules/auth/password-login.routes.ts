@@ -1,7 +1,7 @@
 // Login+parol, PIN, bot havolasi orqali kirish; sessiya (me, view-school, logout).
 import { Router, type IRouter } from "express";
 import { isRateLimited } from "../../lib/rate-limit.js";
-import { query, queryOne } from "../../lib/db.js";
+import { query } from "../../lib/db.js";
 import {
   LoginBody,
   LoginResponse,
@@ -12,7 +12,7 @@ import { logger } from "../../lib/logger.js";
 import {
   adminPasswordOk, createToken, getAuthUser, parseMagicToken, verifyPassword,
 } from "./session.js";
-import { classOfStaff } from "../staff/class-teacher.js";
+import { adminPayload, staffByLogin, staffPayload, studentByLogin, studentPayload } from "./account.js";
 
 const router: IRouter = Router();
 
@@ -43,29 +43,14 @@ router.post("/auth/login", async (req, res): Promise<void> => {
 
   // Admin paroli bo'sh bo'lsa (env sozlanmagan) — admin login qabul qilinmaydi (xavfsizlik)
   if (trimmedLogin === "admin" && adminPasswordOk(trimmedPassword)) {
-    const payload = {
-      id: "admin",
-      role: "admin",
-      full_name: "Administrator",
-      login: "admin",
-      class_name: null,
-      class_id: null,
-      telegram_id: null,
-      maktab_id: null, // tuman super-admini — barcha maktablar (token ichida qoladi)
-    };
+    const payload = adminPayload();
     const token = createToken(payload);
     res.setHeader("X-Auth-Token", token);
     res.json(LoginResponse.parse({ ...payload, token }));
     return;
   }
 
-  type StaffRow = { id: string; full_name: string; role: string; class_id: string | null; login: string; password: string; telegram_id: number | null; subjects?: string[] | null; can_teach?: boolean; pro_expires_at?: string | null; maktab_id?: number | null };
-
-  const staff = await queryOne<StaffRow>(
-    "SELECT id, full_name, role, class_id, login, password, telegram_id, subjects, can_teach, pro_expires_at, maktab_id FROM staff WHERE LOWER(login) = LOWER($1)",
-    [trimmedLogin]
-  );
-
+  const staff = await staffByLogin(trimmedLogin);
   const staffPasswordOk = staff
     ? await verifyPassword(trimmedPassword, staff.password, async (newHash) => {
         await query("UPDATE staff SET password = $1 WHERE id = $2", [newHash, staff.id]);
@@ -73,35 +58,14 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     : false;
 
   if (staff && staffPasswordOk) {
-    const cls = await classOfStaff(staff.id, staff.class_id);
-    const isTeachingRole = ["teacher", "sinf_rahbari"].includes(staff.role);
-    const subjects = isTeachingRole ? (staff.subjects ?? []) : undefined;
-    const payload = {
-      id: staff.id,
-      role: staff.role,
-      full_name: staff.full_name,
-      login: staff.login,
-      class_name: cls?.name ?? null,
-      class_id: cls?.id ?? null,
-      telegram_id: staff.telegram_id,
-      subjects,
-      can_teach: staff.can_teach ?? false,
-      pro_expires_at: (staff as Record<string, unknown>)["pro_expires_at"] as string | null ?? null,
-      maktab_id: staff.role === "admin" ? null : (staff.maktab_id ?? 3),
-    };
+    const payload = await staffPayload(staff);
     const token = createToken(payload);
     res.setHeader("X-Auth-Token", token);
     res.json(LoginResponse.parse({ ...payload, token }));
     return;
   }
 
-  type StudentRow = { id: string; telegram_id: number; full_name: string; class_name: string; login: string; password: string; pro_expires_at?: string | null; maktab_id?: number | null };
-
-  const student = await queryOne<StudentRow>(
-    "SELECT id, telegram_id, full_name, class_name, login, password, pro_expires_at, maktab_id FROM users WHERE LOWER(login) = LOWER($1)",
-    [trimmedLogin]
-  );
-
+  const student = await studentByLogin(trimmedLogin);
   const studentPasswordOk = student
     ? await verifyPassword(trimmedPassword, student.password, async (newHash) => {
         await query("UPDATE users SET password = $1 WHERE id = $2", [newHash, student.id]);
@@ -109,18 +73,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     : false;
 
   if (student && studentPasswordOk) {
-    const cls = await queryOne<{ id: string }>("SELECT id FROM classes WHERE name = $1", [student.class_name]);
-    const payload = {
-      id: student.id ?? String(student.telegram_id),
-      role: "student",
-      full_name: student.full_name,
-      login: student.login,
-      class_name: student.class_name,
-      class_id: cls?.id ?? null,
-      telegram_id: student.telegram_id,
-      pro_expires_at: (student as Record<string, unknown>)["pro_expires_at"] as string | null ?? null,
-      maktab_id: student.maktab_id ?? 3,
-    };
+    const payload = await studentPayload(student);
     const token = createToken(payload);
     res.setHeader("X-Auth-Token", token);
     res.json(LoginResponse.parse({ ...payload, token }));
@@ -149,21 +102,7 @@ router.get("/auth/bot-login", async (req, res): Promise<void> => {
     return;
   }
 
-  // maktab_id ni token ichiga qo'shamiz (bot payloadida bo'lmasligi mumkin) —
-  // login bo'yicha DB dan qidiramiz. Admin → null (barcha maktablar).
-  const p = entry.payload as Record<string, unknown>;
-  let maktab_id: number | null = (typeof p["maktab_id"] === "number" ? (p["maktab_id"] as number) : null);
-  if (maktab_id === null && p["role"] !== "admin" && typeof p["login"] === "string") {
-    const row = await queryOne<{ maktab_id: number }>(
-      p["role"] === "student"
-        ? "SELECT maktab_id FROM users WHERE login = $1"
-        : "SELECT maktab_id FROM staff WHERE login = $1",
-      [p["login"]],
-    ).catch(() => null);
-    maktab_id = row?.maktab_id ?? 3;
-  }
-  const authToken = createToken({ ...entry.payload, maktab_id });
-  res.json(LoginResponse.parse({ ...entry.payload, token: authToken }));
+  res.json(LoginResponse.parse({ ...entry.payload, token: createToken(entry.payload) }));
 });
 
 // GET /api/auth/me

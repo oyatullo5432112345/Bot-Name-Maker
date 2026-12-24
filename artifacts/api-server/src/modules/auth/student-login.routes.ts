@@ -10,28 +10,15 @@ import { Router, type IRouter, type Request } from "express";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { LoginResponse } from "@workspace/api-zod";
-import { query, queryOne } from "../../lib/db.js";
+import { query } from "../../lib/db.js";
 import { clearRateLimit, isRateLimited } from "../../lib/rate-limit.js";
-import { createToken, hashPassword, parseTgBindToken, verifyPassword } from "./session.js";
+import { studentByLogin, studentPayload, type StudentAccount } from "./account.js";
+import { createToken, hashPassword, verifyPassword } from "./session.js";
 
 const router: IRouter = Router();
 
 const WINDOW_MS = 15 * 60_000;
-const Body = z.object({ login: z.string().min(1).max(100), pin: z.string().min(4).max(64), tg: z.string().max(400).optional() });
-
-interface StudentRow {
-  id: string; telegram_id: number; full_name: string; class_name: string; login: string; password: string;
-  login_id: string | null; pin_set: boolean; pro_expires_at?: string | null; maktab_id?: number | null;
-}
-
-function findStudent(login: string): Promise<StudentRow | null> {
-  return queryOne<StudentRow>(
-    `SELECT id, telegram_id, full_name, class_name, login, password, login_id, pro_expires_at, maktab_id,
-            COALESCE(pin_set, false) AS pin_set
-       FROM users WHERE LOWER(login) = LOWER($1)`,
-    [login]
-  );
-}
+const Body = z.object({ login: z.string().min(1).max(100), pin: z.string().min(4).max(64) });
 
 function sameId(a: string, b: string | null): boolean {
   if (!b) return false;
@@ -45,25 +32,8 @@ function tooMany(req: Request, login: string): boolean {
   return isRateLimited(`student:${login.toLowerCase()}`, 8, WINDOW_MS) || isRateLimited(`student-ip:${ip}`, 300, WINDOW_MS);
 }
 
-/** Token beradi; bot havolasidan kelgan bo'lsa (tg) Telegram akkauntini ham bog'laydi */
-async function openSession(s: StudentRow, tgToken: string | undefined) {
-  let telegram_id = s.telegram_id;
-  if (tgToken && (!s.telegram_id || Number(s.telegram_id) === 0)) {
-    const tg = parseTgBindToken(tgToken);
-    if (tg) {
-      try {
-        await query("UPDATE users SET telegram_id = $1 WHERE id = $2 AND (telegram_id IS NULL OR telegram_id = 0)", [tg, s.id]);
-        telegram_id = tg;
-      } catch { /* telegram_id band bo'lishi mumkin — bildirishnomasiz davom etadi */ }
-    }
-  }
-  const maktab_id = s.maktab_id ?? 3;
-  const cls = await queryOne<{ id: string }>("SELECT id FROM classes WHERE name = $1 AND maktab_id = $2", [s.class_name, maktab_id]);
-  const payload = {
-    id: s.id ?? String(s.telegram_id), role: "student", full_name: s.full_name, login: s.login,
-    class_name: s.class_name, class_id: cls?.id ?? null, telegram_id,
-    pro_expires_at: s.pro_expires_at ?? null, maktab_id,
-  };
+async function openSession(s: StudentAccount) {
+  const payload = await studentPayload(s);
   return LoginResponse.parse({ ...payload, token: createToken(payload) });
 }
 
@@ -78,7 +48,7 @@ router.post("/auth/register", async (req, res): Promise<void> => {
   const login = parsed.data.login.trim(), pin = parsed.data.pin.trim();
   if (tooMany(req, login)) { res.status(429).json({ error: TOO_MANY }); return; }
 
-  const s = await findStudent(login);
+  const s = await studentByLogin(login);
   if (!s) { res.status(404).json({ error: "O'quvchi topilmadi" }); return; }
   if (s.pin_set) {
     res.status(409).json({ code: "already_registered", error: "Siz allaqachon ro'yxatdan o'tgansiz. ID bilan kiring." });
@@ -89,7 +59,7 @@ router.post("/auth/register", async (req, res): Promise<void> => {
 
   await query("UPDATE users SET password = $1, pin_set = TRUE WHERE id = $2", [await hashPassword(pin), s.id]);
   clearRateLimit(`student:${login.toLowerCase()}`);
-  const out = await openSession(s, parsed.data.tg);
+  const out = await openSession(s);
   res.setHeader("X-Auth-Token", out.token ?? "");
   res.status(201).json(out);
 });
@@ -101,7 +71,7 @@ router.post("/auth/pin-login", async (req, res): Promise<void> => {
   const login = parsed.data.login.trim(), pin = parsed.data.pin.trim();
   if (tooMany(req, login)) { res.status(429).json({ error: TOO_MANY }); return; }
 
-  const s = await findStudent(login);
+  const s = await studentByLogin(login);
   if (!s) { res.status(404).json({ error: "O'quvchi topilmadi" }); return; }
   const idOk = sameId(pin, s.login_id);
 
@@ -117,7 +87,7 @@ router.post("/auth/pin-login", async (req, res): Promise<void> => {
   // Haqiqiy egasi ID bilan kirdi — ilgari o'rnatilgan boshqa kod endi ishlamaydi
   if (idOk && !storedOk) await query("UPDATE users SET password = $1 WHERE id = $2", [await hashPassword(pin), s.id]);
   clearRateLimit(`student:${login.toLowerCase()}`);
-  const out = await openSession(s, parsed.data.tg);
+  const out = await openSession(s);
   res.setHeader("X-Auth-Token", out.token ?? "");
   res.json(out);
 });

@@ -14,7 +14,7 @@ import { Router, type IRouter, type Request } from "express";
 import crypto from "node:crypto";
 import { query, queryOne } from "../../lib/db.js";
 import { adminPasswordOk, getAuthUser, verifyPassword } from "./session.js";
-import { classOfStaff } from "../staff/class-teacher.js";
+import { adminPayload, staffByLoginId, staffPayload, studentByLogin, studentByLoginId, studentPayload } from "./account.js";
 import { ensureAdminId, ensureLoginId, getAuthSettings } from "./login-id.js";
 import { isRateLimited, clearRateLimit } from "../../lib/rate-limit.js";
 
@@ -68,28 +68,6 @@ function clientIp(req: Request): string {
   return xf || req.socket?.remoteAddress || "?";
 }
 
-// ─── Payloadlar ──────────────────────────────────────────────────────────────
-export async function studentPayload(u: { id: string; full_name: string; login: string; class_name: string; telegram_id: number | null; pro_expires_at?: string | null; maktab_id?: number | null }) {
-  const cls = await queryOne<{ id: string }>("SELECT id FROM classes WHERE name = $1", [u.class_name]).catch(() => null);
-  return {
-    id: u.id ?? String(u.telegram_id), role: "student", full_name: u.full_name, login: u.login,
-    class_name: u.class_name, class_id: cls?.id ?? null, telegram_id: u.telegram_id,
-    pro_expires_at: u.pro_expires_at ?? null, maktab_id: u.maktab_id ?? 3,
-  };
-}
-export async function staffPayload(s: { id: string; full_name: string; login: string; role: string; class_id: string | null; telegram_id: number | null; subjects?: string[] | null; can_teach?: boolean; pro_expires_at?: string | null; maktab_id?: number | null }) {
-  const cls = await classOfStaff(s.id, s.class_id);
-  const teaching = ["teacher", "sinf_rahbari", "boshlangich_oqituvchi"].includes(s.role);
-  return {
-    id: s.id, role: s.role, full_name: s.full_name, login: s.login,
-    class_name: cls?.name ?? null, class_id: cls?.id ?? null,
-    telegram_id: s.telegram_id, subjects: teaching ? (s.subjects ?? []) : undefined,
-    can_teach: s.can_teach ?? false, pro_expires_at: s.pro_expires_at ?? null,
-    // admin uchun null; boshqalar uchun o'z maktabi
-    maktab_id: s.role === "admin" ? null : (s.maktab_id ?? 3),
-  };
-}
-
 // ═══════════════════════════════ ENDPOINTLAR ══════════════════════════════════
 
 // POST /api/auth/face-login  { descriptors: number[][] }  (o'quvchilar)
@@ -138,10 +116,7 @@ router.post("/auth/face-login", async (req, res): Promise<void> => {
   }
 
   const login = results[0]!.login;
-  const u = await queryOne<{ id: string; full_name: string; login: string; class_name: string; telegram_id: number | null; pro_expires_at?: string | null; maktab_id?: number }>(
-    "SELECT id, full_name, login, class_name, telegram_id::float8 AS telegram_id, pro_expires_at, maktab_id FROM users WHERE login = $1",
-    [login]
-  );
+  const u = await studentByLogin(login);
   if (!u) { res.status(404).json({ error: "O'quvchi topilmadi" }); return; }
   const payload = await studentPayload(u);
   const token = createToken(payload, FACE_SESSION_MS);
@@ -172,20 +147,12 @@ router.post("/auth/id-password-login", async (req, res): Promise<void> => {
   if ((await getAuthSettings()).admin_login_id === loginId) {
     if (!adminPasswordOk(password)) { fail(); return; }
     clearRateLimit(`idpw-id:${loginId}`);
-    const payload = {
-      id: "admin", role: "admin", full_name: "Administrator", login: "admin",
-      class_name: null, class_id: null, telegram_id: null, maktab_id: null,
-    };
+    const payload = adminPayload();
     res.json({ ...payload, token: createToken(payload, ID_SESSION_MS) });
     return;
   }
 
-  const dupCount = await queryOne<{ n: string }>("SELECT COUNT(*)::text AS n FROM users WHERE login_id = $1", [loginId]);
-  const ambiguous = Number(dupCount?.n ?? 0) > 1;
-  const student = ambiguous ? null : await queryOne<{ id: string; full_name: string; login: string; password: string; class_name: string; telegram_id: number | null; pro_expires_at?: string | null; maktab_id?: number }>(
-    "SELECT id, full_name, login, password, class_name, telegram_id::float8 AS telegram_id, pro_expires_at, maktab_id FROM users WHERE login_id = $1",
-    [loginId]
-  ).catch(() => null);
+  const student = await studentByLoginId(loginId);
   if (student) {
     if (!student.password || !(await verifyPassword(password, student.password))) { fail(); return; }
     clearRateLimit(`idpw-id:${loginId}`);
@@ -194,10 +161,7 @@ router.post("/auth/id-password-login", async (req, res): Promise<void> => {
     return;
   }
 
-  const staff = await queryOne<{ id: string; full_name: string; login: string; password: string; role: string; class_id: string | null; telegram_id: number | null; subjects?: string[] | null; can_teach?: boolean; pro_expires_at?: string | null; maktab_id?: number }>(
-    "SELECT id, full_name, login, password, role, class_id, telegram_id, subjects, can_teach, pro_expires_at, maktab_id FROM staff WHERE login_id = $1",
-    [loginId]
-  ).catch(() => null);
+  const staff = await staffByLoginId(loginId);
   if (staff) {
     if (!staff.password || !(await verifyPassword(password, staff.password))) { fail(); return; }
     clearRateLimit(`idpw-id:${loginId}`);
