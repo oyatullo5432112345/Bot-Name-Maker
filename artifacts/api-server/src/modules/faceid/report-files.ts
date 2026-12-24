@@ -21,6 +21,7 @@ export function dailyReportDoc(a: DailyReport): string {
     row([`Sababli kelmaganlar`, String(a.counts.excusedAbsent)]) +
     row([`Sababsiz kelmaganlar`, String(a.counts.unexcusedAbsent)]) +
     row([`Erta / ruxsatsiz ketganlar`, String(a.counts.leftEarly)]) +
+    row([`Chiqishi belgilanmaganlar`, String(a.counts.noExit)]) +
     row([`Sababli (ruxsat bilan) ketganlar`, String(a.counts.excusedOut)]) +
     `</tbody></table>`;
 
@@ -87,6 +88,7 @@ export function dailyReportXlsx(a: DailyReport): Buffer {
     ["Sababli kelmaganlar", a.counts.excusedAbsent],
     ["Sababsiz kelmaganlar", a.counts.unexcusedAbsent],
     ["Erta / ruxsatsiz ketganlar", a.counts.leftEarly],
+    ["Chiqishi belgilanmaganlar", a.counts.noExit],
     ["Sababli (ruxsat bilan) ketganlar", a.counts.excusedOut],
   ];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), "Xulosa");
