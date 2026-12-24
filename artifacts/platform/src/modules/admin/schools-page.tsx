@@ -21,6 +21,7 @@ export default function MaktablarPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<number | null>(null);
   const [q, setQ] = useState("");
+  const [smena, setSmena] = useState(0); // 0 — hammasi, 1 yoki 2 — shuncha smenali
   const [oyna, setOyna] = useState<Oyna | null>(null);
   const yop = () => setOyna(null);
 
@@ -71,7 +72,7 @@ export default function MaktablarPage() {
 
   const jami = list.reduce((a, s) => ({ o: a.o + s.counts.oquvchi, x: a.x + s.counts.xodim }), { o: 0, x: 0 });
   const soz = q.trim().toLowerCase();
-  const shown = list.filter((s) => !soz || String(s.id) === soz || `${s.nom} ${s.direktor} ${s.manzil}`.toLowerCase().includes(soz));
+  const shown = list.filter((s) => !smena || (s.ikki_smena ? 2 : 1) === smena).filter((s) => !soz || String(s.id) === soz || `${s.nom} ${s.direktor} ${s.manzil}`.toLowerCase().includes(soz));
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 pb-12">
@@ -96,6 +97,15 @@ export default function MaktablarPage() {
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input className="h-11 pl-9" placeholder="Raqami, nomi yoki direktori" aria-label="Maktab qidirish" value={q} onChange={(e) => setQ(e.target.value)} />
+                </div>
+              )}
+              {list.some((s) => s.ikki_smena) && (
+                <div className="flex gap-2" role="group" aria-label="Smena bo'yicha">
+                  {["Hammasi", "1 smenali", "2 smenali"].map((label, n) => (
+                    <Button key={n} size="sm" variant={smena === n ? "default" : "outline"} aria-pressed={smena === n} onClick={() => setSmena(n)}>
+                      {label} <span className="tabular-nums opacity-70">{n ? list.filter((s) => (s.ikki_smena ? 2 : 1) === n).length : list.length}</span>
+                    </Button>
+                  ))}
                 </div>
               )}
               <div className="grid gap-3 lg:grid-cols-2">
