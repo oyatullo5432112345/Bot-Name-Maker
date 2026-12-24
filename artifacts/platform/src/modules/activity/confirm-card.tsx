@@ -47,11 +47,11 @@ export function ConfirmCard() {
 
   return (
     <Card className="border-primary/40">
-      <CardContent className="py-4 flex items-center gap-3 flex-wrap">
-        <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-primary/15 text-primary">
+      <CardContent className="p-4 flex items-center gap-3">
+        <div className="hidden w-11 h-11 rounded-xl sm:flex items-center justify-center shrink-0 bg-primary/15 text-primary">
           <ShieldCheck className="w-6 h-6" />
         </div>
-        <div className="flex-1 min-w-[180px]">
+        <div className="min-w-0 flex-1">
           <div className="font-semibold">Siz o'zingizmisiz?</div>
           <div className="text-xs text-muted-foreground">
             Oyiga bir marta tasdiqlang — maktab faolligiga +1 qo'shiladi

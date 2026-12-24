@@ -2,6 +2,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ChevronRight } from "lucide-react";
 import { useSeason } from "@/lib/season";
+import { uzDayText } from "@/lib/uz-date";
 
 const A = "/imagine/";
 
@@ -66,12 +67,15 @@ export interface DashboardHeroProps {
   canUseFaceId: boolean;
   faceIdHref: string;
   faceIdSub: string;
-  /** Yuqori o'ng burchak: o'quvchida tanga kartasi. Telefonda sarlavha ostiga tushadi */
+  /** Ism ostidagi yorliq: sinf yoki maktab */
+  badge?: string | null;
+  /** Salomlashuv ostida: o'quvchida tanga kartasi */
   aside?: ReactNode;
 }
 
 export function DashboardHero({
   greeting,
+  badge,
   canUseFaceId,
   faceIdHref,
   faceIdSub,
@@ -89,21 +93,18 @@ export function DashboardHero({
 
   return (
     <div className="relative space-y-3.5 overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-[#0f1f42] via-[#091226] to-[#070d1d] p-3.5 sm:p-4 shadow-xl">
-      {/* Sana va sarlavha */}
-      <div className="relative z-[2] gap-4 pt-0.5 sm:flex sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
-            Bosh sahifa
-          </h1>
-          <p className="mt-1 text-base font-medium text-slate-100 sm:text-lg">
-            {greeting}
-          </p>
+      {/* Salomlashuv va 3D maktab */}
+      <div className="relative z-[2] flex items-center gap-1 overflow-hidden rounded-[18px] bg-gradient-to-br from-blue-900 via-blue-700 to-sky-600 py-2 pl-4 pr-1 sm:pl-6">
+        <div className="min-w-0 flex-1 py-2">
+          <p className="text-sm font-medium text-blue-100">{uzDayText()}</p>
+          <h1 className="mt-1 break-words text-base font-extrabold leading-tight text-white min-[360px]:text-xl sm:text-3xl">{greeting}</h1>
+          {badge && <span className="mt-2 inline-block rounded-full bg-white/20 px-3 py-1 text-sm font-semibold text-white">{badge}</span>}
         </div>
-        {aside && <div className="mt-3 shrink-0 sm:mt-0 sm:w-64">{aside}</div>}
+        <img src={`${import.meta.env.BASE_URL}imagine/kirish/sahna.webp`} alt="" className="h-24 w-24 shrink-0 object-contain min-[400px]:h-32 min-[400px]:w-36 sm:h-44 sm:w-52" />
       </div>
-
       {/* Kartalar ro'yxati */}
-      <div className="relative z-[2] space-y-3">
+      <div className="relative z-[2] grid grid-cols-1 gap-3 lg:auto-cols-fr lg:grid-cols-none lg:grid-flow-col">
+        {aside}
         {/* 1. Qishki mavsum (Chapda Qorbobo, O'ngda muzli orqama-sanoq) */}
         {winter !== undefined && (
           <Neon
@@ -187,8 +188,8 @@ export function DashboardHero({
         {/* 2. Face ID (Ixchamroq) */}
         {canUseFaceId && (
           <Link href={faceIdHref} className="block">
-            <Neon from="#22d3ee" to="#6366f1" className="cursor-pointer">
-              <div className="relative flex items-center gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3">
+            <Neon from="#22d3ee" to="#6366f1" className="h-full cursor-pointer">
+              <div className="relative flex h-full items-center gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3">
                 <img
                   src={A + "face-id.png"}
                   alt=""
