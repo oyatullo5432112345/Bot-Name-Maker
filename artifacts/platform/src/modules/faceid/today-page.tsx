@@ -215,19 +215,19 @@ export default function FaceTodayPage() {
             Face ID aniqlamagan o'quvchilarni shu yerda to'g'rilang
           </p>
         </div>
-        {isManager && (
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <Input type="date" value={arcDate} onChange={(e) => setArcDate(e.target.value)} className="h-9 w-auto" />
-            <Button size="sm" onClick={() => void downloadArchive("xlsx")} disabled={dl || !arcDate}>
-              {dl ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Download className="w-4 h-4 mr-1" />}
-              Excel
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => void downloadArchive("doc")} disabled={dl || !arcDate}>
-              Word
-            </Button>
-          </div>
-        )}
       </div>
+      {isManager && (
+        <div className="flex items-center gap-2">
+          <Input type="date" aria-label="Hisobot kuni" value={arcDate} onChange={(e) => setArcDate(e.target.value)} className="h-9 min-w-0 flex-1 sm:max-w-44" />
+          <Button size="sm" onClick={() => void downloadArchive("xlsx")} disabled={dl || !arcDate}>
+            {dl ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Download className="w-4 h-4 mr-1" />}
+            Excel
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => void downloadArchive("doc")} disabled={dl || !arcDate}>
+            Word
+          </Button>
+        </div>
+      )}
 
       {/* Filtrlar */}
       <Card>
@@ -246,7 +246,7 @@ export default function FaceTodayPage() {
             />
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-sm text-muted-foreground whitespace-nowrap">Vaqt:</span>
-              <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-28" />
+              <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-32" />
               {time && (
                 <button onClick={() => setTime("")} className="text-muted-foreground hover:text-foreground" title="Tozalash">
                   <X className="w-4 h-4" />
@@ -255,7 +255,7 @@ export default function FaceTodayPage() {
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Vaqt bo'sh bo'lsa — hozirgi vaqt yoziladi. Qo'lda belgilangan o'quvchi arxivga o'tadi.
+            Vaqt bo'sh bo'lsa, hozirgi vaqt yoziladi. Qo'lda belgilangan o'quvchi arxivga o'tadi.
           </p>
         </CardContent>
       </Card>
