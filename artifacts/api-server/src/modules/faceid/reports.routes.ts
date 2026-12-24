@@ -36,11 +36,15 @@ router.get("/faceid/archive", allow(MANAGE, async (u, req, res) => {
 interface DayRow {
   login: string; full_name: string; class_name: string;
   arrived_time: string | null; left_time: string | null; status: string;
-  left_early: boolean; excused: boolean; excuse_reason: string; excused_by: string; exit_approved: boolean;
+  left_early: boolean; no_exit: boolean; excused: boolean; excuse_reason: string; excused_by: string; exit_approved: boolean;
 }
 
 const percent = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
 const HHMM = (col: string) => `to_char(${col} AT TIME ZONE 'Asia/Tashkent', 'HH24:MI')`;
+// Chiqishda kameraga qaramaganlarga 14:30 da avtomatik vaqt qo'yiladi (truant): bu "erta ketdi" emas
+const LEFT_SQL = `CASE WHEN COALESCE(fa.truant, FALSE) THEN NULL ELSE ${HHMM("fa.left_at")} END AS left_time,
+              COALESCE(fa.left_early AND NOT fa.truant, FALSE) AS left_early,
+              COALESCE(fa.truant, FALSE) AS no_exit`;
 const excusedBySql = (login: string, date: string) =>
   `COALESCE(NULLIF(fa.excused_by, ''),
      (SELECT an.created_by FROM absence_notices an WHERE an.student_login = ${login} AND an.date = ${date}), '')`;
@@ -52,9 +56,8 @@ router.get("/faceid/hisobot", allow(CLASS_AND_MANAGE, async (u, req) => {
   const [students, holidays] = await Promise.all([
     query<DayRow>(
       `SELECT u.login, u.full_name, u.class_name,
-              ${HHMM("fa.checked_at")} AS arrived_time, ${HHMM("fa.left_at")} AS left_time,
+              ${HHMM("fa.checked_at")} AS arrived_time, ${LEFT_SQL},
               COALESCE(fa.status, '') AS status,
-              COALESCE(fa.left_early, FALSE) AS left_early,
               ${excusedSql("u.login", "$1::date", "fa")} AS excused,
               ${reasonSql("u.login", "$1::date", "fa")} AS excuse_reason,
               ${excusedBySql("u.login", "$1::date")} AS excused_by,
@@ -85,6 +88,7 @@ router.get("/faceid/hisobot", allow(CLASS_AND_MANAGE, async (u, req) => {
       left_percent: percent(left, students.length),
       late: count(students, (r) => r.arrived_time && r.status === "late"),
       left_early: count(students, (r) => r.left_early && !r.excused && !r.exit_approved),
+      no_exit: count(students, (r) => r.no_exit),
       excused_absent: count(students, (r) => !r.arrived_time && r.excused),
       unexcused_absent: count(students, (r) => !r.arrived_time && !r.excused),
       exit_approved: count(students, (r) => r.exit_approved),
@@ -112,8 +116,8 @@ router.get("/faceid/oquvchi", allow(CLASS_AND_MANAGE, async (u, req) => {
     // Arxivdagi kunlar va yozuvi yo'q, lekin oldindan sababli belgilangan kunlar
     query<HistoryRow>(
       `SELECT to_char(d.date, 'YYYY-MM-DD') AS date,
-              ${HHMM("fa.checked_at")} AS arrived_time, ${HHMM("fa.left_at")} AS left_time,
-              COALESCE(fa.status, '') AS status, COALESCE(fa.left_early, FALSE) AS left_early,
+              ${HHMM("fa.checked_at")} AS arrived_time, ${LEFT_SQL},
+              COALESCE(fa.status, '') AS status,
               ${excusedSql("$1", "d.date", "fa")} AS excused,
               ${reasonSql("$1", "d.date", "fa")} AS excuse_reason,
               ${excusedBySql("$1", "d.date")} AS excused_by
@@ -156,6 +160,7 @@ router.get("/faceid/oquvchi", allow(CLASS_AND_MANAGE, async (u, req) => {
       arrived: rows.filter((r) => r.arrived_time).length,
       late: rows.filter((r) => r.arrived_time && r.status === "late").length,
       left_early: rows.filter((r) => r.left_early && !r.excused).length,
+      no_exit: rows.filter((r) => r.no_exit).length,
       excused_absent: absent.filter((r) => r.excused).length,
       unexcused_absent: absent.filter((r) => !r.excused).length,
       hours_missed: missed, hours_excused: excusedHours, hours_unexcused: missed - excusedHours,
