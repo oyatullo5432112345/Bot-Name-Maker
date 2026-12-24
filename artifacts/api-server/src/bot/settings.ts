@@ -24,11 +24,13 @@ export interface BotSettings {
 // Bazada saqlanib qolgan eski standart matnlar: admin o'zi yozmagan, shuning uchun yangisi ko'rsatiladi
 const OLD_WELCOME = "✅ *Xush kelibsiz!*\n\nToshloq tuman 3-maktab — *TALIM PLATFORM*\n\nPlatformaga kirish uchun quyidagi tugmani bosing 👇";
 const DEFAULT_WELCOME =
-  "*Ta'lim platformasi*\n\n" +
-  "1. \"Boshlash\" tugmasini bosing\n" +
-  "2. Maktab bergan ID bilan kiring\n" +
-  "3. Telegramni ulang\n\n" +
-  "Baho, davomat va jadval shu yerga keladi.";
+  "🎓 *Ta'lim platformasi*\n\n" +
+  "Kirish uchun 3 qadam:\n\n" +
+  "1️⃣ \"Boshlash\" tugmasini bosing\n" +
+  "2️⃣ Maktab bergan ID bilan kiring\n" +
+  "3️⃣ Telegramni ulang\n\n" +
+  "Keyin shu yerga keladi:\n" +
+  "📊 Baholar\n✅ Davomat\n📅 Dars jadvali";
 
 let cache: BotSettings = {
   channels: [],
