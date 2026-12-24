@@ -136,6 +136,25 @@ export function planFrame(boxes: Box[], tracks: Track[], o: PlanOpts): FacePlan[
   return plans;
 }
 
+const AREA_SCALE = 2.2; // qidiruv joyi yuzdan shuncha katta: kadrlar orasida yuz yarim eniga siljisa ham sig'adi
+const AREA_IN_A_ROW = 2; // ko'pi bilan shuncha kadr ketma-ket; keyingisi to'liq — yangi kelgan odam ko'rinsin
+
+/**
+ * Keyingi kadrda yuzni qayerdan qidiramiz: oldingi kadrda bittagina, hali tanilmagan yuz bo'lsa —
+ * faqat uning atrofidan. null — to'liq kadr.
+ */
+export function searchArea(boxes: Box[], tracks: Track[], o: {
+  settled: (t: Track) => boolean; inARow: number; width: number; height: number;
+}): Box | null {
+  const b = boxes[0];
+  if (boxes.length !== 1 || !b || o.inARow >= AREA_IN_A_ROW) return null;
+  const t = tracks.find((x) => iou(x.box, b) > 0.9);
+  if (!t || o.settled(t)) return null;
+  const side = Math.round(Math.min(Math.max(b.width, b.height) * AREA_SCALE, o.width, o.height));
+  const put = (mid: number, max: number) => Math.round(Math.max(0, Math.min(max - side, mid - side / 2)));
+  return { x: put(b.x + b.width / 2, o.width), y: put(b.y + b.height / 2, o.height), width: side, height: side };
+}
+
 export interface FrameMatch<P extends Person> {
   face: FaceResult;
   p: P | null; // ishonchli mos kelgan odam (yoki null)
