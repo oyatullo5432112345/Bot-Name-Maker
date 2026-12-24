@@ -84,6 +84,7 @@ GET /lab/events  -
 GET /lab/overview  -
 GET /lab/settings  -
 GET /maktab-periods  -
+GET /maktab-smena  -
 GET /maktablar  -
 GET /maktablar/:id/director  -
 GET /maktablar/archive  -
