@@ -1,4 +1,5 @@
 // "Kelmaganlarni eslatish" tugmasi: sinf rahbarlariga ro'yxat, direktor va adminga umumiy holat.
+import { IS_HEAD } from "../staff/class-teacher.js";
 import { query } from "../../lib/db.js";
 import { esc, isRealTelegramId, sendToChat, uzDateStr } from "../../lib/tg-shared.js";
 import { dotDate, uzTime } from "./clock.js";
@@ -12,9 +13,8 @@ export async function remindAbsent(mid: number): Promise<{ classes: number; sent
   let sent = 0;
   for (const c of absent) {
     const heads = await query<{ telegram_id: number }>(
-      `SELECT telegram_id FROM staff
-        WHERE telegram_id IS NOT NULL
-          AND (class_id = $1 OR id = (SELECT teacher_id FROM classes WHERE id = $1))`, [c.id]);
+      `SELECT s.telegram_id FROM classes c JOIN staff s ON ${IS_HEAD}
+        WHERE c.id = $1 AND s.telegram_id IS NOT NULL`, [c.id]);
     const text =
       `🚪 <b>${esc(c.name)} — Face ID orqali kelmaganlar</b> (${dotDate(today)}, ${uzTime()})\n\n` +
       c.rows.slice(0, 60).map((r, i) => `${i + 1}. ${esc(r.full_name)}`).join("\n") +

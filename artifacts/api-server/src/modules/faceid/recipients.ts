@@ -1,5 +1,6 @@
 // Davomat xabarlarini kim oladi: sinf rahbari va fan o'qituvchilari, rahbariyat, tuman yoki maktab guruhi.
 import { query, queryOne } from "../../lib/db.js";
+import { IS_HEAD } from "../staff/class-teacher.js";
 import { getChatsByPurpose, isRealTelegramId } from "../../lib/tg-shared.js";
 
 export async function schoolName(mid: number): Promise<string> {
@@ -17,7 +18,7 @@ export async function dailyAttendanceChats(mid: number) {
 /** Bitta sinf bo'yicha: avval sinf rahbari, keyin fan o'qituvchilari (takrorsiz) */
 export async function classRecipients(className: string, mid: number): Promise<number[]> {
   const rows = await query<{ telegram_id: number }>(
-    `SELECT s.telegram_id, 1 AS n FROM classes c JOIN staff s ON s.id = c.teacher_id
+    `SELECT s.telegram_id, 1 AS n FROM classes c JOIN staff s ON ${IS_HEAD}
       WHERE c.name = $1 AND c.maktab_id = $2 AND s.telegram_id IS NOT NULL
      UNION ALL
      SELECT s.telegram_id, 2 FROM teacher_subjects ts

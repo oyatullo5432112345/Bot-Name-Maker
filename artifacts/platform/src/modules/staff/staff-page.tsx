@@ -317,6 +317,11 @@ export default function StaffList() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  /** Sinf rahbari "Sinflar" sahifasida ham ko'rinadi — ikkalasi birga yangilanadi */
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() });
+    void queryClient.invalidateQueries({ queryKey: getListClassesQueryKey() });
+  };
   const [search, setSearch] = useState("");
   const [filterSubject, setFilterSubject] = useState<string>("all");
   const [editMember, setEditMember] = useState<StaffMember | null>(null);
@@ -337,7 +342,7 @@ export default function StaffList() {
       {
         onSuccess: () => {
           toast({ title: "Muvaffaqiyatli", description: "Xodim o'chirildi" });
-          queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() });
+          refresh();
         },
         onError: () => {
           toast({ variant: "destructive", title: "Xatolik", description: "O'chirishda xatolik yuz berdi" });
@@ -350,7 +355,7 @@ export default function StaffList() {
     if (!confirm(`${member.full_name} uchun yangi parol berilsinmi?\n\nEski parol ishlamay qoladi.`)) return;
     try {
       setCreds([await api<Credentials>(`/staff/${member.id}/new-password`, { method: "POST" })]);
-      void queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() });
+      refresh();
     } catch (e) {
       toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
     }
@@ -360,7 +365,7 @@ export default function StaffList() {
     if (!confirm(`${member.full_name} parolni o'zi yaratsinmi?\n\nHozirgi paroli ishlamay qoladi. ID ni o'ziga berasiz.`)) return;
     try {
       setCreds([await api<Credentials>(`/staff/${member.id}/open-signup`, { method: "POST" })]);
-      void queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() });
+      refresh();
     } catch (e) {
       toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
     }
@@ -379,7 +384,7 @@ export default function StaffList() {
           title: !member.can_teach ? "Dars o'tish faollashtirildi" : "Dars o'tish o'chirildi",
           description: `${member.full_name} uchun dars jadvali ${!member.can_teach ? "yoqildi" : "o'chirildi"}`,
         });
-        queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() });
+        refresh();
       } else {
         const d = await res.json() as { error?: string };
         toast({ variant: "destructive", title: "Xatolik", description: d.error ?? "Yangilashda xatolik" });
@@ -660,7 +665,7 @@ export default function StaffList() {
           member={editMember}
           open={!!editMember}
           onClose={() => setEditMember(null)}
-          onSaved={() => queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() })}
+          onSaved={refresh}
         />
       )}
 
@@ -669,7 +674,7 @@ export default function StaffList() {
           member={subjectsMember}
           open={!!subjectsMember}
           onClose={() => setSubjectsMember(null)}
-          onSaved={() => queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() })}
+          onSaved={refresh}
         />
       )}
     </div>

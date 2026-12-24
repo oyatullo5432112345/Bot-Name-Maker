@@ -1,4 +1,5 @@
 // Rejalashtirilgan xabarlar (O'zbekiston vaqti).
+import { IS_HEAD } from "../modules/staff/class-teacher.js";
 import { InlineKeyboard } from "grammy";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
@@ -184,10 +185,10 @@ async function jobBirthdays(): Promise<void> {
 
 async function jobAttendanceReminder(date: string): Promise<void> {
   const heads = await query<{ telegram_id: number; class_id: string; class_name: string; full_name: string }>(
-    `SELECT s.telegram_id, s.class_id, c.name AS class_name, s.full_name
-       FROM staff s JOIN classes c ON c.id = s.class_id
+    `SELECT s.telegram_id, c.id AS class_id, c.name AS class_name, s.full_name
+       FROM staff s JOIN classes c ON ${IS_HEAD}
       WHERE s.telegram_id IS NOT NULL
-        AND NOT EXISTS (SELECT 1 FROM attendance a WHERE a.class_id::text = s.class_id::text AND a.date = $1::date)
+        AND NOT EXISTS (SELECT 1 FROM attendance a WHERE a.class_id::text = c.id::text AND a.date = $1::date)
         AND EXISTS (SELECT 1 FROM users u WHERE u.class_name = c.name AND u.maktab_id = c.maktab_id)`,
     [date]
   );

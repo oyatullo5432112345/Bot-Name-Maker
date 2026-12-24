@@ -1,4 +1,5 @@
 // Sinf guruhlari va kanallar: ulash, sozlash, guruh buyruqlari.
+import { IS_HEAD } from "../modules/staff/class-teacher.js";
 import { InlineKeyboard, type Composer, type Context } from "grammy";
 import { query, queryOne } from "../lib/db.js";
 import {
@@ -414,7 +415,7 @@ async function notifyLinked(ctx: Context, title: string, target: string, classId
   if (ADMIN_ID > 0) targets.add(ADMIN_ID);
   if (classId) {
     const heads = await query<{ telegram_id: number }>(
-      "SELECT telegram_id FROM staff WHERE class_id = $1 AND telegram_id IS NOT NULL",
+      `SELECT s.telegram_id FROM classes c JOIN staff s ON ${IS_HEAD} WHERE c.id = $1 AND s.telegram_id IS NOT NULL`,
       [classId]
     ).catch(() => [] as { telegram_id: number }[]);
     heads.forEach((h) => targets.add(Number(h.telegram_id)));
