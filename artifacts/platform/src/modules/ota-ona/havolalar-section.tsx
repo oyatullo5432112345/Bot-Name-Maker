@@ -68,7 +68,7 @@ export function HavolalarSection({ pickClass }: { pickClass: boolean }) {
           {yoq > 0
             ? <Button className="h-12 w-full" disabled={band} onClick={() => void bajar("/ota-ona/havolalar", {}, "Havolalar tayyor")}>{band ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />} {yoq} ta o'quvchiga havola yaratish</Button>
             : <Button className="h-12 w-full" onClick={() => window.print()}><Printer className="h-4 w-4" /> QR varaqalarni chop etish</Button>}
-          <Eslatma>Ota-ona bu havola bilan farzandining davomati, baholari va dars jadvalini ko'radi, hech narsani o'zgartira olmaydi. Har kimga faqat o'z farzandinikini bering, sinf guruhiga tashlamang.</Eslatma>
+          <Eslatma>Ota-ona bu havola bilan farzandining davomati, baholari, uy vazifasi va dars jadvalini ko'radi, kelmaslik arizasini yuboradi. Har kimga faqat o'z farzandinikini bering, sinf guruhiga tashlamang.</Eslatma>
           {yoq < bolalar.length && <p className="text-sm text-muted-foreground">{bolalar.length} o'quvchidan {ochgan} tasining ota-onasi ochgan</p>}
           <ul className="divide-y rounded-2xl border bg-card pl-4 pr-2">
             {bolalar.map((b) => (

@@ -32,6 +32,7 @@ GET /admin/staff-ids  requireRole
 GET /analytics/activity  -
 GET /analytics/confirm  -
 GET /announcements  requireAuth
+GET /arizalar  -
 GET /auth/bot-login  -
 GET /auth/me  -
 GET /auth/my-id  -
@@ -180,6 +181,7 @@ POST /admin/reset/:category  -
 POST /admin/staff-ids/regenerate  requireRole
 POST /admin/staff-ids/regenerate-all  requireRole
 POST /announcements  requireAuth
+POST /arizalar/:id/qaror  -
 POST /auth/face-login  -
 POST /auth/id-password-login  -
 POST /auth/login  -
@@ -264,6 +266,8 @@ POST /olimpiada/maktablar  requireRole
 POST /olimpiada/zakovat  requireRole
 POST /olimpiada/zakovat/:id/score  requireRole
 POST /olimpiada/zakovat/:id/teams  requireRole
+POST /ota-ona/ariza  -
+POST /ota-ona/ariza/:id/bekor  -
 POST /ota-ona/havolalar  requireRole
 POST /ota-ona/havolalar/almashtir  requireRole
 POST /sayohat/admin/questions  -
