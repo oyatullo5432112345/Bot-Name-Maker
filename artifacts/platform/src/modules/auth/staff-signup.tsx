@@ -1,6 +1,7 @@
 // O'qituvchining ro'yxatdan o'tishi: maktab → ism → rahbariyat bergan ID → o'zi yaratgan parol.
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, Search } from "lucide-react";
+import { KodKataklar, TogriMuhr, togriKutish, type KodNatija } from "./kod-kataklar";
 import { List } from "./login-page";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
@@ -31,6 +32,7 @@ export function StaffSignup({ schools, onSuccess, onLogin }: {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [natija, setNatija] = useState<KodNatija | null>(null);
   const [session, setSession] = useState<Session | null>(null);
 
   async function pickSchool(id: number) {
@@ -44,7 +46,7 @@ export function StaffSignup({ schools, onSuccess, onLogin }: {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!me || loading) return;
+    if (!me || loading || natija?.tur === "togri") return;
     const problem = !/^\d{4,8}$/.test(loginId) ? "ID ni to'g'ri yozing"
       : passwordProblem(password) ?? (password !== repeat ? "Ikkala parol bir xil emas" : null);
     if (problem) { setError(problem); return; }
@@ -57,8 +59,10 @@ export function StaffSignup({ schools, onSuccess, onLogin }: {
         body: JSON.stringify({ staff_id: me.id, login_id: loginId, password }),
       });
       const d = (await r.json().catch(() => ({}))) as Partial<Session> & { error?: string };
-      if (!r.ok || !d.token) { setError(d.error ?? "Ro'yxatdan o'tib bo'lmadi. Qayta urinib ko'ring."); return; }
+      if (!r.ok || !d.token) { setError(d.error ?? "Ro'yxatdan o'tib bo'lmadi. Qayta urinib ko'ring."); if (r.status === 401) setNatija({ tur: "xato", kod: loginId }); return; }
       localStorage.setItem("talim_auth_token", d.token);
+      setNatija({ tur: "togri", kod: loginId });
+      await togriKutish();
       setSession(d as Session);
     } catch {
       setError("Internet aloqasini tekshiring.");
@@ -98,7 +102,7 @@ export function StaffSignup({ schools, onSuccess, onLogin }: {
             </label>
           )}
           <List loading={false} empty={search ? "Bunday ism topilmadi" : "Bu maktabda hamma o‘qituvchi ro‘yxatdan o‘tgan yoki hali qo‘shilmagan."}
-            items={names.filter((n) => n.full_name.toLowerCase().includes(search.trim().toLowerCase())).map((n) => ({ key: n.id, label: n.full_name, onClick: () => { setMe(n); setError(""); } }))} />
+            items={names.filter((n) => n.full_name.toLowerCase().includes(search.trim().toLowerCase())).map((n) => ({ key: n.id, label: n.full_name, onClick: () => { setMe(n); setNatija(null); setError(""); } }))} />
           <p className="text-white/70 text-sm mt-4">
             Ismingiz yo‘qmi? Ro‘yxatdan o‘tgan bo‘lsangiz, ID va parolingiz bilan kiring. Parolni unutgan bo‘lsangiz, direktor yoki zavuchga ayting.
           </p>
@@ -108,12 +112,13 @@ export function StaffSignup({ schools, onSuccess, onLogin }: {
       )}
 
       {me && (
-        <form onSubmit={submit} noValidate className="space-y-3">
+        <form data-kod onSubmit={submit} noValidate className="space-y-3">
           <p className="font-semibold">{me.full_name}</p>
           <label className="block">
             <span className="block text-white/80 text-sm mb-1.5">Kirish ID (5 xonali raqam). Oldingi ID ham bo‘ladi</span>
-            <input value={loginId} onChange={(e) => { setLoginId(e.target.value.replace(/\D/g, "").slice(0, 8)); setError(""); }}
-              inputMode="numeric" autoComplete="username" autoFocus placeholder="12345" className={`${INPUT} tracking-[0.2em]`} />
+            <KodKataklar katak={5} maxLength={8} natija={natija} value={loginId}
+              onChange={(v) => { setLoginId(v); setError(""); }}
+              autoComplete="username" autoFocus aria-label="Kirish ID" />
           </label>
           <label className="block">
             <span className="block text-white/80 text-sm mb-1.5">O‘zingiz parol o‘ylab toping (kamida 8 belgi, harf ham bo‘lsin)</span>
@@ -129,9 +134,10 @@ export function StaffSignup({ schools, onSuccess, onLogin }: {
           <label className="flex items-center gap-2 text-white/80 text-sm">
             <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="w-4 h-4" /> Parolni ko‘rsatish
           </label>
-          <button type="submit" disabled={loading}
-            className="w-full h-14 rounded-2xl bg-white text-[#14307f] font-bold disabled:opacity-40 flex items-center justify-center gap-2">
+          <button type="submit" data-kod-tugma disabled={loading && natija?.tur !== "togri"}
+            className="relative overflow-hidden w-full h-14 rounded-2xl bg-white text-[#14307f] font-bold disabled:opacity-40 flex items-center justify-center gap-2">
             {loading && <Loader2 className="w-5 h-5 animate-spin" />} Ro‘yxatdan o‘tish
+            <TogriMuhr natija={natija} />
           </button>
           <button type="button" onClick={() => { setMe(null); setError(""); }} className="text-white/70 text-sm underline">Ismni qayta tanlash</button>
         </form>
