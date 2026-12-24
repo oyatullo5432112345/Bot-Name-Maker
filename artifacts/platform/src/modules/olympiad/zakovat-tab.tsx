@@ -1,26 +1,38 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
 import {
-  Plus, Swords, Loader2, Users, ChevronLeft, Trash2,
-  PlayCircle, CheckCircle2, Clock, X,
+  Plus, Loader2, ChevronLeft, CalendarDays,
+  PlayCircle, CheckCircle2, Clock, X, type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AmalMenyu, Karta, Royxat } from "@/components/royxat";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
-import { failToast, MEDAL, send } from "./olympiad-api";
+import { uzSana } from "@/lib/uz-date";
+import { failToast, send } from "./olympiad-api";
+import { Ball, Nishon, Orin, type Rang } from "./qismlar";
 
 interface Session { id: string; nomi: string; sana: string | null; raundlar_soni: number; savollar_soni: number; holat: string; created_at: string; jamoalar: number; }
 interface Team { id: string; session_id: string; jamoa_nomi: string; azolar: string[]; }
 interface Score { id: string; session_id: string; team_id: string; raund: number; ball: number; }
 
-const HOLAT_INFO: Record<string, { icon: React.ReactNode; label: string; color: string }> = {
-  tayyorlanmoqda: { icon: <Clock className="w-3.5 h-3.5" />, label: "Tayyorlanmoqda", color: "bg-blue-100 text-blue-700" },
-  jarayonda:      { icon: <PlayCircle className="w-3.5 h-3.5" />, label: "Jarayonda",   color: "bg-green-100 text-green-700" },
-  tugagan:        { icon: <CheckCircle2 className="w-3.5 h-3.5" />, label: "Tugagan",  color: "bg-gray-100 text-gray-600" },
+const HOLAT_INFO: Record<string, { icon: LucideIcon; nom: string; rang: Rang }> = {
+  tayyorlanmoqda: { icon: Clock, nom: "Tayyorlanmoqda", rang: "kok" },
+  jarayonda:      { icon: PlayCircle, nom: "Jarayonda", rang: "yashil" },
+  tugagan:        { icon: CheckCircle2, nom: "Tugagan", rang: "kulrang" },
 };
+
+function Holat({ holat, sana }: { holat: string; sana: string | null }) {
+  const { icon: Icon, nom, rang } = HOLAT_INFO[holat] ?? HOLAT_INFO.tayyorlanmoqda!;
+  return (
+    <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+      <Nishon rang={rang}><Icon className="h-3.5 w-3.5" /> {nom}</Nishon>
+      {sana && <span className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4" /> {uzSana(sana)}</span>}
+    </span>
+  );
+}
 
 export default function ZakovatTab() {
   const { user } = useAuth();
@@ -59,7 +71,6 @@ export default function ZakovatTab() {
   }
 
   async function delSession(id: string) {
-    if (!confirm("Bu Zakovat sessiyasini o'chirasizmi?")) return;
     try {
       await send(`/zakovat/${id}`, "DELETE");
       toast({ title: "O'chirildi" });
@@ -73,63 +84,24 @@ export default function ZakovatTab() {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="font-bold text-lg flex items-center gap-2"><Swords className="w-5 h-5 text-violet-600" /> Zakovat</h2>
-          <p className="text-muted-foreground text-sm">Jamoaviy intellektual o'yin</p>
-        </div>
-        {canEdit && (
-          <Button size="sm" onClick={() => setCreateDialog(true)}>
-            <Plus className="w-4 h-4 mr-1.5" /> Yangi o'yin
-          </Button>
-        )}
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-bold">Jamoaviy intellektual o'yin</h2>
+        {canEdit && <Button className="h-11 shrink-0 rounded-xl" onClick={() => setCreateDialog(true)}><Plus className="mr-1 h-4 w-4" /> Yangi o'yin</Button>}
       </div>
 
-      {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-primary" /></div>
-      ) : sessions.length === 0 ? (
-        <div className="text-center py-16 text-muted-foreground">
-          <Swords className="w-10 h-10 mx-auto mb-3 opacity-20" />
-          <p className="font-medium">Hali Zakovat o'yini yaratilmagan</p>
-          {canEdit && <Button className="mt-4" size="sm" onClick={() => setCreateDialog(true)}><Plus className="w-4 h-4 mr-1.5" /> Birinchi o'yinni yarating</Button>}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {sessions.map(s => {
-            const hi = HOLAT_INFO[s.holat] ?? HOLAT_INFO.tayyorlanmoqda;
-            return (
-              <Card key={s.id} className="card-hover cursor-pointer overflow-hidden" onClick={() => setActiveSession(s.id)}>
-                <div className="h-1 bg-gradient-to-r from-violet-500 to-purple-600" />
-                <CardContent className="p-4 space-y-3">
-                  <div className="flex items-start justify-between">
-                    <h3 className="font-bold text-base leading-tight pr-2">{s.nomi}</h3>
-                    <span className={`text-xs px-2 py-1 rounded-full flex items-center gap-1 shrink-0 font-medium ${hi.color}`}>
-                      {hi.icon}{hi.label}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                    {s.sana && <span>📅 {new Date(s.sana).toLocaleDateString("uz-UZ")}</span>}
-                    <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{s.jamoalar} jamoa</span>
-                    <span>🔄 {s.raundlar_soni} raund</span>
-                  </div>
-                  <div className="flex justify-between items-center pt-1 border-t">
-                    <span className="text-xs text-muted-foreground">Har raundda {s.savollar_soni} ta savol</span>
-                    {canEdit && (
-                      <button
-                        className="p-1.5 rounded hover:bg-destructive/10 transition-colors"
-                        onClick={e => { e.stopPropagation(); void delSession(s.id); }}
-                      >
-                        <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                      </button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+      <Royxat rasm="olimpiada" yuklanmoqda={loading} bosh={sessions.length === 0 && "Hali Zakovat o'yini yaratilmagan"}>
+        {sessions.map((s) => (
+          <Karta key={s.id}
+            belgi={<span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 font-bold leading-none text-white">{s.jamoalar}<span className="mt-0.5 text-[10px] font-medium">jamoa</span></span>}
+            menyu={canEdit && <AmalMenyu kim={s.nomi} amallar={[]} ochirish={{ matn: `"${s.nomi}" o'yini, jamoalari va ballari o'chadi.`, bajar: () => void delSession(s.id) }} />}>
+            <button onClick={() => setActiveSession(s.id)} className="block w-full text-left">
+              <span className="block break-words font-bold leading-snug">{s.nomi}</span>
+              <span className="mt-0.5 block text-sm text-muted-foreground">{s.raundlar_soni} raund, har birida {s.savollar_soni} ta savol</span>
+              <Holat holat={s.holat} sana={s.sana} />
+            </button>
+          </Karta>
+        ))}
+      </Royxat>
 
       {/* Create dialog */}
       <Dialog open={createDialog} onOpenChange={setCreateDialog}>
@@ -175,7 +147,6 @@ function SessionDetail({ sessionId, onBack }: { sessionId: string; onBack: () =>
   const canEdit = user?.role === "admin" || user?.role === "mudir";
 
   const [data, setData] = useState<{ session: Session; teams: Team[]; scores: Score[] } | null>(null);
-  const [loading, setLoading] = useState(true);
 
   const [teamDialog, setTeamDialog] = useState(false);
   const [tNomi, setTNomi] = useState(""); const [tAzolar, setTAzolar] = useState("");
@@ -184,11 +155,9 @@ function SessionDetail({ sessionId, onBack }: { sessionId: string; onBack: () =>
   const [editingScore, setEditingScore] = useState<{ teamId: string; raund: number; val: string } | null>(null);
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       setData(await api<{ session: Session; teams: Team[]; scores: Score[] }>(`/olimpiada/zakovat/${sessionId}`));
     } catch (e) { toast(failToast("Yuklab bo'lmadi", e)); }
-    finally { setLoading(false); }
   }, [sessionId, toast]);
 
   useEffect(() => { void load(); }, [load]);
@@ -206,7 +175,6 @@ function SessionDetail({ sessionId, onBack }: { sessionId: string; onBack: () =>
   }
 
   async function delTeam(id: string) {
-    if (!confirm("Jamoani o'chirasizmi?")) return;
     try {
       await send(`/zakovat/teams/${id}`, "DELETE");
       toast({ title: "O'chirildi" });
@@ -228,7 +196,7 @@ function SessionDetail({ sessionId, onBack }: { sessionId: string; onBack: () =>
     void load();
   }
 
-  if (loading || !data) return <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-primary" /></div>;
+  if (!data) return <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-primary" /></div>;
 
   const { session, teams, scores } = data;
   const raundlar = Array.from({ length: session.raundlar_soni }, (_, i) => i + 1);
@@ -243,137 +211,58 @@ function SessionDetail({ sessionId, onBack }: { sessionId: string; onBack: () =>
     return scores.find(s => s.team_id === teamId && s.raund === raund)?.ball ?? null;
   }
 
-  const hi = HOLAT_INFO[session.holat] ?? HOLAT_INFO.tayyorlanmoqda;
-
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <Button variant="outline" size="icon" onClick={onBack}><ChevronLeft className="w-4 h-4" /></Button>
-        <div className="flex-1 min-w-0">
-          <h2 className="font-bold text-xl truncate">{session.nomi}</h2>
-          <div className="flex items-center gap-2 mt-0.5">
-            <span className={`text-xs px-2 py-0.5 rounded-full flex items-center gap-1 font-medium ${hi.color}`}>
-              {hi.icon}{hi.label}
-            </span>
-            {session.sana && <span className="text-xs text-muted-foreground">📅 {new Date(session.sana).toLocaleDateString("uz-UZ")}</span>}
-          </div>
+      <div className="flex items-start gap-3">
+        <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl" onClick={onBack} aria-label="O'yinlarga qaytish"><ChevronLeft className="h-5 w-5" /></Button>
+        <div className="min-w-0 flex-1">
+          <h2 className="break-words text-xl font-bold leading-tight">{session.nomi}</h2>
+          <Holat holat={session.holat} sana={session.sana} />
         </div>
-        {canEdit && (
-          <div className="flex gap-2 shrink-0">
-            {session.holat === "tayyorlanmoqda" && (
-              <Button size="sm" variant="outline" onClick={() => changeHolat("jarayonda")}>
-                <PlayCircle className="w-4 h-4 mr-1.5 text-green-600" /> Boshlash
-              </Button>
-            )}
-            {session.holat === "jarayonda" && (
-              <Button size="sm" variant="outline" onClick={() => changeHolat("tugagan")}>
-                <CheckCircle2 className="w-4 h-4 mr-1.5 text-gray-600" /> Yakunlash
-              </Button>
-            )}
-            <Button size="sm" onClick={() => setTeamDialog(true)}>
-              <Plus className="w-4 h-4 mr-1.5" /> Jamoa
-            </Button>
-          </div>
-        )}
       </div>
-
-      {teams.length === 0 ? (
-        <div className="text-center py-12 text-muted-foreground">
-          <Users className="w-10 h-10 mx-auto mb-3 opacity-20" />
-          <p>Hali jamoa qo'shilmagan</p>
-          {canEdit && <Button className="mt-4" size="sm" onClick={() => setTeamDialog(true)}><Plus className="w-4 h-4 mr-1.5" /> Jamoa qo'shish</Button>}
+      {canEdit && (
+        <div className="flex gap-2">
+          {session.holat === "tayyorlanmoqda" && <Button variant="outline" className="h-11 flex-1 sm:flex-none" onClick={() => changeHolat("jarayonda")}><PlayCircle className="mr-1.5 h-4 w-4" /> Boshlash</Button>}
+          {session.holat === "jarayonda" && <Button variant="outline" className="h-11 flex-1 sm:flex-none" onClick={() => changeHolat("tugagan")}><CheckCircle2 className="mr-1.5 h-4 w-4" /> Yakunlash</Button>}
+          <Button className="h-11 flex-1 sm:flex-none" onClick={() => setTeamDialog(true)}><Plus className="mr-1.5 h-4 w-4" /> Jamoa qo'shish</Button>
         </div>
-      ) : (
-        <>
-          {/* Leaderboard */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {teamTotals.slice(0, 3).map((t, i) => (
-              <Card key={t.id} className="overflow-hidden">
-                <div className={`h-1 ${i===0?"bg-yellow-400":i===1?"bg-slate-400":"bg-amber-600"}`} />
-                <CardContent className="p-3 text-center">
-                  <div className="text-2xl mb-1">{MEDAL[i]??""}</div>
-                  <p className="font-bold text-sm">{t.jamoa_nomi}</p>
-                  <p className="text-2xl font-bold text-primary mt-1">{t.jami}<span className="text-sm font-normal text-muted-foreground ml-1">ball</span></p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          {/* Score table */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">Raund natijalari</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0 overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/50">
-                  <tr>
-                    <th className="px-3 py-2 text-left font-medium w-40">Jamoa</th>
-                    {raundlar.map(r => <th key={r} className="px-2 py-2 text-center font-medium w-14">R{r}</th>)}
-                    <th className="px-3 py-2 text-right font-medium">Jami</th>
-                    {canEdit && <th className="w-8" />}
-                  </tr>
-                </thead>
-                <tbody>
-                  {teamTotals.map((t, idx) => (
-                    <tr key={t.id} className={idx%2===0?"bg-background":"bg-muted/20"}>
-                      <td className="px-3 py-2">
-                        <div className="font-medium text-sm">{t.jamoa_nomi}</div>
-                        {t.azolar.length > 0 && (
-                          <div className="text-xs text-muted-foreground truncate max-w-[140px]">{t.azolar.join(", ")}</div>
-                        )}
-                      </td>
-                      {raundlar.map(r => {
-                        const sc = getScore(t.id, r);
-                        const isEditing = editingScore?.teamId === t.id && editingScore?.raund === r;
-                        return (
-                          <td key={r} className="px-2 py-2 text-center">
-                            {canEdit && isEditing ? (
-                              <Input
-                                autoFocus
-                                type="number"
-                                className="w-14 h-7 text-center text-sm px-1"
-                                value={editingScore.val}
-                                onChange={e => setEditingScore(prev => prev ? {...prev, val: e.target.value} : null)}
-                                onBlur={() => { if (editingScore) void saveScore(editingScore.teamId, editingScore.raund, editingScore.val); }}
-                                onKeyDown={e => {
-                                  if (e.key === "Enter" && editingScore) void saveScore(editingScore.teamId, editingScore.raund, editingScore.val);
-                                  if (e.key === "Escape") setEditingScore(null);
-                                }}
-                              />
-                            ) : (
-                              <button
-                                className={`w-10 h-7 rounded-md text-sm font-medium transition-colors ${
-                                  sc !== null ? "bg-primary/10 text-primary hover:bg-primary/20" : "bg-muted hover:bg-muted/80 text-muted-foreground"
-                                } ${canEdit ? "cursor-pointer" : "cursor-default"}`}
-                                onClick={() => canEdit && setEditingScore({ teamId: t.id, raund: r, val: String(sc ?? 0) })}
-                              >
-                                {sc !== null ? sc : "—"}
-                              </button>
-                            )}
-                          </td>
-                        );
-                      })}
-                      <td className="px-3 py-2 text-right font-bold text-primary text-base">{t.jami}</td>
-                      {canEdit && (
-                        <td className="px-2 py-2">
-                          <button className="p-1 rounded hover:bg-destructive/10" onClick={() => delTeam(t.id)}>
-                            <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                          </button>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {canEdit && session.holat !== "tugagan" && (
-                <p className="text-xs text-muted-foreground text-center py-2">💡 Ball katakchalarini bosib o'zgartiring</p>
-              )}
-            </CardContent>
-          </Card>
-        </>
       )}
+
+      {canEdit && teams.length > 0 && session.holat !== "tugagan" && <p className="text-sm text-muted-foreground">Ball yozish uchun raund katagini bosing.</p>}
+      <Royxat rasm="xodim" yuklanmoqda={false} bosh={teams.length === 0 && "Hali jamoa qo'shilmagan"}>
+        {teamTotals.map((t, idx) => (
+          <Karta key={t.id} belgi={<Orin orin={idx + 1} />}
+            menyu={canEdit && <AmalMenyu kim={t.jamoa_nomi} amallar={[]} ochirish={{ matn: `"${t.jamoa_nomi}" jamoasi va ballari o'chadi.`, bajar: () => void delTeam(t.id) }} />}>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="break-words font-bold leading-snug">{t.jamoa_nomi}</p>
+                {t.azolar.length > 0 && <p className="text-sm text-muted-foreground">{t.azolar.join(", ")}</p>}
+              </div>
+              <Ball ball={t.jami} />
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {raundlar.map((r) => {
+                const sc = getScore(t.id, r);
+                const katak = <><span className="block text-[11px] font-medium opacity-70">{r}-raund</span><span className="font-bold">{sc ?? "—"}</span></>;
+                const uslub = `min-h-11 min-w-[54px] rounded-xl px-1.5 text-center text-sm leading-tight tabular-nums ${sc !== null ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`;
+                if (editingScore?.teamId === t.id && editingScore.raund === r) return (
+                  <Input key={r} autoFocus type="number" aria-label={`${t.jamoa_nomi}, ${r}-raund bali`} className="h-11 w-[72px] text-center" value={editingScore.val}
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => setEditingScore((prev) => prev && { ...prev, val: e.target.value })}
+                    onBlur={() => void saveScore(editingScore.teamId, editingScore.raund, editingScore.val)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") e.currentTarget.blur();
+                      if (e.key === "Escape") setEditingScore(null);
+                    }} />
+                );
+                return canEdit
+                  ? <button key={r} className={uslub} onClick={() => setEditingScore({ teamId: t.id, raund: r, val: String(sc ?? 0) })}>{katak}</button>
+                  : <span key={r} className={`${uslub} flex flex-col justify-center`}>{katak}</span>;
+              })}
+            </div>
+          </Karta>
+        ))}
+      </Royxat>
 
       {/* Add team dialog */}
       <Dialog open={teamDialog} onOpenChange={setTeamDialog}>

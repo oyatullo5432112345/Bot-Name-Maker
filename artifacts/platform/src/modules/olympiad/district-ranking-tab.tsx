@@ -1,21 +1,20 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
 import {
-  Loader2, Plus, Pencil, Trash2, Search, Trophy, School, Users,
-  ChevronLeft, ListPlus, Medal, Star, BarChart3, Filter,
+  Loader2, Plus, Pencil, Trophy, School, Users,
+  ChevronLeft, ListPlus, Medal, BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AmalMenyu, Karta, Royxat } from "@/components/royxat";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { downloadIshtirokchiTemplate, ishtirokchiFileToText } from "./results-file";
 import { FileSpreadsheet, Upload } from "lucide-react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { api } from "@/lib/face";
-import { failToast, send } from "./olympiad-api";
+import { failToast, MEDAL, send } from "./olympiad-api";
+import { Ball, Filtr, Guruh, Nishon, Orin, Qidiruv, SON, Sonlar, TANLA } from "./qismlar";
 
 interface Maktab { id: string; nomi: string; tuman: string; jami_ball: number; yil: number; }
 interface Ishtirokchi {
@@ -28,9 +27,6 @@ const FANLAR = [
   "Rus tili","Ona tili","Adabiyot","Tarix","Geografiya","Huquq",
   "Iqtisodiyot","Astronomiya","Chizmachilik",
 ];
-const MEDAL_ICONS = ["🥇","🥈","🥉"];
-const MEDAL_BG = ["from-yellow-400 to-amber-500","from-slate-300 to-slate-400","from-amber-600 to-orange-700"];
-
 export default function TumanReyting() {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -105,7 +101,6 @@ export default function TumanReyting() {
     .filter(i => selectedMaktab ? i.maktab_id === selectedMaktab.id : true)
     .filter(i => i.ism.toLowerCase().includes(searchIsh.toLowerCase()) || i.fan.toLowerCase().includes(searchIsh.toLowerCase()))
     .filter(i => !fanFilter || i.fan === fanFilter);
-  const top3 = sortedMaktablar.slice(0,3);
   const totalIsh = ishtirokchilar.length;
   const totalFanlar = new Set(ishtirokchilar.map(i=>i.fan)).size;
   const goldMedals = ishtirokchilar.filter(i=>i.orin===1).length;
@@ -140,7 +135,6 @@ export default function TumanReyting() {
   }
 
   async function deleteMaktab(m: Maktab) {
-    if (!confirm(`"${m.nomi}" maktabini o'chirasizmi?`)) return;
     try { await send(`/maktablar/${m.id}`, "DELETE"); }
     catch (e) { toast(failToast("O'chirib bo'lmadi", e)); return; }
     toast({ title:"O'chirildi" });
@@ -190,7 +184,6 @@ export default function TumanReyting() {
   }
 
   async function deleteIsh(i: Ishtirokchi) {
-    if (!confirm(`"${i.ism}" ni o'chirasizmi?`)) return;
     try { await send(`/ishtirokchilar/${i.id}`, "DELETE"); }
     catch (e) { toast(failToast("O'chirib bo'lmadi", e)); return; }
     toast({ title:"O'chirildi" }); void loadData();
@@ -217,235 +210,90 @@ export default function TumanReyting() {
 
   return (
     <div className="space-y-5">
-      {/* Sub-header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          {view==="maktab" && selectedMaktab ? (
-            <div className="flex items-center gap-3">
-              <Button variant="outline" size="icon" onClick={() => { setView("reyting"); setSelectedMaktab(null); setFanFilter(""); }}>
-                <ChevronLeft className="w-4 h-4" />
-              </Button>
-              <div>
-                <h2 className="text-xl font-bold">{selectedMaktab.nomi}</h2>
-                <p className="text-muted-foreground text-sm">{selectedMaktab.tuman} · Ball: <span className="text-primary font-semibold">{selectedMaktab.jami_ball}</span></p>
-              </div>
+      {view === "reyting" && (
+        <>
+          {maktablar.length > 0 && <Sonlar qatorlar={[
+            { icon: School, nom: "Maktablar", son: maktablar.length },
+            { icon: Users, nom: "Ishtirokchilar", son: totalIsh },
+            { icon: BarChart3, nom: "Fanlar", son: totalFanlar },
+            { icon: Medal, nom: "Oltin medallar", son: goldMedals },
+          ]} />}
+          <Guruh nom="Maktablar reytingi">
+            <div className="flex gap-2">
+              <Qidiruv matn="Maktab nomi" qiymat={searchMaktab} yoz={setSearchMaktab} />
+              {canEdit && <Button onClick={openMaktabAdd} className="h-11 shrink-0 rounded-xl"><Plus className="mr-1 h-4 w-4" /> Maktab</Button>}
             </div>
-          ) : (
-            <div>
-              <h2 className="text-xl font-bold flex items-center gap-2"><Trophy className="w-5 h-5 text-yellow-500" /> Tuman Reytingi</h2>
-              <p className="text-muted-foreground text-sm">Maktablar o'rtasida umumiy reyting</p>
-            </div>
-          )}
-        </div>
-        {view==="reyting" && canEdit && (
-          <Button onClick={openMaktabAdd} size="sm"><Plus className="w-4 h-4 mr-1.5" /> Maktab qo'shish</Button>
-        )}
-        {view==="maktab" && selectedMaktab && canEdit && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="sm"><Plus className="w-4 h-4 mr-1.5" /> Qo'shish</Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuItem onClick={openFanAdd}><Trophy className="w-4 h-4 mr-2" /> Fan bo'yicha ishtirokchilar</DropdownMenuItem>
-              <DropdownMenuItem onClick={openIshAdd}><Plus className="w-4 h-4 mr-2" /> Bitta ishtirokchi</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setBulkDialog(true)}><ListPlus className="w-4 h-4 mr-2" /> Ro'yxatdan yuklash</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </div>
-
-      {view==="reyting" && (
-        <div className="space-y-5">
-          {maktablar.length > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {[
-                { icon:School, label:"Maktablar", value:maktablar.length, cls:"text-primary" },
-                { icon:Users, label:"Ishtirokchilar", value:totalIsh, cls:"text-violet-600" },
-                { icon:BarChart3, label:"Fanlar", value:totalFanlar, cls:"text-teal-600" },
-                { icon:Medal, label:"Oltin medallar", value:goldMedals, cls:"text-yellow-600" },
-              ].map(({ icon:Icon, label, value, cls }) => (
-                <Card key={label} className="card-hover">
-                  <CardContent className="pt-4 pb-3">
-                    <div className="flex items-center gap-2">
-                      <Icon className={`w-5 h-5 ${cls}`} />
-                      <div>
-                        <p className="text-xs text-muted-foreground">{label}</p>
-                        <p className={`text-xl font-bold ${cls}`}>{value}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+            <Royxat rasm="maktablar" yuklanmoqda={false} bosh={filteredMaktablar.length === 0 && (searchMaktab ? "Bunday maktab topilmadi" : "Hali maktab qo'shilmagan")}>
+              {filteredMaktablar.map((m) => (
+                <Karta key={m.id} belgi={<Orin orin={sortedMaktablar.indexOf(m) + 1} />}
+                  menyu={<div className="flex items-start"><Ball ball={m.jami_ball} />{canEdit && <AmalMenyu kim={m.nomi} amallar={[{ nom: "Tahrirlash", icon: Pencil, bajar: () => openMaktabEdit(m) }]}
+                    ochirish={{ matn: `"${m.nomi}" va uning barcha ishtirokchilari reytingdan o'chadi.`, bajar: () => void deleteMaktab(m) }} />}</div>}>
+                  <button onClick={() => { setSelectedMaktab(m); setView("maktab"); setFanFilter(""); }} className="block w-full text-left">
+                    <span className="block break-words font-bold leading-snug">{m.nomi}</span>
+                    <span className="block text-sm text-muted-foreground">{ishtirokchilar.filter((i) => i.maktab_id === m.id).length} ishtirokchi</span>
+                    <span className="mt-1 flex gap-3 text-sm tabular-nums">{medalsOf(m.id).map((n, k) => <span key={k}>{MEDAL[k]} {n}</span>)}</span>
+                  </button>
+                </Karta>
               ))}
-            </div>
-          )}
-          {top3.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {top3.map((m,idx) => (
-                <Card key={m.id} className="card-hover cursor-pointer overflow-hidden" onClick={() => { setSelectedMaktab(m); setView("maktab"); setFanFilter(""); }}>
-                  <div className={`h-1.5 bg-gradient-to-r ${MEDAL_BG[idx]}`} />
-                  <CardHeader className="pb-2 pt-3">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <span className="text-2xl">{MEDAL_ICONS[idx]}</span>
-                      <span className="font-semibold text-sm truncate">{m.nomi}</span>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pb-4">
-                    <p className="text-muted-foreground text-xs mb-2">{m.tuman}</p>
-                    <p className="text-3xl font-bold text-primary">{m.jami_ball}<span className="text-sm font-normal text-muted-foreground ml-1">ball</span></p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {ishtirokchilar.filter(i=>i.maktab_id===m.id).length} ishtirokchi ·{" "}
-                      {new Set(ishtirokchilar.filter(i=>i.maktab_id===m.id).map(i=>i.fan)).size} fan
-                    </p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
+            </Royxat>
+          </Guruh>
           {fanKesim.length > 0 && (
-            <Card className="shadow-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base flex items-center gap-2"><BarChart3 className="w-4 h-4 text-primary" /> Fanlar kesimi</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {fanKesim.map(f => (
-                  <div key={f.fan} className="rounded-xl border p-3 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-sm">{f.fan}</span>
-                      <Badge variant="secondary" className="text-xs">{f.count} ta</Badge>
-                    </div>
-                    {f.winner && (
-                      <p className="text-xs text-muted-foreground truncate">
-                        🥇 <span className="text-foreground font-medium">{f.winner.ism}</span> · {f.winner.maktab_nomi}
-                      </p>
-                    )}
-                    <div className="flex gap-4 text-xs text-muted-foreground">
-                      <span>Eng yuqori: <b className="text-primary">{f.max}</b></span>
-                      <span>O'rtacha: <b className="text-foreground">{f.avg.toFixed(1)}</b></span>
-                    </div>
-                  </div>
+            <Guruh nom="Fanlar bo'yicha">
+              <Royxat rasm="olimpiada" yuklanmoqda={false}>
+                {fanKesim.map((f) => (
+                  <Karta key={f.fan} belgi={<Orin orin={1} />}>
+                    <div className="flex items-start justify-between gap-2"><p className="font-bold leading-snug">{f.fan}</p><Nishon rang="kulrang">{f.count} ta</Nishon></div>
+                    {f.winner && <p className="mt-0.5 break-words text-sm">{f.winner.ism}<span className="text-muted-foreground">, {f.winner.maktab_nomi}</span></p>}
+                    <p className="mt-1 text-sm text-muted-foreground">Eng yuqori <b className="text-primary">{f.max}</b>, o'rtacha <b className="text-foreground">{f.avg.toFixed(1)}</b></p>
+                  </Karta>
                 ))}
-              </CardContent>
-            </Card>
+              </Royxat>
+            </Guruh>
           )}
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input placeholder="Maktab qidiring..." className="pl-9" value={searchMaktab} onChange={e => setSearchMaktab(e.target.value)} />
-          </div>
-          <Card className="shadow-sm">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2"><School className="w-4 h-4 text-primary" /> Barcha maktablar ({filteredMaktablar.length})</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              {filteredMaktablar.length === 0 ? (
-                <div className="text-center py-14 text-muted-foreground">
-                  <Trophy className="w-10 h-10 mx-auto mb-3 opacity-20" />
-                  <p className="font-medium">{searchMaktab?"Qidiruv natijalari yo'q":"Hali maktab qo'shilmagan"}</p>
-                  {canEdit && !searchMaktab && <Button className="mt-4" size="sm" onClick={openMaktabAdd}><Plus className="w-4 h-4 mr-1.5" /> Birinchi maktab</Button>}
-                </div>
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-12 text-center">#</TableHead>
-                      <TableHead>Maktab nomi</TableHead>
-                      <TableHead className="hidden sm:table-cell">Tuman</TableHead>
-                      <TableHead className="hidden md:table-cell text-center">Medallar</TableHead>
-                      <TableHead className="text-right">Ishtirokchi</TableHead>
-                      <TableHead className="text-right">Ball</TableHead>
-                      {canEdit && <TableHead className="w-20" />}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredMaktablar.map((m,idx) => (
-                      <TableRow key={m.id} className="cursor-pointer hover:bg-primary/5 transition-colors" onClick={() => { setSelectedMaktab(m); setView("maktab"); setFanFilter(""); }}>
-                        <TableCell className="text-center font-medium">
-                          {idx < 3 ? <span className="text-lg">{MEDAL_ICONS[idx]}</span> : <span className="text-muted-foreground text-sm">{idx+1}</span>}
-                        </TableCell>
-                        <TableCell className="font-medium">{m.nomi}</TableCell>
-                        <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">{m.tuman||"—"}</TableCell>
-                        <TableCell className="hidden md:table-cell text-center text-sm whitespace-nowrap">
-                          {medalsOf(m.id).map((n, k) => <span key={k} className="mr-2">{MEDAL_ICONS[k]}{n}</span>)}
-                        </TableCell>
-                        <TableCell className="text-right"><Badge variant="secondary">{ishtirokchilar.filter(i=>i.maktab_id===m.id).length}</Badge></TableCell>
-                        <TableCell className="text-right font-bold text-primary text-lg">{m.jami_ball}</TableCell>
-                        {canEdit && (
-                          <TableCell onClick={e => e.stopPropagation()}>
-                            <div className="flex justify-end gap-1">
-                              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openMaktabEdit(m)}><Pencil className="w-3.5 h-3.5" /></Button>
-                              <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => deleteMaktab(m)}><Trash2 className="w-3.5 h-3.5" /></Button>
-                            </div>
-                          </TableCell>
-                        )}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+        </>
       )}
 
-      {view==="maktab" && selectedMaktab && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-3">
-            <Card className="bg-primary/5 border-primary/20"><CardContent className="pt-4 pb-3 text-center"><p className="text-xs text-muted-foreground">Ishtirokchilar</p><p className="text-2xl font-bold text-primary">{maktabIsh.length}</p></CardContent></Card>
-            <Card className="bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200"><CardContent className="pt-4 pb-3 text-center"><p className="text-xs text-muted-foreground">Jami ball</p><p className="text-2xl font-bold text-yellow-700">{selectedMaktab.jami_ball}</p></CardContent></Card>
-            <Card className="bg-violet-50 dark:bg-violet-900/20 border-violet-200"><CardContent className="pt-4 pb-3 text-center"><p className="text-xs text-muted-foreground">Fanlar</p><p className="text-2xl font-bold text-violet-700">{new Set(ishtirokchilar.filter(i=>i.maktab_id===selectedMaktab.id).map(i=>i.fan)).size}</p></CardContent></Card>
-          </div>
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input placeholder="Ism yoki fan..." className="pl-9" value={searchIsh} onChange={e => setSearchIsh(e.target.value)} />
+      {view === "maktab" && selectedMaktab && (
+        <>
+          <div className="flex items-start gap-3">
+            <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl" aria-label="Reytingga qaytish" onClick={() => { setView("reyting"); setSelectedMaktab(null); setFanFilter(""); }}>
+              <ChevronLeft className="h-5 w-5" />
+            </Button>
+            <div className="min-w-0 flex-1">
+              <h2 className="break-words text-xl font-bold leading-tight">{selectedMaktab.nomi}</h2>
+              <p className="text-sm text-muted-foreground">
+                {[selectedMaktab.tuman, `${maktabIsh.length} ishtirokchi`, `${new Set(ishtirokchilar.filter((i) => i.maktab_id === selectedMaktab.id).map((i) => i.fan)).size} fan`].filter(Boolean).join(", ")}
+              </p>
             </div>
-            <div className="relative min-w-[140px]">
-              <Filter className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
-              <select className="w-full border rounded-lg pl-8 pr-3 py-2 text-sm bg-background" value={fanFilter} onChange={e => setFanFilter(e.target.value)}>
-                <option value="">Barcha fanlar</option>
-                {allFanlar.map(f => <option key={f} value={f}>{f}</option>)}
-              </select>
-            </div>
+            <Ball ball={selectedMaktab.jami_ball} />
           </div>
-          <Card>
-            <CardContent className="p-0">
-              {maktabIsh.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground"><Star className="w-8 h-8 mx-auto mb-2 opacity-20" /><p>Ishtirokchilar yo'q</p></div>
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-10">#</TableHead>
-                      <TableHead>Ism</TableHead>
-                      <TableHead>Fan</TableHead>
-                      <TableHead className="text-center">O'rin</TableHead>
-                      <TableHead className="text-right">Ball</TableHead>
-                      {canEdit && <TableHead className="w-20" />}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {maktabIsh.map((i,idx) => (
-                      <TableRow key={i.id}>
-                        <TableCell className="text-muted-foreground">{idx+1}</TableCell>
-                        <TableCell className="font-medium">{i.ism}</TableCell>
-                        <TableCell className="text-sm">{i.fan}</TableCell>
-                        <TableCell className="text-center">{i.orin ? <span className="font-bold text-primary">{MEDAL_ICONS[i.orin-1]??i.orin}</span> : <span className="text-muted-foreground">—</span>}</TableCell>
-                        <TableCell className="text-right font-bold text-primary">{i.ball}</TableCell>
-                        {canEdit && (
-                          <TableCell>
-                            <div className="flex justify-end gap-1">
-                              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openIshEdit(i)}><Pencil className="w-3.5 h-3.5" /></Button>
-                              <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => deleteIsh(i)}><Trash2 className="w-3.5 h-3.5" /></Button>
-                            </div>
-                          </TableCell>
-                        )}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+          {canEdit && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button className="h-11 w-full sm:w-auto"><Plus className="mr-1.5 h-4 w-4" /> Ishtirokchi qo'shish</Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-64">
+                <DropdownMenuItem className="min-h-11" onClick={openFanAdd}><Trophy className="mr-2 h-4 w-4" /> Bitta fandan bir nechta</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11" onClick={openIshAdd}><Plus className="mr-2 h-4 w-4" /> Bitta ishtirokchi</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11" onClick={() => setBulkDialog(true)}><ListPlus className="mr-2 h-4 w-4" /> Ro'yxat yoki fayldan</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+          <div className="grid grid-cols-[1.4fr_1fr] gap-2">
+            <Qidiruv matn="Ism yoki fan" qiymat={searchIsh} yoz={setSearchIsh} />
+            <Filtr nom="Barcha fanlar" qiymat={fanFilter} tanla={setFanFilter} variantlar={allFanlar} />
+          </div>
+          <Royxat rasm="oquvchi" yuklanmoqda={false} bosh={maktabIsh.length === 0 && "Ishtirokchilar yo'q"}>
+            {maktabIsh.map((i) => (
+              <Karta key={i.id} belgi={<Orin orin={i.orin} />}
+                menyu={<div className="flex items-start"><Ball ball={i.ball} />{canEdit && <AmalMenyu kim={i.ism} amallar={[{ nom: "Tahrirlash", icon: Pencil, bajar: () => openIshEdit(i) }]}
+                  ochirish={{ matn: `${i.ism} natijasi o'chadi.`, bajar: () => void deleteIsh(i) }} />}</div>}>
+                <p className="break-words font-bold leading-snug">{i.ism}</p>
+                <p className="text-sm text-muted-foreground">{i.fan}</p>
+              </Karta>
+            ))}
+          </Royxat>
+        </>
       )}
 
       {/* Dialogs */}
@@ -468,16 +316,16 @@ export default function TumanReyting() {
           <div className="space-y-3 pt-2">
             <div>
               <label className="text-sm font-medium mb-1 block">Fan nomi</label>
-              <select className="w-full border rounded-lg px-3 py-2 text-sm bg-background" value={fanNomi} onChange={e => setFanNomi(e.target.value)}>
+              <select className={TANLA} value={fanNomi} onChange={e => setFanNomi(e.target.value)}>
                 <option value="">Tanlang...</option>
                 {FANLAR.map(f => <option key={f} value={f}>{f}</option>)}
               </select>
             </div>
             {fanStudents.map((s,i) => (
-              <div key={i} className="grid grid-cols-3 gap-2">
-                <Input placeholder={`${i+1}-o'quvchi ismi`} value={s.ism} onChange={e => setFanStudents(fs => fs.map((f,j)=>j===i?{...f,ism:e.target.value}:f))} className="col-span-1" />
-                <Input type="number" placeholder="Ball" value={s.ball} onChange={e => setFanStudents(fs => fs.map((f,j)=>j===i?{...f,ball:e.target.value}:f))} />
-                <Input type="number" placeholder="O'rin" value={s.orin} onChange={e => setFanStudents(fs => fs.map((f,j)=>j===i?{...f,orin:e.target.value}:f))} />
+              <div key={i} className="grid grid-cols-[1fr_68px_68px] gap-2">
+                <Input placeholder={`${i+1}-o'quvchi ismi`} value={s.ism} onChange={e => setFanStudents(fs => fs.map((f,j)=>j===i?{...f,ism:e.target.value}:f))} />
+                <Input type="number" className={`px-2 ${SON}`} placeholder="Ball" value={s.ball} onChange={e => setFanStudents(fs => fs.map((f,j)=>j===i?{...f,ball:e.target.value}:f))} />
+                <Input type="number" className={`px-2 ${SON}`} placeholder="O'rin" value={s.orin} onChange={e => setFanStudents(fs => fs.map((f,j)=>j===i?{...f,orin:e.target.value}:f))} />
               </div>
             ))}
             <Button variant="outline" size="sm" onClick={() => setFanStudents(fs=>[...fs,{ism:"",ball:"",orin:""}])}><Plus className="w-4 h-4 mr-1" />Qator qo'shish</Button>
@@ -494,7 +342,7 @@ export default function TumanReyting() {
           <DialogHeader><DialogTitle>{ishEdit?"Tahrirlash":"Ishtirokchi qo'shish"}</DialogTitle></DialogHeader>
           <div className="space-y-3 pt-2">
             <Input placeholder="Ism" value={iIsm} onChange={e => setIIsm(e.target.value)} />
-            <select className="w-full border rounded-lg px-3 py-2 text-sm bg-background" value={iFan} onChange={e => setIFan(e.target.value)}>
+            <select className={TANLA} value={iFan} onChange={e => setIFan(e.target.value)}>
               {FANLAR.map(f=><option key={f} value={f}>{f}</option>)}
             </select>
             <div className="grid grid-cols-2 gap-3">
@@ -526,7 +374,7 @@ export default function TumanReyting() {
           {bulkFileMsg && <p className="text-xs text-primary">{bulkFileMsg}</p>}
           <div>
             <label className="text-sm font-medium mb-1 block">Standart fan (ism/ball/o'rin formatida bo'lsa)</label>
-            <select className="w-full border rounded-lg px-3 py-2 text-sm bg-background mb-2" value={bulkFan} onChange={e => setBulkFan(e.target.value)}>
+            <select className={`${TANLA} mb-2`} value={bulkFan} onChange={e => setBulkFan(e.target.value)}>
               {FANLAR.map(f=><option key={f} value={f}>{f}</option>)}
             </select>
             <textarea rows={8} className="w-full border rounded-lg px-3 py-2 text-sm bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 font-mono"

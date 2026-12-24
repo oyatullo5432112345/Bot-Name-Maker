@@ -1,17 +1,16 @@
-import { BoshRasm } from "@/components/bolim-sarlavha";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
-import {
-  Plus, Search, CalendarDays, Users,   Pencil, Trash2, ChevronRight, X, Loader2,
-} from "lucide-react";
+import { Plus, CalendarDays, Users, Pencil, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import { AmalMenyu, Karta, Royxat } from "@/components/royxat";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import EventDetail from "./event-detail";
 import { api } from "@/lib/face";
+import { uzSana } from "@/lib/uz-date";
 import { BOSQICHLAR, FANLAR, failToast, send } from "./olympiad-api";
+import { Filtr, Nishon, Qidiruv, TANLA, type Rang } from "./qismlar";
 
 export interface OlimpiadEvent {
   id: string; nomi: string; fan: string; bosqich: string; holat: string;
@@ -28,21 +27,16 @@ const FAN_ICON: Record<string, string> = {
   Huquq: "⚖", Iqtisodiyot: "📊", Astronomiya: "🔭",
   Chizmachilik: "📐", Texnologiya: "🔧",
 };
-const HOLAT_LABEL: Record<string, { label: string; color: string }> = {
-  royhat_ochiq:      { label: "Ro'yxat ochiq",        color: "bg-green-100 text-green-700 border-green-200" },
-  tugagan:           { label: "Tugagan",               color: "bg-gray-100 text-gray-600 border-gray-200" },
-  natijalar_ellon:   { label: "Natijalar e'lon qilindi", color: "bg-yellow-100 text-yellow-700 border-yellow-200" },
+export const HOLATLAR: Record<string, { nom: string; rang: Rang }> = {
+  royhat_ochiq:    { nom: "Ro'yxat ochiq", rang: "yashil" },
+  tugagan:         { nom: "Tugagan", rang: "kulrang" },
+  natijalar_ellon: { nom: "Natijalar e'lon qilindi", rang: "sariq" },
 };
-const BOSQICH_COLOR: Record<string, string> = {
-  maktab:     "bg-blue-100 text-blue-700",
-  tuman:      "bg-violet-100 text-violet-700",
-  viloyat:    "bg-orange-100 text-orange-700",
-  respublika: "bg-red-100 text-red-700",
-};
+export const BOSQICH_NOMI: Record<string, string> = { maktab: "Maktab", tuman: "Tuman", viloyat: "Viloyat", respublika: "Respublika" };
 
-function formatDate(s: string | null) {
-  if (!s) return "—";
-  return new Date(s).toLocaleDateString("uz-UZ", { day: "2-digit", month: "short", year: "numeric" });
+export function HolatNishon({ holat, bosqich }: { holat: string; bosqich: string }) {
+  const h = HOLATLAR[holat];
+  return <><Nishon rang={h?.rang ?? "kulrang"}>{h?.nom ?? holat}</Nishon><Nishon rang="kok">{BOSQICH_NOMI[bosqich] ?? bosqich}</Nishon></>;
 }
 
 interface FormState {
@@ -138,7 +132,6 @@ export default function EventsTab() {
   }
 
   async function del(e: OlimpiadEvent) {
-    if (!confirm(`"${e.nomi}" tanlovini o'chirasizmi? Barcha ro'yxat va natijalar ham o'chadi.`)) return;
     try {
       await send(`/events/${e.id}`, "DELETE");
       toast({ title: "O'chirildi" });
@@ -152,116 +145,41 @@ export default function EventsTab() {
 
   return (
     <div className="space-y-4">
-      {/* Controls */}
-      <div className="flex flex-wrap gap-2 items-center">
-        <div className="relative flex-1 min-w-[160px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input className="pl-9" placeholder="Tanlov yoki fan nomi..." value={search} onChange={e => setSearch(e.target.value)} />
+      <div className="space-y-2.5">
+        <div className="flex gap-2">
+          <Qidiruv matn="Tanlov yoki fan nomi" qiymat={search} yoz={setSearch} />
+          {canEdit && <Button onClick={openAdd} className="h-11 shrink-0 rounded-xl"><Plus className="mr-1 h-4 w-4" /> Yangi</Button>}
         </div>
-        <select
-          className="border rounded-lg px-3 py-2 text-sm bg-background"
-          value={filterFan} onChange={e => setFilterFan(e.target.value)}
-        >
-          <option value="">Barcha fanlar</option>
-          {FANLAR.map(f => <option key={f} value={f}>{f}</option>)}
-        </select>
-        <select
-          className="border rounded-lg px-3 py-2 text-sm bg-background"
-          value={filterBosqich} onChange={e => setFilterBosqich(e.target.value)}
-        >
-          <option value="">Barcha bosqichlar</option>
-          {BOSQICHLAR.map(b => <option key={b} value={b}>{b}</option>)}
-        </select>
-        <select
-          className="border rounded-lg px-3 py-2 text-sm bg-background"
-          value={filterHolat} onChange={e => setFilterHolat(e.target.value)}
-        >
-          <option value="">Barcha holatlar</option>
-          <option value="royhat_ochiq">Ro'yxat ochiq</option>
-          <option value="tugagan">Tugagan</option>
-          <option value="natijalar_ellon">Natijalar e'lon</option>
-        </select>
-        {canEdit && (
-          <Button onClick={openAdd} size="sm" className="shrink-0">
-            <Plus className="w-4 h-4 mr-1.5" /> Yangi tanlov
-          </Button>
-        )}
+        <div className="grid grid-cols-3 gap-2">
+          <Filtr nom="Fan" qiymat={filterFan} tanla={setFilterFan} variantlar={FANLAR} />
+          <Filtr nom="Bosqich" qiymat={filterBosqich} tanla={setFilterBosqich} variantlar={BOSQICHLAR.map((b) => [b, BOSQICH_NOMI[b] ?? b])} />
+          <Filtr nom="Holat" qiymat={filterHolat} tanla={setFilterHolat} variantlar={Object.entries(HOLATLAR).map(([k, h]) => [k, h.nom])} />
+        </div>
       </div>
 
-      {/* Cards */}
-      {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-primary" /></div>
-      ) : filtered.length === 0 ? (
-        <div className="text-center py-16 text-muted-foreground">
-          <BoshRasm rasm="olimpiada" />
-          <p className="font-medium">{search || filterFan || filterBosqich || filterHolat ? "Qidiruv natijalari yo'q" : "Hali tanlov yaratilmagan"}</p>
-          {canEdit && !search && !filterFan && (
-            <Button className="mt-4" size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1.5" /> Birinchi tanlov qo'shing</Button>
-          )}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map(e => {
-            const holatInfo = HOLAT_LABEL[e.holat] ?? { label: e.holat, color: "bg-gray-100 text-gray-600 border-gray-200" };
-            const fanIcon = FAN_ICON[e.fan] ?? "🏆";
-            return (
-              <Card
-                key={e.id}
-                className="card-hover cursor-pointer group overflow-hidden"
-                onClick={() => setSelectedId(e.id)}
-              >
-                <div className="h-1 bg-gradient-to-r from-yellow-400 to-amber-500" />
-                <CardContent className="p-4 space-y-3">
-                  {/* Top badges */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex gap-1.5 flex-wrap">
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${BOSQICH_COLOR[e.bosqich] ?? "bg-gray-100 text-gray-700"}`}>
-                        {e.bosqich}
-                      </span>
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium border ${holatInfo.color}`}>
-                        {holatInfo.label}
-                      </span>
-                    </div>
-                    {canEdit && (
-                      <div className="flex gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" onClick={ev => ev.stopPropagation()}>
-                        <button className="p-1.5 rounded-md hover:bg-muted transition-colors" onClick={() => openEdit(e)}>
-                          <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
-                        </button>
-                        <button className="p-1.5 rounded-md hover:bg-destructive/10 transition-colors" onClick={() => del(e)}>
-                          <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                  {/* Title */}
-                  <div className="flex items-start gap-2.5">
-                    <span className="text-2xl flex-shrink-0">{fanIcon}</span>
-                    <div className="min-w-0">
-                      <h3 className="font-bold text-sm leading-tight line-clamp-2">{e.nomi}</h3>
-                      <p className="text-xs text-muted-foreground mt-0.5">{e.fan} · {e.sinf_from}–{e.sinf_to}-sinf</p>
-                    </div>
-                  </div>
-                  {/* Meta */}
-                  <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t">
-                    <div className="flex items-center gap-1">
-                      <CalendarDays className="w-3.5 h-3.5" />
-                      {formatDate(e.sana_boshlanish)}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Users className="w-3.5 h-3.5" />
-                      {Number(e.qatnashchi_soni)}
-                      {e.max_qatnashchi > 0 ? ` / ${e.max_qatnashchi}` : ""}
-                    </div>
-                    <div className="flex items-center gap-1 text-primary font-medium">
-                      Batafsil <ChevronRight className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+      <Royxat rasm="olimpiada" yuklanmoqda={loading} bosh={filtered.length === 0 && (
+        <>
+          <p className="font-medium">{search || filterFan || filterBosqich || filterHolat ? "Bunday tanlov topilmadi" : "Hali tanlov yaratilmagan"}</p>
+          {canEdit && !search && !filterFan && !filterBosqich && !filterHolat && <Button className="mt-4" onClick={openAdd}><Plus className="mr-1.5 h-4 w-4" /> Birinchi tanlovni qo'shish</Button>}
+        </>
+      )}>
+        {filtered.map((e) => (
+          <Karta key={e.id}
+            belgi={<span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 text-2xl text-white">{FAN_ICON[e.fan] ?? "🏆"}</span>}
+            menyu={canEdit && <AmalMenyu kim={e.nomi} amallar={[{ nom: "Tahrirlash", icon: Pencil, bajar: () => openEdit(e) }]}
+              ochirish={{ matn: `"${e.nomi}" tanlovi, uning ro'yxati va natijalari o'chadi.`, bajar: () => void del(e) }} />}>
+            <button onClick={() => setSelectedId(e.id)} className="block w-full text-left">
+              <span className="block break-words font-bold leading-snug">{e.nomi}</span>
+              <span className="mt-0.5 block text-sm text-muted-foreground">{e.fan}, {e.sinf_from}–{e.sinf_to}-sinf</span>
+              <span className="mt-2 flex flex-wrap gap-1.5"><HolatNishon holat={e.holat} bosqich={e.bosqich} /></span>
+              <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <span className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4" /> {uzSana(e.sana_boshlanish)}</span>
+                <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {Number(e.qatnashchi_soni)}{e.max_qatnashchi > 0 ? ` / ${e.max_qatnashchi}` : ""}</span>
+              </span>
+            </button>
+          </Karta>
+        ))}
+      </Royxat>
 
       {/* Create/Edit dialog */}
       <Dialog open={dialog} onOpenChange={setDialog}>
@@ -277,14 +195,14 @@ export default function EventsTab() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-sm font-medium mb-1 block">Fan *</label>
-                <select className="w-full border rounded-lg px-3 py-2 text-sm bg-background" value={form.fan} onChange={e => setForm(f=>({...f, fan: e.target.value}))}>
+                <select className={TANLA} value={form.fan} onChange={e => setForm(f=>({...f, fan: e.target.value}))}>
                   {FANLAR.map(f => <option key={f} value={f}>{f}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-sm font-medium mb-1 block">Bosqich</label>
-                <select className="w-full border rounded-lg px-3 py-2 text-sm bg-background" value={form.bosqich} onChange={e => setForm(f=>({...f, bosqich: e.target.value}))}>
-                  {BOSQICHLAR.map(b => <option key={b} value={b}>{b}</option>)}
+                <select className={TANLA} value={form.bosqich} onChange={e => setForm(f=>({...f, bosqich: e.target.value}))}>
+                  {BOSQICHLAR.map(b => <option key={b} value={b}>{BOSQICH_NOMI[b] ?? b}</option>)}
                 </select>
               </div>
             </div>
@@ -335,7 +253,7 @@ export default function EventsTab() {
             {editing && (
               <div>
                 <label className="text-sm font-medium mb-1 block">Holat</label>
-                <select className="w-full border rounded-lg px-3 py-2 text-sm bg-background" value={form.holat} onChange={e => setForm(f=>({...f, holat: e.target.value}))}>
+                <select className={TANLA} value={form.holat} onChange={e => setForm(f=>({...f, holat: e.target.value}))}>
                   <option value="royhat_ochiq">Ro'yxat ochiq</option>
                   <option value="tugagan">Tugagan</option>
                   <option value="natijalar_ellon">Natijalar e'lon qilindi</option>

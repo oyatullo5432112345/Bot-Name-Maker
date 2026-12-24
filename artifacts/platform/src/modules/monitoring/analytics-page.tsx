@@ -1,4 +1,5 @@
 // Monitoring tahlili: maktab, sinflar va o'quvchilar reytingi (faqat testlar bo'yicha)
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -53,7 +54,7 @@ export default function MonitoringAnalyticsPage() {
     const d = detail.data;
     return (
       <div className="space-y-5 max-w-2xl">
-        <button onClick={() => setSelectedClass(null)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <button onClick={() => setSelectedClass(null)} className="flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="w-4 h-4" /> Sinflar ro'yxatiga qaytish
         </button>
         <div>
@@ -85,7 +86,7 @@ export default function MonitoringAnalyticsPage() {
                 {d.students.length === 0 ? <Empty /> : d.students.map((s) => (
                   <div key={s.student_login} className="flex items-center gap-3 px-2 py-2.5 border-t first:border-t-0">
                     <span className="w-8 text-center text-base font-bold text-muted-foreground">{medal(s.place) ?? s.place}</span>
-                    <span className="flex-1 text-sm font-medium truncate">{s.student_name}</span>
+                    <span className="flex-1 text-sm font-medium break-words">{s.student_name}</span>
                     <span className="text-sm font-bold tabular-nums">{s.percentage}%</span>
                   </div>
                 ))}
@@ -100,36 +101,23 @@ export default function MonitoringAnalyticsPage() {
   const o = overview.data;
   return (
     <div className="space-y-6 max-w-2xl">
-      <Link href="/monitoring/admin" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground w-fit">
+      <Link href="/monitoring/admin" className="flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="w-4 h-4" /> Monitoringga qaytish
       </Link>
 
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Tahlil va reyting</h1>
-        <p className="text-muted-foreground text-sm mt-1">Maktab, sinflar va o'quvchilar bo'yicha umumiy natijalar</p>
-      </div>
-
-      <div className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/15 via-violet-500/10 to-card p-5">
-        <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-primary/10 blur-2xl" />
-        <div className="relative flex items-center justify-between">
-          <div>
-            <p className="text-sm text-muted-foreground">Maktab bo'yicha umumiy natija</p>
-            <p className="text-5xl font-black mt-1 tabular-nums">{o?.school_percentage ?? 0}%</p>
-            <p className="text-xs text-muted-foreground mt-1.5">{o?.total_attempts ?? 0} ta test yechilgan</p>
-          </div>
-          <Trophy className="w-14 h-14 text-primary/30" />
-        </div>
-      </div>
+      <BolimSarlavha rasm="monitoring" nom="Tahlil va reyting" izoh={`${o?.total_attempts ?? 0} ta test yechilgan`}>
+        <p className="mt-2 text-sm">Maktab natijasi <b className="ml-1 text-2xl tabular-nums">{o?.school_percentage ?? 0}%</b></p>
+      </BolimSarlavha>
 
       <p className="flex gap-2 text-xs text-muted-foreground bg-muted/50 rounded-xl px-3 py-2.5">
         <Info className="w-4 h-4 shrink-0 mt-px" /> Bu yerda faqat ball hisoblanadigan testlar hisobga olinadi. So'rovnomalar reytingga kirmaydi.
       </p>
 
-      <div className="flex gap-1 bg-muted rounded-xl p-1 w-fit">
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
         {([["classes", "Sinflar"], ["students", "O'quvchilar"]] as const).map(([k, label]) => (
           <button
             key={k} onClick={() => setTab(k)}
-            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${tab === k ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            className={`min-h-11 px-4 rounded-lg text-sm font-medium transition-all ${tab === k ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
           >
             {label}
           </button>
@@ -162,7 +150,7 @@ export default function MonitoringAnalyticsPage() {
               <div key={s.student_login} className="flex items-center gap-3 px-3 py-2.5">
                 <span className="w-8 text-center text-lg font-bold text-muted-foreground">{medal(s.place) ?? s.place}</span>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm truncate">{s.student_name}</p>
+                  <p className="font-semibold text-sm break-words">{s.student_name}</p>
                   <p className="text-xs text-muted-foreground flex items-center gap-1"><Users className="w-3 h-3" /> {s.class_name}</p>
                 </div>
                 <span className="font-bold text-sm tabular-nums">{s.percentage}%</span>

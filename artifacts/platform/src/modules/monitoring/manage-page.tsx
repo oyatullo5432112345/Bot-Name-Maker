@@ -78,16 +78,16 @@ function TestCard({ t, onEdit, onResults, onToggle, onDelete, busy }: {
         <div className="flex items-center gap-2 pt-1 border-t -mx-4 px-4 pt-3">
           {t.can_edit ? (
             <>
-              <Button size="sm" variant={isOpen ? "outline" : "default"} className="gap-1.5" onClick={onToggle} disabled={busy}>
+              <Button variant={isOpen ? "outline" : "default"} className="h-11 gap-1.5 px-3" onClick={onToggle} disabled={busy}>
                 {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : isOpen ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
                 {isOpen ? "Yopish" : "Ochish"}
               </Button>
-              <Button size="sm" variant="outline" className="gap-1.5" onClick={onResults}>
+              <Button variant="outline" className="h-11 gap-1.5 px-3" onClick={onResults}>
                 <ChartColumn className="w-3.5 h-3.5" /> Natijalar
               </Button>
               <div className="ml-auto flex items-center gap-0.5">
-                <button onClick={onEdit} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent" aria-label="Tahrirlash"><Edit className="w-4 h-4" /></button>
-                <button onClick={onDelete} className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10" aria-label="O'chirish"><Trash2 className="w-4 h-4" /></button>
+                <button onClick={onEdit} className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent" aria-label="Tahrirlash"><Edit className="w-4 h-4" /></button>
+                <button onClick={onDelete} className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10" aria-label="O'chirish"><Trash2 className="w-4 h-4" /></button>
               </div>
             </>
           ) : (
@@ -190,8 +190,8 @@ export default function MonitoringAdminPage() {
         </div>
       </BolimSarlavha>
       {canSeeAnalytics && (
-        <Link href="/monitoring/analytics">
-          <Button variant="outline" className="h-11 gap-2"><BarChart3 className="w-4 h-4" /> Tahlil va reyting</Button>
+        <Link href="/monitoring/analytics" className="block">
+          <Button variant="outline" className="h-11 w-full gap-2 sm:w-auto"><BarChart3 className="w-4 h-4" /> Tahlil va reyting</Button>
         </Link>
       )}
 
@@ -200,11 +200,11 @@ export default function MonitoringAdminPage() {
       ) : (
         <Tabs value={tab} onValueChange={(v) => setTab(v as Kind)} className="space-y-5">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <TabsList className="h-11 p-1">
-              <TabsTrigger value="test" className="gap-2 px-4"><ClipboardCheck className="w-4 h-4" /> Testlar <span className="text-xs opacity-70">{tests.length}</span></TabsTrigger>
-              <TabsTrigger value="survey" className="gap-2 px-4"><MessageSquareText className="w-4 h-4" /> So'rovnomalar <span className="text-xs opacity-70">{surveys.length}</span></TabsTrigger>
+            <TabsList className="grid h-12 w-full grid-cols-2 p-1 sm:w-auto">
+              <TabsTrigger value="test" className="h-10 gap-2 px-2 sm:px-4"><ClipboardCheck className="w-4 h-4" /> Testlar <span className="text-xs opacity-70">{tests.length}</span></TabsTrigger>
+              <TabsTrigger value="survey" className="h-10 gap-2 px-2 sm:px-4"><MessageSquareText className="w-4 h-4" /> So'rovnomalar <span className="text-xs opacity-70">{surveys.length}</span></TabsTrigger>
             </TabsList>
-            <Button onClick={() => open(tab)} className="gap-2"><Plus className="w-4 h-4" /> {tab === "survey" ? "Yangi so'rovnoma" : "Yangi test"}</Button>
+            <Button onClick={() => open(tab)} className="h-11 w-full gap-2 sm:w-auto"><Plus className="w-4 h-4" /> {tab === "survey" ? "Yangi so'rovnoma" : "Yangi test"}</Button>
           </div>
 
           <TabsContent value="test" className="mt-0 space-y-4">
