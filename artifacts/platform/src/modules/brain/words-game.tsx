@@ -59,8 +59,8 @@ export function WordsGame({ level, onDone }: PlayProps) {
         <div className="text-6xl leading-tight" data-word={w.soz}>{w.belgi}</div>
         <div className="mt-3 flex min-h-12 flex-wrap justify-center gap-2" aria-live="polite">
           {w.tiles.map((_, k) => (
-            <span key={k} style={shown[k] ? tosh("yogoch", 10) : undefined}
-              className={`flex items-center justify-center rounded-xl px-1 font-extrabold text-[#4a2208] ${size} ${shown[k] ? "" : "border bg-secondary shadow-inner"} ${state === "right" ? "ring-3 ring-emerald-500" : wrong || state === "missed" ? "ring-3 ring-rose-500" : ""}`}>{shown[k] ?? ""}</span>
+            <span key={k} style={{ ...(shown[k] ? tosh("yogoch", 10) : {}), animationDelay: `${k * 70}ms` }}
+              className={`flex items-center justify-center rounded-xl px-1 font-extrabold text-[#4a2208] ${size} ${shown[k] ? "" : "border bg-secondary shadow-inner"} ${state === "right" ? "soz-sakra ring-3 ring-emerald-500" : wrong ? "soz-domino ring-3 ring-rose-500" : state === "missed" ? "ring-3 ring-rose-500" : ""}`}>{shown[k] ?? ""}</span>
           ))}
         </div>
         <p className="mt-2 h-5 text-sm font-semibold text-muted-foreground">
