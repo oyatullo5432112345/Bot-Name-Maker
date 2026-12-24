@@ -1,4 +1,5 @@
 // Kutubxona (/kutubxona): kitoblar javoni (3D yoki ro'yxat) va oynalar
+import { BoshRasm } from "@/components/bolim-sarlavha";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Loader2, BookOpen, Trophy, Plus, Trash2, Send, MessageSquare, Lock, Clock, BookMarked, History, Building2, Box } from "lucide-react";
@@ -82,6 +83,7 @@ export default function Kutubxona() {
         </div>
 
         <div style={{ textAlign: "center", marginBottom: 8 }}>
+          <BoshRasm rasm="kutubxona" />
           <h1 style={{ fontSize: 28, fontWeight: 800, margin: 0 }}>Maktab Kutubxonasi</h1>
           <p style={{ margin: "4px 0 0", fontSize: 13, color: "rgba(243,238,226,0.6)" }}>Kitob o'qish mutlaqo bepul · 10 kunga ol · o'qi yoki tingla · testdan o't · keyingisini och</p>
         </div>
@@ -96,7 +98,7 @@ export default function Kutubxona() {
           <div style={{ display: "flex", justifyContent: "center", padding: 60 }}><Loader2 className="animate-spin" color={GOLD} /></div>
         ) : !data || data.books.length === 0 ? (
           <div style={{ textAlign: "center", padding: 50, color: "rgba(243,238,226,0.55)" }}>
-            <BookOpen size={40} color={GOLD} style={{ opacity: 0.5 }} />
+            <BookOpen size={40} color={GOLD} style={{ opacity: 0.5, margin: "0 auto" }} />
             <p style={{ marginTop: 10 }}>Hali kitob yo'q.{data?.can_manage ? " \"Kitob\" tugmasi orqali qo'shing." : ""}</p>
           </div>
         ) : use3D ? (

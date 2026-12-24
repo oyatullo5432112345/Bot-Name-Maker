@@ -1,3 +1,4 @@
+import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
 import { Send, MessageSquare, ArrowLeft, User } from "lucide-react";
@@ -88,7 +89,9 @@ function UserChat() {
   }, [fetchMessages]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    // Faqat xabarlar oynasi siljisin, butun sahifa emas
+    const oyna = bottomRef.current?.parentElement;
+    oyna?.scrollTo({ top: oyna.scrollHeight, behavior: "smooth" });
   }, [messages.length]);
 
   const send = async () => {
@@ -126,7 +129,7 @@ function UserChat() {
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground gap-2">
-            <MessageSquare className="w-12 h-12 opacity-20" />
+            <BoshRasm rasm="xabar" />
             <p className="text-sm">Hali xabar yo'q</p>
             <p className="text-xs">Admin bilan bog'lanish uchun xabar yozing</p>
           </div>
@@ -193,7 +196,9 @@ function AdminChat() {
   }, [selectedUser, fetchMessages]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    // Faqat xabarlar oynasi siljisin, butun sahifa emas
+    const oyna = bottomRef.current?.parentElement;
+    oyna?.scrollTo({ top: oyna.scrollHeight, behavior: "smooth" });
   }, [messages.length]);
 
   const selectUser = (u: ChatUser) => {
@@ -340,13 +345,8 @@ export default function ChatPage() {
   const isAdmin = user.role === "admin";
 
   return (
-    <div className={cn("flex flex-col", isAdmin ? "h-[calc(100vh-7rem)]" : "h-[calc(100vh-8rem)]")}>
-      <div className="mb-4 flex items-center gap-2">
-        <MessageSquare className="w-5 h-5 text-primary" />
-        <h1 className="text-xl font-bold">
-          {isAdmin ? "Qo'llab-quvvatlash — Admin panel" : "Qo'llab-quvvatlash"}
-        </h1>
-      </div>
+    <div className={cn("flex flex-col", "h-[calc(100dvh-12rem)]", isAdmin ? "lg:h-[calc(100dvh-7rem)]" : "lg:h-[calc(100dvh-8rem)]")}>
+      <div className="mb-4"><BolimSarlavha rasm="xabar" nom="Qo'llab-quvvatlash" izoh={isAdmin ? "Foydalanuvchilar xabarlari" : "Savolingizni yozing, admin javob beradi"} /></div>
 
       <div className="flex-1 min-h-0">
         {isAdmin ? <AdminChat /> : <UserChat />}

@@ -1,3 +1,4 @@
+import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/use-auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Megaphone, Plus, Trash2, Pin, Loader2, AlertCircle, Zap, Star, Bell } from "lucide-react";
+import { Plus, Trash2, Pin, Loader2, AlertCircle, Zap, Star, Bell } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { formatDistanceToNow } from "date-fns";
@@ -102,14 +103,8 @@ export default function AnnouncementsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Megaphone className="w-6 h-6 text-primary" />
-            E'lonlar
-          </h1>
-          <p className="text-muted-foreground mt-1">Maktab e'lonlari va muhim xabarlar</p>
-        </div>
+      <BolimSarlavha rasm="elon" nom="E'lonlar" izoh="Maktab e'lonlari va muhim xabarlar" />
+      <div className="empty:hidden flex items-center justify-between flex-wrap gap-3">
         {canPost && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -191,7 +186,7 @@ export default function AnnouncementsPage() {
       {!isLoading && !isError && announcements.length === 0 && (
         <Card>
           <CardContent className="flex flex-col items-center py-16 text-muted-foreground gap-3">
-            <Megaphone className="w-12 h-12 opacity-30" />
+            <BoshRasm rasm="elon" />
             <p className="font-medium">Hali e'lonlar yo'q</p>
             <p className="text-sm">E'lonlar bu yerda ko'rsatiladi</p>
           </CardContent>

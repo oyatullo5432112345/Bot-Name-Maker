@@ -1,8 +1,8 @@
+import { BoshRasm } from "@/components/bolim-sarlavha";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
 import {
-  Plus, Search, CalendarDays, Users, Trophy,
-  Pencil, Trash2, ChevronRight, X, Loader2,
+  Plus, Search, CalendarDays, Users,   Pencil, Trash2, ChevronRight, X, Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -193,7 +193,7 @@ export default function EventsTab() {
         <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-primary" /></div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 text-muted-foreground">
-          <Trophy className="w-10 h-10 mx-auto mb-3 opacity-20" />
+          <BoshRasm rasm="olimpiada" />
           <p className="font-medium">{search || filterFan || filterBosqich || filterHolat ? "Qidiruv natijalari yo'q" : "Hali tanlov yaratilmagan"}</p>
           {canEdit && !search && !filterFan && (
             <Button className="mt-4" size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1.5" /> Birinchi tanlov qo'shing</Button>

@@ -1,8 +1,9 @@
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/use-auth";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { PlayCircle, Clock, GraduationCap, Users2, BookOpen } from "lucide-react";
+import { Clock, GraduationCap, Users2, BookOpen } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 
@@ -129,13 +130,7 @@ export default function QollanmalarPage() {
   if (loading) {
     return (
       <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <PlayCircle className="w-6 h-6 text-primary" />
-            Yo'riqnoma videolari
-          </h1>
-          <p className="text-muted-foreground text-sm mt-1">Yuklanmoqda...</p>
-        </div>
+        <BolimSarlavha rasm="video" nom="Yo'riqnoma videolari" izoh="Yuklanmoqda..." />
       </div>
     );
   }
@@ -143,28 +138,14 @@ export default function QollanmalarPage() {
   if (visibleSections.length === 0) {
     return (
       <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <PlayCircle className="w-6 h-6 text-primary" />
-            Yo'riqnoma videolari
-          </h1>
-          <p className="text-muted-foreground text-sm mt-1">Sizning rolingiz uchun yo'riqnomalar hali qo'shilmagan.</p>
-        </div>
+        <BolimSarlavha rasm="video" nom="Yo'riqnoma videolari" izoh="Sizning rolingiz uchun yo'riqnomalar hali qo'shilmagan." />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <PlayCircle className="w-6 h-6 text-primary" />
-          Yo'riqnoma videolari
-        </h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Platformadan foydalanish bo'yicha qo'llanma videolari
-        </p>
-      </div>
+      <BolimSarlavha rasm="video" nom="Yo'riqnoma videolari" izoh="Platformadan foydalanish bo'yicha qo'llanma videolari" />
 
       <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
         {visibleSections.map((section) => (

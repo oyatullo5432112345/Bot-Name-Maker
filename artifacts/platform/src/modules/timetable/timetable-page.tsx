@@ -1,3 +1,4 @@
+import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
 import { Fragment, useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/lib/use-auth";
 import { useListClasses, getListClassesQueryKey } from "@workspace/api-client-react";
@@ -413,13 +414,10 @@ function AdminScheduleView() {
 
   return (
     <div className="space-y-6">
+      <BolimSarlavha rasm="jadval" nom="Dars jadvali" izoh="Sinflar bo'yicha haftalik dars jadvali" />
       {isEditor && <TimetableBulkSection onSaved={() => void loadTimetable(selectedClassId)} />}
       {isEditor && <ShiftSettingsCard />}
       <PeriodsSettingsCard />
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dars jadvali</h1>
-        <p className="text-muted-foreground mt-1">Sinflar bo'yicha haftalik dars jadvali</p>
-      </div>
 
       <div className="space-y-3">
         {isTwoShift && (
@@ -583,6 +581,7 @@ function AdminScheduleView() {
                 </div>
               ) : (!isEditor && dayEntries.length === 0) ? (
                 <div className="text-center py-8 text-muted-foreground text-sm">
+                  <BoshRasm rasm="jadval" />
                   Bu kun uchun dars kiritilmagan
                 </div>
               ) : (

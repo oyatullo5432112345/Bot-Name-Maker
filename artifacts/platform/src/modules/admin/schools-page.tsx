@@ -1,4 +1,5 @@
 // Maktablar — bosh admin uchun: maktablar ro'yxati va hamma maktab uchun ta'til.
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useEffect, useState } from "react";
 import { Archive, Building2, CalendarOff, Loader2, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -76,11 +77,8 @@ export default function MaktablarPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 pb-12">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Maktablar</h1>
-          {!loading && <p className="text-sm text-muted-foreground">{list.length} maktab, {son(jami.o)} o'quvchi, {son(jami.x)} xodim</p>}
-        </div>
+      <BolimSarlavha rasm="maktablar" nom="Maktablar" izoh={!loading && `${list.length} maktab, ${son(jami.o)} o'quvchi, ${son(jami.x)} xodim`} />
+      <div className="empty:hidden flex items-start justify-between gap-3">
         <Button className="h-11 shrink-0" onClick={() => setOyna({ tur: "yangi" })}><Plus className="h-4 w-4" /> Yangi maktab</Button>
       </div>
 

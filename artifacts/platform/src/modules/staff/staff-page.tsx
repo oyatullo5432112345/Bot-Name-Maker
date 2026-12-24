@@ -1,3 +1,4 @@
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState } from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/use-auth";
@@ -421,11 +422,8 @@ export default function StaffList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Xodimlar</h1>
-          <p className="text-muted-foreground mt-1">Maktab xodimlari ro'yxati</p>
-        </div>
+      <BolimSarlavha rasm="xodim" nom="Xodimlar" izoh="Maktab xodimlari ro'yxati" />
+      <div className="empty:hidden flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         {isAdmin && (
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
