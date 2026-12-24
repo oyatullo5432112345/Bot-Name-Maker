@@ -20,7 +20,7 @@ import {
   CalendarDays,
   MessageSquare,
   KeyRound,
-  Megaphone, NotebookPen, FileSpreadsheet,
+  Megaphone, NotebookPen, FileSpreadsheet, UserRoundCheck,
   Sun,
   Moon,
   X,
@@ -612,6 +612,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <NavSection label="Ta'lim">
             <NavLink href="/baholash" icon={ClipboardList} label="Baholash" kalit="baho kundalik" active={isActive("/baholash")} />
             {user.role !== "kutubxonachi" && (!isAdminRole || adminInSchool) && <NavLink href="/uy-vazifa" icon={NotebookPen} label="Uy vazifasi" kalit="topshiriq mashq" active={isActive("/uy-vazifa")} />}
+            {canViewStaff && <NavLink href="/orinbosar" icon={UserRoundCheck} label="O'rinbosar o'qituvchi" kalit="almashtirish kelmagan ustoz bosh dars" active={isActive("/orinbosar")} />}
             {(canViewStaff || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role)) && <NavLink href="/chorak" icon={FileSpreadsheet} label="Chorak hisoboti" kalit="excel pdf baho davomat" active={isActive("/chorak")} />}
             {canUseFaceId && <NavLink href={(user.role === "sinf_rahbari" || user.role === "boshlangich_oqituvchi") ? "/faceid/enroll" : "/faceid"} icon={ScanFace} label="Face ID" kalit="davomat yuz" active={isActive("/faceid")} />}
             {canSeeLoginIds && <NavLink href="/admin/login-ids" icon={KeyRound} label="Kirish IDlari" kalit="parol login raqam ota-ona havola qr" active={isActive("/admin/login-ids")} />}
