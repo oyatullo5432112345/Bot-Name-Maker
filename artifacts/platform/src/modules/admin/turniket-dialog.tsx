@@ -146,7 +146,7 @@ export function TurniketDialog({ school, onClose, onSaved }: { school: School; o
                       <ul className="divide-y text-sm">
                         {malumot.hodisalar.map((h) => (
                           <li key={h.id} className="flex items-center justify-between gap-3 py-2.5">
-                            <span className="min-w-0 truncate">{h.xato ? "Tushunarsiz xabar" : TUR[h.tur]}{h.shaxs && `, raqami ${h.shaxs}`}{h.natija && <b className="font-semibold"> ({h.natija})</b>}<span className="text-muted-foreground"> {h.qurilma}</span></span>
+                            <span className="min-w-0 break-words">{h.xato ? "Tushunarsiz xabar" : TUR[h.tur]}{h.shaxs && `, raqami ${h.shaxs}`}<span className="block text-muted-foreground">{h.qurilma}{h.natija && <>, <b className="font-semibold text-foreground">{h.natija}</b></>}</span></span>
                             <span className="shrink-0 tabular-nums text-muted-foreground">{payt(h.vaqt)}</span>
                           </li>
                         ))}
