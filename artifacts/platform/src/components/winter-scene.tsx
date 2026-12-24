@@ -1,10 +1,12 @@
-// Qish sahnasi: realistik qor parchalari va sovg'a sirli xabari (uchuvchi Qorbobosiz).
+// Qish sahnasi: realistik qor parchalari va sovg'a sirli xabari. Bosh sahifada Qorbobo ham uchadi.
 // Faqat qish rejimi yoqilganda ko'rinadi (useSeason).
 
-import { useEffect, useMemo, useState, type ReactElement } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactElement } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { useSeason } from "@/lib/season";
+
+const Qorbobo = lazy(() => import("@/components/qorbobo").then((m) => ({ default: m.Qorbobo })));
 
 const GIFT_TEXT = "Sizning sovg'angiz bor! Yangi yil bilan — platforma jamoasi nomidan eng yaxshi tilaklar. 🎁";
 const GIFT_KEY = "talim_gift_year_";
@@ -72,6 +74,7 @@ export function WinterScene() {
           </div>
         ))}
       </div>
+      {path === "/dashboard" && <Suspense fallback={null}><Qorbobo /></Suspense>}
       <GiftSurprise />
     </>
   );

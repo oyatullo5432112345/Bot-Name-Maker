@@ -100,6 +100,7 @@ export function DashboardHero({
           <h1 className="mt-1 break-words text-base font-extrabold leading-tight text-white min-[360px]:text-xl sm:text-3xl">{greeting}</h1>
           {badge && <span className="mt-2 inline-block rounded-full bg-white/20 px-3 py-1 text-sm font-semibold text-white">{badge}</span>}
         </div>
+        {winter && <img src={A + "qish/archa.webp"} alt="" className="-mr-5 h-20 w-auto shrink-0 self-end min-[400px]:-mr-7 min-[400px]:h-24 sm:h-36" />}
         <img src={`${import.meta.env.BASE_URL}imagine/maktab-sahna.svg`} alt="" className="h-24 w-24 shrink-0 object-contain min-[400px]:h-32 min-[400px]:w-36 sm:h-44 sm:w-52" />
       </div>
       {/* Kartalar ro'yxati */}
@@ -113,13 +114,18 @@ export function DashboardHero({
           >
             <div className="relative p-3.5 sm:p-4">
               <div className="flex items-center justify-between gap-3">
-                <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-sky-300/20 bg-sky-500/10 p-1 sm:h-24 sm:w-24">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event("talim:qorbobo"))}
+                  disabled={!winter}
+                  className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-sky-300/20 bg-sky-500/10 p-1 transition-transform active:scale-95 sm:h-24 sm:w-24"
+                >
                   <img
                     src={A + "santa-sleigh.png"}
-                    alt="Qorbobo"
+                    alt="Qorboboni chaqirish"
                     className="h-full w-full object-contain mix-blend-lighten"
                   />
-                </div>
+                </button>
 
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex items-center justify-between gap-1">
