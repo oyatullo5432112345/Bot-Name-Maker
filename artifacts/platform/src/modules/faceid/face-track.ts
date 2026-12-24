@@ -17,6 +17,7 @@ export interface Track {
   unknownShown: boolean;
 }
 
+const SAME_FACE = 0.55; // ikki kadrdagi iz shundan yaqin — bitta odam
 let nextTrackId = 1;
 
 function centerDist(a: Box, b: Box): number {
@@ -27,16 +28,18 @@ function centerDist(a: Box, b: Box): number {
  * Yangi kadrdagi yuzlarni oldingi kuzatuvlarga bog'laydi.
  * Asosiy belgi — yuz izining o'xshashligi (tez harakatda joy keskin o'zgarsa ham ishlaydi),
  * yordamchi belgi — kadrdagi joylashuv (bosh burilib iz o'zgarsa).
+ * Natijasi ma'lum (`settled`) kuzatuv faqat izi bo'yicha davom etadi: joyi bir xil-u izi boshqa bo'lsa,
+ * navbatdagi odam kelgan — unga yangi kuzatuv ochiladi, eskisi tugaydi.
  */
-export function associate(prev: Track[], faces: FaceResult[], now: number, ttlMs = 1000): { tracks: Track[]; pairs: [FaceResult, Track][]; expired: Track[] } {
-  const alive = prev.filter((t) => now - t.last <= ttlMs);
+export function associate(prev: Track[], faces: FaceResult[], now: number, ttlMs = 1000, settled: (t: Track) => boolean = () => false): { tracks: Track[]; pairs: [FaceResult, Track][]; expired: Track[] } {
+  let alive = prev.filter((t) => now - t.last <= ttlMs);
   const expired = prev.filter((t) => now - t.last > ttlMs);
   const cands: { fi: number; ti: number; cost: number }[] = [];
   faces.forEach((f, fi) =>
     alive.forEach((t, ti) => {
       const dd = distance(f.descriptor, t.desc);
       const cd = centerDist(f.box, t.box) / Math.max(f.box.width, t.box.width, 1);
-      if (dd < 0.55 || (cd < 2.5 && dd < 0.75)) cands.push({ fi, ti, cost: dd + 0.15 * cd });
+      if (dd < SAME_FACE || (cd < 2.5 && dd < 0.75 && !settled(t))) cands.push({ fi, ti, cost: dd + 0.15 * cd });
     })
   );
   cands.sort((a, b) => a.cost - b.cost);
@@ -56,8 +59,14 @@ export function associate(prev: Track[], faces: FaceResult[], now: number, ttlMs
     t.frames++;
     pairs.push([f, t]);
   }
+  const free = alive.filter((t, ti) => !usedT.has(ti) && settled(t));
   faces.forEach((f, fi) => {
     if (usedF.has(fi)) return;
+    const gone = free.filter((t) => iou(t.box, f.box) > HELD_IOU);
+    if (gone.length) {
+      alive = alive.filter((t) => !gone.includes(t));
+      expired.push(...gone);
+    }
     const t: Track = {
       id: nextTrackId++,
       box: f.box,

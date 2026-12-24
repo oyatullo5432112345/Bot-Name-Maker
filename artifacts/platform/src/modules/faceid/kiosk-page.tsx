@@ -372,7 +372,7 @@ export default function FaceKioskPage() {
     const held = plan.filter((x) => x.kind === "held" || (x.kind === "blurry" && x.track));
     const heldTracks = new Set(held.map((x) => x.track!));
     for (const { track, box } of held) { track!.box = box; track!.last = now; }
-    const { tracks, pairs, expired } = associate(tracksRef.current.filter((t) => !heldTracks.has(t)), usable, now, TRACK_TTL_MS);
+    const { tracks, pairs, expired } = associate(tracksRef.current.filter((t) => !heldTracks.has(t)), usable, now, TRACK_TTL_MS, isSettled);
     tracksRef.current = [...tracks, ...heldTracks];
     const wasBlurry = blurRef.current;
     blurRef.current = plan.filter((x) => x.kind === "blurry").map((x) => ({ box: x.box, at: startedAt }));
@@ -432,6 +432,12 @@ export default function FaceKioskPage() {
       // Ramkani silliqlaymiz — aylana yuzga sapchimay yopishadi (birinchi kadrda darhol o'rnatiladi)
       const sbox = rs.sbox ? lerpBox(rs.sbox, face.box, 0.4) : { ...face.box };
       rs.sbox = sbox;
+
+      // O'rniga unga o'xshash boshqa o'quvchi kelgan: tanish yangidan, odatdagi qoida bilan (aniq kadr yoki ovozlar)
+      if (rs.confirmed && p && p.login !== rs.confirmed) {
+        Object.assign(rs, { green: 0, cand: null, confirmed: null, confirmedName: "", miss: 0, seenAt: startedAt, frames: 1 });
+        track.first = now;
+      }
 
       // Tasdiqlangan — to'liq yashil + ism
       if (rs.confirmed) {
