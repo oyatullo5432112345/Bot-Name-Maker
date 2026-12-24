@@ -1,11 +1,14 @@
 // Bot menyulari: tugmalar, rolga mos klaviatura va yordam matni.
 import { InlineKeyboard, Keyboard, type Context } from "grammy";
 import { query } from "../lib/db.js";
+import { siteUrl } from "../lib/site-url.js";
 import { esc } from "../lib/tg-shared.js";
 import { isRootAdmin, menuRole, staffName, whoIs, type MenuRole, type Who } from "./who.js";
 
-export let WEBSITE_URL = "";
-export const setWebsiteUrl = (url: string): void => { WEBSITE_URL = url.replace(/\/$/, ""); };
+export const WEBSITE_URL = siteUrl();
+/** Saytga olib boradigan tugma. Manzil sozlanmagan bo'lsa tugmasiz: aks holda Telegram butun xabarni rad etadi */
+export const siteButton = (label: string, path = ""): InlineKeyboard =>
+  WEBSITE_URL ? new InlineKeyboard().url(label, WEBSITE_URL + path) : new InlineKeyboard();
 
 // Menyu tugmalari (reply keyboard)
 export const B = {

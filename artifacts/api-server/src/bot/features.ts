@@ -14,7 +14,7 @@ import { registerGameSetup } from "./games/private.js";
 import { resetGameSetup } from "./games/state.js";
 import { registerGroup } from "./groups.js";
 import { GUEST_COMMANDS } from "./access.js";
-import { B, helpText, MENU_BUTTONS, sendMainMenu, setWebsiteUrl, WEBSITE_URL } from "./menu.js";
+import { B, helpText, MENU_BUTTONS, sendMainMenu, siteButton, WEBSITE_URL } from "./menu.js";
 import { registerPupil } from "./pupil.js";
 import { registerRating } from "./rating.js";
 import { startScheduler } from "./scheduler.js";
@@ -24,8 +24,7 @@ import { registerTimetable } from "./timetable.js";
 import { registerStaffSummary } from "./staff-summary.js";
 import { menuRole, setAdminId, whoIs } from "./who.js";
 
-export function registerTelegramFeatures(bot: Bot, opts: { websiteUrl: string; adminId: number }): void {
-  setWebsiteUrl(opts.websiteUrl);
+export function registerTelegramFeatures(bot: Bot, opts: { adminId: number }): void {
   setAdminId(opts.adminId);
 
   const priv = new Composer<Context>();
@@ -132,8 +131,6 @@ function registerBasics(priv: Composer<Context>): void {
   });
 
   priv.hears(B.app, async (ctx) => {
-    await ctx.reply("🌐 Platformani ochish:", {
-      reply_markup: new InlineKeyboard().url("🌐 Platforma", WEBSITE_URL || "https://t.me"),
-    });
+    await ctx.reply(WEBSITE_URL ? "🌐 Platformani ochish:" : "Sayt manzili hali sozlanmagan.", { reply_markup: siteButton("🌐 Platforma") });
   });
 }

@@ -2,7 +2,7 @@
 import { InlineKeyboard, type Bot, type Context } from "grammy";
 import { query } from "../lib/db.js";
 import { esc, isRealTelegramId, sleep } from "../lib/tg-shared.js";
-import { B } from "./menu.js";
+import { B, siteButton } from "./menu.js";
 import { channelNames, subscribeKeyboard } from "./membership.js";
 import { createSessionStore } from "./session-store.js";
 import { addChannel, loadSettings, removeChannel, setWelcomeMessage } from "./settings.js";
@@ -36,7 +36,7 @@ function channelsMenu(): InlineKeyboard {
   return kb.text("➕ Kanal qo'shish", "add_channel").row().text("🔙 Orqaga", "admin_panel");
 }
 
-export function registerAdminPanel(bot: Bot, o: { websiteUrl: string; isAdmin: (id: number) => boolean }): void {
+export function registerAdminPanel(bot: Bot, o: { isAdmin: (id: number) => boolean }): void {
   /** Faqat bosh admin bosa oladigan tugma */
   const button = (data: string | RegExp, run: (ctx: Context & { match: string | RegExpMatchArray }) => Promise<unknown>) =>
     bot.callbackQuery(data, async (ctx) => {
@@ -44,7 +44,7 @@ export function registerAdminPanel(bot: Bot, o: { websiteUrl: string; isAdmin: (
       await run(ctx);
       await ctx.answerCallbackQuery().catch(() => {});
     });
-  const welcomeButton = () => new InlineKeyboard().url("Boshlash", `${o.websiteUrl}/login`);
+  const welcomeButton = () => siteButton("Boshlash", "/login");
 
   // Boshqalarga bu bo'lim borligi ham bilinmaydi (access.ts)
   const openPanel = async (ctx: Context) => {
