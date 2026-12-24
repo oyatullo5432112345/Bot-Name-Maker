@@ -1,4 +1,4 @@
-// Maktab Olami: tanga bilan binolarni kuchaytirish va shaharcha daromadini yig'ish
+// Maktab olami: tanga bilan binolarni kuchaytirish va shaharcha daromadini yig'ish
 import { Router, type IRouter } from "express";
 import { z } from "zod";
 import { query, type Db } from "../../lib/db.js";
@@ -49,7 +49,7 @@ const BUILDINGS = [
   { key: "ingliz",       name: "Ingliz tili markazi",  emoji: "🇬🇧", base: 45 },
   { key: "matematika",   name: "Matematika markazi",   emoji: "🔢", base: 45 },
   { key: "milliy_kiyim", name: "Milliy kiyim do'koni", emoji: "🧵", base: 60 },
-  { key: "qahramon",     name: "Qahramon (o'zing)",    emoji: "🦸", base: 70 },
+  { key: "qahramon",     name: "Mening qahramonim",    emoji: "🦸", base: 70 },
 ];
 const AVATARS = [
   { id: "bek",       name: "Bek",       emoji: "👦" },
@@ -127,7 +127,7 @@ router.post("/tanga/game/claim", requireAuth, async (req, res): Promise<void> =>
     res.json(await withWallet(login, async (db) => {
       const { perHour, accrued } = await loadTown(login, db);
       await startClock(db, login, school, true);
-      if (accrued > 0) await addCoins(db, login, accrued, "Maktab Olami — shaharcha daromadi", "game_idle", school);
+      if (accrued > 0) await addCoins(db, login, accrued, "Maktab olami — shaharcha daromadi", "game_idle", school);
       const { total } = await getBalance(login, db);
       return { ok: true, claimed: accrued, total, income_per_hour: perHour, accrued: 0 };
     }));

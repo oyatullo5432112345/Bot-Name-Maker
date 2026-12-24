@@ -134,7 +134,7 @@ export default function WheelListPage() {
   return (
     <div className="space-y-6 max-w-2xl mx-auto pb-10">
       <Link className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground w-fit bg-secondary/50 px-3 py-1.5 rounded-xl border border-border/50" href="/intellektual">
-        <ArrowLeft className="w-4 h-4" /> O'yinlarga qaytish
+        <ArrowLeft className="w-4 h-4" /> Intellektual o'yinlar
       </Link>
 
       <div className="relative rounded-3xl overflow-hidden border border-rose-500/25 bg-gradient-to-br from-rose-950/40 via-card to-card p-6 sm:p-7 shadow-xl">
@@ -146,14 +146,14 @@ export default function WheelListPage() {
             </div>
             <div>
               <p className="text-[11px] font-black text-rose-400 uppercase tracking-widest mb-1">Guruh o'yini</p>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Omadli Charxpalak</h1>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Omadli charxpalak</h1>
               <p className="text-muted-foreground text-xs sm:text-sm mt-1 max-w-md font-medium">
                 Aylanadigan charxpalak — har bir bo'limga yashirin savol va ballar biriktirishingiz mumkin.
               </p>
             </div>
           </div>
           <Button onClick={() => setDialogOpen(true)} className="gap-2 font-bold rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 shadow-lg shadow-rose-500/20">
-            <Plus className="w-4 h-4" /> Yangi g'ildirak
+            <Plus className="w-4 h-4" /> Yangi charxpalak
           </Button>
         </div>
       </div>
@@ -227,11 +227,11 @@ export default function WheelListPage() {
       {/* CHARXPALAK YARATISH MODAL OYNASI */}
       <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) resetForm(); }}>
         <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl p-6">
-          <DialogHeader><DialogTitle className="font-black text-xl">Yangi Charxpalak Yaratish</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="font-black text-xl">Yangi charxpalak yaratish</DialogTitle></DialogHeader>
           <div className="space-y-5 pt-2">
             <div className="space-y-2">
-              <Label className="font-bold text-xs">O'yin Nomi</Label>
-              <Input placeholder="Masalan: Tarix va Geografiya bilagʻonlari" value={title} onChange={e => setTitle(e.target.value)} className="rounded-xl" />
+              <Label className="font-bold text-xs">O'yin nomi</Label>
+              <Input placeholder="Masalan: Tarix va geografiya bilag'onlari" value={title} onChange={e => setTitle(e.target.value)} className="rounded-xl" />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -253,7 +253,7 @@ export default function WheelListPage() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="font-bold text-xs">Bo'limlar va Savollar</Label>
+                <Label className="font-bold text-xs">Bo'limlar va savollar</Label>
                 <div className="flex items-center gap-2">
                   <Button
                     size="sm"
@@ -261,7 +261,7 @@ export default function WheelListPage() {
                     onClick={() => setImportMode(m => !m)}
                     className="h-7 text-xs font-bold rounded-lg gap-1"
                   >
-                    <FileText className="w-3 h-3" /> {importMode ? "Formaga qaytish" : "Matndan yuklash"}
+                    <FileText className="w-3 h-3" /> {importMode ? "Orqaga" : "Matndan yuklash"}
                   </Button>
                   {!importMode && (
                     <Button size="sm" variant="outline" onClick={() => setSegments(ss => [...ss, emptySegment()])} className="h-7 text-xs font-bold rounded-lg gap-1">
@@ -291,7 +291,7 @@ export default function WheelListPage() {
                 <div key={i} className="rounded-2xl border border-border/70 p-3.5 space-y-3 bg-secondary/20">
                   <div className="flex items-center gap-2">
                     <Input placeholder={`Bo'lim ${i + 1} nomi`} value={s.label} onChange={e => updateSegment(i, { label: e.target.value })} className="flex-1 h-9 text-xs font-bold rounded-xl" />
-                    <Input type="number" min={1} max={100} value={s.weight} onChange={e => updateSegment(i, { weight: Number(e.target.value) })} className="w-16 h-9 text-xs font-bold text-center rounded-xl" title="Ehtimollik (Shans)" />
+                    <Input type="number" min={1} max={100} value={s.weight} onChange={e => updateSegment(i, { weight: Number(e.target.value) })} className="w-16 h-9 text-xs font-bold text-center rounded-xl" title="Tushish ehtimoli" />
                     <button onClick={() => setSegments(ss => ss.filter((_, si) => si !== i))} className="p-1.5 text-muted-foreground hover:text-rose-500">
                       <X className="w-4 h-4" />
                     </button>
@@ -311,9 +311,9 @@ export default function WheelListPage() {
 
                   {s.hasQuestion && (
                     <div className="space-y-2 pt-1 pl-2 border-l-2 border-rose-500/40 animate-in fade-in">
-                      <Input placeholder="Savol matni..." value={s.question} onChange={e => updateSegment(i, { question: e.target.value })} className="h-8 text-xs rounded-lg" />
+                      <Input placeholder="Savol matni" value={s.question} onChange={e => updateSegment(i, { question: e.target.value })} className="h-8 text-xs rounded-lg" />
                       <div className="grid grid-cols-2 gap-2">
-                        <Input placeholder="To'g'ri javob..." value={s.correct_answer} onChange={e => updateSegment(i, { correct_answer: e.target.value })} className="h-8 text-xs rounded-lg" />
+                        <Input placeholder="To'g'ri javob" value={s.correct_answer} onChange={e => updateSegment(i, { correct_answer: e.target.value })} className="h-8 text-xs rounded-lg" />
                         <Input placeholder="Ball (masalan: 10)" type="number" value={s.points} onChange={e => updateSegment(i, { points: Number(e.target.value) })} className="h-8 text-xs rounded-lg" />
                       </div>
                     </div>
@@ -324,7 +324,7 @@ export default function WheelListPage() {
             </div>
 
             <Button className="w-full py-5 rounded-xl font-black bg-gradient-to-r from-rose-500 to-pink-600 shadow-lg shadow-rose-500/25" disabled={saving} onClick={handleCreate}>
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "G'ildirakni Yaratish"}
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Charxpalakni yaratish"}
             </Button>
           </div>
         </DialogContent>

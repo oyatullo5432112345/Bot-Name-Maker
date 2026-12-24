@@ -1,4 +1,4 @@
-// Bamboozle: jamoalar savol katakchalarini ochib bellashadigan doska o'yini
+// Zukko jamoalar: jamoalar savol kataklarini ochib bellashadigan doska o'yini
 import { Router, type IRouter } from "express";
 import { z } from "zod";
 import { inTransaction, query } from "../../lib/db.js";
@@ -56,17 +56,17 @@ const CreateGameBody = z.object({
   cells: z.array(CellBody).min(1),
 });
 
-// POST /api/board-games — yangi o'yin (barcha katakchalari bilan)
+// POST /api/board-games — yangi o'yin (barcha kataklari bilan)
 router.post("/board-games", requireGameStaff, async (req, res): Promise<void> => {
   const parsed = CreateGameBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
   const d = parsed.data;
   if (!cellCountOptions(d.team_count).includes(d.cell_count)) {
-    res.status(400).json({ error: `${d.team_count} jamoa uchun katakchalar soni ${cellCountOptions(d.team_count).join(", ")} bo'lishi kerak` });
+    res.status(400).json({ error: `${d.team_count} jamoa uchun kataklar soni ${cellCountOptions(d.team_count).join(", ")} bo'lishi kerak` });
     return;
   }
   if (new Set(d.cells.map(c => c.position)).size !== d.cells.length) {
-    res.status(400).json({ error: "Ikki katakcha bir joyga qo'yilgan" });
+    res.status(400).json({ error: "Ikki katak bir joyga qo'yilgan" });
     return;
   }
 
@@ -136,14 +136,14 @@ router.post("/board-games/:id/session/start", requireGameStaff, async (req, res)
   } catch (err) { replyError(res, err); }
 });
 
-// POST /api/board-games/:id/cells/:cellId/reveal — katakchani ochish (matnini ko'rsatish)
+// POST /api/board-games/:id/cells/:cellId/reveal — katakni ochish (matnini ko'rsatish)
 router.post("/board-games/:id/cells/:cellId/reveal", requireGameStaff, async (req, res): Promise<void> => {
   const game = await findGame<BoardGame>("board_games", req);
   const cellId = req.params["cellId"];
   const [cell] = game && isUuid(cellId)
     ? await query("UPDATE board_cells SET revealed = true WHERE id = $1 AND game_id = $2 RETURNING *", [cellId, game.id])
     : [];
-  if (!cell) { res.status(404).json({ error: "Katakcha topilmadi" }); return; }
+  if (!cell) { res.status(404).json({ error: "Katak topilmadi" }); return; }
   res.json(cell);
 });
 
@@ -167,7 +167,7 @@ router.post("/board-games/:id/cells/:cellId/resolve", requireGameStaff, async (r
         "SELECT id, type, points, steal_percent, claimed_by_team FROM board_cells WHERE id = $1 AND game_id = $2", [cellId, found.id]
       );
       if (!game || !cell) throw new Refusal(404, "Topilmadi");
-      if (cell.claimed_by_team !== null) throw new Refusal(409, "Bu katakcha allaqachon ishlatilgan");
+      if (cell.claimed_by_team !== null) throw new Refusal(409, "Bu katak allaqachon ishlatilgan");
 
       const scores = [...game.team_scores];
       const cur = game.current_team;

@@ -14,7 +14,7 @@ import { currentViewMaktab } from "@/lib/view-school";
 const CATEGORIES = [
   { key: "mahfiy_kodlar", label: "Mahfiy kodlar", desc: "Barcha yaratilgan ro'yxatdan o'tish kodlari", icon: KeyRound },
   { key: "sinflar", label: "Sinflar", desc: "Barcha sinflar, ularning dars jadvali va o'qituvchi biriktiruvlari", icon: School },
-  { key: "oyinlar", label: "O'yinlar", desc: "Bamboozle va Omadli Charxpalak — barcha o'yinlar va ochkolar", icon: Gamepad2 },
+  { key: "oyinlar", label: "O'yinlar", desc: "Zukko jamoalar va Omadli charxpalak — barcha o'yinlar va ballar", icon: Gamepad2 },
   { key: "xodimlar", label: "Xodimlar ro'yxati", desc: "Barcha xodimlar: o'qituvchi, zavuch, direktor va boshqalar", icon: Users },
   { key: "monitoring", label: "Monitoring testlari", desc: "Barcha testlar, savollar va natijalar", icon: ClipboardCheck },
 ] as const;

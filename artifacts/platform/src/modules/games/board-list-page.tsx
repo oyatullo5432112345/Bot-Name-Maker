@@ -45,7 +45,7 @@ export default function BoardGameListPage() {
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
       <Link href="/intellektual" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground w-fit">
-        <ArrowLeft className="w-4 h-4" /> O'yinlarga qaytish
+        <ArrowLeft className="w-4 h-4" /> Intellektual o'yinlar
       </Link>
 
       <div className="relative rounded-2xl overflow-hidden border border-blue-500/20 bg-gradient-to-br from-blue-950/40 via-card to-card p-6 sm:p-7 shadow-xl">
@@ -57,8 +57,8 @@ export default function BoardGameListPage() {
             </div>
             <div>
               <p className="text-xs font-semibold text-blue-400/80 uppercase tracking-widest mb-1">Guruh o'yini</p>
-              <h1 className="text-2xl font-bold tracking-tight">Bamboozle (Zukko)</h1>
-              <p className="text-muted-foreground text-sm mt-1.5 max-w-md">Jamoalar o'rtasidagi intellektual savol-javob o'yini — bonuslar, sovg'alar, jarimalar va o'g'irlash katakchalari bilan</p>
+              <h1 className="text-2xl font-bold tracking-tight">Zukko jamoalar</h1>
+              <p className="text-muted-foreground text-sm mt-1.5 max-w-md">Jamoalar savolli kataklarni navbat bilan ochadi. Bonus, jarima va ball o'g'irlash kataklari ham bor</p>
             </div>
           </div>
           <Link href="/games/board/new">
@@ -70,7 +70,7 @@ export default function BoardGameListPage() {
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative flex-1 min-w-[180px]">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Qidirish (nomi yoki fani)..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
+          <Input placeholder="Nomi yoki fani bo'yicha qidirish" value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
         <Button
           variant={mineOnly ? "default" : "outline"}
