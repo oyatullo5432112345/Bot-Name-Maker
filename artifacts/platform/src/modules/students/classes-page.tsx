@@ -1,4 +1,5 @@
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
+import { AmalMenyu, Karta, Royxat } from "@/components/royxat";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/use-auth";
@@ -15,30 +16,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { compareClass, gradeOf } from "@/lib/class-order";
 import { api } from "@/lib/face";
 import { shiftOf, shiftTime, useSchoolShifts } from "@/lib/use-school-shifts";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Loader2, Plus, Search, Trash2, UserPlus, BookOpen, X, Users, ChevronRight } from "lucide-react";
+import { Loader2, Plus, Search, UserPlus, BookOpen, X, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ROLE_LABELS } from "@/modules/staff/staff-common";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -328,7 +310,6 @@ export default function ClassesList() {
         classes: n ? filteredClasses?.filter((c) => (smenaMap[c.id] ?? 1) === n) : filteredClasses,
       };
     });
-  const columns = 3 + (isTwoShift ? 1 : 0) + (isAdmin ? 1 : 0);
 
   return (
     <div className="space-y-6">
@@ -336,10 +317,10 @@ export default function ClassesList() {
       <div className="empty:hidden flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         
         {isAdmin && (
-          <div className="flex gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto [&_a]:h-11 [&_a]:px-2 [&>button]:h-11 [&>button]:px-2 max-sm:text-[13px] sm:[&_a]:px-4 sm:[&>button]:px-4">
             <Dialog open={bulkCreateOpen} onOpenChange={setBulkCreateOpen}>
               <Button variant="outline" onClick={() => setBulkCreateOpen(true)}>
-                <Users className="w-4 h-4 mr-2" />
+                <Users className="w-4 h-4" />
                 Ommaviy qo'shish
               </Button>
               <DialogContent>
@@ -375,7 +356,7 @@ export default function ClassesList() {
 
             <Dialog open={createOpen} onOpenChange={setCreateOpen}>
               <Button onClick={() => setCreateOpen(true)}>
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="w-4 h-4" />
                 Yangi sinf
               </Button>
               <DialogContent>
@@ -422,7 +403,7 @@ export default function ClassesList() {
           <>
             {isTwoShift && (
               <Select value={smenaSel} onValueChange={setSmenaSel}>
-                <SelectTrigger className="w-[130px]"><SelectValue placeholder="Smena" /></SelectTrigger>
+                <SelectTrigger className="w-[150px]"><SelectValue placeholder="Smena" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Barcha smena</SelectItem>
                   <SelectItem value="1">1-smena</SelectItem>
@@ -450,118 +431,34 @@ export default function ClassesList() {
           <span className="text-sm font-normal text-muted-foreground tabular-nums">{sec.time} · {sec.classes?.length ?? 0} ta sinf</span>
         </h2>
       )}
-      <div className="border rounded-md bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Sinf</TableHead>
-              {isTwoShift && <TableHead>Smena</TableHead>}
-              <TableHead>Sinf rahbari</TableHead>
-              <TableHead>O'quvchi</TableHead>
-              {isAdmin && <TableHead className="w-[140px] text-right pr-4">Amallar</TableHead>}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={columns} className="h-24 text-center">
-                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
-                </TableCell>
-              </TableRow>
-            ) : !sec.classes?.length ? (
-              <TableRow>
-                <TableCell colSpan={columns} className="h-24 text-center text-muted-foreground">
-                  {sec.shift === 2 && !search ? "2-smenaga sinf biriktirilmagan. Sinf qatoridagi \"1-smena\" tugmasini bosib o'tkazing." : "Ma'lumot topilmadi"}
-                </TableCell>
-              </TableRow>
-            ) : (
-              sec.classes.map((cls) => (
-                <TableRow key={cls.id}>
-                  <TableCell>
-                    <Link href={`/students?class=${encodeURIComponent(cls.name)}`}>
-                      <span className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded text-sm font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 cursor-pointer transition-colors">
-                        {cls.name}
-                        <ChevronRight className="w-3 h-3" />
-                      </span>
-                    </Link>
-                  </TableCell>
-                  {isTwoShift && (
-                    <TableCell className="whitespace-nowrap">
-                      {isAdmin ? (
-                        <Button variant="outline" size="sm" title="Smenani almashtirish" onClick={() => void cycleSmena(cls.id)}>{sec.shift}-smena</Button>
-                      ) : `${sec.shift}-smena`}
-                    </TableCell>
-                  )}
-                  <TableCell>
-                    {cls.teacher_name ? (
-                      <span className="font-medium">{cls.teacher_name}</span>
-                    ) : (
-                      <span className="text-muted-foreground text-sm italic">Biriktirilmagan</span>
-                    )}
-                  </TableCell>
-                  <TableCell>{cls.student_count || 0}</TableCell>
-                  {isAdmin && (
-                    <TableCell>
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title="Fanlar va o'qituvchilar"
-                          onClick={() => {
-                            setSubjectsClassId(cls.id);
-                            setSubjectsClassName(cls.name);
-                            setSubjectsOpen(true);
-                          }}
-                          className="hover:bg-blue-50 hover:text-blue-600"
-                        >
-                          <BookOpen className="w-4 h-4" />
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="icon"
-                          title="Sinf rahbari biriktirish"
-                          onClick={() => {
-                            setAssignClassId(cls.id);
-                            setAssignTeacherId(cls.teacher_id ?? "");
-                            setAssignOpen(true);
-                          }}
-                          className="hover:bg-primary/10 hover:text-primary"
-                        >
-                          <UserPlus className="w-4 h-4" />
-                        </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10">
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Haqiqatan ham o'chirmoqchimisiz?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Bu amalni ortga qaytarib bo'lmaydi. {cls.name} sinfi tizimdan o'chiriladi.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
-                              <AlertDialogAction 
-                                onClick={() => handleDelete(cls.id)}
-                                className="bg-destructive hover:bg-destructive/90"
-                              >
-                                O'chirish
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </div>
-                    </TableCell>
-                  )}
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <Royxat rasm="sinflar" yuklanmoqda={isLoading}
+        bosh={!sec.classes?.length && (sec.shift === 2 && !search ? "2-smenaga sinf biriktirilmagan. Sinf kartasidagi \"1-smena\" tugmasini bosib o'tkazing." : "Ma'lumot topilmadi")}>
+        {sec.classes?.map((cls) => (
+          <Karta key={cls.id}
+            belgi={
+              <Link href={`/students?class=${encodeURIComponent(cls.name)}`} aria-label={`${cls.name} o'quvchilari`}
+                className="flex h-14 min-w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 px-2 text-lg font-extrabold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,.45),0_3px_6px_rgba(15,40,120,.35)] transition active:scale-95">
+                {cls.name}
+              </Link>
+            }
+            menyu={isAdmin && (
+              <AmalMenyu kim={cls.name}
+                amallar={[
+                  { nom: "Sinf rahbari biriktirish", icon: UserPlus, bajar: () => { setAssignClassId(cls.id); setAssignTeacherId(cls.teacher_id ?? ""); setAssignOpen(true); } },
+                  { nom: "Fanlar va o'qituvchilar", icon: BookOpen, bajar: () => { setSubjectsClassId(cls.id); setSubjectsClassName(cls.name); setSubjectsOpen(true); } },
+                ]}
+                ochirish={{ matn: `${cls.name} sinfi tizimdan o'chiriladi.`, bajar: () => handleDelete(cls.id) }} />
+            )}>
+            <Link href={`/students?class=${encodeURIComponent(cls.name)}`} className="block">
+              <span className={`block break-words font-semibold leading-snug ${cls.teacher_name ? "" : "text-amber-700 dark:text-amber-400"}`}>{cls.teacher_name || "Rahbar biriktirilmagan"}</span>
+              <span className="mt-1 block text-sm text-muted-foreground tabular-nums">{cls.student_count || 0} o'quvchi</span>
+            </Link>
+            {isTwoShift && (isAdmin
+              ? <Button variant="outline" size="sm" className="mt-2" title="Smenani almashtirish" onClick={() => void cycleSmena(cls.id)}>{sec.shift}-smena</Button>
+              : <p className="text-sm text-muted-foreground">{sec.shift}-smena</p>)}
+          </Karta>
+        ))}
+      </Royxat>
       </section>
       ))}
 
@@ -615,7 +512,7 @@ export default function ClassesList() {
           setTeacherSubjects([]);
         }
       }}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-h-[85dvh] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{subjectsClassName} — Fanlar va o'qituvchilar</DialogTitle>
           </DialogHeader>
@@ -713,7 +610,7 @@ export default function ClassesList() {
                   disabled={addingSubject || !newSubjectTeacherId || !newSubjectName.trim()}
                   size="sm"
                 >
-                  {addingSubject ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
+                  {addingSubject ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4" />}
                   Biriktirish
                 </Button>
               </div>
