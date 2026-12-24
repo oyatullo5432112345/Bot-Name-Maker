@@ -1,18 +1,18 @@
 // Maktab qurilmalari: Face ID plansheti va turniket bor-yo'qligi, qurilma qo'shish, kaliti va oxirgi hodisalar. Turniketga buyruq yuborilmaydi.
 import { useCallback, useEffect, useState } from "react";
-import { DoorOpen, KeyRound, Loader2, Plus } from "lucide-react";
+import { DoorOpen, FileSpreadsheet, KeyRound, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Eslatma, Sorov, Tanlov } from "@/components/forma";
-import { api } from "@/lib/face";
+import { API_BASE, api, authHeaders } from "@/lib/face";
 import { Creds } from "./school-dialogs";
 import { post, showError, type School } from "./school-types";
 
 interface Qurilma { id: string; nom: string; yonalish: "kirish" | "chiqish" | "ikkala"; faol: boolean; oxirgi_signal: string | null; aloqada: boolean }
-interface Hodisa { id: number; qurilma: string; tur: string; vaqt: string; shaxs: string; xato: boolean }
+interface Hodisa { id: number; qurilma: string; tur: string; vaqt: string; shaxs: string; xato: boolean; natija: string }
 const YONALISH = { ikkala: "Kirish va chiqish", kirish: "Faqat kirish", chiqish: "Faqat chiqish" } as const;
 const TUR: Record<string, string> = { kirish: "Kirdi", chiqish: "Chiqdi", nomalum: "O'tdi" };
 const payt = (iso: string) => new Date(iso).toLocaleString("ru-RU", { timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -20,7 +20,7 @@ const payt = (iso: string) => new Date(iso).toLocaleString("ru-RU", { timeZone: 
 export function TurniketDialog({ school, onClose, onSaved }: { school: School; onClose: () => void; onSaved: () => Promise<void> }) {
   const [bor, setBor] = useState(!!school.turniket_bor);
   const [planshet, setPlanshet] = useState(!!school.planshet_bor);
-  const [malumot, setMalumot] = useState<{ qurilmalar: Qurilma[]; hodisalar: Hodisa[] } | null>(null);
+  const [malumot, setMalumot] = useState<{ qurilmalar: Qurilma[]; hodisalar: Hodisa[]; davomat: boolean } | null>(null);
   const [forma, setForma] = useState(false);
   const [nom, setNom] = useState("");
   const [yonalish, setYonalish] = useState<Qurilma["yonalish"]>("ikkala");
@@ -53,6 +53,15 @@ export function TurniketDialog({ school, onClose, onSaved }: { school: School; o
     setKalit(token); setForma(false); setNom(""); setBor(true);
     await onSaved();
   });
+  const davomat = (yoq: boolean) => bajar(() => api(`/maktablar/${school.id}/turniket-davomat`, post({ yoq })));
+  const raqamlar = () => bajar(async () => {
+    const r = await fetch(`${API_BASE}/maktablar/${school.id}/turniket-raqamlar`, { method: "POST", headers: authHeaders() });
+    if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? "Yuklab bo'lmadi");
+    const url = URL.createObjectURL(await r.blob());
+    const a = Object.assign(document.createElement("a"), { href: url, download: `turniket_raqamlari_${school.id}.xlsx` });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  });
   const yangiKalit = (q: Qurilma) => bajar(async () => setKalit((await api<{ token: string }>(`/turniketlar/${q.id}/kalit`, post())).token));
 
   const manzil = `${window.location.origin}/api/turniket/hodisa`;
@@ -62,7 +71,7 @@ export function TurniketDialog({ school, onClose, onSaved }: { school: School; o
         <DialogContent className="max-h-[90dvh] overflow-y-auto [&>*]:min-w-0" onInteractOutside={(e) => { if (kalit) e.preventDefault(); }}>
           <DialogHeader>
             <DialogTitle>{school.nom}: qurilmalar</DialogTitle>
-            <DialogDescription>Davomat Face ID plansheti orqali yuritiladi. Turniket hodisalari hozircha davomatga qo'shilmaydi.</DialogDescription>
+            <DialogDescription>Bu maktab eshigida nima turibdi va davomat undan yozilsinmi.</DialogDescription>
           </DialogHeader>
 
           {kalit ? (
@@ -119,13 +128,25 @@ export function TurniketDialog({ school, onClose, onSaved }: { school: School; o
                     </form>
                   ) : <Button variant="outline" className="h-11" onClick={() => setForma(true)}><Plus className="h-4 w-4" /> Turniket qo'shish</Button>}
 
+                  {malumot.qurilmalar.length > 0 && (
+                    <section className="space-y-3 rounded-xl border p-4">
+                      <label className="flex min-h-11 items-center justify-between gap-3 font-medium">
+                        O'tganlar davomatga yozilsin
+                        <Switch checked={malumot.davomat} disabled={band} onCheckedChange={(v) => void davomat(v)} />
+                      </label>
+                      <p className="text-sm text-muted-foreground">Birinchi o'tish "keldi", darslar tugagandan keyingi chiqish "ketdi" bo'ladi. Tanaffusda chiqib kirganlar hisobga olinmaydi.</p>
+                      <Button variant="outline" className="h-11 w-full" disabled={band} onClick={() => void raqamlar()}><FileSpreadsheet className="h-4 w-4" /> Raqamlar ro'yxati (Excel)</Button>
+                      <p className="text-sm text-muted-foreground">Turniketga odam qo'shilganda "Employee ID" ga shu ro'yxatdagi raqam yoziladi. Kirish IDsini yozmang.</p>
+                    </section>
+                  )}
+
                   {malumot.hodisalar.length > 0 && (
                     <section>
                       <h3 className="mb-1 font-medium">Oxirgi hodisalar</h3>
                       <ul className="divide-y text-sm">
                         {malumot.hodisalar.map((h) => (
                           <li key={h.id} className="flex items-center justify-between gap-3 py-2.5">
-                            <span className="min-w-0 truncate">{h.xato ? "Tushunarsiz xabar" : TUR[h.tur]}{h.shaxs && `, raqami ${h.shaxs}`}<span className="text-muted-foreground"> {h.qurilma}</span></span>
+                            <span className="min-w-0 truncate">{h.xato ? "Tushunarsiz xabar" : TUR[h.tur]}{h.shaxs && `, raqami ${h.shaxs}`}{h.natija && <b className="font-semibold"> ({h.natija})</b>}<span className="text-muted-foreground"> {h.qurilma}</span></span>
                             <span className="shrink-0 tabular-nums text-muted-foreground">{payt(h.vaqt)}</span>
                           </li>
                         ))}

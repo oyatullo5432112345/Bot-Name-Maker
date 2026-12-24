@@ -258,6 +258,8 @@ POST /maktablar/:id/restore  -
 POST /maktablar/:id/smena  -
 POST /maktablar/:id/subscription  -
 POST /maktablar/:id/turniket  -
+POST /maktablar/:id/turniket-davomat  -
+POST /maktablar/:id/turniket-raqamlar  -
 POST /maktablar/:id/turniketlar  -
 POST /monitoring/tests  -
 POST /monitoring/tests/:id/submit  -

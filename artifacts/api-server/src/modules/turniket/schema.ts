@@ -2,7 +2,7 @@
 import { query } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 
-// migrations/026_turniket.sql va 027_planshet.sql bilan bir xil
+// migrations/026_turniket.sql, 027_planshet.sql va 034_turniket_davomat.sql bilan bir xil
 const SCHEMA = `
 ALTER TABLE maktablar ADD COLUMN IF NOT EXISTS turniket_bor BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE maktablar ADD COLUMN IF NOT EXISTS planshet_bor BOOLEAN;
@@ -34,5 +34,15 @@ CREATE TABLE IF NOT EXISTS turniket_hodisalar (
 );
 CREATE INDEX IF NOT EXISTS idx_turniket_hodisalar_qurilma ON turniket_hodisalar (qurilma_id, id DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_turniket_hodisa ON turniket_hodisalar (qurilma_id, tashqi_id, vaqt) WHERE tashqi_id <> '';
+ALTER TABLE maktablar ADD COLUMN IF NOT EXISTS turniket_davomat BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE turniket_hodisalar ADD COLUMN IF NOT EXISTS natija TEXT NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS turniket_raqamlar (
+  maktab_id  INT         NOT NULL,
+  raqam      INT         NOT NULL,
+  login      TEXT        NOT NULL,
+  berildi    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (maktab_id, raqam),
+  UNIQUE (maktab_id, login)
+);
 `;
 export const tayyor = query(SCHEMA).catch((err) => logger.error({ err }, "Turniket jadvallarini yaratishda xato"));
