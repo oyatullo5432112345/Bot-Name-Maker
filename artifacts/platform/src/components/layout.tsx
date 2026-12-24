@@ -36,6 +36,7 @@ import {
   Palette,
   Menu,
 } from "lucide-react";
+import { Archazor, Guirlanda } from "@/components/qish-bezak";
 import { Button } from "@/components/ui/button";
 import { backgroundStyle, frameStyle, type Look } from "@/modules/games/player-look";
 import { useDailyRewards } from "@/modules/games/use-daily-rewards";
@@ -735,6 +736,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </button>
         </header>
 
+        <Guirlanda />
         {/* Page content */}
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 pb-36 lg:pb-20">
           <div className="mx-auto max-w-6xl">
@@ -759,6 +761,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <div key={location} className="mx-auto max-w-6xl page-fade">
             {children}
           </div>
+          <Archazor path={location} />
         </main>
 
         {/* Mobile bottom tab bar */}

@@ -8,6 +8,7 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { IdPasswordForm } from "./id-password-form";
 import { KodKataklar, TogriMuhr, togriKutish, type KodNatija } from "./kod-kataklar";
+import { Guirlanda } from "@/components/qish-bezak";
 import { LoginFace } from "./login-face";
 import { StaffSignup } from "./staff-signup";
 import { CheckCircle2, ChevronLeft, ChevronRight, X, Loader2, Hash, Eye, EyeOff, ScanFace, Search, UserPlus } from "lucide-react";
@@ -172,7 +173,8 @@ export default function Login() {
 
   return (
     <div className="relative min-h-[100dvh] overflow-hidden bg-[linear-gradient(#0b1a55,#17359a_60%,#1d45b8)] text-white" style={{ fontFamily: "Rubik, Inter, sans-serif" }}>
-      <main className="relative mx-auto flex h-[100dvh] min-h-[540px] max-w-md flex-col px-4 pb-5 pt-4 md:max-w-xl lg:grid lg:max-w-6xl lg:grid-cols-[1.25fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:px-10 lg:py-8">
+      <Guirlanda className="-mb-11 sm:-mb-14" />
+      <main className="relative mx-auto flex h-[100dvh] min-h-[540px] max-w-md flex-col px-4 pb-5 pt-4 in-data-[season=winter]:pt-14 md:max-w-xl lg:grid lg:max-w-6xl lg:grid-cols-[1.25fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:px-10 lg:py-8 lg:in-data-[season=winter]:pt-16">
         <header className="flex items-center gap-3 lg:col-span-2">
           <img src={import.meta.env.BASE_URL + "imagine/belgi.webp"} alt="" className="h-12 w-12 rounded-xl" />
           <span className="text-lg font-semibold leading-tight">Ta‘lim <span className="block text-sm font-medium text-cyan-200">Platforma</span></span>
