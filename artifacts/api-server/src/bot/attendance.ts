@@ -1,4 +1,5 @@
 // O'qituvchi davomatni bot orqali belgilaydi.
+import { IS_HEAD } from "../modules/staff/class-teacher.js";
 import { InlineKeyboard, type Composer, type Context } from "grammy";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
@@ -110,7 +111,7 @@ export function registerAttendance(priv: Composer<Context>): void {
       }
       // Sinf rahbariga (agar davomatni boshqa o'qituvchi qilgan bo'lsa)
       const heads = await query<{ telegram_id: number }>(
-        "SELECT telegram_id FROM staff WHERE class_id = $1 AND telegram_id IS NOT NULL AND telegram_id <> $2",
+        `SELECT s.telegram_id FROM classes c JOIN staff s ON ${IS_HEAD} WHERE c.id = $1 AND s.telegram_id IS NOT NULL AND s.telegram_id <> $2`,
         [s.classId, ctx.from.id]
       );
       for (const h of heads) {

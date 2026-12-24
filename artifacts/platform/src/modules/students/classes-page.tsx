@@ -244,6 +244,7 @@ export default function ClassesList() {
         onSuccess: () => {
           toast({ title: "Muvaffaqiyatli", description: "Sinf rahbari biriktirildi" });
           queryClient.invalidateQueries({ queryKey: getListClassesQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() });
           setAssignOpen(false);
           setAssignClassId("");
           setAssignTeacherId("");
@@ -515,6 +516,7 @@ export default function ClassesList() {
                           title="Sinf rahbari biriktirish"
                           onClick={() => {
                             setAssignClassId(cls.id);
+                            setAssignTeacherId(cls.teacher_id ?? "");
                             setAssignOpen(true);
                           }}
                           className="hover:bg-primary/10 hover:text-primary"
@@ -572,7 +574,7 @@ export default function ClassesList() {
                   {sinfRahbarlari?.map(t => (
                     <SelectItem key={t.id} value={t.id}>
                       {t.full_name}
-                      {` (${ROLE_LABELS[t.role] ?? t.role})`}
+                      {` (${ROLE_LABELS[t.role] ?? t.role}${t.class_name ? `, hozir ${t.class_name}` : ""})`}
                     </SelectItem>
                   ))}
                   {(!sinfRahbarlari || sinfRahbarlari.length === 0) && (

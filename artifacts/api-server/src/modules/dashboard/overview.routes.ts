@@ -4,6 +4,7 @@ import { query, queryCount, queryOne } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 import { isHoliday, uzToday } from "../../lib/tatil.js";
 import { selfPasswordReady } from "../auth/self-password.js";
+import { IS_HEAD } from "../staff/class-teacher.js";
 import { getAuthUser, MANAGE_ROLES, requireRole, schoolOf, SELF_SIGNUP_ROLES } from "../auth/session.js";
 
 const router: IRouter = Router();
@@ -58,8 +59,8 @@ router.get("/dashboard/overview", requireRole(...MANAGE_ROLES), async (req, res)
         `SELECT COUNT(*)::int AS teachers, COUNT(*) FILTER (WHERE self_password)::int AS registered
            FROM staff WHERE role = ANY($2) AND ($1::int IS NULL OR maktab_id = $1)`, [mid, SELF_SIGNUP_ROLES]),
       queryCount(
-        `SELECT COUNT(*) FROM classes c WHERE ($1::int IS NULL OR c.maktab_id = $1) AND c.teacher_id IS NULL
-            AND NOT EXISTS (SELECT 1 FROM staff s WHERE s.class_id = c.id)`, [mid]),
+        `SELECT COUNT(*) FROM classes c WHERE ($1::int IS NULL OR c.maktab_id = $1)
+            AND NOT EXISTS (SELECT 1 FROM staff s WHERE ${IS_HEAD})`, [mid]),
       queryCount(
         "SELECT COUNT(*) FROM exit_requests WHERE status = 'pending' AND date = $2::date AND ($1::int IS NULL OR maktab_id = $1)",
         [mid, uzToday()]),

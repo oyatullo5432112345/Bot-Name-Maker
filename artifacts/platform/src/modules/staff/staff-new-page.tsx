@@ -98,6 +98,7 @@ export default function NewStaff() {
       {
         onSuccess: (result: unknown) => {
           queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getListClassesQueryKey() });
           setCreated({ ...(result as Credentials & { id: string }), teaches: showSubjects });
         },
         onError: (err: unknown) => {
