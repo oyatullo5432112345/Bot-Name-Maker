@@ -186,7 +186,7 @@ export interface AdminQuestion {
 export interface SayohatStats {
   players: number; questions: number; coins: number;
   per_region: { region_id: string; title: string; finishers: number; avg_stars: number }[];
-  top: { user_id: string; total_score: number; completed: number }[];
+  top: { full_name: string; class_name: string | null; total_score: number; completed: number }[];
 }
 
 export async function loadAdminRegions(): Promise<AdminRegion[]> {

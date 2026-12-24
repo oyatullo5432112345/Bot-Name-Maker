@@ -1,3 +1,4 @@
+import { uzKun } from "@/lib/uz-date";
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -31,7 +32,7 @@ const SOURCES: Record<string, string> = {
 };
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("uz-UZ", { day: "2-digit", month: "short" });
+  return uzKun(iso);
 }
 
 export default function TangaPage() {

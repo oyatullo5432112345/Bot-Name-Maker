@@ -495,11 +495,14 @@ router.get("/sayohat/admin/stats", async (req, res): Promise<void> => {
        GROUP BY r.id
        ORDER BY r.order_index`,
     );
-    const top = await query<{ user_id: string; total_score: number; completed: number }>(
-      `SELECT user_id, total_score, jsonb_array_length(completed_regions) AS completed
-       FROM sayohat_user_progress
-       ORDER BY total_score DESC
-       LIMIT 20`,
+    // Rahbariyat faqat o'z maktabi o'quvchilarini ismi bilan ko'radi
+    const top = await query<{ full_name: string; class_name: string | null; total_score: number; completed: number }>(
+      `SELECT u.full_name, u.class_name, p.total_score, jsonb_array_length(p.completed_regions) AS completed
+       FROM sayohat_user_progress p JOIN users u ON u.login = p.user_id
+       WHERE $1::int IS NULL OR u.maktab_id = $1
+       ORDER BY p.total_score DESC
+       LIMIT 10`,
+      [schoolOf(user)],
     );
     res.json({
       players: Number(totals?.players ?? 0),
@@ -509,7 +512,7 @@ router.get("/sayohat/admin/stats", async (req, res): Promise<void> => {
         region_id: r.region_id, title: r.title,
         finishers: Number(r.finishers), avg_stars: r.avg_stars ? Number(r.avg_stars) : 0,
       })),
-      top: top.map((t) => ({ user_id: t.user_id, total_score: t.total_score, completed: Number(t.completed) })),
+      top: top.map((t) => ({ ...t, completed: Number(t.completed) })),
     });
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });

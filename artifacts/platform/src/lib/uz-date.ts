@@ -21,3 +21,9 @@ export function uzSana(iso: string | null): string {
   const d = new Date(iso);
   return `${d.getFullYear()}-yil ${d.getDate()}-${MONTHS[d.getMonth()]}`;
 }
+
+/** "24-dekabr" */
+export function uzKun(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getDate()}-${MONTHS[d.getMonth()]}`;
+}
