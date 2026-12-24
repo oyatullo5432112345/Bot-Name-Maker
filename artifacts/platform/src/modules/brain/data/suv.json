@@ -1,0 +1,63 @@
+[
+ {
+  "idish": [2, 5],
+  "maqsad": 3,
+  "jomrak": true,
+  "engKam": 2
+ },
+ {
+  "idish": [3, 4],
+  "maqsad": 1,
+  "jomrak": true,
+  "engKam": 2
+ },
+ {
+  "idish": [2, 5],
+  "maqsad": 1,
+  "jomrak": true,
+  "engKam": 4
+ },
+ {
+  "idish": [3, 5],
+  "maqsad": 1,
+  "jomrak": true,
+  "engKam": 4
+ },
+ {
+  "idish": [4, 9],
+  "maqsad": 1,
+  "jomrak": true,
+  "engKam": 4
+ },
+ {
+  "idish": [5, 8],
+  "maqsad": 2,
+  "jomrak": true,
+  "engKam": 4
+ },
+ {
+  "idish": [3, 5],
+  "maqsad": 4,
+  "jomrak": true,
+  "engKam": 6
+ },
+ {
+  "idish": [7, 9],
+  "maqsad": 4,
+  "jomrak": true,
+  "engKam": 6
+ },
+ {
+  "idish": [7, 11],
+  "maqsad": 6,
+  "jomrak": true,
+  "engKam": 10
+ },
+ {
+  "idish": [8, 5, 3],
+  "maqsad": 4,
+  "boshlangich": [8, 0, 0],
+  "jomrak": false,
+  "engKam": 6
+ }
+]

@@ -1,0 +1,977 @@
+[
+ {
+  "daraja": 1,
+  "savol": "Bugun chorshanba. 3 kundan keyin qaysi kun bo'ladi?",
+  "variantlar": ["Seshanba", "Juma", "Yakshanba", "Shanba"],
+  "togri": 3,
+  "izoh": "Kunlar har 7 kunda takrorlanadi, 3 ni 7 ga bo'lganda qoldiq 3",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "kun",
+   "bosh": 2,
+   "keyin": 3
+  }
+ },
+ {
+  "daraja": 1,
+  "savol": "Lola qatorda boshidan 4-, oxiridan 3-o'rinda turibdi. Qatorda nechta bola bor?",
+  "variantlar": ["7", "8", "4", "6"],
+  "togri": 3,
+  "izoh": "Lola ikki marta sanaladi: 4 + 3 − 1 = 6",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "qator",
+   "bosh": 4,
+   "oxir": 3
+  }
+ },
+ {
+  "daraja": 1,
+  "savol": "Lola qatorda boshidan 5-, oxiridan 2-o'rinda turibdi. Qatorda nechta bola bor?",
+  "variantlar": ["8", "7", "4", "6"],
+  "togri": 3,
+  "izoh": "Lola ikki marta sanaladi: 5 + 2 − 1 = 6",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "qator",
+   "bosh": 5,
+   "oxir": 2
+  }
+ },
+ {
+  "daraja": 1,
+  "savol": "Bitta uzun yog'ochni 4 bo'lakka ajratish uchun necha marta arralash kerak? Har safar bitta bo'lak arralanadi.",
+  "variantlar": ["5", "4", "2", "3"],
+  "togri": 3,
+  "izoh": "Har arralash bo'laklar sonini 1 taga oshiradi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "arra",
+   "bolak": 4
+  }
+ },
+ {
+  "daraja": 1,
+  "savol": "5 ta olma bor edi, 2 tasini yedingiz. Nechta olma qoldi?",
+  "variantlar": ["2", "3", "5", "7"],
+  "togri": 1,
+  "izoh": "5 − 2 = 3",
+  "holat": "tekshirilgan",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 1,
+  "savol": "Ichida mixchalar to'la kichkina dekcha. Bu nima?",
+  "variantlar": ["Anor", "Piyoz", "Olma", "Tarvuz"],
+  "togri": 0,
+  "izoh": "Xalq topishmog'i: «Kichkina dekcha, ichi to'la mixcha» — anor",
+  "holat": "tekshirilgan",
+  "manba": "O'zbek xalq topishmog'i (oefen.uz to'plami)"
+ },
+ {
+  "daraja": 1,
+  "savol": "Yer tagida oltin qoziq. Bu nima?",
+  "variantlar": ["Kartoshka", "Sabzi", "Sholg'om", "Turp"],
+  "togri": 1,
+  "izoh": "Sabzi yer tagida o'sadi, rangi sariq, shakli qoziqqa o'xshaydi",
+  "holat": "tekshirilgan",
+  "manba": "O'zbek xalq topishmog'i (oefen.uz to'plami)"
+ },
+ {
+  "daraja": 1,
+  "savol": "Tuni bilan yotadi, kunduzi yuradi. Bu nima?",
+  "variantlar": ["Soat", "Eshik", "Ko'lanka", "Yulduz"],
+  "togri": 2,
+  "izoh": "Bir nechta javob to'g'ri kelishi mumkin",
+  "holat": "tekshirish kerak",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 1,
+  "savol": "Boshi bor, oyog'i yo'q, o'zi yerga yopishib yotadi. Bu nima?",
+  "variantlar": ["Ignabarg", "Mix", "Tosh", "Barg"],
+  "togri": 1,
+  "izoh": "Javob savolga to'liq mos emas",
+  "holat": "tekshirish kerak",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 1,
+  "savol": "Qishda oq, yozda yashil bo'ladigan narsa — bu?",
+  "variantlar": ["Dala", "Tog'", "Ko'l", "Osmon"],
+  "togri": 0,
+  "izoh": "Tog' ham mos keladi",
+  "holat": "tekshirish kerak",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 2,
+  "savol": "Bugun juma. 8 kundan keyin qaysi kun bo'ladi?",
+  "variantlar": ["Seshanba", "Yakshanba", "Shanba", "Juma"],
+  "togri": 2,
+  "izoh": "Kunlar har 7 kunda takrorlanadi, 8 ni 7 ga bo'lganda qoldiq 1",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "kun",
+   "bosh": 4,
+   "keyin": 8
+  }
+ },
+ {
+  "daraja": 2,
+  "savol": "Lola qatorda boshidan 7-, oxiridan 6-o'rinda turibdi. Qatorda nechta bola bor?",
+  "variantlar": ["15", "12", "13", "14"],
+  "togri": 1,
+  "izoh": "Lola ikki marta sanaladi: 7 + 6 − 1 = 12",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "qator",
+   "bosh": 7,
+   "oxir": 6
+  }
+ },
+ {
+  "daraja": 2,
+  "savol": "Bitta uzun yog'ochni 6 bo'lakka ajratish uchun necha marta arralash kerak? Har safar bitta bo'lak arralanadi.",
+  "variantlar": ["4", "6", "5", "7"],
+  "togri": 2,
+  "izoh": "Har arralash bo'laklar sonini 1 taga oshiradi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "arra",
+   "bolak": 6
+  }
+ },
+ {
+  "daraja": 2,
+  "savol": "Oilada 3 o'g'il bor. Har bir o'g'ilning bitta singlisi bor. Oilada eng kamida nechta farzand bor?",
+  "variantlar": ["6", "4", "5", "3"],
+  "togri": 1,
+  "izoh": "Singil hammasi uchun bitta bo'lishi mumkin: 3 + 1",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "singil",
+   "ogil": 3
+  }
+ },
+ {
+  "daraja": 2,
+  "savol": "Vali Laylodan past. Zuhra Laylodan baland. Vali Alidan baland. Eng baland kim?",
+  "variantlar": ["Zuhra", "Ali", "Laylo", "Vali"],
+  "togri": 0,
+  "izoh": "Balanddan pastga: Zuhra, Laylo, Vali, Ali",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "tartib",
+   "ismlar": ["Ali", "Vali", "Zuhra", "Laylo"],
+   "taqqos": [
+    ["Vali", "Laylo", "past"],
+    ["Zuhra", "Laylo", "baland"],
+    ["Vali", "Ali", "baland"]
+   ],
+   "orin": 0
+  }
+ },
+ {
+  "daraja": 2,
+  "savol": "Meni kessangiz, o'zingiz yig'laysiz. Bu nima?",
+  "variantlar": ["Piyoz", "Daraxt", "Qog'oz", "Bulut"],
+  "togri": 0,
+  "izoh": "Piyoz kesilganda ko'zni achishtiradi",
+  "holat": "tekshirilgan",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 2,
+  "savol": "Bir uyda 5 ta xona bor, har xona polida 4 ta burchak bor. Hamma xona polida jami nechta burchak bor?",
+  "variantlar": ["9", "20", "16", "24"],
+  "togri": 1,
+  "izoh": "5 × 4 = 20",
+  "holat": "tekshirilgan",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 2,
+  "savol": "Qoziq ustida qor turmas. Bu nima?",
+  "variantlar": ["Tuxum", "Mix", "Qalpoq", "Shoxcha"],
+  "togri": 0,
+  "izoh": "Tuxumning usti silliq, unda qor turmaydi",
+  "holat": "tekshirilgan",
+  "manba": "O'zbek xalq topishmog'i (oefen.uz to'plami)"
+ },
+ {
+  "daraja": 2,
+  "savol": "Meni sindirmasangiz ishlata olmaysiz. Bu nima?",
+  "variantlar": ["Tuxum", "Shisha", "Qalam", "Yong'oq"],
+  "togri": 0,
+  "izoh": "Yong'oq ham mos keladi",
+  "holat": "tekshirish kerak",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 3,
+  "savol": "Lola qatorda boshidan 9-, oxiridan 8-o'rinda turibdi. Qatorda nechta bola bor?",
+  "variantlar": ["17", "15", "18", "16"],
+  "togri": 3,
+  "izoh": "Lola ikki marta sanaladi: 9 + 8 − 1 = 16",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "qator",
+   "bosh": 9,
+   "oxir": 8
+  }
+ },
+ {
+  "daraja": 3,
+  "savol": "Bitta uzun yog'ochni 10 bo'lakka ajratish uchun necha marta arralash kerak? Har safar bitta bo'lak arralanadi.",
+  "variantlar": ["11", "9", "10", "8"],
+  "togri": 1,
+  "izoh": "Har arralash bo'laklar sonini 1 taga oshiradi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "arra",
+   "bolak": 10
+  }
+ },
+ {
+  "daraja": 3,
+  "savol": "Oilada 5 o'g'il bor. Har bir o'g'ilning bitta singlisi bor. Oilada eng kamida nechta farzand bor?",
+  "variantlar": ["5", "8", "10", "6"],
+  "togri": 3,
+  "izoh": "Singil hammasi uchun bitta bo'lishi mumkin: 5 + 1",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "singil",
+   "ogil": 5
+  }
+ },
+ {
+  "daraja": 3,
+  "savol": "Lift 1-qavatdan 3-qavatga 20 soniyada chiqadi. Shu tezlikda 1-qavatdan 6-qavatga necha soniyada chiqadi?",
+  "variantlar": ["50", "49", "60", "40"],
+  "togri": 0,
+  "izoh": "3-qavatgacha 2 ta oraliq bor, 6-qavatgacha 5 ta",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "lift",
+   "a": 3,
+   "t": 20,
+   "b": 6
+  }
+ },
+ {
+  "daraja": 3,
+  "savol": "Aka ukasidan 4 yosh katta. Ikkalasining yoshi jami 20. Ukasi necha yoshda?",
+  "variantlar": ["12", "9", "10", "8"],
+  "togri": 3,
+  "izoh": "(20 − 4) : 2 = 8",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "yosh",
+   "farq": 4,
+   "jami": 20
+  }
+ },
+ {
+  "daraja": 3,
+  "savol": "Ertalab to'rt oyoqda, kunduzi ikki oyoqda, kechqurun uch oyoqda yuradigan mavjudot kim?",
+  "variantlar": ["Mushuk", "Odam", "It", "Qush"],
+  "togri": 1,
+  "izoh": "Chaqaloq emaklaydi, katta odam yuradi, keksa odam hassaga tayanadi",
+  "holat": "tekshirilgan",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 3,
+  "savol": "Otdan baland, itdan past. Bu nima?",
+  "variantlar": ["Egar", "Uy", "Arava", "Daraxt"],
+  "togri": 0,
+  "izoh": "Egar ot ustida turadi, yerga qo'yilsa itdan past",
+  "holat": "tekshirilgan",
+  "manba": "O'zbek xalq topishmog'i (oefen.uz to'plami)"
+ },
+ {
+  "daraja": 3,
+  "savol": "Nima uzoqlashsa kattalashadi, yaqinlashsa kichrayadi?",
+  "variantlar": ["Soya", "Ovoz", "Yorug'lik", "Vaqt"],
+  "togri": 0,
+  "izoh": "Soya chiroqqa yaqinlashganda kattalashadi",
+  "holat": "tekshirish kerak",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 4,
+  "savol": "Bugun dushanba. 10 kundan keyin qaysi kun bo'ladi?",
+  "variantlar": ["Yakshanba", "Chorshanba", "Payshanba", "Juma"],
+  "togri": 2,
+  "izoh": "Kunlar har 7 kunda takrorlanadi, 10 ni 7 ga bo'lganda qoldiq 3",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "kun",
+   "bosh": 0,
+   "keyin": 10
+  }
+ },
+ {
+  "daraja": 4,
+  "savol": "Oilada 7 o'g'il bor. Har bir o'g'ilning bitta singlisi bor. Oilada eng kamida nechta farzand bor?",
+  "variantlar": ["7", "8", "14", "9"],
+  "togri": 1,
+  "izoh": "Singil hammasi uchun bitta bo'lishi mumkin: 7 + 1",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "singil",
+   "ogil": 7
+  }
+ },
+ {
+  "daraja": 4,
+  "savol": "Lift 1-qavatdan 4-qavatga 30 soniyada chiqadi. Shu tezlikda 1-qavatdan 7-qavatga necha soniyada chiqadi?",
+  "variantlar": ["52", "60", "70", "59"],
+  "togri": 1,
+  "izoh": "4-qavatgacha 3 ta oraliq bor, 7-qavatgacha 6 ta",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "lift",
+   "a": 4,
+   "t": 30,
+   "b": 7
+  }
+ },
+ {
+  "daraja": 4,
+  "savol": "Aka ukasidan 6 yosh katta. Ikkalasining yoshi jami 30. Ukasi necha yoshda?",
+  "variantlar": ["15", "11", "18", "12"],
+  "togri": 3,
+  "izoh": "(30 − 6) : 2 = 12",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "yosh",
+   "farq": 6,
+   "jami": 30
+  }
+ },
+ {
+  "daraja": 4,
+  "savol": "Hovlida tovuq va quyonlar bor. Boshlari 7 ta, oyoqlari 20 ta. Quyonlar nechta?",
+  "variantlar": ["4", "3", "1", "2"],
+  "togri": 1,
+  "izoh": "Hammasi tovuq bo'lsa 14 oyoq bo'lardi. Ortgan 6 oyoq har quyonga 2 tadan",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "oyoq",
+   "bosh": 7,
+   "oyoq": 20
+  }
+ },
+ {
+  "daraja": 4,
+  "savol": "4 do'st bir-biri bilan bir martadan qo'l berib ko'rishdi. Jami necha marta qo'l berishildi?",
+  "variantlar": ["12", "6", "8", "9"],
+  "togri": 1,
+  "izoh": "Har biri 3 kishi bilan ko'rishadi, har ko'rishuv ikki marta sanaladi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "qol",
+   "n": 4
+  }
+ },
+ {
+  "daraja": 4,
+  "savol": "Quyosh tizimida nechta sayyora bor?",
+  "variantlar": ["7", "8", "9", "10"],
+  "togri": 1,
+  "izoh": "Merkuriy, Venera, Yer, Mars, Yupiter, Saturn, Uran, Neptun",
+  "holat": "tekshirilgan",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 4,
+  "savol": "Dunyodagi eng baland tog' cho'qqisi qaysi?",
+  "variantlar": ["Everest", "Elbrus", "Kilimanjaro", "Fudziyama"],
+  "togri": 0,
+  "izoh": "Everestning balandligi dengiz sathidan 8849 metr",
+  "holat": "tekshirilgan",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 5,
+  "savol": "Lift 1-qavatdan 5-qavatga 20 soniyada chiqadi. Shu tezlikda 1-qavatdan 9-qavatga necha soniyada chiqadi?",
+  "variantlar": ["40", "45", "36", "38"],
+  "togri": 0,
+  "izoh": "5-qavatgacha 4 ta oraliq bor, 9-qavatgacha 8 ta",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "lift",
+   "a": 5,
+   "t": 20,
+   "b": 9
+  }
+ },
+ {
+  "daraja": 5,
+  "savol": "Aka ukasidan 8 yosh katta. Ikkalasining yoshi jami 42. Ukasi necha yoshda?",
+  "variantlar": ["17", "25", "21", "18"],
+  "togri": 0,
+  "izoh": "(42 − 8) : 2 = 17",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "yosh",
+   "farq": 8,
+   "jami": 42
+  }
+ },
+ {
+  "daraja": 5,
+  "savol": "Hovlida tovuq va quyonlar bor. Boshlari 10 ta, oyoqlari 28 ta. Quyonlar nechta?",
+  "variantlar": ["5", "2", "6", "4"],
+  "togri": 3,
+  "izoh": "Hammasi tovuq bo'lsa 20 oyoq bo'lardi. Ortgan 8 oyoq har quyonga 2 tadan",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "oyoq",
+   "bosh": 10,
+   "oyoq": 28
+  }
+ },
+ {
+  "daraja": 5,
+  "savol": "Shilliqqurt 5 metrli ustunga chiqmoqda. Kunduzi 3 metr ko'tariladi, kechasi 1 metr sirg'alib tushadi. Nechanchi kuni tepaga yetadi?",
+  "variantlar": ["3", "5", "2", "1"],
+  "togri": 2,
+  "izoh": "Oxirgi kuni tepaga yetgach, u endi pastga tushmaydi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "shilliq",
+   "balandlik": 5,
+   "kunduz": 3,
+   "kecha": 1
+  }
+ },
+ {
+  "daraja": 5,
+  "savol": "Qorong'i xonadagi qutida qora va oq paypoqlar aralash yotibdi, har rangdan 10 tadan. Bir xil rangli juft aniq chiqishi uchun eng kamida nechta paypoq olish kerak?",
+  "variantlar": ["2", "3", "4", "5"],
+  "togri": 1,
+  "izoh": "2 ta paypoq har xil rangda chiqishi mumkin, keyingisi albatta juft bo'ladi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "paypoq",
+   "rang": 2
+  }
+ },
+ {
+  "daraja": 5,
+  "savol": "4 ta usta 4 soatda 4 ta stul yasaydi. Shu tezlikda 10 ta usta 10 ta stulni necha soatda yasaydi?",
+  "variantlar": ["5", "10", "4", "2"],
+  "togri": 2,
+  "izoh": "Bitta usta bitta stulni 4 soatda yasaydi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "usta",
+   "a": 4,
+   "b": 10
+  }
+ },
+ {
+  "daraja": 5,
+  "savol": "Sardor Malikadan baland. Sardor Jasurdan past. Malika Nodiradan baland. Eng past kim?",
+  "variantlar": ["Malika", "Nodira", "Sardor", "Jasur"],
+  "togri": 1,
+  "izoh": "Balanddan pastga: Jasur, Sardor, Malika, Nodira",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "tartib",
+   "ismlar": ["Sardor", "Nodira", "Jasur", "Malika"],
+   "taqqos": [
+    ["Sardor", "Malika", "baland"],
+    ["Sardor", "Jasur", "past"],
+    ["Malika", "Nodira", "baland"]
+   ],
+   "orin": 3
+  }
+ },
+ {
+  "daraja": 6,
+  "savol": "Bugun shanba. 30 kundan keyin qaysi kun bo'ladi?",
+  "variantlar": ["Payshanba", "Dushanba", "Seshanba", "Yakshanba"],
+  "togri": 1,
+  "izoh": "Kunlar har 7 kunda takrorlanadi, 30 ni 7 ga bo'lganda qoldiq 2",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "kun",
+   "bosh": 5,
+   "keyin": 30
+  }
+ },
+ {
+  "daraja": 6,
+  "savol": "Lift 1-qavatdan 3-qavatga 16 soniyada chiqadi. Shu tezlikda 1-qavatdan 10-qavatga necha soniyada chiqadi?",
+  "variantlar": ["80", "73", "53", "72"],
+  "togri": 3,
+  "izoh": "3-qavatgacha 2 ta oraliq bor, 10-qavatgacha 9 ta",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "lift",
+   "a": 3,
+   "t": 16,
+   "b": 10
+  }
+ },
+ {
+  "daraja": 6,
+  "savol": "Aka ukasidan 9 yosh katta. Ikkalasining yoshi jami 35. Ukasi necha yoshda?",
+  "variantlar": ["13", "22", "15", "17"],
+  "togri": 0,
+  "izoh": "(35 − 9) : 2 = 13",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "yosh",
+   "farq": 9,
+   "jami": 35
+  }
+ },
+ {
+  "daraja": 6,
+  "savol": "Hovlida tovuq va quyonlar bor. Boshlari 12 ta, oyoqlari 34 ta. Quyonlar nechta?",
+  "variantlar": ["6", "3", "5", "7"],
+  "togri": 2,
+  "izoh": "Hammasi tovuq bo'lsa 24 oyoq bo'lardi. Ortgan 10 oyoq har quyonga 2 tadan",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "oyoq",
+   "bosh": 12,
+   "oyoq": 34
+  }
+ },
+ {
+  "daraja": 6,
+  "savol": "Shilliqqurt 10 metrli ustunga chiqmoqda. Kunduzi 3 metr ko'tariladi, kechasi 2 metr sirg'alib tushadi. Nechanchi kuni tepaga yetadi?",
+  "variantlar": ["6", "10", "8", "9"],
+  "togri": 2,
+  "izoh": "Oxirgi kuni tepaga yetgach, u endi pastga tushmaydi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "shilliq",
+   "balandlik": 10,
+   "kunduz": 3,
+   "kecha": 2
+  }
+ },
+ {
+  "daraja": 6,
+  "savol": "6 do'st bir-biri bilan bir martadan qo'l berib ko'rishdi. Jami necha marta qo'l berishildi?",
+  "variantlar": ["18", "15", "17", "30"],
+  "togri": 1,
+  "izoh": "Har biri 5 kishi bilan ko'rishadi, har ko'rishuv ikki marta sanaladi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "qol",
+   "n": 6
+  }
+ },
+ {
+  "daraja": 6,
+  "savol": "Uch boladan biri oynani sindirdi. Ali: «Vali sindirdi». Vali: «Men sindirmadim». Nodir: «Men sindirmadim». Faqat bittasi rost gapirdi. Oynani kim sindirdi?",
+  "variantlar": ["Vali", "Nodir", "Ali", "Aniqlab bo'lmaydi"],
+  "togri": 1,
+  "izoh": "Faqat Nodir sindirgan bo'lsa, rost gap bitta chiqadi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "rost",
+   "ismlar": ["Ali", "Vali", "Nodir"],
+   "gaplar": [
+    [
+     1,
+     true
+    ],
+    [
+     1,
+     false
+    ],
+    [
+     2,
+     false
+    ]
+   ]
+  }
+ },
+ {
+  "daraja": 6,
+  "savol": "Strelkali soat bir sutkada necha marta 12 ni ko'rsatadi?",
+  "variantlar": ["1 marta", "2 marta", "12 marta", "24 marta"],
+  "togri": 1,
+  "izoh": "Tushda va yarim tunda",
+  "holat": "tekshirilgan",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 7,
+  "savol": "Hovlida tovuq va quyonlar bor. Boshlari 15 ta, oyoqlari 46 ta. Quyonlar nechta?",
+  "variantlar": ["8", "7", "10", "11"],
+  "togri": 0,
+  "izoh": "Hammasi tovuq bo'lsa 30 oyoq bo'lardi. Ortgan 16 oyoq har quyonga 2 tadan",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "oyoq",
+   "bosh": 15,
+   "oyoq": 46
+  }
+ },
+ {
+  "daraja": 7,
+  "savol": "Shilliqqurt 12 metrli ustunga chiqmoqda. Kunduzi 4 metr ko'tariladi, kechasi 1 metr sirg'alib tushadi. Nechanchi kuni tepaga yetadi?",
+  "variantlar": ["6", "4", "2", "7"],
+  "togri": 1,
+  "izoh": "Oxirgi kuni tepaga yetgach, u endi pastga tushmaydi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "shilliq",
+   "balandlik": 12,
+   "kunduz": 4,
+   "kecha": 1
+  }
+ },
+ {
+  "daraja": 7,
+  "savol": "Qorong'i xonadagi qutida qora, oq va ko'k paypoqlar aralash yotibdi, har rangdan 10 tadan. Bir xil rangli juft aniq chiqishi uchun eng kamida nechta paypoq olish kerak?",
+  "variantlar": ["4", "5", "3", "6"],
+  "togri": 0,
+  "izoh": "3 ta paypoq har xil rangda chiqishi mumkin, keyingisi albatta juft bo'ladi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "paypoq",
+   "rang": 3
+  }
+ },
+ {
+  "daraja": 7,
+  "savol": "3 ta bir xil ko'rinishdagi tangadan biri yengilroq. Uni pallali tarozida aniq topish uchun eng kamida necha marta tortish yetarli?",
+  "variantlar": ["2", "1", "4", "3"],
+  "togri": 1,
+  "izoh": "Har tortishda tangalar uch qismga bo'linadi va bir qismi qoladi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "tarozi",
+   "n": 3
+  }
+ },
+ {
+  "daraja": 7,
+  "savol": "5 ta usta 5 soatda 5 ta stul yasaydi. Shu tezlikda 40 ta usta 40 ta stulni necha soatda yasaydi?",
+  "variantlar": ["40", "3", "5", "8"],
+  "togri": 2,
+  "izoh": "Bitta usta bitta stulni 5 soatda yasaydi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "usta",
+   "a": 5,
+   "b": 40
+  }
+ },
+ {
+  "daraja": 7,
+  "savol": "Nafas olmasa o'ladi, lekin o'zi tirik emas. Bu nima?",
+  "variantlar": ["O'simlik", "Olov", "Baliq", "Robot"],
+  "togri": 1,
+  "izoh": "Olov havosiz o'chadi",
+  "holat": "tekshirilgan",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 8,
+  "savol": "Bugun payshanba. 100 kundan keyin qaysi kun bo'ladi?",
+  "variantlar": ["Shanba", "Juma", "Yakshanba", "Seshanba"],
+  "togri": 0,
+  "izoh": "Kunlar har 7 kunda takrorlanadi, 100 ni 7 ga bo'lganda qoldiq 2",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "kun",
+   "bosh": 3,
+   "keyin": 100
+  }
+ },
+ {
+  "daraja": 8,
+  "savol": "Hovlida tovuq va quyonlar bor. Boshlari 20 ta, oyoqlari 54 ta. Quyonlar nechta?",
+  "variantlar": ["13", "7", "10", "5"],
+  "togri": 1,
+  "izoh": "Hammasi tovuq bo'lsa 40 oyoq bo'lardi. Ortgan 14 oyoq har quyonga 2 tadan",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "oyoq",
+   "bosh": 20,
+   "oyoq": 54
+  }
+ },
+ {
+  "daraja": 8,
+  "savol": "9 do'st bir-biri bilan bir martadan qo'l berib ko'rishdi. Jami necha marta qo'l berishildi?",
+  "variantlar": ["36", "72", "35", "40"],
+  "togri": 0,
+  "izoh": "Har biri 8 kishi bilan ko'rishadi, har ko'rishuv ikki marta sanaladi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "qol",
+   "n": 9
+  }
+ },
+ {
+  "daraja": 8,
+  "savol": "8 ta bir xil ko'rinishdagi tangadan biri yengilroq. Uni pallali tarozida aniq topish uchun eng kamida necha marta tortish yetarli?",
+  "variantlar": ["4", "5", "2", "7"],
+  "togri": 2,
+  "izoh": "Har tortishda tangalar uch qismga bo'linadi va bir qismi qoladi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "tarozi",
+   "n": 8
+  }
+ },
+ {
+  "daraja": 8,
+  "savol": "Bobur Dilnozadan baland. Aziza Kamoldan past. Dilnoza Kamoldan baland. Balandligi bo'yicha ikkinchi kim?",
+  "variantlar": ["Aziza", "Dilnoza", "Kamol", "Bobur"],
+  "togri": 1,
+  "izoh": "Balanddan pastga: Bobur, Dilnoza, Kamol, Aziza",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "tartib",
+   "ismlar": ["Bobur", "Aziza", "Kamol", "Dilnoza"],
+   "taqqos": [
+    ["Bobur", "Dilnoza", "baland"],
+    ["Aziza", "Kamol", "past"],
+    ["Dilnoza", "Kamol", "baland"]
+   ],
+   "orin": 1
+  }
+ },
+ {
+  "daraja": 8,
+  "savol": "Uch boladan biri oynani sindirdi. Olim: «Salim sindirdi». Karim: «Olim sindirmadi». Salim: «Men sindirmadim». Faqat bittasi rost gapirdi. Oynani kim sindirdi?",
+  "variantlar": ["Salim", "Olim", "Karim", "Aniqlab bo'lmaydi"],
+  "togri": 1,
+  "izoh": "Faqat Olim sindirgan bo'lsa, rost gap bitta chiqadi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "rost",
+   "ismlar": ["Olim", "Karim", "Salim"],
+   "gaplar": [
+    [
+     2,
+     true
+    ],
+    [
+     0,
+     false
+    ],
+    [
+     2,
+     false
+    ]
+   ]
+  }
+ },
+ {
+  "daraja": 8,
+  "savol": "Bir oilada 2 ta ota, 2 ta o'g'il bor, lekin ular jami 3 kishi. Ular kim?",
+  "variantlar": ["Buva, ota, o'g'il", "Ikki aka-uka", "Egizaklar", "Bunday bo'lmaydi"],
+  "togri": 0,
+  "izoh": "Ota ham o'g'il, ham ota bo'lib sanaladi",
+  "holat": "tekshirilgan",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 9,
+  "savol": "Shilliqqurt 20 metrli ustunga chiqmoqda. Kunduzi 5 metr ko'tariladi, kechasi 2 metr sirg'alib tushadi. Nechanchi kuni tepaga yetadi?",
+  "variantlar": ["4", "6", "9", "7"],
+  "togri": 1,
+  "izoh": "Oxirgi kuni tepaga yetgach, u endi pastga tushmaydi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "shilliq",
+   "balandlik": 20,
+   "kunduz": 5,
+   "kecha": 2
+  }
+ },
+ {
+  "daraja": 9,
+  "savol": "12 do'st bir-biri bilan bir martadan qo'l berib ko'rishdi. Jami necha marta qo'l berishildi?",
+  "variantlar": ["66", "65", "72", "132"],
+  "togri": 0,
+  "izoh": "Har biri 11 kishi bilan ko'rishadi, har ko'rishuv ikki marta sanaladi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "qol",
+   "n": 12
+  }
+ },
+ {
+  "daraja": 9,
+  "savol": "Qorong'i xonadagi qutida besh xil rangdagi paypoqlar aralash yotibdi, har rangdan 10 tadan. Bir xil rangli juft aniq chiqishi uchun eng kamida nechta paypoq olish kerak?",
+  "variantlar": ["10", "6", "5", "7"],
+  "togri": 1,
+  "izoh": "5 ta paypoq har xil rangda chiqishi mumkin, keyingisi albatta juft bo'ladi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "paypoq",
+   "rang": 5
+  }
+ },
+ {
+  "daraja": 9,
+  "savol": "9 ta bir xil ko'rinishdagi tangadan biri yengilroq. Uni pallali tarozida aniq topish uchun eng kamida necha marta tortish yetarli?",
+  "variantlar": ["1", "2", "8", "4"],
+  "togri": 1,
+  "izoh": "Har tortishda tangalar uch qismga bo'linadi va bir qismi qoladi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "tarozi",
+   "n": 9
+  }
+ },
+ {
+  "daraja": 9,
+  "savol": "Uch boladan biri oynani sindirdi. Anvar: «Bekzod sindirmadi». Jamshid: «Bekzod sindirdi». Bekzod: «Jamshid sindirmadi». Faqat bittasi rost gapirdi. Oynani kim sindirdi?",
+  "variantlar": ["Anvar", "Jamshid", "Bekzod", "Aniqlab bo'lmaydi"],
+  "togri": 1,
+  "izoh": "Faqat Jamshid sindirgan bo'lsa, rost gap bitta chiqadi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "rost",
+   "ismlar": ["Anvar", "Jamshid", "Bekzod"],
+   "gaplar": [
+    [
+     2,
+     false
+    ],
+    [
+     2,
+     true
+    ],
+    [
+     1,
+     false
+    ]
+   ]
+  }
+ },
+ {
+  "daraja": 9,
+  "savol": "3 ta mushuk 3 daqiqada 3 ta sichqonni tutsa, 100 ta mushuk 100 ta sichqonni necha daqiqada tutadi?",
+  "variantlar": ["100 daqiqa", "3 daqiqa", "33 daqiqa", "10 daqiqa"],
+  "togri": 1,
+  "izoh": "Bitta mushuk bitta sichqonni 3 daqiqada tutadi",
+  "holat": "tekshirilgan",
+  "manba": "Platforma savollari bazasi, tasdiqlangan"
+ },
+ {
+  "daraja": 10,
+  "savol": "Bugun yakshanba. 365 kundan keyin qaysi kun bo'ladi?",
+  "variantlar": ["Payshanba", "Dushanba", "Seshanba", "Yakshanba"],
+  "togri": 1,
+  "izoh": "Kunlar har 7 kunda takrorlanadi, 365 ni 7 ga bo'lganda qoldiq 1",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "kun",
+   "bosh": 6,
+   "keyin": 365
+  }
+ },
+ {
+  "daraja": 10,
+  "savol": "Hovlida tovuq va quyonlar bor. Boshlari 35 ta, oyoqlari 94 ta. Quyonlar nechta?",
+  "variantlar": ["12", "10", "23", "13"],
+  "togri": 0,
+  "izoh": "Hammasi tovuq bo'lsa 70 oyoq bo'lardi. Ortgan 24 oyoq har quyonga 2 tadan",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "oyoq",
+   "bosh": 35,
+   "oyoq": 94
+  }
+ },
+ {
+  "daraja": 10,
+  "savol": "Shilliqqurt 30 metrli ustunga chiqmoqda. Kunduzi 7 metr ko'tariladi, kechasi 3 metr sirg'alib tushadi. Nechanchi kuni tepaga yetadi?",
+  "variantlar": ["6", "8", "10", "7"],
+  "togri": 3,
+  "izoh": "Oxirgi kuni tepaga yetgach, u endi pastga tushmaydi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "shilliq",
+   "balandlik": 30,
+   "kunduz": 7,
+   "kecha": 3
+  }
+ },
+ {
+  "daraja": 10,
+  "savol": "20 do'st bir-biri bilan bir martadan qo'l berib ko'rishdi. Jami necha marta qo'l berishildi?",
+  "variantlar": ["380", "191", "190", "200"],
+  "togri": 2,
+  "izoh": "Har biri 19 kishi bilan ko'rishadi, har ko'rishuv ikki marta sanaladi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "qol",
+   "n": 20
+  }
+ },
+ {
+  "daraja": 10,
+  "savol": "27 ta bir xil ko'rinishdagi tangadan biri yengilroq. Uni pallali tarozida aniq topish uchun eng kamida necha marta tortish yetarli?",
+  "variantlar": ["13", "4", "26", "3"],
+  "togri": 3,
+  "izoh": "Har tortishda tangalar uch qismga bo'linadi va bir qismi qoladi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "tarozi",
+   "n": 27
+  }
+ },
+ {
+  "daraja": 10,
+  "savol": "Temur Shahlodan baland. Gulnora Temurdan baland. Shahlo Rustamdan baland. Balandligi bo'yicha uchinchi kim?",
+  "variantlar": ["Rustam", "Shahlo", "Temur", "Gulnora"],
+  "togri": 1,
+  "izoh": "Balanddan pastga: Gulnora, Temur, Shahlo, Rustam",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "tartib",
+   "ismlar": ["Temur", "Gulnora", "Rustam", "Shahlo"],
+   "taqqos": [
+    ["Temur", "Shahlo", "baland"],
+    ["Gulnora", "Temur", "baland"],
+    ["Shahlo", "Rustam", "baland"]
+   ],
+   "orin": 2
+  }
+ },
+ {
+  "daraja": 10,
+  "savol": "Uch boladan biri oynani sindirdi. Said: «Umid sindirmadi». Umid: «Farhod sindirmadi». Farhod: «Umid sindirdi». Faqat bittasi rost gapirdi. Oynani kim sindirdi?",
+  "variantlar": ["Said", "Farhod", "Umid", "Aniqlab bo'lmaydi"],
+  "togri": 1,
+  "izoh": "Faqat Farhod sindirgan bo'lsa, rost gap bitta chiqadi",
+  "holat": "tekshirilgan",
+  "tekshir": {
+   "tur": "rost",
+   "ismlar": ["Said", "Umid", "Farhod"],
+   "gaplar": [
+    [
+     1,
+     false
+    ],
+    [
+     2,
+     false
+    ],
+    [
+     1,
+     true
+    ]
+   ]
+  }
+ }
+]

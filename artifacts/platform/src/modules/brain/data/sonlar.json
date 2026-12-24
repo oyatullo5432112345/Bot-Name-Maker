@@ -1,0 +1,502 @@
+[
+ [
+  {
+   "qator": [3, 7, 11, 15, 19],
+   "variantlar": [26, 25, 23, 22],
+   "togri": 2,
+   "izoh": "Har safar 4 qo'shiladi"
+  },
+  {
+   "qator": [12, 17, 22, 27, 32],
+   "variantlar": [35, 27, 47, 37],
+   "togri": 3,
+   "izoh": "Har safar 5 qo'shiladi"
+  },
+  {
+   "qator": [13, 17, 21, 25, 29],
+   "variantlar": [32, 34, 36, 33],
+   "togri": 3,
+   "izoh": "Har safar 4 qo'shiladi"
+  },
+  {
+   "qator": [1, 6, 11, 16, 21],
+   "variantlar": [28, 26, 27, 29],
+   "togri": 1,
+   "izoh": "Har safar 5 qo'shiladi"
+  },
+  {
+   "qator": [18, 23, 28, 33, 38],
+   "variantlar": [43, 41, 33, 44],
+   "togri": 0,
+   "izoh": "Har safar 5 qo'shiladi"
+  },
+  {
+   "qator": [13, 15, 17, 19, 21],
+   "variantlar": [25, 13, 23, 24],
+   "togri": 2,
+   "izoh": "Har safar 2 qo'shiladi"
+  },
+  {
+   "qator": [2, 7, 12, 17, 22],
+   "variantlar": [30, 26, 28, 27],
+   "togri": 3,
+   "izoh": "Har safar 5 qo'shiladi"
+  },
+  {
+   "qator": [19, 25, 31, 37, 43],
+   "variantlar": [52, 39, 47, 49],
+   "togri": 3,
+   "izoh": "Har safar 6 qo'shiladi"
+  }
+ ],
+ [
+  {
+   "qator": [95, 88, 81, 74, 67],
+   "variantlar": [59, 58, 60, 62],
+   "togri": 2,
+   "izoh": "Har safar 7 ayriladi"
+  },
+  {
+   "qator": [118, 112, 106, 100, 94],
+   "variantlar": [89, 87, 98, 88],
+   "togri": 3,
+   "izoh": "Har safar 6 ayriladi"
+  },
+  {
+   "qator": [90, 86, 82, 78, 74],
+   "variantlar": [73, 70, 60, 71],
+   "togri": 1,
+   "izoh": "Har safar 4 ayriladi"
+  },
+  {
+   "qator": [73, 68, 63, 58, 53],
+   "variantlar": [49, 58, 48, 51],
+   "togri": 2,
+   "izoh": "Har safar 5 ayriladi"
+  },
+  {
+   "qator": [84, 72, 60, 48, 36],
+   "variantlar": [24, 34, 14, 22],
+   "togri": 0,
+   "izoh": "Har safar 12 ayriladi"
+  },
+  {
+   "qator": [83, 80, 77, 74, 71],
+   "variantlar": [78, 69, 68, 70],
+   "togri": 2,
+   "izoh": "Har safar 3 ayriladi"
+  },
+  {
+   "qator": [115, 108, 101, 94, 87],
+   "variantlar": [82, 70, 83, 80],
+   "togri": 3,
+   "izoh": "Har safar 7 ayriladi"
+  },
+  {
+   "qator": [97, 88, 79, 70, 61],
+   "variantlar": [50, 42, 52, 62],
+   "togri": 2,
+   "izoh": "Har safar 9 ayriladi"
+  }
+ ],
+ [
+  {
+   "qator": [1, 2, 4, 8, 16],
+   "variantlar": [34, 32, 33, 31],
+   "togri": 1,
+   "izoh": "Har safar 2 ga ko'paytiriladi"
+  },
+  {
+   "qator": [3, 6, 12, 24, 48],
+   "variantlar": [98, 96, 97, 99],
+   "togri": 1,
+   "izoh": "Har safar 2 ga ko'paytiriladi"
+  },
+  {
+   "qator": [2, 6, 18, 54, 162],
+   "variantlar": [476, 487, 486, 489],
+   "togri": 2,
+   "izoh": "Har safar 3 ga ko'paytiriladi"
+  },
+  {
+   "qator": [3, 9, 27, 81, 243],
+   "variantlar": [729, 405, 739, 732],
+   "togri": 0,
+   "izoh": "Har safar 3 ga ko'paytiriladi"
+  },
+  {
+   "qator": [2, 4, 8, 16, 32],
+   "variantlar": [63, 64, 54, 67],
+   "togri": 1,
+   "izoh": "Har safar 2 ga ko'paytiriladi"
+  },
+  {
+   "qator": [4, 8, 16, 32, 64],
+   "variantlar": [131, 96, 128, 138],
+   "togri": 2,
+   "izoh": "Har safar 2 ga ko'paytiriladi"
+  },
+  {
+   "qator": [4, 12, 36, 108, 324],
+   "variantlar": [540, 972, 982, 973],
+   "togri": 1,
+   "izoh": "Har safar 3 ga ko'paytiriladi"
+  },
+  {
+   "qator": [1, 3, 9, 27, 81],
+   "variantlar": [243, 244, 246, 135],
+   "togri": 0,
+   "izoh": "Har safar 3 ga ko'paytiriladi"
+  }
+ ],
+ [
+  {
+   "qator": [9, 18, 13, 22, 17],
+   "variantlar": [24, 28, 16, 26],
+   "togri": 3,
+   "izoh": "Navbat bilan 9 qo'shiladi, 5 ayriladi"
+  },
+  {
+   "qator": [7, 15, 12, 20, 17],
+   "variantlar": [26, 35, 25, 27],
+   "togri": 2,
+   "izoh": "Navbat bilan 8 qo'shiladi, 3 ayriladi"
+  },
+  {
+   "qator": [20, 24, 22, 26, 24],
+   "variantlar": [22, 28, 26, 29],
+   "togri": 1,
+   "izoh": "Navbat bilan 4 qo'shiladi, 2 ayriladi"
+  },
+  {
+   "qator": [10, 14, 13, 17, 16],
+   "variantlar": [21, 22, 20, 10],
+   "togri": 2,
+   "izoh": "Navbat bilan 4 qo'shiladi, 1 ayriladi"
+  },
+  {
+   "qator": [13, 18, 15, 20, 17],
+   "variantlar": [22, 25, 32, 23],
+   "togri": 0,
+   "izoh": "Navbat bilan 5 qo'shiladi, 3 ayriladi"
+  },
+  {
+   "qator": [8, 17, 13, 22, 18],
+   "variantlar": [27, 14, 17, 25],
+   "togri": 0,
+   "izoh": "Navbat bilan 9 qo'shiladi, 4 ayriladi"
+  },
+  {
+   "qator": [7, 18, 10, 21, 13],
+   "variantlar": [23, 24, 5, 25],
+   "togri": 1,
+   "izoh": "Navbat bilan 11 qo'shiladi, 8 ayriladi"
+  },
+  {
+   "qator": [10, 14, 12, 16, 14],
+   "variantlar": [20, 18, 12, 17],
+   "togri": 1,
+   "izoh": "Navbat bilan 4 qo'shiladi, 2 ayriladi"
+  }
+ ],
+ [
+  {
+   "qator": [1, 3, 6, 10, 15],
+   "variantlar": [21, 11, 19, 31],
+   "togri": 0,
+   "izoh": "Farq har safar 1 taga oshadi"
+  },
+  {
+   "qator": [5, 8, 12, 17, 23],
+   "variantlar": [29, 31, 40, 30],
+   "togri": 3,
+   "izoh": "Farq har safar 1 taga oshadi"
+  },
+  {
+   "qator": [11, 14, 20, 29, 41],
+   "variantlar": [57, 46, 53, 56],
+   "togri": 3,
+   "izoh": "Farq har safar 3 taga oshadi"
+  },
+  {
+   "qator": [4, 7, 11, 16, 22],
+   "variantlar": [27, 29, 39, 31],
+   "togri": 1,
+   "izoh": "Farq har safar 1 taga oshadi"
+  },
+  {
+   "qator": [1, 2, 4, 7, 11],
+   "variantlar": [14, 16, 6, 15],
+   "togri": 1,
+   "izoh": "Farq har safar 1 taga oshadi"
+  },
+  {
+   "qator": [5, 7, 12, 20, 31],
+   "variantlar": [55, 43, 45, 46],
+   "togri": 2,
+   "izoh": "Farq har safar 3 taga oshadi"
+  },
+  {
+   "qator": [11, 13, 17, 23, 31],
+   "variantlar": [31, 41, 42, 43],
+   "togri": 1,
+   "izoh": "Farq har safar 2 taga oshadi"
+  },
+  {
+   "qator": [11, 14, 19, 26, 35],
+   "variantlar": [36, 45, 47, 46],
+   "togri": 3,
+   "izoh": "Farq har safar 2 taga oshadi"
+  }
+ ],
+ [
+  {
+   "qator": [17, 26, 37, 50, 65],
+   "variantlar": [84, 81, 80, 82],
+   "togri": 3,
+   "izoh": "Ketma-ket sonlarning kvadratiga 1 qo'shilgan"
+  },
+  {
+   "qator": [19, 28, 39, 52, 67],
+   "variantlar": [84, 87, 74, 85],
+   "togri": 0,
+   "izoh": "Ketma-ket sonlarning kvadratiga 3 qo'shilgan"
+  },
+  {
+   "qator": [3, 6, 11, 18, 27],
+   "variantlar": [41, 38, 36, 28],
+   "togri": 1,
+   "izoh": "Ketma-ket sonlarning kvadratiga 2 qo'shilgan"
+  },
+  {
+   "qator": [9, 14, 21, 30, 41],
+   "variantlar": [53, 44, 54, 52],
+   "togri": 2,
+   "izoh": "Ketma-ket sonlarning kvadratiga 5 qo'shilgan"
+  },
+  {
+   "qator": [13, 20, 29, 40, 53],
+   "variantlar": [66, 70, 68, 78],
+   "togri": 2,
+   "izoh": "Ketma-ket sonlarning kvadratiga 4 qo'shilgan"
+  },
+  {
+   "qator": [7, 12, 19, 28, 39],
+   "variantlar": [54, 52, 50, 53],
+   "togri": 1,
+   "izoh": "Ketma-ket sonlarning kvadratiga 3 qo'shilgan"
+  },
+  {
+   "qator": [10, 17, 26, 37, 50],
+   "variantlar": [64, 68, 67, 65],
+   "togri": 3,
+   "izoh": "Ketma-ket sonlarning kvadratiga 1 qo'shilgan"
+  },
+  {
+   "qator": [4, 7, 12, 19, 28],
+   "variantlar": [49, 37, 41, 39],
+   "togri": 3,
+   "izoh": "Ketma-ket sonlarning kvadratiga 3 qo'shilgan"
+  }
+ ],
+ [
+  {
+   "qator": [5, 12, 26, 54, 110],
+   "variantlar": [166, 212, 222, 223],
+   "togri": 2,
+   "izoh": "Har safar 2 ga ko'paytirib, 2 qo'shiladi"
+  },
+  {
+   "qator": [3, 4, 6, 10, 18],
+   "variantlar": [36, 34, 33, 32],
+   "togri": 1,
+   "izoh": "Har safar 2 ga ko'paytirib, 2 ayriladi"
+  },
+  {
+   "qator": [3, 10, 31, 94, 283],
+   "variantlar": [472, 850, 851, 853],
+   "togri": 1,
+   "izoh": "Har safar 3 ga ko'paytirib, 1 qo'shiladi"
+  },
+  {
+   "qator": [4, 7, 13, 25, 49],
+   "variantlar": [73, 97, 107, 100],
+   "togri": 1,
+   "izoh": "Har safar 2 ga ko'paytirib, 1 ayriladi"
+  },
+  {
+   "qator": [4, 8, 20, 56, 164],
+   "variantlar": [498, 489, 488, 491],
+   "togri": 2,
+   "izoh": "Har safar 3 ga ko'paytirib, 4 ayriladi"
+  },
+  {
+   "qator": [3, 6, 15, 42, 123],
+   "variantlar": [365, 367, 366, 356],
+   "togri": 2,
+   "izoh": "Har safar 3 ga ko'paytirib, 3 ayriladi"
+  },
+  {
+   "qator": [4, 6, 10, 18, 34],
+   "variantlar": [50, 65, 67, 66],
+   "togri": 3,
+   "izoh": "Har safar 2 ga ko'paytirib, 2 ayriladi"
+  },
+  {
+   "qator": [3, 11, 35, 107, 323],
+   "variantlar": [974, 970, 969, 971],
+   "togri": 3,
+   "izoh": "Har safar 3 ga ko'paytirib, 2 qo'shiladi"
+  }
+ ],
+ [
+  {
+   "qator": [6, 2, 8, 10, 18, 28],
+   "variantlar": [46, 44, 47, 56],
+   "togri": 0,
+   "izoh": "Har bir son oldingi ikki sonning yig'indisiga teng"
+  },
+  {
+   "qator": [1, 6, 7, 13, 20, 33],
+   "variantlar": [54, 56, 53, 52],
+   "togri": 2,
+   "izoh": "Har bir son oldingi ikki sonning yig'indisiga teng"
+  },
+  {
+   "qator": [4, 4, 8, 12, 20, 32],
+   "variantlar": [54, 62, 52, 55],
+   "togri": 2,
+   "izoh": "Har bir son oldingi ikki sonning yig'indisiga teng"
+  },
+  {
+   "qator": [4, 9, 13, 22, 35, 57],
+   "variantlar": [92, 93, 91, 95],
+   "togri": 0,
+   "izoh": "Har bir son oldingi ikki sonning yig'indisiga teng"
+  },
+  {
+   "qator": [6, 9, 15, 24, 39, 63],
+   "variantlar": [104, 102, 112, 87],
+   "togri": 1,
+   "izoh": "Har bir son oldingi ikki sonning yig'indisiga teng"
+  },
+  {
+   "qator": [3, 3, 6, 9, 15, 24],
+   "variantlar": [38, 33, 29, 39],
+   "togri": 3,
+   "izoh": "Har bir son oldingi ikki sonning yig'indisiga teng"
+  },
+  {
+   "qator": [3, 5, 8, 13, 21, 34],
+   "variantlar": [57, 45, 47, 55],
+   "togri": 3,
+   "izoh": "Har bir son oldingi ikki sonning yig'indisiga teng"
+  },
+  {
+   "qator": [2, 3, 5, 8, 13, 21],
+   "variantlar": [36, 32, 37, 34],
+   "togri": 3,
+   "izoh": "Har bir son oldingi ikki sonning yig'indisiga teng"
+  }
+ ],
+ [
+  {
+   "qator": [7, 38, 13, 43, 19, 48],
+   "variantlar": [27, 25, 15, 26],
+   "togri": 1,
+   "izoh": "Ikki qator aralash: birida 6 qo'shiladi, ikkinchisida 5 qo'shiladi"
+  },
+  {
+   "qator": [3, 38, 9, 41, 15, 44],
+   "variantlar": [22, 20, 21, 31],
+   "togri": 2,
+   "izoh": "Ikki qator aralash: birida 6 qo'shiladi, ikkinchisida 3 qo'shiladi"
+  },
+  {
+   "qator": [2, 38, 6, 33, 10, 28],
+   "variantlar": [12, 14, 4, 46],
+   "togri": 1,
+   "izoh": "Ikki qator aralash: birida 4 qo'shiladi, ikkinchisida 5 ayriladi"
+  },
+  {
+   "qator": [6, 27, 12, 25, 18, 23],
+   "variantlar": [22, 28, 26, 24],
+   "togri": 3,
+   "izoh": "Ikki qator aralash: birida 6 qo'shiladi, ikkinchisida 2 ayriladi"
+  },
+  {
+   "qator": [9, 40, 12, 47, 15, 54],
+   "variantlar": [21, 20, 28, 18],
+   "togri": 3,
+   "izoh": "Ikki qator aralash: birida 3 qo'shiladi, ikkinchisida 7 qo'shiladi"
+  },
+  {
+   "qator": [7, 24, 10, 26, 13, 28],
+   "variantlar": [14, 16, 15, 6],
+   "togri": 1,
+   "izoh": "Ikki qator aralash: birida 3 qo'shiladi, ikkinchisida 2 qo'shiladi"
+  },
+  {
+   "qator": [5, 30, 9, 34, 13, 38],
+   "variantlar": [7, 63, 17, 27],
+   "togri": 2,
+   "izoh": "Ikki qator aralash: birida 4 qo'shiladi, ikkinchisida 4 qo'shiladi"
+  },
+  {
+   "qator": [2, 35, 4, 37, 6, 39],
+   "variantlar": [11, 10, 18, 8],
+   "togri": 3,
+   "izoh": "Ikki qator aralash: birida 2 qo'shiladi, ikkinchisida 2 qo'shiladi"
+  }
+ ],
+ [
+  {
+   "qator": [3, 6, 9, 18, 21, 42],
+   "variantlar": [45, 44, 43, 63],
+   "togri": 0,
+   "izoh": "Navbat bilan 2 ga ko'paytiriladi, 3 qo'shiladi"
+  },
+  {
+   "qator": [6, 12, 13, 26, 27, 54],
+   "variantlar": [56, 55, 58, 57],
+   "togri": 1,
+   "izoh": "Navbat bilan 2 ga ko'paytiriladi, 1 qo'shiladi"
+  },
+  {
+   "qator": [7, 14, 19, 38, 43, 86],
+   "variantlar": [91, 101, 129, 94],
+   "togri": 0,
+   "izoh": "Navbat bilan 2 ga ko'paytiriladi, 5 qo'shiladi"
+  },
+  {
+   "qator": [4, 8, 14, 28, 34, 68],
+   "variantlar": [74, 102, 72, 73],
+   "togri": 0,
+   "izoh": "Navbat bilan 2 ga ko'paytiriladi, 6 qo'shiladi"
+  },
+  {
+   "qator": [7, 14, 18, 36, 40, 80],
+   "variantlar": [83, 85, 84, 74],
+   "togri": 2,
+   "izoh": "Navbat bilan 2 ga ko'paytiriladi, 4 qo'shiladi"
+  },
+  {
+   "qator": [6, 12, 18, 36, 42, 84],
+   "variantlar": [100, 89, 90, 88],
+   "togri": 2,
+   "izoh": "Navbat bilan 2 ga ko'paytiriladi, 6 qo'shiladi"
+  },
+  {
+   "qator": [7, 14, 15, 30, 31, 62],
+   "variantlar": [64, 63, 61, 66],
+   "togri": 1,
+   "izoh": "Navbat bilan 2 ga ko'paytiriladi, 1 qo'shiladi"
+  },
+  {
+   "qator": [4, 8, 10, 20, 22, 44],
+   "variantlar": [46, 56, 45, 48],
+   "togri": 0,
+   "izoh": "Navbat bilan 2 ga ko'paytiriladi, 2 qo'shiladi"
+  }
+ ]
+]

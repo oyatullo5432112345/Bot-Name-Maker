@@ -1,0 +1,345 @@
+{
+ "manba": "Unicode CLDR 49, o'zbekcha nomlar (Unicode-3.0 litsenziyasi)",
+ "darajalar": [
+  [
+   {
+    "soz": "fil",
+    "belgi": "🐘"
+   },
+   {
+    "soz": "sher",
+    "belgi": "🦁"
+   },
+   {
+    "soz": "gul",
+    "belgi": "🌼"
+   },
+   {
+    "soz": "muz",
+    "belgi": "🧊"
+   },
+   {
+    "soz": "nok",
+    "belgi": "🍐"
+   },
+   {
+    "soz": "non",
+    "belgi": "🍞"
+   },
+   {
+    "soz": "toj",
+    "belgi": "👑"
+   },
+   {
+    "soz": "tosh",
+    "belgi": "🪨"
+   }
+  ],
+  [
+   {
+    "soz": "kema",
+    "belgi": "🚢"
+   },
+   {
+    "soz": "uzuk",
+    "belgi": "💍"
+   },
+   {
+    "soz": "ayiq",
+    "belgi": "🐻"
+   },
+   {
+    "soz": "baqa",
+    "belgi": "🐸"
+   },
+   {
+    "soz": "uzum",
+    "belgi": "🍇"
+   },
+   {
+    "soz": "tuya",
+    "belgi": "🐪"
+   },
+   {
+    "soz": "echki",
+    "belgi": "🐐"
+   },
+   {
+    "soz": "lola",
+    "belgi": "🌷"
+   }
+  ],
+  [
+   {
+    "soz": "oyna",
+    "belgi": "🪞"
+   },
+   {
+    "soz": "chana",
+    "belgi": "🛷"
+   },
+   {
+    "soz": "eshik",
+    "belgi": "🚪"
+   },
+   {
+    "soz": "kalit",
+    "belgi": "🔑"
+   },
+   {
+    "soz": "baliq",
+    "belgi": "🐟"
+   },
+   {
+    "soz": "bulut",
+    "belgi": "☁️"
+   },
+   {
+    "soz": "tulki",
+    "belgi": "🦊"
+   },
+   {
+    "soz": "quyon",
+    "belgi": "🐇"
+   }
+  ],
+  [
+   {
+    "soz": "sabzi",
+    "belgi": "🥕"
+   },
+   {
+    "soz": "piyoz",
+    "belgi": "🧅"
+   },
+   {
+    "soz": "limon",
+    "belgi": "🍋"
+   },
+   {
+    "soz": "banan",
+    "belgi": "🍌"
+   },
+   {
+    "soz": "tovuq",
+    "belgi": "🐔"
+   },
+   {
+    "soz": "qovun",
+    "belgi": "🍈"
+   },
+   {
+    "soz": "qalam",
+    "belgi": "✏️"
+   },
+   {
+    "soz": "savat",
+    "belgi": "🧺"
+   }
+  ],
+  [
+   {
+    "soz": "burgut",
+    "belgi": "🦅"
+   },
+   {
+    "soz": "mushuk",
+    "belgi": "🐈"
+   },
+   {
+    "soz": "maktab",
+    "belgi": "🏫"
+   },
+   {
+    "soz": "tarvuz",
+    "belgi": "🍉"
+   },
+   {
+    "soz": "qaychi",
+    "belgi": "✂️"
+   },
+   {
+    "soz": "yurak",
+    "belgi": "🫀"
+   },
+   {
+    "soz": "raketa",
+    "belgi": "🚀"
+   },
+   {
+    "soz": "quyosh",
+    "belgi": "☀️"
+   }
+  ],
+  [
+   {
+    "soz": "sichqon",
+    "belgi": "🐁"
+   },
+   {
+    "soz": "piyola",
+    "belgi": "🍵"
+   },
+   {
+    "soz": "fontan",
+    "belgi": "⛲"
+   },
+   {
+    "soz": "tarozi",
+    "belgi": "⚖️"
+   },
+   {
+    "soz": "choynak",
+    "belgi": "🫖"
+   },
+   {
+    "soz": "kamera",
+    "belgi": "📷"
+   },
+   {
+    "soz": "chumoli",
+    "belgi": "🐜"
+   },
+   {
+    "soz": "magnit",
+    "belgi": "🧲"
+   }
+  ],
+  [
+   {
+    "soz": "bodring",
+    "belgi": "🥒"
+   },
+   {
+    "soz": "kamalak",
+    "belgi": "🌈"
+   },
+   {
+    "soz": "kapalak",
+    "belgi": "🦋"
+   },
+   {
+    "soz": "kabutar",
+    "belgi": "🕊️"
+   },
+   {
+    "soz": "traktor",
+    "belgi": "🚜"
+   },
+   {
+    "soz": "asalari",
+    "belgi": "🐝"
+   },
+   {
+    "soz": "supurgi",
+    "belgi": "🧹"
+   },
+   {
+    "soz": "avtobus",
+    "belgi": "🚌"
+   }
+  ],
+  [
+   {
+    "soz": "pingvin",
+    "belgi": "🐧"
+   },
+   {
+    "soz": "toshbaqa",
+    "belgi": "🐢"
+   },
+   {
+    "soz": "shaftoli",
+    "belgi": "🍑"
+   },
+   {
+    "soz": "samolyot",
+    "belgi": "✈️"
+   },
+   {
+    "soz": "teleskop",
+    "belgi": "🔭"
+   },
+   {
+    "soz": "kartoshka",
+    "belgi": "🥔"
+   },
+   {
+    "soz": "g'ildirak",
+    "belgi": "🛞"
+   },
+   {
+    "soz": "shifoxona",
+    "belgi": "🏥"
+   }
+  ],
+  [
+   {
+    "soz": "velosiped",
+    "belgi": "🚲"
+   },
+   {
+    "soz": "mikroskop",
+    "belgi": "🔬"
+   },
+   {
+    "soz": "vertolyot",
+    "belgi": "🚁"
+   },
+   {
+    "soz": "astronavt",
+    "belgi": "🧑‍🚀"
+   },
+   {
+    "soz": "termometr",
+    "belgi": "🌡️"
+   },
+   {
+    "soz": "televizor",
+    "belgi": "📺"
+   },
+   {
+    "soz": "ko'zoynak",
+    "belgi": "👓"
+   },
+   {
+    "soz": "o'qituvchi",
+    "belgi": "🧑‍🏫"
+   }
+  ],
+  [
+   {
+    "soz": "tipratikan",
+    "belgi": "🦔"
+   },
+   {
+    "soz": "kungaboqar",
+    "belgi": "🌻"
+   },
+   {
+    "soz": "qisqichbaqa",
+    "belgi": "🦀"
+   },
+   {
+    "soz": "kaltakesak",
+    "belgi": "🦎"
+   },
+   {
+    "soz": "sakkizoyoq",
+    "belgi": "🐙"
+   },
+   {
+    "soz": "shilliqqurt",
+    "belgi": "🐌"
+   },
+   {
+    "soz": "mototsikl",
+    "belgi": "🏍️"
+   },
+   {
+    "soz": "qo'ziqorin",
+    "belgi": "🍄"
+   }
+  ]
+ ]
+}

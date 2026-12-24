@@ -34,6 +34,7 @@ const WheelList = lazy(() => import("@/modules/games/wheel-list-page"));
 const WheelSpin = lazy(() => import("@/modules/games/wheel-play-page"));
 const MaktabOlami = lazy(() => import("@/modules/games/town-page"));
 const MergeGame = lazy(() => import("@/modules/games/merge-page"));
+const BrainPlay = lazy(() => import("@/modules/brain/brain-play-page"));
 const Intellektual = lazy(() => import("@/modules/games/brain-games-page"));
 const SayohatIndex = lazy(() => import("@/modules/journey/journey-map-page"));
 const SayohatPlay = lazy(() => import("@/modules/journey/journey-play-page"));
@@ -200,6 +201,7 @@ function Router() {
       <Route path="/sayohat/:region"><ProtectedRoute component={SayohatPlay} /></Route>
       <Route path="/sayohat"><ProtectedRoute component={SayohatIndex} /></Route>
       <Route path="/pro"><ProtectedRoute component={ProPage} /></Route>
+      <Route path="/intellektual/:game"><ProtectedRoute component={BrainPlay} /></Route>
       <Route path="/intellektual"><ProtectedRoute component={Intellektual} /></Route>
       <Route path="/oyin/merge"><ProtectedRoute component={MergeGame} /></Route>
       <Route path="/oyin"><ProtectedRoute component={MaktabOlami} /></Route>
