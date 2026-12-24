@@ -201,7 +201,7 @@ export function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
 
       <Fold icon={<CalendarOff className="h-5 w-5" />} title="Bayram va ta'til kunlari" hint="Kun qo'shish va o'chirish">
         <HolidayManager />
-        {isAdmin && <Link href="/admin/maktablar" className="mt-3 inline-block py-2 text-sm text-primary hover:underline">Hamma maktab uchun birdaniga belgilash</Link>}
+        {isAdmin && <Link href="/admin/maktablar?tab=tatil" className="mt-3 inline-block py-2 text-sm text-primary hover:underline">Hamma maktab uchun birdaniga belgilash</Link>}
       </Fold>
 
       {isAdmin && (

@@ -1,6 +1,7 @@
 // Maktablar: ro'yxat, qo'shish, tahrirlash, arxiv, smena va obuna. O'zgartirish faqat tuman admini uchun.
 import { Router, type IRouter, type Request, type RequestHandler } from "express";
 import { z } from "zod";
+import { isHoliday } from "../../lib/tatil.js";
 import { query, queryOne } from "../../lib/db.js";
 import { isoUtc } from "../../lib/iso-utc.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
@@ -81,12 +82,13 @@ router.get("/maktablar", adminOnly(async () => {
      WHERE m.deleted_at IS NULL
      ORDER BY m.id`,
   );
-  return rows.map((r) => ({
+  return Promise.all(rows.map(async (r) => ({
+    tatil: await isHoliday(r.id),
     id: r.id, nom: r.nom, tuman: r.tuman, manzil: r.manzil, direktor: r.direktor,
     is_active: r.is_active, ikki_smena: r.ikki_smena,
     sub: subInfo(r.pro_until),
     counts: { oquvchi: Number(r.oquvchi), xodim: Number(r.xodim), sinf: Number(r.sinf) },
-  }));
+  })));
 }));
 
 const text = (max: number) => z.string().trim().max(max, `Matn ${max} belgidan oshmasin`);

@@ -35,7 +35,7 @@ const qayerda = (t: Tatil) => t.maktab ?? `${t.maktablar} ta maktab`;
 // Maktab bayram kunlari. Admin va maktab rahbariyati belgilaydi; Face ID kechikish va
 // sababsiz soat hisobida bu kunlar e'tiborga olinmaydi.
 // hamma: bosh admin bir marta kiritadi, kunlar hamma maktabga yoziladi.
-export function HolidayManager({ hamma = false }: { hamma?: boolean }) {
+export function HolidayManager({ hamma = false, onChange }: { hamma?: boolean; onChange?: () => void }) {
   const manzil = `${API_BASE}/kurs/tatillar${hamma ? "/hamma" : ""}`;
   const [items, setItems] = useState<Tatil[]>([]);
   const [dan, setDan] = useState("");
@@ -77,6 +77,7 @@ export function HolidayManager({ hamma = false }: { hamma?: boolean }) {
         : { title: `Bayram saqlandi (${data.kunlar} kun)` });
       setDan(""); setGacha(""); setIzoh("");
       await yuklash();
+      onChange?.();
     } catch (e) {
       xato(e instanceof Error ? e.message : "Xatolik");
     } finally {
@@ -102,6 +103,7 @@ export function HolidayManager({ hamma = false }: { hamma?: boolean }) {
       xato(e instanceof Error ? e.message : "Xatolik");
     } finally {
       await yuklash(); // yarmida to'xtasa ham haqiqiy holat ko'rinsin
+      onChange?.();
       setBand(false);
     }
   };
@@ -118,10 +120,10 @@ export function HolidayManager({ hamma = false }: { hamma?: boolean }) {
         {hamma && "Bir marta kiritasiz, hamma maktabga yoziladi. Maktab o'zi kiritgan kunlar o'zgarmaydi. "}
         Bayram va tatil kunlarida Face ID kechikish va sababsiz qoldirilgan soatni hisoblamaydi.
       </p>
-      <div className="grid gap-2 sm:grid-cols-4">
-        <Input type="date" value={dan} onChange={(e) => setDan(e.target.value)} aria-label="Boshlanish" />
-        <Input type="date" value={gacha} onChange={(e) => setGacha(e.target.value)} aria-label="Tugash (ixtiyoriy)" />
-        <Input placeholder="Masalan: Yangi yil" value={izoh} onChange={(e) => setIzoh(e.target.value)} aria-label="Izoh" />
+      <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="space-y-1 text-sm text-muted-foreground"><span className="block">Boshlanishi</span><Input type="date" value={dan} onChange={(e) => setDan(e.target.value)} aria-label="Boshlanish" /></label>
+        <label className="space-y-1 text-sm text-muted-foreground"><span className="block">Tugashi (bir kun bo'lsa shart emas)</span><Input type="date" value={gacha} onChange={(e) => setGacha(e.target.value)} aria-label="Tugash (ixtiyoriy)" /></label>
+        <label className="space-y-1 text-sm text-muted-foreground"><span className="block">Nomi</span><Input placeholder="Masalan: Yangi yil" value={izoh} onChange={(e) => setIzoh(e.target.value)} aria-label="Izoh" /></label>
         <Button onClick={qoshish} disabled={band}>Saqlash</Button>
       </div>
       {items.length > 0 && (
