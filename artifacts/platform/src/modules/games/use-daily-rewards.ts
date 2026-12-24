@@ -22,6 +22,7 @@ export function useDailyRewards(login: string | null | undefined) {
         toast({ title: `🪙 +${d.amount} tanga!`, description: [...new Set(d.rewards.map((r) => LABELS[r.source]))].join(" · ") });
         void qc.invalidateQueries({ queryKey: ["tanga-my"] });
         void qc.invalidateQueries({ queryKey: ["tanga-layout"] });
+        void qc.invalidateQueries({ queryKey: ["tanga-leaderboard"] });
       })
       .catch(() => { askedFor = ""; });
   }, [login, qc, toast]);
