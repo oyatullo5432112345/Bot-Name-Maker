@@ -13,6 +13,7 @@ interface ProfileRow {
   left_time: string | null;
   status: string;
   left_early: boolean;
+  no_exit: boolean;
   excused: boolean;
   excuse_reason: string;
   excused_by: string;
@@ -118,7 +119,7 @@ export default function FaceOquvchiPage() {
                           <td className="py-2 tabular-nums">{r.date}</td>
                           <td className="tabular-nums">{r.arrived_time ?? "—"}</td>
                           <td className="tabular-nums">{r.left_time ?? "—"}</td>
-                          <td>{!r.arrived_time ? (r.excused ? "Sababli" : "Sababsiz") : r.left_early && r.excused ? "Ruxsat bilan ketdi" : r.left_early ? "Erta ketdi" : r.status === "late" ? "Kech" : "Keldi"}</td>
+                          <td>{!r.arrived_time ? (r.excused ? "Sababli" : "Sababsiz") : r.left_early && r.excused ? "Ruxsat bilan ketdi" : r.left_early ? "Erta ketdi" : r.no_exit ? "Chiqishi belgilanmagan" : r.status === "late" ? "Kech" : "Keldi"}</td>
                           <td className="text-xs text-muted-foreground">{r.excuse_reason ? `${r.excuse_reason}${r.excused_by ? ` (${r.excused_by})` : ""}` : ""}</td>
                         </tr>
                       ))}

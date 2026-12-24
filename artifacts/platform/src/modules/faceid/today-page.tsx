@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
-import { api, API_BASE, authHeaders } from "@/lib/face";
+import { api } from "@/lib/face";
+import { downloadDayReport } from "./report-download";
 import { uzToday } from "@/lib/uz-date";
 
 interface ClassRow { class_name: string; total?: number; enrolled?: number }
@@ -181,18 +182,7 @@ export default function FaceTodayPage() {
   const downloadArchive = async (format: "xlsx" | "doc") => {
     setDl(true);
     try {
-      const endpoint = format === "xlsx" ? "faceid/archive.xlsx" : "faceid/archive";
-      const res = await fetch(`${API_BASE}/${endpoint}?date=${arcDate}`, { headers: authHeaders() });
-      if (!res.ok) throw new Error(`Xatolik (${res.status})`);
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `davomat-${arcDate}.${format}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      await downloadDayReport(arcDate, format);
     } catch (e) {
       toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
     } finally {
