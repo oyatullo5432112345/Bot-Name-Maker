@@ -4,7 +4,7 @@ import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
-import { logger } from "./lib/logger";
+import { logger, safeUrl } from "./lib/logger";
 
 const app: Express = express();
 
@@ -16,7 +16,7 @@ app.use(
         return {
           id: req.id,
           method: req.method,
-          url: req.url?.split("?")[0],
+          url: safeUrl(req.url),
         };
       },
       res(res) {

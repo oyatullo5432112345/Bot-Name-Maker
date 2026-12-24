@@ -89,8 +89,9 @@ export function registerAdminPanel(bot: Bot, o: { websiteUrl: string; isAdmin: (
 
   bot.command(["majburiy_yubor", "eslatma"], async (ctx) => {
     if (!o.isAdmin(ctx.from?.id ?? 0)) return;
-    await sendMembershipReminder(ctx);
+    await askMembershipReminder(ctx);
   });
+  button("remind_go", sendMembershipReminder);
 
   bot.on("message:text", async (ctx, next) => {
     const state = states.get(ctx.from.id) ?? { type: "idle" };
@@ -133,30 +134,46 @@ async function saveWelcome(ctx: Context, text: string, reply_markup: InlineKeybo
   });
 }
 
-async function sendMembershipReminder(ctx: Context): Promise<void> {
+/** Kimga yuboriladi: har kimga faqat o'z maktabi va umumiy kanallar */
+async function reminderTargets(): Promise<{ id: number; channels: string[] }[]> {
+  const { channels } = loadSettings();
+  const people = await query<{ id: number; maktab_id: number | null }>(
+    `SELECT telegram_id AS id, maktab_id FROM users WHERE telegram_id IS NOT NULL
+     UNION SELECT telegram_id, maktab_id FROM staff WHERE telegram_id IS NOT NULL`);
+  const groups = await query<{ id: number; maktab_id: number | null }>("SELECT chat_id AS id, maktab_id FROM tg_chats");
+  return [...people.filter((p) => isRealTelegramId(p.id)), ...groups]
+    .map((t) => ({ id: Number(t.id), channels: channels.filter((c) => c.maktabId === undefined || c.maktabId === t.maktab_id).map((c) => c.id) }))
+    .filter((t) => t.channels.length > 0);
+}
+
+const reminderText = (channels: string[]): string =>
+  "📢 <b>Diqqat!</b>\n\nToshloq tuman platformasidan foydalanish uchun quyidagi kanal(lar)ga a'zo bo'lishingiz <b>shart</b> 👇\n\n" + esc(channelNames(channels));
+
+/** Avval ko'rsatadi va so'raydi; tasdiqsiz hech kimga ketmaydi */
+async function askMembershipReminder(ctx: Context): Promise<void> {
   const { channels } = loadSettings();
   if (channels.length === 0) {
     await ctx.reply("❌ Majburiy kanal yo'q. Avval /kanal bilan kanal/guruh ulang, so'ng qayta urinib ko'ring.");
     return;
   }
-  const people = await query<{ id: number; maktab_id: number | null }>(
-    `SELECT telegram_id AS id, maktab_id FROM users WHERE telegram_id IS NOT NULL
-     UNION SELECT telegram_id, maktab_id FROM staff WHERE telegram_id IS NOT NULL`);
-  const groups = await query<{ id: number; maktab_id: number | null }>("SELECT chat_id AS id, maktab_id FROM tg_chats");
-  const targets = [...people.filter((p) => isRealTelegramId(p.id)), ...groups]
-    // har kimga faqat o'z maktabi va umumiy kanallar
-    .map((t) => ({ id: Number(t.id), channels: channels.filter((c) => c.maktabId === undefined || c.maktabId === t.maktab_id).map((c) => c.id) }))
-    .filter((t) => t.channels.length > 0);
+  const targets = await reminderTargets();
+  if (targets.length === 0) { await ctx.reply("Eslatma yuboriladigan odam yoki guruh yo'q."); return; }
+  await ctx.reply(
+    `${reminderText(channels.map((c) => c.id))}\n\n━━━━━━━━━━\nShu xabar <b>${targets.length}</b> ta odam va guruhga ketadi. Yuboramizmi?`,
+    { parse_mode: "HTML", reply_markup: new InlineKeyboard().text("✅ Yuborish", "remind_go").row().text("❌ Bekor qilish", "admin_close") }
+  );
+}
 
-  await ctx.reply(`⏳ Yuborilmoqda... (${targets.length} ta odam va guruh). Biroz kuting.`);
+async function sendMembershipReminder(ctx: Context): Promise<void> {
+  const targets = await reminderTargets();
+  // Tugma darrov yo'qoladi: ikki marta bosilsa, ikki marta ketmaydi. Olib tashlab bo'lmasa — yubormaymiz
+  const claimed = await ctx.editMessageText(`⏳ Yuborilmoqda... (${targets.length} ta odam va guruh). Biroz kuting.`).then(() => true).catch(() => false);
+  if (!claimed) return;
   let ok = 0;
   for (const t of targets) {
     try {
-      await ctx.api.sendMessage(
-        t.id,
-        "📢 <b>Diqqat!</b>\n\nToshloq tuman platformasidan foydalanish uchun quyidagi kanal(lar)ga a'zo bo'lishingiz <b>shart</b> 👇\n\n" + esc(channelNames(t.channels)),
-        { parse_mode: "HTML", reply_markup: subscribeKeyboard(t.channels), link_preview_options: { is_disabled: true } }
-      );
+      await ctx.api.sendMessage(t.id, reminderText(t.channels),
+        { parse_mode: "HTML", reply_markup: subscribeKeyboard(t.channels), link_preview_options: { is_disabled: true } });
       ok++;
     } catch { /* bloklagan yoki chiqib ketgan */ }
     await sleep(45);
