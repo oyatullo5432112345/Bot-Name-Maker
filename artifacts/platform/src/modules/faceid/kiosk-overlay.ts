@@ -23,8 +23,15 @@ function pill(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h:
   ctx.closePath();
 }
 
-/** Video object-cover bo'yicha joylashadi; oldingi kamerada (mirrored) ko'zgu tasviri */
-export function drawFaces(canvas: HTMLCanvasElement, video: HTMLVideoElement, items: DrawItem[], mirrored: boolean): void {
+/** Ekrandagi aylana (px) */
+export interface Ring { x: number; y: number; r: number }
+
+/** Aylana to'rtburchakka tegib turibdimi */
+export const touches = (c: Ring, b: DOMRect): boolean =>
+  Math.hypot(c.x - Math.max(b.left, Math.min(c.x, b.right)), c.y - Math.max(b.top, Math.min(c.y, b.bottom))) < c.r;
+
+/** Chizilgan aylanalarni qaytaradi. Video object-cover bo'yicha joylashadi; oldingi kamerada (mirrored) ko'zgu tasviri */
+export function drawFaces(canvas: HTMLCanvasElement, video: HTMLVideoElement, items: DrawItem[], mirrored: boolean): Ring[] {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const cw = canvas.clientWidth;
   const ch = canvas.clientHeight;
@@ -33,10 +40,11 @@ export function drawFaces(canvas: HTMLCanvasElement, video: HTMLVideoElement, it
   if (canvas.width !== W) canvas.width = W;
   if (canvas.height !== H) canvas.height = H;
   const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  if (!ctx) return [];
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cw, ch);
-  if (!video.videoWidth || items.length === 0) return;
+  if (!video.videoWidth || items.length === 0) return [];
+  const rings: Ring[] = [];
   const scale = Math.max(cw / video.videoWidth, ch / video.videoHeight);
   const ox = (cw - video.videoWidth * scale) / 2;
   const oy = (ch - video.videoHeight * scale) / 2;
@@ -54,6 +62,7 @@ export function drawFaces(canvas: HTMLCanvasElement, video: HTMLVideoElement, it
     const base = Math.max(w, h) * 0.5;
     const inner = base * 1.18;   // ichki chekka — yuzni o'rab turadi
     const outer = base * 1.42;   // tashqi chekka — ortiqcha katta emas
+    rings.push({ x: cx, y: cy, r: outer });
     const green = Math.max(0, Math.min(RING_SEG, it.green));
     const GREEN = "#34D399";
     const RED = it.state === "reject" ? "#EF4444" : "#F87171";
@@ -85,4 +94,5 @@ export function drawFaces(canvas: HTMLCanvasElement, video: HTMLVideoElement, it
       ctx.fillText(it.text, px + 9, py + ph / 2 + 1);
     }
   }
+  return rings;
 }

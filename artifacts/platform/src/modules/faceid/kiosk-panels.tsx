@@ -1,7 +1,8 @@
 // Kiosk ekranining qismlari: burchak tugmalari, boshlash, yuklash va xato oynasi, e'lon, diagnostika.
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Loader2, ScanFace, Settings, WifiOff, X, XCircle } from "lucide-react";
 import type { Detector } from "@/lib/face";
+import { uzDayText } from "@/lib/uz-date";
 import { blockedBy, type LastScan, type MatchInfo, type Mode } from "./kiosk-model";
 
 export interface Perf { det: Detector; fps: number; ms: number; faces: number; auto: boolean; match: MatchInfo | null; last: LastScan | null }
@@ -14,6 +15,25 @@ export function KioskCorners({ onSettings, onExit }: { onSettings: () => void; o
     <div className="absolute top-0 inset-x-0 z-10 flex justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))]">
       <button onClick={onSettings} className={`${CORNER} opacity-60 hover:opacity-100`} aria-label="Sozlamalar"><Settings className="w-5 h-5" /></button>
       <button onClick={onExit} className={CORNER} aria-label="Yopish"><X className="w-6 h-6" /></button>
+    </div>
+  );
+}
+
+/** Kamera ustidagi soat va sana. Yuz ramkasi yaqinlashsa, katta soat o'rniga burchakda ixcham soat qoladi */
+export function KioskClock({ time, compact, ref }: { time: string; compact: boolean; ref: Ref<HTMLDivElement> }) {
+  return (
+    <div className="pointer-events-none absolute inset-x-16 top-0 pt-[max(1rem,env(safe-area-inset-top))] text-white">
+      {/* Katta soat ko'rinmaganda ham joyi saqlanadi: ramka uzoqlashgani shunga qarab bilinadi */}
+      <div ref={ref} data-testid="soat" className={`mx-auto w-fit text-center transition-opacity duration-200 [text-shadow:0_2px_12px_rgba(0,0,0,.85),0_0_3px_rgba(0,0,0,.7)] ${compact ? "opacity-0" : ""}`}>
+        <div className="text-[clamp(2.5rem,min(13vw,13vh),6.5rem)] font-extrabold leading-none tracking-tight tabular-nums">{time}</div>
+        <div className="mt-1 text-[clamp(1rem,min(4.4vw,4.4vh),2rem)] font-semibold leading-tight">{uzDayText()}</div>
+      </div>
+      {compact && (
+        <div data-testid="soat-ixcham" className="absolute left-1 top-[max(1rem,env(safe-area-inset-top))] rounded-2xl bg-black/55 px-3 py-1 leading-tight sm:px-4 sm:py-1.5">
+          <div className="text-lg font-bold tabular-nums sm:text-2xl">{time}</div>
+          <div className="hidden text-sm sm:block">{uzDayText()}</div>
+        </div>
+      )}
     </div>
   );
 }

@@ -19,8 +19,8 @@ import {
   type Action, type DrawItem, type KPerson, type KioskEvent, type Mode, type PeopleReply, type Precision,
   type LastScan, type MatchInfo, type PrecisionProfile, type RingState, type ScanReply, type Settings, type Toast, type ToastKind,
 } from "./kiosk-model";
-import { drawFaces, lerpBox } from "./kiosk-overlay";
-import { AnnounceScreen, Diagnostics, ErrorPanel, KioskCard, KioskCorners, LoadingPanel, OfflineNote, StartPanel, type Perf } from "./kiosk-panels";
+import { drawFaces, touches, lerpBox } from "./kiosk-overlay";
+import { AnnounceScreen, Diagnostics, ErrorPanel, KioskCard, KioskClock, KioskCorners, LoadingPanel, OfflineNote, StartPanel, type Perf } from "./kiosk-panels";
 import { KioskSettings } from "./kiosk-settings";
 import { KioskStatus, type Hint, type Settled } from "./kiosk-status";
 import { readAnnounced, readDetector, readDiag, readMode, readPrecision, readVoice, remember } from "./kiosk-storage";
@@ -99,6 +99,8 @@ export default function FaceKioskPage() {
   const [counts, setCounts] = useState({ arrived: 0, left: 0, enrolled: 0 });
   const [pending, setPending] = useState(queueSize);
   const [clock, setClock] = useState(uzClock(true));
+  const clockRef = useRef<HTMLDivElement>(null);
+  const [clockSmall, setClockSmall] = useState(false); // yuz ramkasi soatga tegdi
   const [dayWindow, setDayWindow] = useState<{ open: boolean; text: string }>({ open: true, text: "" });
   const [announce, setAnnounce] = useState(""); // 08:00 "Darslar boshlandi" banneri
   const [online, setOnline] = useState(navigator.onLine);
@@ -270,7 +272,10 @@ export default function FaceKioskPage() {
   const draw = (items: DrawItem[]) => {
     const first = items[0]?.state;
     setSettled(first && first !== "scan" && items.every((x) => x.state === first) ? first : null);
-    if (canvasRef.current && videoRef.current) drawFaces(canvasRef.current, videoRef.current, items, facingRef.current === "user");
+    if (!canvasRef.current || !videoRef.current) return;
+    const rings = drawFaces(canvasRef.current, videoRef.current, items, facingRef.current === "user");
+    const box = clockRef.current?.getBoundingClientRect();
+    setClockSmall(!!box && rings.some((r) => touches(r, box)));
   };
 
   // ── Tasdiqlangan o'quvchi: darhol ekranga, server — fonda
@@ -678,6 +683,7 @@ export default function FaceKioskPage() {
         muted
         playsInline
       />
+      {phase === "running" && <KioskClock ref={clockRef} time={clock} compact={clockSmall} />}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
 
       <KioskCorners onSettings={() => setShowSettings(true)} onExit={exit} />
