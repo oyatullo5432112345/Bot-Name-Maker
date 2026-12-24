@@ -74,8 +74,11 @@ async function faceidJobs(date: string, now: number): Promise<void> {
   }
 }
 
+const ALERT_AFTER = 3; // baza bir lahza uzilsa keyingi daqiqada o'zi tiklanadi — bunga xabar kerak emas
+
 export function startScheduler(): void {
   let running = false;
+  let failed = 0; // ketma-ket nechta daqiqa xato
   setInterval(async () => {
     if (running) return;
     running = true;
@@ -111,9 +114,13 @@ export function startScheduler(): void {
       if (inWindow(hour, min, 3, 10) && (await claimJob(`purge-schools:${date}`))) {
         await purgeExpiredSchools().catch((err) => logger.warn({ err }, "arxiv maktablarni tozalash"));
       }
+      failed = 0;
     } catch (err) {
       logger.error({ err }, "Rejalashtirilgan Telegram xabarida xato");
-      alertAdmin("jadval-xato", "Ba'zi rejali xabarlar ketmagan bo'lishi mumkin. Tafsiloti server logida.");
+      const { code } = err as { code?: unknown }; // baza yoki tarmoq xatosining qisqa kodi, masalan ENOTFOUND
+      if (++failed >= ALERT_AFTER) {
+        alertAdmin("jadval-xato", `Ba'zi rejali xabarlar ketmagan bo'lishi mumkin. Tafsiloti server logida.${typeof code === "string" ? `\nXato kodi: ${code}` : ""}`);
+      }
     } finally {
       running = false;
     }
