@@ -29,7 +29,6 @@ import {
   Settings,
   AlertTriangle,
   ScanFace,
-  Compass,
   Building2,
   Lock,
   Activity,
@@ -282,7 +281,7 @@ function QuickSheet({
     { href: "/baholash", icon: ClipboardList, label: "Baholar", emoji: "📝" },
     { href: "/dars-jadvali", icon: CalendarDays, label: "Jadval", emoji: "📅" },
     { href: "/announcements", icon: Megaphone, label: "E'lonlar", emoji: "📢", badge: unreadCount },
-    { href: "/intellektual", icon: Gamepad2, label: "Intelektual o'yinlar", emoji: "🧠" },
+    { href: "/intellektual", icon: Gamepad2, label: "Intellektual o'yinlar", emoji: "🧠" },
     { href: "/olimpiada", icon: Trophy, label: "Olimpiada", emoji: "🏆" },
     { href: "/kurs", icon: BookOpen, label: "Onlayn kurs", emoji: "🎓" },
   ];
@@ -533,10 +532,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const isActive = (href: string) =>
     href === "/dashboard" ? location === href || location === "/" : location.startsWith(href);
 
+  const isGames = ["/intellektual", "/oyin", "/games"].some(isActive);
+
   const mobileNavItems: NavItem[] = !isMudir ? [
     { href: "/monitoring", icon: ClipboardCheck, label: "Monitoring" },
     { href: "/dars-jadvali", icon: CalendarDays, label: "Jadval" },
-    { href: "/games", icon: Gamepad2, label: "O'yinlar" },
+    { href: "/intellektual", icon: Gamepad2, label: "O'yinlar" },
     { href: "/announcements", icon: Megaphone, label: "E'lonlar", badge: unreadCount },
     { href: "/olimpiada", icon: Trophy, label: "Olimpiada" },
   ] : [
@@ -581,8 +582,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {["sinf_rahbari","boshlangich_oqituvchi"].includes(user.role) && <NavLink href="/students" icon={GraduationCap} label="O'quvchilar" active={isActive("/students")} />}
           {canViewClasses && <NavLink href="/classes" icon={School} label="Sinflar" active={isActive("/classes")} />}
           {canViewStaff && <NavLink href="/staff" icon={Users} label="Xodimlar" active={isActive("/staff")} />}
-          <NavLink href="/games" icon={Gamepad2} label="O'yinlar" active={isActive("/games")} />
-          <NavLink href="/intellektual" icon={Compass} label="Intelektual o'yinlar" active={isActive("/intellektual")} />
+          <NavLink href="/intellektual" icon={Gamepad2} label="Intellektual o'yinlar" active={isGames} />
           <NavLink href="/kutubxona" icon={BookOpen} label="Kutubxona" active={isActive("/kutubxona")} />
         </NavSection>
 
@@ -764,9 +764,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="mx-2 mb-2 rounded-2xl border bg-background/95 backdrop-blur shadow-[0_-4px_24px_-8px_rgba(0,0,0,0.25)]">
             <div className="flex items-center justify-around px-1 py-2">
               {mobileNavItems.map(({ href, icon: Icon, label, badge }, i) => {
-                const active = href === "/dashboard"
-                  ? location === href || location === "/"
-                  : location.startsWith(href);
+                const active = href === "/intellektual" ? isGames : isActive(href);
                 const accent = TAB_ACCENTS[i % TAB_ACCENTS.length];
                 return (
                   <Link

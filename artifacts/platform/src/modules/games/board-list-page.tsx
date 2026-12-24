@@ -44,7 +44,7 @@ export default function BoardGameListPage() {
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
-      <Link href="/games" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground w-fit">
+      <Link href="/intellektual" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground w-fit">
         <ArrowLeft className="w-4 h-4" /> O'yinlarga qaytish
       </Link>
 

@@ -133,7 +133,7 @@ export default function WheelListPage() {
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto pb-10">
-      <Link className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground w-fit bg-secondary/50 px-3 py-1.5 rounded-xl border border-border/50" href="/games">
+      <Link className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground w-fit bg-secondary/50 px-3 py-1.5 rounded-xl border border-border/50" href="/intellektual">
         <ArrowLeft className="w-4 h-4" /> O'yinlarga qaytish
       </Link>
 
