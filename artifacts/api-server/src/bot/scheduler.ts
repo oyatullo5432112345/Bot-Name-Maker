@@ -3,6 +3,7 @@ import { IS_HEAD } from "../modules/staff/class-teacher.js";
 import { InlineKeyboard } from "grammy";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
+import { isHoliday } from "../lib/tatil.js";
 import {
   claimJob, esc, getChatsByPurpose, isRealTelegramId, nextSchoolDay, sendToChat, sleep, uzDateStr, uzDay,
   uzHourMin,
@@ -127,12 +128,18 @@ export function startScheduler(): void {
   }, 60 * 1000);
 }
 
+/** Ta'til kunida maktabga dars jadvali va davomat eslatmasi yuborilmaydi */
+const onHoliday = async (mid: number | null | undefined): Promise<boolean> => mid != null && isHoliday(mid);
+
 /** O'qituvchiga bugungi darslari; darsi yo'q odam bezovta qilinmaydi */
 async function jobTeacherSchedules(day: number): Promise<void> {
-  const teachers = await query<{ id: string; full_name: string; telegram_id: number }>(
-    `SELECT id, full_name, telegram_id FROM staff s
+  const teachers = await query<{ id: string; full_name: string; telegram_id: number; maktab_id: number | null }>(
+    `SELECT id, full_name, telegram_id, maktab_id FROM staff s
       WHERE telegram_id IS NOT NULL AND EXISTS (SELECT 1 FROM timetable t WHERE t.teacher_id = s.id AND t.day_of_week = $1)`, [day]);
+  let sent = 0;
   for (const t of teachers) {
+    if (await onHoliday(t.maktab_id)) continue;
+    sent++;
     const kb = new InlineKeyboard().text("📆 Ertangi jadval", `f:les:${nextSchoolDay(day)}`);
     if (WEBSITE_URL) kb.row().url("🌐 Platforma", `${WEBSITE_URL}/dars-jadvali`);
     await sendToChat(
@@ -142,14 +149,14 @@ async function jobTeacherSchedules(day: number): Promise<void> {
     );
     await sleep(60);
   }
-  logger.info({ count: teachers.length }, "O'qituvchilarga ertalabki jadval yuborildi");
+  logger.info({ count: sent }, "O'qituvchilarga ertalabki jadval yuborildi");
 }
 
 async function jobMorningSchedules(day: number): Promise<void> {
   const chats = await getChatsByPurpose("class");
   let sent = 0;
   for (const chat of chats) {
-    if (!chat.class_id || chat.settings?.morning_schedule === false) continue;
+    if (!chat.class_id || chat.settings?.morning_schedule === false || (await onHoliday(chat.maktab_id))) continue;
     const cls = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [chat.class_id]);
     if (!cls) continue;
     // Bu kunga jadval kiritilmagan bo'lsa, guruhni bezovta qilmaymiz
@@ -210,8 +217,8 @@ async function jobBirthdays(): Promise<void> {
 }
 
 async function jobAttendanceReminder(date: string): Promise<void> {
-  const heads = await query<{ telegram_id: number; class_id: string; class_name: string; full_name: string }>(
-    `SELECT s.telegram_id, c.id AS class_id, c.name AS class_name, s.full_name
+  const heads = await query<{ telegram_id: number; class_id: string; class_name: string; full_name: string; maktab_id: number }>(
+    `SELECT s.telegram_id, c.id AS class_id, c.name AS class_name, s.full_name, c.maktab_id
        FROM staff s JOIN classes c ON ${IS_HEAD}
       WHERE s.telegram_id IS NOT NULL
         AND NOT EXISTS (SELECT 1 FROM attendance a WHERE a.class_id::text = c.id::text AND a.date = $1::date)
@@ -219,6 +226,7 @@ async function jobAttendanceReminder(date: string): Promise<void> {
     [date]
   );
   for (const h of heads) {
+    if (await onHoliday(h.maktab_id)) continue;
     await sendToChat(h.telegram_id, `⏰ <b>${esc(h.class_name)}</b> sinfining bugungi davomati hali belgilanmagan.\n\n1 daqiqada belgilab qo'yasizmi?`, {
       reply_markup: { inline_keyboard: [[{ text: "✅ Davomat qilish", callback_data: `f:pick:att:${h.class_id}` }]] },
     });
