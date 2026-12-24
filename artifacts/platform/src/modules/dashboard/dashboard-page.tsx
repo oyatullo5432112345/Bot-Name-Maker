@@ -8,6 +8,7 @@ import { DashboardHero } from "@/components/dashboard-hero";
 import { AdminDashboard } from "./admin-dashboard";
 import { CoinCard } from "./coin-card";
 import { API_BASE } from "./dashboard-shared";
+import { GiftSpot } from "./gift-spot";
 import { StudentDashboard } from "./student-dashboard";
 import { TeacherDashboard } from "./teacher-dashboard";
 
@@ -142,6 +143,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      {isStudent && <GiftSpot place="top" />}
       <DashboardHero
         greeting={getMorningGreeting(user.full_name ?? "")}
         canUseFaceId={canUseFaceId}
@@ -149,6 +151,8 @@ export default function Dashboard() {
         faceIdSub={faceIdSub}
         aside={isStudent && <CoinCard login={user.login} />}
       />
+
+      {isStudent && <GiftSpot place="below" />}
 
       {/* Oylik "o'zimman" tasdiqlash — bosilgach yo'qoladi */}
       <ConfirmCard />

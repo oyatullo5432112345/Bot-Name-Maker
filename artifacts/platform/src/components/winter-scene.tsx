@@ -92,14 +92,13 @@ export function GiftSurprise() {
   const [open, setOpen] = useState(false);
   const [reveal, setReveal] = useState(false);
   const { user } = useAuth();
-  const [, navigate] = useLocation();
   useEffect(() => {
     const onGift = () => setOpen(true);
     window.addEventListener("talim:gift", onGift);
-    openGift(false);
+    if (user && user.role !== "student") openGift(false); // o'quvchining sovg'asi bosh sahifada ochiladi
     return () => window.removeEventListener("talim:gift", onGift);
-  }, []);
-  if (!open) return null;
+  }, [user?.role]);
+  if (!open || !user) return null;
   const close = () => {
     localStorage.setItem(GIFT_KEY + giftYear(), "1");
     setOpen(false);
@@ -113,7 +112,7 @@ export function GiftSurprise() {
             <div className="text-5xl mb-3">🎁</div>
             <div className="text-xl font-extrabold">Sizning sovg'angiz bor!</div>
             <p className="text-sm text-blue-100/80 mt-2">Yangi yil muborak bo'lsin.</p>
-            <button onClick={() => { if (user?.role === "student") { close(); navigate("/reyting?tab=sovgalar"); } else setReveal(true); }} className="mt-5 w-full rounded-xl bg-gradient-to-r from-amber-300 to-rose-400 py-3 font-bold text-[#1f1300]">Ochish</button>
+            <button onClick={() => setReveal(true)} className="mt-5 w-full rounded-xl bg-gradient-to-r from-amber-300 to-rose-400 py-3 font-bold text-[#1f1300]">Ochish</button>
           </>
         ) : (
           <>
