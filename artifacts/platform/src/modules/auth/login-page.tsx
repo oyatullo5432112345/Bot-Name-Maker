@@ -1,5 +1,6 @@
 // Kirish sahifasi: maket asosida. Tugmalar bosilganda pastdan panel ochiladi:
 // o'quvchi va ro'yxatdan o'tish (maktab → sinf → ism → 4 xonali ID), o'qituvchi (5 xonali ID + parol),
+// Ro'yxatdan o'tishda avval kim ekani so'raladi: o'quvchi yoki o'qituvchi (staff-signup.tsx).
 // Face ID (maktab → yuz). Panel faqat tugma bosilganda ko'rinadi.
 
 import { useEffect, useState, type CSSProperties } from "react";
@@ -7,13 +8,14 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { IdPasswordForm } from "./id-password-form";
 import { LoginFace } from "./login-face";
+import { StaffSignup } from "./staff-signup";
 import { CheckCircle2, ChevronRight, X, Loader2, Hash } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const BG = import.meta.env.BASE_URL + "login-bg.jpg";
 
-type Sheet = null | "student" | "register" | "teacher" | "face";
-type StStep = "school" | "class" | "student" | "pin" | "done";
+type Sheet = null | "student" | "register" | "teacher" | "teacher-signup" | "face";
+type StStep = "role" | "school" | "class" | "student" | "pin" | "done";
 interface School { id: number; nom: string; }
 interface Student { login: string; full_name: string; }
 interface ClassRow { class_name: string; }
@@ -50,7 +52,7 @@ export default function Login() {
       document.head.appendChild(l);
     }
     const params = new URLSearchParams(window.location.search);
-    if (params.has("register")) setSheet("register");
+    if (params.has("register")) openSheet("register");
     const magic = params.get("token");
     if (magic) void loginByLink(magic);
     fetch(`${API_BASE}/maktablar/public`).then(r => (r.ok ? r.json() : [])).then(setSchools).catch(() => setSchools([]));
@@ -79,7 +81,8 @@ export default function Login() {
     setError("");
     setNotice("");
     setPin("");
-    if (s === "student" || s === "register") setStStep("school");
+    if (s === "student") setStStep("school");
+    if (s === "register") setStStep("role");
     if (s === "face") setSchool(null);
     setSheet(s);
   }
@@ -144,6 +147,8 @@ export default function Login() {
   const studentFlow = sheet === "student" || isRegister;
   const sheetTitle =
     sheet === "teacher" ? "O'qituvchi kirishi"
+    : sheet === "teacher-signup" ? "O'qituvchi: ro'yxatdan o'tish"
+    : isRegister && stStep === "role" ? "Siz kimsiz?"
     : sheet === "face" ? (school ? "Yuz orqali kirish" : "Maktabingizni tanlang")
     : stStep === "done" ? "Tayyor!"
     : stStep === "school" ? (isRegister ? "Ro'yxatdan o'tish: maktabingiz" : "Maktabingizni tanlang")
@@ -221,6 +226,18 @@ export default function Login() {
                   <div role="status" className="mb-3 p-3 rounded-xl text-sm bg-emerald-400/25 border border-emerald-200/50">{notice}</div>
                 )}
 
+                {isRegister && stStep === "role" && (
+                  <List loading={false} empty=""
+                    items={[
+                      { key: "student", label: "O‘quvchiman", onClick: () => setStStep("school") },
+                      { key: "teacher", label: "O‘qituvchiman", onClick: () => openSheet("teacher-signup") },
+                    ]} />
+                )}
+
+                {sheet === "teacher-signup" && (
+                  <StaffSignup schools={schools} onSuccess={done} onLogin={() => openSheet("teacher")} />
+                )}
+
                 {studentFlow && stStep === "school" && (
                   <List loading={loading} empty="Maktablar topilmadi"
                     items={schools.map(s => ({ key: String(s.id), label: s.nom, onClick: () => pickSchool(s) }))} />
@@ -270,7 +287,7 @@ export default function Login() {
                 )}
 
                 {sheet === "teacher" && (
-                  <IdPasswordForm onSuccess={done} />
+                  <IdPasswordForm onSuccess={done} onRegister={() => openSheet("teacher-signup")} />
                 )}
 
                 {sheet === "face" && !school && (
@@ -343,7 +360,7 @@ function Icon({ kind, outline }: { kind: "student" | "teacher" | "face" | "regis
   );
 }
 
-function List({ items, empty, loading }: { items: { key: string; label: string; onClick: () => void }[]; empty: string; loading: boolean }) {
+export function List({ items, empty, loading }: { items: { key: string; label: string; onClick: () => void }[]; empty: string; loading: boolean }) {
   if (loading) return <div className="flex justify-center py-10"><Loader2 className="w-7 h-7 animate-spin" /></div>;
   if (!items.length) return <p className="text-white/70 py-6">{empty}</p>;
   return (
