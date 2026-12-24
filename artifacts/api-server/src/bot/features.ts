@@ -23,9 +23,9 @@ import {
 } from "../lib/tg-shared.js";
 import { createSessionStore } from "./session-store.js";
 import { addChannel, removeChannel, loadSettings } from "./settings.js";
-import { faceidGroupSummary, faceidDepartureSummary, faceidUnexcusedNotify, faceidArrivedCount, faceidArchiveToTelegram, faceidChronicNotify, checkHourLimits } from "../routes/faceid.js";
+import { faceidGroupSummary, faceidDepartureSummary, faceidUnexcusedNotify, faceidArrivedCount, faceidArchiveToTelegram, faceidChronicNotify, checkHourLimits } from "../modules/faceid/jobs.js";
 import { ANNOUNCEMENT_AUDIENCE, ANNOUNCEMENT_MANAGERS } from "../modules/announcements/audience.js";
-import { purgeExpiredSchools } from "../routes/maktablar.js";
+import { purgeExpiredSchools } from "../modules/admin/archive.js";
 import { showChatsGrouped } from "./chats-list.js";
 import { registerGames, resetGameSetup } from "./games.js";
 import {
@@ -82,7 +82,7 @@ const B = {
   game: "🎮 Sinf o'yini",
   gameProfile: "🎮 O'yin profilim",
 } as const;
-const ALL_BUTTONS = new Set<string>(Object.values(B));
+export const MENU_BUTTONS = new Set<string>(Object.values(B));
 
 // ─── Shaxsiy chat holati (bazada saqlanadi) ──────────────────────────────────
 
@@ -355,7 +355,7 @@ export function registerTelegramFeatures(bot: Bot, opts: { websiteUrl: string; a
     groupAuth: (ctx) => groupAuth(ctx),
     canUseClass: (w, classId) => canUseClass(w as Who, classId),
     isManagement: (w) => isManagement(w as Who | null),
-    menuButtons: ALL_BUTTONS,
+    menuButtons: MENU_BUTTONS,
     gameButton: B.game,
     profileButton: B.gameProfile,
   });
@@ -413,8 +413,9 @@ function registerPrivate(priv: Composer<Context>): void {
   // Istalgan buyruq yuborilsa — kutish holatini bekor qilamiz.
   priv.on("message", async (ctx, next) => {
     const text = ctx.message.text ?? "";
-    if (text.startsWith("/") || ALL_BUTTONS.has(text)) {
+    if (text.startsWith("/") || MENU_BUTTONS.has(text)) {
       if (getF(ctx.from.id).type !== "idle") setF(ctx.from.id, { type: "idle" });
+      if (getA(ctx.from.id).step !== "idle") setA(ctx.from.id, { step: "idle" });
       if (text !== B.game && !text.startsWith("/oyin")) resetGameSetup(ctx.from.id);
     }
     await next();
@@ -465,14 +466,11 @@ function registerPrivate(priv: Composer<Context>): void {
     });
   };
   priv.hears([B.lessons, B.tSchedule], (ctx) => lessons(ctx));
-  priv.command("jadval", async (ctx, next) => {
-    // O'qituvchilar uchun bot.ts dagi eski /jadval ishlayveradi
-    const who = ctx.from ? await whoIs(ctx.from.id) : null;
-    if (who?.kind === "student") {
-      await lessons(ctx);
-      return;
-    }
-    await next();
+  priv.command("jadval", (ctx) => lessons(ctx));
+  // Ilgarigi ertalabki xabarlardagi "Ertangi jadval" tugmasi
+  priv.callbackQuery(/^schedule_tomorrow:/, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await lessons(ctx, nextSchoolDay(uzDay()));
   });
   priv.callbackQuery(/^f:les:(\d)$/, async (ctx) => {
     await ctx.answerCallbackQuery();
@@ -1076,7 +1074,7 @@ function registerPrivate(priv: Composer<Context>): void {
     const st = getA(ctx.from.id);
     if (st.step !== "await_msg" && st.step !== "confirm") { await next(); return; }
     const text = ctx.message.text ?? "";
-    if (text.startsWith("/") || ALL_BUTTONS.has(text)) { await next(); return; }
+    if (text.startsWith("/") || MENU_BUTTONS.has(text)) { await next(); return; }
     const target = st.target;
     const a = await annActor(ctx.from.id);
     if (!a || !(await annCanTarget(a, target))) {
@@ -1272,7 +1270,7 @@ function registerPrivate(priv: Composer<Context>): void {
   priv.on("message", async (ctx, next) => {
     const s = getF(ctx.from.id);
     const text = ctx.message.text ?? "";
-    if (s.type === "idle" || s.type === "att" || text.startsWith("/") || ALL_BUTTONS.has(text)) {
+    if (s.type === "idle" || s.type === "att" || text.startsWith("/") || MENU_BUTTONS.has(text)) {
       await next();
       return;
     }
@@ -1861,6 +1859,9 @@ function startScheduler(): void {
       const date = uzDateStr();
       const schoolDay = day >= 1 && day <= 6;
 
+      if (schoolDay && inWindow(hour, min, 7, 0) && (await claimJob(`teacher-morning:${date}`))) {
+        await jobTeacherSchedules(day);
+      }
       if (schoolDay && inWindow(hour, min, 7, 5) && (await claimJob(`cls-morning:${date}`))) {
         await jobMorningSchedules(day);
       }
@@ -1924,6 +1925,24 @@ function startScheduler(): void {
       running = false;
     }
   }, 60 * 1000);
+}
+
+/** O'qituvchiga bugungi darslari; darsi yo'q odam bezovta qilinmaydi */
+async function jobTeacherSchedules(day: number): Promise<void> {
+  const teachers = await query<{ id: string; full_name: string; telegram_id: number }>(
+    `SELECT id, full_name, telegram_id FROM staff s
+      WHERE telegram_id IS NOT NULL AND EXISTS (SELECT 1 FROM timetable t WHERE t.teacher_id = s.id AND t.day_of_week = $1)`, [day]);
+  for (const t of teachers) {
+    const kb = new InlineKeyboard().text("📆 Ertangi jadval", `f:les:${nextSchoolDay(day)}`);
+    if (WEBSITE_URL) kb.row().url("🌐 Platforma", `${WEBSITE_URL}/dars-jadvali`);
+    await sendToChat(
+      t.telegram_id,
+      `☀️ <b>Xayrli tong, ${esc(t.full_name.split(" ")[1] ?? t.full_name)}!</b>\n\n${await teacherTimetableText(t.id, day)}`,
+      { reply_markup: kb }
+    );
+    await sleep(60);
+  }
+  logger.info({ count: teachers.length }, "O'qituvchilarga ertalabki jadval yuborildi");
 }
 
 async function jobMorningSchedules(day: number): Promise<void> {
