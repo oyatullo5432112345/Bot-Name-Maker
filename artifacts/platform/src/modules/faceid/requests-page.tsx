@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft, Check, X } from "lucide-react";
 import { api } from "@/lib/face";
 import { addDays, uzToday } from "@/lib/uz-date";
+import { Arizalar } from "@/modules/ariza/arizalar";
 import { toast } from "@/hooks/use-toast";
 
 interface Student { login: string; full_name: string; class_name: string }
@@ -81,6 +82,7 @@ export default function FaceSorovPage() {
         <h1 className="text-2xl font-bold tracking-tight">So'rovlar</h1>
         <p className="text-sm text-muted-foreground mt-1">Sababli kelmaslik va dars vaqtida ketish so'rovlari.</p>
       </div>
+      <Arizalar />
 
       <Card>
         <CardHeader><CardTitle className="text-sm">Yangi so'rov</CardTitle></CardHeader>

@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Megaphone, Pin, ChevronRight, Trophy } from "lucide-react";
 import { Link } from "wouter";
 import { ConfirmCard } from "@/modules/activity/confirm-card";
+import { ArizalarKartasi } from "@/modules/ariza/arizalar";
 import { SertifikatBanner } from "@/modules/courses/sertifikat-banner";
 import { DashboardHero } from "@/components/dashboard-hero";
 import { AdminDashboard } from "./admin-dashboard";
@@ -156,6 +157,7 @@ export default function Dashboard() {
       />
 
       <BolimTugmalar role={user.role} />
+      {isClassTeacher && <ArizalarKartasi />}
       <SertifikatBanner />
 
       {isStudent && <GiftSpot place="below" />}

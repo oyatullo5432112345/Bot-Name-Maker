@@ -1,4 +1,4 @@
-// Ota-ona sahifasi: bitta bolaning davomati, baholari va dars jadvali. Faqat ko'rish, kirish havola kaliti bilan.
+// Ota-ona sahifasi: bitta bolaning davomati, baholari, vazifalari va dars jadvali. Kirish havola kaliti bilan.
 // Login va ID raqam hech qachon qaytarilmaydi.
 import { Router, type IRouter } from "express";
 import { query } from "../../lib/db.js";
@@ -8,6 +8,7 @@ import { uzDateStr } from "../../lib/tg-shared.js";
 import { addDays } from "../faceid/clock.js";
 import { periodLines } from "../faceid/own-attendance.routes.js";
 import { sinfVazifalari } from "../uy-vazifa/vazifalar.js";
+import { bolaArizalari } from "./ariza.routes.js";
 import { bolaniTop } from "./kalit.js";
 
 const router: IRouter = Router();
@@ -18,7 +19,7 @@ router.get("/ota-ona", async (req, res): Promise<void> => {
   try {
     const bola = await bolaniTop(req);
     const bugun = uzDateStr();
-    const [davomat, baholar, darslar, vazifalar] = await Promise.all([
+    const [davomat, baholar, darslar, vazifalar, arizalar] = await Promise.all([
       periodLines(bola.maktab_id, [bola], addDays(bugun, -DAVOMAT_KUN), bugun),
       query<{ fan: string; baho: number; izoh: string; ustoz: string; sana: string }>(
         `SELECT subject AS fan, grade AS baho, COALESCE(comment, '') AS izoh, COALESCE(teacher_name, '') AS ustoz,
@@ -30,12 +31,13 @@ router.get("/ota-ona", async (req, res): Promise<void> => {
            FROM timetable t JOIN classes c ON c.id = t.class_id LEFT JOIN maktablar m ON m.id = c.maktab_id LEFT JOIN staff s ON s.id = t.teacher_id
           WHERE c.maktab_id = $1 AND c.name = $2 ORDER BY t.day_of_week, t.period`, [bola.maktab_id, bola.class_name]),
       sinfVazifalari(bola),
+      bolaArizalari(bola.login),
     ]);
     const vaqtlar = darslar.length ? await shiftTimesFor(bola.maktab_id, darslar[0]!.smena) : {};
     res.set("Cache-Control", "no-store").set("X-Robots-Tag", "noindex").json({
       ism: bola.full_name, sinf: bola.class_name, maktab: bola.maktab, bugun,
       davomat: davomat.map((d) => ({ sana: d.date, holat: d.state, keldi: d.arrived, ketdi: d.left })),
-      baholar,
+      baholar, arizalar,
       vazifalar: vazifalar.map(({ id: _, ...v }) => v),
       jadval: darslar.map(({ smena: _, ...d }) => ({ ...d, vaqt: vaqtlar[d.dars] ?? "" })),
     });
