@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { Clock, Loader2, WifiOff, XCircle } from "lucide-react";
 import {
-  api, beep, speak, stopSpeak, buildIndex, detectFaces, hasSsd, loadFaceApi, startCamera, stopCamera, warmup, listCameras,
+  api, beep, speak, stopSpeak, buildIndex, detectFaces, freezeFrame, hasSsd, loadFaceApi, startCamera, stopCamera, warmup, listCameras,
   type Detector, type FaceIndex, type FaceResult,
 } from "@/lib/face";
 import { uzToday } from "@/lib/uz-date";
@@ -470,7 +470,7 @@ export default function FaceKioskPage() {
         const det = detRef.current;
         let faces: FaceResult[];
         try {
-          faces = await detectFaces(fa, video, det, { inputSize: precisionRef.current.inputSize, maxFaces: 4, minScore: det === "ssd" ? 0.4 : 0.45 });
+          faces = await detectFaces(fa, freezeFrame(video), det, { inputSize: precisionRef.current.inputSize, maxFaces: 4, minScore: det === "ssd" ? 0.4 : 0.45 });
         } catch (e) {
           if (det === "ssd") setDetector("tiny", false); // SSD ishlamasa — zaxira
           throw e;

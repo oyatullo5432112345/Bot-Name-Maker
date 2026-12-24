@@ -157,6 +157,26 @@ export function headPose(points: Pt[]): { yaw: number; pitch: number } {
   return { yaw, pitch };
 }
 
+const frozen = new WeakMap<HTMLVideoElement, HTMLCanvasElement>();
+
+/**
+ * Videoning hozirgi kadrini qotiradi. Yuzni topish, nuqtalar va iz ketma-ket hisoblanadi:
+ * jonli videoda bu orada odam siljiydi va iz noto'g'ri joydan olinadi (masofa oshadi).
+ * Har bir video uchun bitta canvas qayta ishlatiladi; keyingi chaqiruv avvalgi kadrni almashtiradi.
+ */
+export function freezeFrame(video: HTMLVideoElement): HTMLCanvasElement {
+  let c = frozen.get(video);
+  if (!c) frozen.set(video, (c = document.createElement("canvas")));
+  if (c.width !== video.videoWidth || c.height !== video.videoHeight) {
+    c.width = video.videoWidth;
+    c.height = video.videoHeight;
+  }
+  const ctx = c.getContext("2d");
+  if (!ctx) throw new Error("canvas ochilmadi");
+  ctx.drawImage(video, 0, 0);
+  return c;
+}
+
 /**
  * Kadrdagi BARCHA yuzlar (kattasidan kichigiga): joylashuv, 128 sonli iz, bosh holati.
  * SSD — profil va bir nechta odam uchun; Tiny — tez zaxira.
