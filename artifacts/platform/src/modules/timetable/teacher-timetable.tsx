@@ -1,14 +1,13 @@
 // O'qituvchining o'z dars jadvali va biriktirilgan sinflari
-import { BolimSarlavha } from "@/components/bolim-sarlavha";
+import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
 import { Fragment, useEffect, useState } from "react";
 import { AlertTriangle, BookOpen, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { TiltCard } from "@/components/tilt-card";
 import { shiftOf, shiftTime, useSchoolShifts } from "@/lib/use-school-shifts";
+import { DarsQatori, KunTanlash } from "./dars-qatori";
 import { LessonBreak } from "./lesson-break";
-import { DAYS, subjectColor, type TeacherSubjectItem, type TimetableEntry } from "./timetable-shared";
+import { DAYS, type TeacherSubjectItem, type TimetableEntry } from "./timetable-shared";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const getToken = () => localStorage.getItem("talim_auth_token");
@@ -70,38 +69,22 @@ export function TeacherView({ userId }: { userId: string }) {
     <div className="space-y-6">
       <BolimSarlavha rasm="jadval" nom="Mening dars jadvalim" izoh="Haftalik dars jadvali va biriktirilgan sinflar" />
 
-      {/* bugungi kun alohida belgilanadi */}
-      <div className="flex flex-wrap gap-2">
-        {DAYS.map(day => {
-          const isToday = day.id === initDay;
-          return (
-            <Button
-              key={day.id}
-              variant={selectedDay === day.id ? "default" : "outline"}
-              size="sm"
-              onClick={() => setSelectedDay(day.id)}
-              className={isToday && selectedDay !== day.id ? "border-primary/60" : ""}
-            >
-              {day.name}
-              {isToday && <span className="ml-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500" />}
-            </Button>
-          );
-        })}
-      </div>
+      <KunTanlash kun={selectedDay} tanla={setSelectedDay} />
 
       <Card>
-        <CardHeader className="pb-3">
+        <CardHeader className="p-4 pb-2">
           <CardTitle className="text-base">
             {DAYS.find(d => d.id === selectedDay)?.name} — Darslar
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-2.5 pb-3">
           {loading ? (
             <div className="flex justify-center py-8">
               <Loader2 className="w-5 h-5 animate-spin text-primary" />
             </div>
           ) : dayEntries.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">
+              <BoshRasm rasm="jadval" />
               Bu kunda dars yo'q
             </div>
           ) : (
@@ -115,30 +98,9 @@ export function TeacherView({ userId }: { userId: string }) {
                   <h3 className="pt-2 text-sm font-semibold first:pt-0">{entry.smena}-smena{shift && `: ${shiftTime(shift)}`}</h3>
                 )}
                 {prev && prev.smena === entry.smena && prev.period + 1 === entry.period && <LessonBreak before={prev.period_time} after={entry.period_time} />}
-                <TiltCard
-                  className={`relative flex items-center gap-4 rounded-lg border bg-card px-4 py-3 overflow-hidden ${
-                    isTodayEntry && isPeriodNow(entry.period_time, new Date())
-                      ? "ring-2 ring-primary border-primary"
-                      : ""
-                  }`}
-                >
-                  <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${subjectColor(entry.subject)}`} />
-                  <div className="text-center min-w-[2.5rem]">
-                    <div className="text-lg font-bold text-primary">{entry.period}</div>
-                    <div className="text-xs text-muted-foreground">dars</div>
-                  </div>
-                  <div className="border-l pl-4 flex-1 min-w-0">
-                    <div className="font-medium truncate flex items-center gap-2">
-                      {entry.subject}
-                      {isTodayEntry && isPeriodNow(entry.period_time, new Date()) && (
-                        <Badge className="text-[10px] px-1.5 py-0">hozir</Badge>
-                      )}
-                    </div>
-                    <div className="text-xs text-muted-foreground truncate">
-                      {entry.period_time || "Vaqti belgilanmagan"} · {entry.class_name ?? "—"}
-                    </div>
-                  </div>
-                </TiltCard>
+                <DarsQatori raqam={entry.period} fan={entry.subject}
+                  izoh={`${entry.period_time || "Vaqti belgilanmagan"} · ${entry.class_name ?? "—"}`}
+                  hozir={isTodayEntry && isPeriodNow(entry.period_time, new Date())} />
                 </Fragment>
                 );
               })}
@@ -159,7 +121,7 @@ export function TeacherView({ userId }: { userId: string }) {
             <div className="space-y-3">
               {Object.entries(assignmentsBySubject).map(([subject, rows]) => (
                 <div key={subject}>
-                  <div className="text-sm font-semibold mb-1.5">📚 {subject}</div>
+                  <div className="text-sm font-semibold mb-1.5">{subject}</div>
                   <div className="flex flex-wrap gap-2">
                     {rows.map(row => {
                       const hasSchedule = timetable.some(
@@ -202,7 +164,7 @@ export function TeacherView({ userId }: { userId: string }) {
       {assignments.length === 0 && !loading && (
         <Card>
           <CardContent className="py-10 text-center text-muted-foreground text-sm">
-            <BookOpen className="w-8 h-8 mx-auto mb-3 opacity-30" />
+            <BoshRasm rasm="sinflar" />
             Sizga hali sinf-fan biriktirilmagan. Admin tomonidan biriktirilgach bu yerda ko'rinadi.
           </CardContent>
         </Card>

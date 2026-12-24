@@ -1,7 +1,7 @@
 // Dars vaqtlarini maktab o'zi belgilaydi (admin, direktor, zavuch, MMTB).
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Fold } from "@/components/fold";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Clock, Loader2, Save } from "lucide-react";
@@ -85,13 +85,8 @@ export function PeriodsSettingsCard() {
   };
 
   return (
-    <Card className="mb-6">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base flex items-center gap-2">
-          <Clock className="w-5 h-5 text-primary" /> Dars vaqtlari
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <Fold icon={<Clock className="h-5 w-5" />} title="Dars vaqtlari" hint="Har bir darsning boshlanishi va tugashi">
+      <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
           Maktabingizning darslar boshlanish va tugash vaqtini belgilang. Dars jadvali va kunlik xabarlarda shu vaqt chiqadi.
         </p>
@@ -120,7 +115,7 @@ export function PeriodsSettingsCard() {
             Saqlash
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </Fold>
   );
 }
