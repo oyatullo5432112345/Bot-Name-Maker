@@ -456,10 +456,10 @@ export default function ClassesList() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Sinf nomi</TableHead>
-              <TableHead>Sinf rahbari</TableHead>
-              <TableHead>O'quvchilar soni</TableHead>
+              <TableHead>Sinf</TableHead>
               {isTwoShift && <TableHead>Smena</TableHead>}
+              <TableHead>Sinf rahbari</TableHead>
+              <TableHead>O'quvchi</TableHead>
               {isAdmin && <TableHead className="w-[140px] text-right pr-4">Amallar</TableHead>}
             </TableRow>
           </TableHeader>
@@ -481,12 +481,19 @@ export default function ClassesList() {
                 <TableRow key={cls.id}>
                   <TableCell>
                     <Link href={`/students?class=${encodeURIComponent(cls.name)}`}>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-sm font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 cursor-pointer transition-colors">
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded text-sm font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 cursor-pointer transition-colors">
                         {cls.name}
                         <ChevronRight className="w-3 h-3" />
                       </span>
                     </Link>
                   </TableCell>
+                  {isTwoShift && (
+                    <TableCell className="whitespace-nowrap">
+                      {isAdmin ? (
+                        <Button variant="outline" size="sm" title="Smenani almashtirish" onClick={() => void cycleSmena(cls.id)}>{sec.shift}-smena</Button>
+                      ) : `${sec.shift}-smena`}
+                    </TableCell>
+                  )}
                   <TableCell>
                     {cls.teacher_name ? (
                       <span className="font-medium">{cls.teacher_name}</span>
@@ -495,13 +502,6 @@ export default function ClassesList() {
                     )}
                   </TableCell>
                   <TableCell>{cls.student_count || 0}</TableCell>
-                  {isTwoShift && (
-                    <TableCell className="whitespace-nowrap">
-                      {isAdmin ? (
-                        <Button variant="outline" size="sm" title="Smenani almashtirish" onClick={() => void cycleSmena(cls.id)}>{sec.shift}-smena</Button>
-                      ) : `${sec.shift}-smena`}
-                    </TableCell>
-                  )}
                   {isAdmin && (
                     <TableCell>
                       <div className="flex justify-end gap-1">
