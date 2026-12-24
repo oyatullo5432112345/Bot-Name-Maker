@@ -67,6 +67,7 @@ type StaffMember = {
   login: string;
   class_id?: string | null;
   login_id?: string;
+  self_password?: boolean;
   birthday?: string | null;
   subjects?: string[] | null;
   can_teach?: boolean;
@@ -322,7 +323,7 @@ export default function StaffList() {
   const [subjectsMember, setSubjectsMember] = useState<StaffMember | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
-  const [creds, setCreds] = useState<Credentials | null>(null);
+  const [creds, setCreds] = useState<Credentials[] | null>(null);
 
   const { data: staff, isLoading, isError } = useListStaff({
     query: { queryKey: getListStaffQueryKey() }
@@ -348,7 +349,8 @@ export default function StaffList() {
   const handleNewPassword = async (member: StaffMember) => {
     if (!confirm(`${member.full_name} uchun yangi parol berilsinmi?\n\nEski parol ishlamay qoladi.`)) return;
     try {
-      setCreds(await api<Credentials>(`/staff/${member.id}/new-password`, { method: "POST" }));
+      setCreds([await api<Credentials>(`/staff/${member.id}/new-password`, { method: "POST" })]);
+      void queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() });
     } catch (e) {
       toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
     }
@@ -357,7 +359,8 @@ export default function StaffList() {
   const handleOpenSignup = async (member: StaffMember) => {
     if (!confirm(`${member.full_name} parolni o'zi yaratsinmi?\n\nHozirgi paroli ishlamay qoladi. ID ni o'ziga berasiz.`)) return;
     try {
-      setCreds(await api<Credentials>(`/staff/${member.id}/open-signup`, { method: "POST" }));
+      setCreds([await api<Credentials>(`/staff/${member.id}/open-signup`, { method: "POST" })]);
+      void queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() });
     } catch (e) {
       toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
     }
@@ -405,6 +408,10 @@ export default function StaffList() {
     return ((s as StaffMember).subjects ?? []).includes(filterSubject);
   });
 
+  // Parolni o'zi yaratadigan xodimlar va ulardan hali o'tmaganlari
+  const selfSignup = ((staff ?? []) as StaffMember[]).filter((s) => SELF_SIGNUP_ROLES.includes(s.role) && s.login_id);
+  const waiting = selfSignup.filter((s) => !s.self_password);
+
   const managementRoles = ["director", "zam_direktor", "zavuch"];
 
   return (
@@ -415,7 +422,7 @@ export default function StaffList() {
           <p className="text-muted-foreground mt-1">Maktab xodimlari ro'yxati</p>
         </div>
         {isAdmin && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link href="/staff/bulk-new">
                 <Users className="w-4 h-4 mr-2" />
@@ -431,6 +438,22 @@ export default function StaffList() {
           </div>
         )}
       </div>
+
+      {isAdmin && selfSignup.length > 0 && (
+        <div className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="font-semibold">Ro'yxatdan o'tgan o'qituvchilar: {selfSignup.length - waiting.length} / {selfSignup.length}</div>
+            <div className="text-sm text-muted-foreground">
+              {waiting.length ? "Qolganlari saytda \"Ro'yxatdan o'tish\" → \"O'qituvchiman\" ni bosib, ID bilan o'ziga parol yaratadi." : "Hamma o'z parolini yaratgan."}
+            </div>
+          </div>
+          {waiting.length > 0 && (
+            <Button variant="outline" onClick={() => setCreds(waiting.map((s) => ({ full_name: s.full_name, login_id: s.login_id!, password: "" })))}>
+              ID varaqalari ({waiting.length})
+            </Button>
+          )}
+        </div>
+      )}
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
         <div className="relative flex-1 max-w-sm">
@@ -523,7 +546,12 @@ export default function StaffList() {
                       <span className="text-muted-foreground text-xs italic">-</span>
                     )}
                   </TableCell>
-                  <TableCell className="font-mono font-bold">{member.login_id || "—"}</TableCell>
+                  <TableCell>
+                    <div className="font-mono font-bold">{member.login_id || "—"}</div>
+                    {isAdmin && SELF_SIGNUP_ROLES.includes(member.role) && (
+                      <div className={`text-xs ${member.self_password ? "text-emerald-600" : "text-amber-600"}`}>{member.self_password ? "Ro'yxatdan o'tgan" : "Hali o'tmagan"}</div>
+                    )}
+                  </TableCell>
                   {isAdmin && (
                     <TableCell>
                       {(member.role as string) !== "admin" && (
@@ -620,9 +648,9 @@ export default function StaffList() {
 
       {creds && (
         <Dialog open onOpenChange={(o) => !o && setCreds(null)}>
-          <DialogContent className="max-w-lg">
-            <DialogHeader><DialogTitle>{creds.password ? "Yangi parol berildi" : "Parolni o'zi yaratadi"}</DialogTitle></DialogHeader>
-            <StaffCredentials items={[creds]} />
+          <DialogContent className="max-w-lg max-h-[85dvh] overflow-y-auto">
+            <DialogHeader><DialogTitle>{creds.length > 1 ? "ID varaqalari" : creds[0]?.password ? "Yangi parol berildi" : "Parolni o'zi yaratadi"}</DialogTitle></DialogHeader>
+            <StaffCredentials items={creds} />
           </DialogContent>
         </Dialog>
       )}

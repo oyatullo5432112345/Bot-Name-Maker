@@ -163,6 +163,7 @@ export default function Login() {
         style={{
           width: "min(100vw, calc(100dvh * 746 / 1217))",
           aspectRatio: "746 / 1217",
+          minHeight: "100dvh", // uzun telefonda tugmalar kattaroq, bo'sh joy qolmaydi
           containerType: "inline-size",
           background: "linear-gradient(#152d83 65.7%, #18318e 72.3%, #173396 88.7%, #1a3a9f 99.8%)",
           color: "#fff",
@@ -178,7 +179,7 @@ export default function Login() {
         />
 
         <h1 className="absolute w-full text-center font-semibold"
-          style={{ top: pct(830), fontSize: "3.7cqw" }}>
+          style={{ top: pct(830), fontSize: "max(3.7cqw, 18px)" }}>
           Avtorizatsiya
         </h1>
 
@@ -188,10 +189,13 @@ export default function Login() {
           </p>
         )}
 
-        <MainButton top={895} onClick={() => openSheet("student")} label="O‘quvchi" icon="student" />
-        <MainButton top={971} onClick={() => openSheet("teacher")} label="O‘qituvchi" icon="teacher" />
-        <MainButton top={1060} onClick={() => openSheet("register")} label="Ro‘yxatdan o‘tish" icon="register" variant="outline" />
-        <MainButton top={1136} onClick={() => openSheet("face")} label="Face ID orqali kirish" icon="face" variant="outline" />
+        {/* Tugmalar qolgan joyga cho'ziladi: uzun telefonda balandroq */}
+        <div className="absolute flex flex-col" style={{ top: pct(895), left: "2.55%", width: "96.1%", bottom: "1.2%", gap: "max(1.2cqw, 6px)" }}>
+          <MainButton onClick={() => openSheet("student")} label="O‘quvchi" icon="student" />
+          <MainButton onClick={() => openSheet("teacher")} label="O‘qituvchi" icon="teacher" />
+          <MainButton onClick={() => openSheet("register")} label="Ro‘yxatdan o‘tish" icon="register" variant="outline" />
+          <MainButton onClick={() => openSheet("face")} label="Face ID orqali kirish" icon="face" variant="outline" />
+        </div>
 
         {/* Pastdan ochiladigan panel: faqat tugma bosilganda */}
         {sheet && (
@@ -210,7 +214,7 @@ export default function Login() {
               aria-label={sheetTitle}
             >
               <div className="flex items-center justify-between mb-[3cqw]">
-                <h2 className="font-semibold" style={{ fontSize: "4.2cqw" }}>{sheetTitle}</h2>
+                <h2 className="font-semibold" style={{ fontSize: "max(4.2cqw, 17px)" }}>{sheetTitle}</h2>
                 <button onClick={closeSheet} aria-label="Yopish"
                   className="w-[9cqw] h-[9cqw] rounded-full flex items-center justify-center" style={{ background: "rgba(255,255,255,0.12)" }}>
                   <X className="w-5 h-5" />
@@ -310,24 +314,20 @@ export default function Login() {
   );
 }
 
-function MainButton({ top, onClick, label, icon, variant }: {
-  top: number; onClick: () => void; label: string; icon: "student" | "teacher" | "face" | "register"; variant?: "outline";
+function MainButton({ onClick, label, icon, variant }: {
+  onClick: () => void; label: string; icon: "student" | "teacher" | "face" | "register"; variant?: "outline";
 }) {
   const outline = variant === "outline";
   return (
     <button
       onClick={onClick}
-      className="absolute flex items-center justify-center font-semibold active:opacity-80"
+      className="flex-1 max-h-14 w-full flex items-center justify-center font-semibold active:opacity-80"
       style={{
-        top: pct(top),
-        left: "2.55%",
-        width: "96.1%",
-        height: pct(66),
-        borderRadius: "1.6cqw",
+        borderRadius: "max(1.6cqw, 10px)",
         border: outline ? "0.28cqw solid #4bb4e0" : "0",
         background: outline ? "rgba(70,130,220,0.18)" : "#fff",
         color: outline ? "#fff" : "#14307f",
-        fontSize: "2.65cqw",
+        fontSize: "max(2.65cqw, 16px)",
         gap: "1.6cqw",
       }}
     >
@@ -338,7 +338,7 @@ function MainButton({ top, onClick, label, icon, variant }: {
 }
 
 function Icon({ kind, outline }: { kind: "student" | "teacher" | "face" | "register"; outline: boolean }) {
-  const common = { width: "4cqw", height: "4cqw", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, style: { color: outline ? "#7fe0f5" : "#14307f" } };
+  const common = { width: "max(4cqw, 22px)", height: "max(4cqw, 22px)", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, style: { color: outline ? "#7fe0f5" : "#14307f" } };
   if (kind === "student") return (
     <svg {...common} style={{ ...common.style, fill: "currentColor", stroke: "none" }}>
       <path d="M2 6l10-4 10 4-10 4zM7 9h10v2a5 5 0 01-10 0zM3 23c0-5 3-7 6-7l3 3 3-3c3 0 6 2 6 7z" />

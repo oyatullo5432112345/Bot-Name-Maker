@@ -1,6 +1,6 @@
 // O'qituvchining ro'yxatdan o'tishi: maktab → ism → rahbariyat bergan ID → o'zi yaratgan parol.
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, Search } from "lucide-react";
 import { List } from "./login-page";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
@@ -23,6 +23,7 @@ export function StaffSignup({ schools, onSuccess, onLogin }: {
   onLogin: () => void;
 }) {
   const [names, setNames] = useState<Named[] | null>(null);
+  const [search, setSearch] = useState("");
   const [me, setMe] = useState<Named | null>(null);
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
@@ -89,14 +90,20 @@ export function StaffSignup({ schools, onSuccess, onLogin }: {
 
       {names && !me && (
         <>
-          {names.length > 0 && <p className="text-white/70 text-sm mb-3">Ismingizni tanlang</p>}
-          <List loading={false} empty="Bu maktabda ro‘yxatdan o‘tishni kutayotgan o‘qituvchi yo‘q."
-            items={names.map((n) => ({ key: n.id, label: n.full_name, onClick: () => { setMe(n); setError(""); } }))} />
+          {names.length > 0 && <p className="text-white/80 text-base mb-3">Ismingizni tanlang. Oldin kirgan bo‘lsangiz ham qayta o‘tasiz.</p>}
+          {names.length > 8 && (
+            <label className="relative block mb-3">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#14307f]/60" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Ismingizni yozing" aria-label="Ism bo‘yicha qidirish" className={`${INPUT} pl-12`} />
+            </label>
+          )}
+          <List loading={false} empty={search ? "Bunday ism topilmadi" : "Bu maktabda hamma o‘qituvchi ro‘yxatdan o‘tgan yoki hali qo‘shilmagan."}
+            items={names.filter((n) => n.full_name.toLowerCase().includes(search.trim().toLowerCase())).map((n) => ({ key: n.id, label: n.full_name, onClick: () => { setMe(n); setError(""); } }))} />
           <p className="text-white/70 text-sm mt-4">
-            Ismingiz yo‘qmi? Demak, sizga parol allaqachon berilgan yoki hali qo‘shilmagansiz. Direktor yoki zavuchdan so‘rang.
+            Ismingiz yo‘qmi? Ro‘yxatdan o‘tgan bo‘lsangiz, ID va parolingiz bilan kiring. Parolni unutgan bo‘lsangiz, direktor yoki zavuchga ayting.
           </p>
           <button onClick={onLogin} className="mt-3 text-white/80 text-sm underline">Parolim bor, kirish</button>
-          <button onClick={() => { setNames(null); setError(""); }} className="mt-3 ml-5 text-white/80 text-sm underline">Boshqa maktab</button>
+          <button onClick={() => { setNames(null); setSearch(""); setError(""); }} className="mt-3 ml-5 text-white/80 text-sm underline">Boshqa maktab</button>
         </>
       )}
 
@@ -104,12 +111,12 @@ export function StaffSignup({ schools, onSuccess, onLogin }: {
         <form onSubmit={submit} noValidate className="space-y-3">
           <p className="font-semibold">{me.full_name}</p>
           <label className="block">
-            <span className="block text-white/80 text-sm mb-1.5">Direktor yoki zavuch bergan 5 xonali ID</span>
+            <span className="block text-white/80 text-sm mb-1.5">Kirish ID (5 xonali raqam). Oldingi ID ham bo‘ladi</span>
             <input value={loginId} onChange={(e) => { setLoginId(e.target.value.replace(/\D/g, "").slice(0, 8)); setError(""); }}
               inputMode="numeric" autoComplete="username" autoFocus placeholder="12345" className={`${INPUT} tracking-[0.2em]`} />
           </label>
           <label className="block">
-            <span className="block text-white/80 text-sm mb-1.5">Yangi parol (kamida 8 belgi, harf ham bo‘lsin)</span>
+            <span className="block text-white/80 text-sm mb-1.5">O‘zingiz parol o‘ylab toping (kamida 8 belgi, harf ham bo‘lsin)</span>
             <input type={show ? "text" : "password"} value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }}
               autoComplete="new-password" maxLength={64} className={INPUT} />
           </label>
@@ -118,6 +125,7 @@ export function StaffSignup({ schools, onSuccess, onLogin }: {
             <input type={show ? "text" : "password"} value={repeat} onChange={(e) => { setRepeat(e.target.value); setError(""); }}
               autoComplete="new-password" maxLength={64} className={INPUT} />
           </label>
+          <p className="text-white/70 text-sm">ID ni bilmasangiz, direktor yoki zavuchdan so‘rang.</p>
           <label className="flex items-center gap-2 text-white/80 text-sm">
             <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="w-4 h-4" /> Parolni ko‘rsatish
           </label>

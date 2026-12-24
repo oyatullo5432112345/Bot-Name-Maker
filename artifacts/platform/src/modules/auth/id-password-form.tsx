@@ -51,15 +51,6 @@ export function IdPasswordForm({ onSuccess, onLegacy, onRegister }: Props) {
 
   return (
     <form onSubmit={submit} className="w-full max-w-sm mx-auto" noValidate>
-      <div className="text-center mb-7">
-        <div className="mx-auto mb-4 w-14 h-14 rounded-2xl flex items-center justify-center"
-          style={{ background: "linear-gradient(135deg,#06b6d4,#7c3aed)", boxShadow: "0 10px 30px rgba(124,58,237,0.35)" }}>
-          <KeyRound className="w-7 h-7 text-white" />
-        </div>
-        <h2 className="text-white text-2xl font-bold tracking-tight">Tizimga kirish</h2>
-        <p className="text-white/50 text-sm mt-1">ID raqam va parolingizni kiriting</p>
-      </div>
-
       <div className="space-y-4">
         <label className="block">
           <span className="flex items-center gap-1.5 text-white/70 text-sm mb-1.5"><Hash className="w-3.5 h-3.5" /> ID raqam</span>
@@ -123,17 +114,17 @@ export function IdPasswordForm({ onSuccess, onLegacy, onRegister }: Props) {
         </button>
       </div>
 
-      <div className="mt-6 p-3.5 rounded-xl text-white/55 text-sm flex gap-2.5"
-        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
-        <HelpCircle className="w-4 h-4 mt-0.5 shrink-0 text-cyan-300" />
-        <span>ID yoki parolni unutdingizmi? Direktor yoki zavuchga murojaat qiling.</span>
-      </div>
-
       {onRegister && (
-        <button type="button" onClick={onRegister} className="w-full mt-4 h-12 rounded-xl text-white font-semibold text-sm border border-white/25">
-          Birinchi marta kiryapsizmi? Parol yarating
+        <button type="button" onClick={onRegister} className="w-full mt-4 h-12 rounded-xl text-white font-semibold text-base border border-white/40">
+          Ro'yxatdan o'tish va parol yaratish
         </button>
       )}
+
+      <div className="mt-4 p-3.5 rounded-xl text-white/55 text-sm flex gap-2.5"
+        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+        <HelpCircle className="w-4 h-4 mt-0.5 shrink-0 text-cyan-300" />
+        <span>{onRegister ? "Parolingiz ishlamayaptimi? Ro'yxatdan o'tib, o'zingiz yangi parol yarating." : "ID yoki parolni unutdingizmi? Direktor yoki zavuchga murojaat qiling."}</span>
+      </div>
 
       {onLegacy && (
         <button type="button" onClick={onLegacy}
