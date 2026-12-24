@@ -18,8 +18,8 @@ export interface Modul {
   /** Tayyor dars videosi manzili (MP4 yoki HLS). Bo'lmasa slaydlar ovozli o'qiladi */
   video: string | null;
   maqsad: string[];
-  /** audio: slaydning tayyor ovoz fayli (ixtiyoriy) */
-  slaydlar: { sarlavha: string; matn: string; rasm: string; audio?: string }[];
+  /** audio: slaydning tayyor ovoz fayli, vaqt: har gap boshlanadigan soniya. Ikkalasini scripts/kurs-ovozi/yarat.py yozadi */
+  slaydlar: { sarlavha: string; matn: string; rasm: string; audio?: string; vaqt?: number[] }[];
   misol: { vaziyat: string; qadamlar: string[]; xato: string; togri: string };
   oqitish: Savol[];
   keys: { nom: string; holat: string; dalil: string; bosqichlar: Savol[] };

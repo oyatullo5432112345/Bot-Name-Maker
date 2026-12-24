@@ -14,22 +14,40 @@
    {
     "sarlavha": "Raqamlar qayerda",
     "matn": "Kirish IDlari bo'limida sinfingizdagi har bir o'quvchining to'rt xonali raqami turadi.",
-    "rasm": "oquvchi"
+    "rasm": "oquvchi",
+    "audio": "/audio/kurs/rahbar-id-1-1bc7d179.mp3",
+    "vaqt": [
+     0.0
+    ]
    },
    {
     "sarlavha": "Qanday tarqatiladi",
     "matn": "Har bir o'quvchiga faqat o'zinikini bering. Chop etilgan varaqni kesib, alohida qog'ozda tarqating.",
-    "rasm": "xabar"
+    "rasm": "xabar",
+    "audio": "/audio/kurs/rahbar-id-2-ff1cb7e4.mp3",
+    "vaqt": [
+     0.0,
+     3.42
+    ]
    },
    {
     "sarlavha": "Nima qilmaslik kerak",
     "matn": "Umumiy ro'yxatni devorga ilmang, sinf guruhiga yubormang va o'quvchiga tarqattirmang.",
-    "rasm": "elon"
+    "rasm": "elon",
+    "audio": "/audio/kurs/rahbar-id-3-d6f17538.mp3",
+    "vaqt": [
+     0.0
+    ]
    },
    {
     "sarlavha": "Raqam bilinib qolsa",
     "matn": "O'sha o'quvchiga yangi raqam bering. Eskisi ishlamay qoladi.",
-    "rasm": "xodim"
+    "rasm": "xodim",
+    "audio": "/audio/kurs/rahbar-id-4-c77ff576.mp3",
+    "vaqt": [
+     0.0,
+     2.92
+    ]
    }
   ],
   "misol": {
@@ -214,22 +232,42 @@
    {
     "sarlavha": "Avval rozilik",
     "matn": "Yuzni ro'yxatdan o'tkazishdan oldin ota-onaning yozma roziligi olinadi. Roziliksiz bola ham maktabga bemalol keladi, davomati qo'lda belgilanadi.",
-    "rasm": "xabar"
+    "rasm": "xabar",
+    "audio": "/audio/kurs/rahbar-davomat-1-1a735104.mp3",
+    "vaqt": [
+     0.0,
+     5.77
+    ]
    },
    {
     "sarlavha": "Yaxshi surat",
     "matn": "Bola yorug' joyda tursin, kameraga to'g'ri qarasin. Niqob, qora ko'zoynak va bosh kiyim soyasi xalaqit beradi.",
-    "rasm": "oquvchi"
+    "rasm": "oquvchi",
+    "audio": "/audio/kurs/rahbar-davomat-2-afdc5a83.mp3",
+    "vaqt": [
+     0.0,
+     4.25
+    ]
    },
    {
     "sarlavha": "Har kuni tekshirish",
     "matn": "Face ID bo'limida bugun kelmagan va kechikkanlar ko'rinadi. Birinchi soatdan keyin ro'yxatni ko'rib chiqing.",
-    "rasm": "jadval"
+    "rasm": "jadval",
+    "audio": "/audio/kurs/rahbar-davomat-3-365bde54.mp3",
+    "vaqt": [
+     0.0,
+     4.78
+    ]
    },
    {
     "sarlavha": "Sababini so'rash",
     "matn": "Kelmagan bolaning ota-onasiga o'sha kuni bog'laning. Sababini yozib qo'ying: hisobot shunda to'g'ri chiqadi.",
-    "rasm": "faollik"
+    "rasm": "faollik",
+    "audio": "/audio/kurs/rahbar-davomat-4-2e08bdd5.mp3",
+    "vaqt": [
+     0.0,
+     4.2
+    ]
    }
   ],
   "misol": {
@@ -414,22 +452,41 @@
    {
     "sarlavha": "O'z vaqtida",
     "matn": "Baho tushsa yoki davomat yomonlashsa, chorak oxirini kutmang. O'sha haftada bog'laning.",
-    "rasm": "jadval"
+    "rasm": "jadval",
+    "audio": "/audio/kurs/rahbar-otaona-1-d901db60.mp3",
+    "vaqt": [
+     0.0,
+     5.18
+    ]
    },
    {
     "sarlavha": "Dalil bilan",
     "matn": "Suhbatdan oldin baholar va davomatni ochib qo'ying. Qaysi kun, qaysi fan ekanini ayting.",
-    "rasm": "baho"
+    "rasm": "baho",
+    "audio": "/audio/kurs/rahbar-otaona-2-88b548f6.mp3",
+    "vaqt": [
+     0.0,
+     4.29
+    ]
    },
    {
     "sarlavha": "Ohang",
     "matn": "Avval bolaning yaxshi tomonini ayting. Boshqa bolalar bilan solishtirmang.",
-    "rasm": "elon"
+    "rasm": "elon",
+    "audio": "/audio/kurs/rahbar-otaona-3-f5d2208c.mp3",
+    "vaqt": [
+     0.0,
+     3.17
+    ]
    },
    {
     "sarlavha": "Reja",
     "matn": "Suhbat oxirida kim nima qilishini va qachon qayta gaplashishni kelishib oling.",
-    "rasm": "monitoring"
+    "rasm": "monitoring",
+    "audio": "/audio/kurs/rahbar-otaona-4-b4ff5b02.mp3",
+    "vaqt": [
+     0.0
+    ]
    }
   ],
   "misol": {
