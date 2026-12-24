@@ -124,6 +124,7 @@ GET /olimpiada/maktablar  requireAuth
 GET /olimpiada/stats  requireRole
 GET /olimpiada/zakovat  requireAuth
 GET /olimpiada/zakovat/:id  requireAuth
+GET /savollar-banki/:tur  requireRole
 GET /sayohat/admin/questions  -
 GET /sayohat/admin/regions  -
 GET /sayohat/admin/stats  -

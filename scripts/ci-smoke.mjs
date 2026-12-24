@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { checkAll } from "./check-aql.mjs";
+import { checkSavollar } from "./check-savollar.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const fails = [];
@@ -65,6 +66,11 @@ if (routesCheck.status !== 0) bad("route'lar ro'yxati scripts/routes.snapshot.tx
 const { errs, info } = checkAll(path.join(root, "artifacts/platform/src/modules/brain/data"));
 if (errs.length) errs.forEach(bad);
 else ok("aql o'yinlari savollari: " + info);
+
+// 7) Savollar banki: tuzilishi va hisobli javoblari
+const bank = checkSavollar(path.join(root, "artifacts/api-server/src/modules/savollar"));
+if (bank.errs.length) bank.errs.forEach(bad);
+else ok("savollar banki: " + bank.info);
 
 if (fails.length) { console.error(`\n${fails.length} ta tekshiruv muvaffaqiyatsiz.`); process.exit(1); }
 console.log("\nHammasi o'tdi.");

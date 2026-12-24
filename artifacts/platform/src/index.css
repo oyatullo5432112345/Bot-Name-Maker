@@ -602,3 +602,6 @@ html.dark[data-skin="orange"] { --primary: 24 92% 58%; }
   .dars-rasm { animation: dars-tebran 3.2s ease-in-out infinite; }
   @keyframes dars-tebran { 50% { transform: translateY(-8px) rotate(-2deg) scale(1.03); } }
 }
+
+/* Qorong'i rejimda qizil xato matni xira bo'lib qolmasin */
+.dark .text-destructive { color: hsl(0 90% 72%); }

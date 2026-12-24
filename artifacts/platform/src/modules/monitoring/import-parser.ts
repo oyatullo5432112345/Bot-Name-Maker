@@ -29,7 +29,7 @@ export function parseQuestions(text: string, mode: ImportMode): DraftQuestion[] 
 
     let question = lines[0]!.replace(/^\d+[.)]\s*/, "").trim();
     const options: string[] = [];
-    let correctIndex = 0;
+    let correctIndex = -1; // "Javob:" qatori yo'q: belgilanmagan holda qoladi
     let correctText = "";
 
     for (const line of lines.slice(1)) {
@@ -56,7 +56,7 @@ export function parseQuestions(text: string, mode: ImportMode): DraftQuestion[] 
       key: newKey(),
       question,
       options: mode === "test-text" ? ["", ""] : options,
-      correct_index: Math.min(correctIndex, Math.max(options.length - 1, 0)),
+      correct_index: mode === "test-options" && correctIndex < options.length ? correctIndex : mode === "test-options" ? -1 : 0,
       correct_text: correctText,
       difficulty: "orta",
       customTime: false,
