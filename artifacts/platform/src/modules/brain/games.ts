@@ -50,7 +50,7 @@ const QUIZ_POINTS = `Har to'g'ri javobga ${POINTS} ball, tez javobga yana ${SPEE
 
 export type GameId = "hisob" | "sonlar" | "sudoku" | "xotira" | "sozlar" | "suv" | "zukko";
 export type GameInfo = {
-  id: GameId; title: string; desc: string; icon: LucideIcon; color: string;
+  id: GameId; title: string; desc: string; icon: LucideIcon; color: string; image?: string;
   rules: string[]; level: (n: number) => string;
 };
 
@@ -99,7 +99,7 @@ export const GAMES: GameInfo[] = [
       "7–8 harfli so'zlar", "7–8 harfli so'zlar", "8–9 harfli so'zlar", "9–10 harfli so'zlar"][n - 1]!,
   },
   {
-    id: "suv", title: "Suv o'lchash", desc: "Idishlar yordamida aniq miqdorda suv o'lchang", icon: Droplets, color: "#22d3ee",
+    id: "suv", title: "Suv o'lchash", desc: "Idishlar yordamida aniq miqdorda suv o'lchang", icon: Droplets, color: "#22d3ee", image: "suv-karta",
     rules: [
       "Idishni to'ldiring, bo'shating yoki suvini boshqasiga quying. Quyganda idish to'lguncha quyiladi.",
       "Vaqt cheklanmagan, lekin har harakat sanaladi. Bitta idishda kerakli miqdor bo'lsa, daraja tugaydi.",

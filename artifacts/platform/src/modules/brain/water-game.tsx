@@ -7,6 +7,29 @@ import data from "./data/suv.json";
 import { WATER_TWO_STAR_EXTRA, type PlayProps } from "./games";
 import { TopLine } from "./play-parts";
 
+const img = (name: string) => `url(${import.meta.env.BASE_URL}imagine/${name}.webp)`;
+// Blender'da chizilgan rasm (scripts/blender/suv-idish.py): 328 px kenglik ekranda 72 px. Pastdagi sonlar shu rasmdan o'lchangan.
+const K = 72 / 328;
+const RIM = 40 * K, FLOOR = 73 * K, BASE = 37 * K, RY = 36.6 * K;
+const FULL = 0.88; // to'la idishda ham suv labidan sal past turadi
+const TALLEST = 165; // eng katta idishdagi to'la suvning balandligi
+
+/** Shisha idish: suv balandligi litrga mutanosib, hamma idish eni bir xil. Rasmning faqat o'rtasi cho'ziladi. */
+function Jar({ cap, value, max }: { cap: number; value: number; max: number }) {
+  const unit = TALLEST / max, height = (cap * unit) / FULL + RIM + FLOOR;
+  return (
+    <span className="relative block w-[72px]" style={{ height }} aria-hidden>
+      <span className="absolute transition-[height,opacity] duration-500 ease-out"
+        style={{ left: 12 * K, right: 12 * K, bottom: BASE, height: value * unit + RY * 2, opacity: value ? 1 : 0, borderStyle: "solid", borderWidth: 0,
+          borderImage: `${img("suv-suv")} 84 0 44 0 fill / ${84 * K}px 0 ${44 * K}px 0 stretch` }} />
+      <span className="absolute inset-0" style={{ borderStyle: "solid", borderWidth: 0, borderImage: `${img("suv-idish")} 100 0 115 0 fill / ${100 * K}px 0 ${115 * K}px 0 stretch` }} />
+      {Array.from({ length: cap }, (_, k) => (
+        <span key={k} className="absolute left-1/2 h-px w-3 -translate-x-1/2 bg-white/80 shadow-[0_1px_1px_rgba(0,0,0,.5)]" style={{ bottom: FLOOR - RY + (k + 1) * unit }} />
+      ))}
+    </span>
+  );
+}
+
 export function WaterGame({ level, onDone }: PlayProps) {
   const p = data[level - 1]!;
   const [history, setHistory] = useState<number[][]>([p.boshlangich ?? p.idish.map(() => 0)]);
@@ -39,16 +62,13 @@ export function WaterGame({ level, onDone }: PlayProps) {
   return (
     <div className="space-y-4">
       <TopLine info={`Kerak: ${p.maqsad} litr`} score={`${moves} harakat`} />
-      <div className="flex items-end justify-center gap-4 rounded-2xl border bg-card px-3 pb-4 pt-5">
+      <div className="flex items-end justify-center gap-3 rounded-2xl border bg-gradient-to-b from-[#1b2550] to-[#0d1330] px-3 pb-4 pt-5 text-white">
         {p.idish.map((cap, i) => (
           <button key={i} onClick={() => tap(i)} aria-label={`${cap} litrli idish, ichida ${now[i]} litr`} aria-pressed={sel === i}
             className={`flex w-24 touch-manipulation flex-col items-center gap-2 rounded-2xl p-1.5 transition ${sel === i ? "bg-primary/15 ring-2 ring-primary" : ""}`}>
             <span className="text-lg font-extrabold tabular-nums">{now[i]} litr</span>
-            <span className="relative block w-16 overflow-hidden rounded-b-2xl rounded-t-sm border-2 border-t-0 border-foreground/50 bg-sky-500/5" style={{ height: 60 + (cap / max) * 110 }}>
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-b from-sky-300 to-blue-600 transition-[height] duration-500" style={{ height: `${(now[i]! / cap) * 100}%` }} />
-              {Array.from({ length: cap - 1 }, (_, k) => <span key={k} className="absolute left-0 h-px w-3 bg-foreground/50" style={{ bottom: `${((k + 1) / cap) * 100}%` }} />)}
-            </span>
-            <span className="text-xs font-semibold text-muted-foreground">{cap} litrli</span>
+            <Jar cap={cap} value={now[i]!} max={max} />
+            <span className="text-xs font-semibold text-white/70">{cap} litrli</span>
           </button>
         ))}
       </div>

@@ -63,7 +63,7 @@ export default function BrainGamesPage() {
           const { passed, stars } = summary(saved, g.id);
           return (
             <GameCard key={g.id} href={`/intellektual/${g.id}`} title={g.title} desc={g.desc}
-              art={<g.icon className="h-10 w-10" style={{ color: g.color }} />}
+              art={g.image ? <img src={`${import.meta.env.BASE_URL}imagine/${g.image}.webp`} alt="" loading="lazy" className="h-full w-full object-cover" /> : <g.icon className="h-10 w-10" style={{ color: g.color }} />}
               foot={(
                 <div className="mt-2 flex items-center gap-2 text-xs font-bold tabular-nums">
                   <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary"><span className="block h-full rounded-full" style={{ width: `${(passed / LEVELS) * 100}%`, background: g.color }} /></span>
