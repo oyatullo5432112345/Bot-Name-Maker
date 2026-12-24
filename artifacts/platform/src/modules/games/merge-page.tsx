@@ -1,4 +1,4 @@
-// Milliy Merge — o'zbek hunarmandchiligini birlashtirib tiklash.
+// Milliy hunar — o'zbek hunarmandchiligini birlashtirib tiklash.
 // Tanga bilan asosiy buyum sotib olinadi; bir xil ikkitasini birlashtirib zanjirni
 // ko'tarasan; zanjir to'lsa — Milliy xazinaga tushadi va bir martalik mukofot beradi.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -33,7 +33,7 @@ export default function MergeGame() {
   useEffect(() => {
     void (async () => {
       try { setSt(await api<MergeState>("/tanga/merge")); }
-      catch (e) { toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message }); }
+      catch (e) { toast({ variant: "destructive", title: "Yuklab bo'lmadi", description: (e as Error).message }); }
       finally { setLoading(false); }
     })();
   }, [toast]);
@@ -132,7 +132,7 @@ export default function MergeGame() {
         {/* Sarlavha + balans */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
           <Link href="/intellektual" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "rgba(243,238,226,0.7)", fontSize: 14 }}>
-            <ArrowLeft size={18} /> Orqaga
+            <ArrowLeft size={18} /> O'yinlar
           </Link>
           <div style={{ display: "flex", gap: 8 }}>
             <Link href="/reyting" style={{ display: "inline-flex", alignItems: "center", gap: 5, background: PANEL, border: "1px solid rgba(255,255,255,0.12)", borderRadius: 999, padding: "6px 12px", color: CREAM, textDecoration: "none", fontSize: 13, fontWeight: 600 }}>🏆 Reyting</Link>
@@ -143,7 +143,7 @@ export default function MergeGame() {
         </div>
 
         <div style={{ textAlign: "center", marginBottom: 6 }}>
-          <h1 style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.01em", margin: 0 }}>Milliy Merge</h1>
+          <h1 style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.01em", margin: 0 }}>Milliy hunar</h1>
           <p style={{ color: "rgba(243,238,226,0.6)", fontSize: 13, margin: "4px 0 0" }}>
             {st?.unvon && <span style={{ color: st.unvon.color, fontWeight: 600 }}>{st.unvon.emoji} {st.unvon.title}</span>}
           </p>

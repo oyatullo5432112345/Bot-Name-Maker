@@ -107,13 +107,13 @@ Javob: A`;
   const copyPrompt = () => {
     navigator.clipboard.writeText(generatedPrompt);
     setCopied(true);
-    toast({ title: "Prompt nusxalandi!", description: "ChatGPT yoki Gemini-ga tashlab, javobini oling." });
+    toast({ title: "Topshiriq nusxalandi!", description: "ChatGPT yoki Gemini'ga yuborib, javobini oling." });
     setTimeout(() => setCopied(false), 2000);
   };
 
   // Matndan avto-to'ldirish — endi savol bloklaridan tashqari
   // BONUS / JARIMA / YUTQAZISH / OG'IRLASH kalit so'zlari bilan
-  // maxsus katakcha turlarini ham ketma-ket joylash mumkin.
+  // maxsus katak turlarini ham ketma-ket joylash mumkin.
   const handleParseRawText = () => {
     if (!rawText.trim()) return;
     const blocks = rawText.trim().split(/\n\s*\n|\n(?=\d+[\.\)])/g).filter(b => b.trim().length > 0);
@@ -201,7 +201,7 @@ Javob: A`;
 
     setAiModalOpen(false);
     setRawText("");
-    toast({ title: "Katakchalar to'ldirildi!", description: "Turlari, savollari va ballarini tekshirib chiqing." });
+    toast({ title: "Kataklar to'ldirildi!", description: "Turlari, savollari va ballarini tekshirib chiqing." });
   };
 
   const handleImportFile = async (file: File | null) => {
@@ -211,7 +211,7 @@ Javob: A`;
       const base64 = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve((reader.result as string).split(",")[1] ?? "");
-        reader.onerror = () => reject(new Error("Xato"));
+        reader.onerror = () => reject(new Error("Faylni o'qib bo'lmadi"));
         reader.readAsDataURL(file);
       });
       const questionCellCount = cells.filter(c => c.type === "question").length || cellCount;
@@ -225,9 +225,9 @@ Javob: A`;
         const q = imported[qi++]!;
         return { ...c, question: q.question, variant: "choice", options: q.options, correct_index: q.correct_index, difficulty: q.difficulty, points: DEFAULT_POINTS[q.difficulty] };
       }));
-      toast({ title: "Import qilindi", description: `${Math.min(qi, imported.length)} ta savol to'ldirildi` });
+      toast({ title: "Savollar yuklandi", description: `${Math.min(qi, imported.length)} ta savol to'ldirildi` });
     } catch (e) {
-      toast({ variant: "destructive", title: "Import qilinmadi", description: (e as Error).message });
+      toast({ variant: "destructive", title: "Savollar yuklanmadi", description: (e as Error).message });
     } finally {
       setImporting(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -239,7 +239,7 @@ Javob: A`;
     const invalidQuestion = cells.find(c => c.type === "question" && (
       !c.question.trim() || (c.variant === "choice" ? c.options.some(o => !o.trim()) : !c.correct_text.trim())
     ));
-    if (invalidQuestion) { toast({ variant: "destructive", title: "To'ldirilmagan savol bor", description: "Har bir savol katakchasida matn, va variantli bo'lsa barcha variantlar, variantsiz bo'lsa to'g'ri javob to'ldirilishi kerak" }); return; }
+    if (invalidQuestion) { toast({ variant: "destructive", title: "To'ldirilmagan savol bor", description: "Har bir savol katagida matn, va variantli bo'lsa barcha variantlar, variantsiz bo'lsa to'g'ri javob to'ldirilishi kerak" }); return; }
 
     setSaving(true);
     try {
@@ -276,8 +276,8 @@ Javob: A`;
           <ArrowLeft className="w-4 h-4" /> Orqaga
         </Link>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">🏆 Yangi Bamboozle (Zukko)</h1>
-          <p className="text-muted-foreground text-sm mt-1">Avval jamoalar sonini va katakchalar sonini tanlang</p>
+          <h1 className="text-2xl font-bold tracking-tight">🏆 Yangi o'yin: Zukko jamoalar</h1>
+          <p className="text-muted-foreground text-sm mt-1">Avval jamoalar sonini va kataklar sonini tanlang</p>
         </div>
 
         <div className="space-y-1.5">
@@ -317,7 +317,7 @@ Javob: A`;
         </div>
 
         <div className="space-y-2">
-          <Label className="flex items-center gap-1.5"><Grid3x3 className="w-4 h-4" /> Nechta katakcha?</Label>
+          <Label className="flex items-center gap-1.5"><Grid3x3 className="w-4 h-4" /> Nechta katak?</Label>
           <div className="grid grid-cols-3 gap-2">
             {cellOptions(teamCount).map(n => (
               <button
@@ -347,11 +347,11 @@ Javob: A`;
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <h1 className="text-xl font-bold">{title}</h1>
-          <p className="text-muted-foreground text-sm">{teamCount} jamoa • {cellCount} katakcha</p>
+          <p className="text-muted-foreground text-sm">{teamCount} jamoa • {cellCount} katak</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setAiModalOpen(true)} className="gap-1.5 text-primary border-primary/30">
-            <Sparkles className="w-3.5 h-3.5" /> Matndan avto to'ldirish
+            <Sparkles className="w-3.5 h-3.5" /> Matndan avtomatik to'ldirish
           </Button>
           <input ref={fileRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={e => void handleImportFile(e.target.files?.[0] ?? null)} />
           <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()} disabled={importing} className="gap-1.5">
@@ -363,7 +363,7 @@ Javob: A`;
 
       <p className="text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2 flex items-start gap-1.5">
         <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5 text-primary" />
-        Katakcha turini (Savol, Bonus, Jarima, O'g'irlash) tugmalar orqali qo'lda tanlashingiz, yoki "Matndan avto to'ldirish" orqali savol va maxsus katakchalarni bir vaqtda matn ko'rinishida joylashingiz mumkin.
+        Katak turini (Savol, Bonus, Jarima, O'g'irlash) tugmalar orqali qo'lda tanlashingiz, yoki "Matndan avtomatik to'ldirish" orqali savol va maxsus kataklarni bir vaqtda matn ko'rinishida joylashingiz mumkin.
       </p>
 
       <div className="space-y-3">
@@ -426,7 +426,7 @@ Javob: A`;
                         onClick={() => updateCell(i, { difficulty: d, points: DEFAULT_POINTS[d] })}
                         className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium ${c.difficulty === d ? "bg-primary/10 border-primary text-primary" : "border-border text-muted-foreground"}`}
                       >
-                        {d === "oson" ? "Oson" : d === "orta" ? "O'rta" : "Qiyin"} • {DEFAULT_POINTS[d]} HP
+                        {d === "oson" ? "Oson" : d === "orta" ? "O'rta" : "Qiyin"} • {DEFAULT_POINTS[d]} ball
                       </button>
                     ))}
                   </div>
@@ -435,7 +435,7 @@ Javob: A`;
 
               {(c.type === "bonus" || c.type === "penalty") && (
                 <div className="pl-9 flex items-center gap-2">
-                  <Label className="text-xs">HP (Ochko) miqdori:</Label>
+                  <Label className="text-xs">Ball miqdori:</Label>
                   <Input type="number" min={5} max={100} step={5} value={c.points} onChange={e => updateCell(i, { points: Number(e.target.value) })} className="h-8 w-24 text-xs font-bold" />
                 </div>
               )}
@@ -449,7 +449,7 @@ Javob: A`;
               )}
 
               {c.type === "lose" && (
-                <p className="pl-9 text-xs text-muted-foreground font-medium">Bu katakchani ochgan jamoaning barcha jamg'argan ballari nolga tushadi 💀</p>
+                <p className="pl-9 text-xs text-muted-foreground font-medium">Bu katakni ochgan jamoaning barcha jamg'argan ballari nolga tushadi 💀</p>
               )}
             </div>
           );
@@ -466,20 +466,20 @@ Javob: A`;
         <DialogContent className="max-w-lg space-y-4">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-primary">
-              <Sparkles className="w-5 h-5" /> Matndan avto to'ldirish
+              <Sparkles className="w-5 h-5" /> Matndan avtomatik to'ldirish
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-3 text-xs">
             <div className="bg-muted p-3 rounded-xl space-y-2 border">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-foreground">1-qadam: Tayyor promptni nusxalang</span>
+                <span className="font-bold text-foreground">1-qadam: Tayyor topshiriqni nusxalang</span>
                 <Button variant="secondary" size="sm" onClick={copyPrompt} className="h-7 text-xs gap-1">
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? "Nusxalandi" : "Promptni nusxalash"}
+                  {copied ? "Nusxalandi" : "Topshiriqni nusxalash"}
                 </Button>
               </div>
-              <p className="text-muted-foreground">ChatGPT yoki Gemini-ga kiring va ushbu promptni yuboring.</p>
+              <p className="text-muted-foreground">ChatGPT yoki Gemini'ga kirib, shu topshiriqni yuboring.</p>
             </div>
 
             <div className="space-y-1.5">
@@ -492,16 +492,16 @@ Javob: A`;
                 className="font-mono text-xs"
               />
               <p className="text-[11px] text-muted-foreground font-semibold leading-relaxed">
-                Variantli savolni yuqoridagi 1-4 formatida yozing. <span className="font-mono">a) b) c) d)</span> variantlarsiz, faqat savol va <span className="font-mono">Javob: matn</span> yozsangiz — variantsiz (og'zaki javob) savol sifatida qo'shiladi.
-                Boshqa turdagi katakchalarni ham shu yerdan qo'shishingiz mumkin — alohida qatorga:
+                Variantli savolni yuqoridagi namunadek yozing. <span className="font-mono">a) b) c) d)</span> variantlarsiz, faqat savol va <span className="font-mono">Javob: matn</span> yozsangiz — variantsiz (og'zaki javob) savol sifatida qo'shiladi.
+                Boshqa turdagi kataklarni ham shu yerdan qo'shishingiz mumkin — alohida qatorga:
                 <span className="font-mono"> BONUS: 20</span> (bonus ball), <span className="font-mono">JARIMA: 15</span> (ball ayirish),
                 <span className="font-mono"> YUTQAZISH</span> (mag'lubiyat — ballar nolga tushadi), <span className="font-mono">OG'IRLASH: 30</span> (raqibdan foiz o'g'irlash).
-                Har bir blok navbat bilan keyingi katakchaga joylanadi.
+                Har bir blok navbat bilan keyingi katakka joylanadi.
               </p>
             </div>
 
             <Button onClick={handleParseRawText} disabled={!rawText.trim()} className="w-full font-bold gap-2">
-              <FileText className="w-4 h-4" /> Katakchalarga joylash
+              <FileText className="w-4 h-4" /> Kataklarga joylash
             </Button>
           </div>
         </DialogContent>

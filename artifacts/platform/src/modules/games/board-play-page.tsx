@@ -35,7 +35,7 @@ export default function BoardGamePlayPage() {
   const params = useParams<{ id: string }>();
   const qc = useQueryClient();
   const { toast } = useToast();
-  const fail = (e: unknown) => toast({ variant: "destructive", title: "Bajarilmadi", description: (e as Error).message });
+  const fail = (e: unknown) => toast({ variant: "destructive", title: "Bo'lmadi", description: (e as Error).message });
   const [activeCell, setActiveCell] = useState<Cell | null>(null);
   const [resolving, setResolving] = useState(false);
   const [stealTarget, setStealTarget] = useState<number | null>(null);
@@ -114,12 +114,12 @@ export default function BoardGamePlayPage() {
           {[...game.team_scores].sort((a, b) => b.score - a.score).map((t, i) => (
             <div key={t.name} className="flex items-center justify-between rounded-lg border px-4 py-2 bg-card">
               <span className="font-medium">{i === 0 ? "🥇" : i === 1 ? "🥈" : "🥉"} {t.name}</span>
-              <span className="font-bold">{t.score} HP</span>
+              <span className="font-bold">{t.score} ball</span>
             </div>
           ))}
         </div>
         <Button onClick={startSession} className="gap-2 font-bold"><RotateCcw className="w-4 h-4" /> Qayta o'ynash</Button>
-        <div><Link href="/games/board" className="text-sm text-primary underline">Arxivga qaytish</Link></div>
+        <div><Link href="/games/board" className="text-sm text-primary underline">Ro'yxatga qaytish</Link></div>
       </div>
     );
   }
@@ -127,7 +127,7 @@ export default function BoardGamePlayPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-5 pb-10">
       <Link href="/games/board" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground w-fit">
-        <ArrowLeft className="w-4 h-4" /> Arxivga qaytish
+        <ArrowLeft className="w-4 h-4" /> Ro'yxatga qaytish
       </Link>
 
       <div className="flex items-center justify-between flex-wrap gap-3">
@@ -157,7 +157,7 @@ export default function BoardGamePlayPage() {
         ))}
       </div>
 
-      {/* Doska Katakchalari */}
+      {/* Doska Kataklari */}
       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
         {cells.map((c) => {
           const Icon = TYPE_ICON[c.type];
@@ -180,7 +180,7 @@ export default function BoardGamePlayPage() {
         })}
       </div>
 
-      {/* Katakcha modali */}
+      {/* Katak modali */}
       <Dialog open={!!activeCell} onOpenChange={(o) => !o && setActiveCell(null)}>
         <DialogContent className="max-w-md">
           {activeCell && (
@@ -225,7 +225,7 @@ export default function BoardGamePlayPage() {
                     </Button>
                   )}
 
-                  <p className="text-xs text-muted-foreground text-center">To'g'ri javob berilsa +{activeCell.points} HP beriladi</p>
+                  <p className="text-xs text-muted-foreground text-center">To'g'ri javob berilsa +{activeCell.points} ball beriladi</p>
                   <div className="flex gap-2">
                     <Button className="flex-1 gap-1.5 bg-emerald-600 hover:bg-emerald-700 font-bold" onClick={() => resolve("correct")} disabled={resolving}>
                       <CheckCircle2 className="w-4 h-4" /> To'g'ri (+{activeCell.points})
@@ -242,9 +242,9 @@ export default function BoardGamePlayPage() {
                   <Gift className="w-12 h-12 mx-auto text-emerald-500 animate-bounce" />
                   <div>
                     <h3 className="text-lg font-bold">Kutilmagan sovg'a!</h3>
-                    <p className="text-3xl font-black text-emerald-600 mt-1">+{activeCell.points} HP</p>
+                    <p className="text-3xl font-black text-emerald-600 mt-1">+{activeCell.points} ball</p>
                   </div>
-                  <Button onClick={() => resolve("ack")} disabled={resolving} className="w-full font-bold">Ochkolarni olish</Button>
+                  <Button onClick={() => resolve("ack")} disabled={resolving} className="w-full font-bold">Ballarni olish</Button>
                 </div>
               )}
 
@@ -253,7 +253,7 @@ export default function BoardGamePlayPage() {
                   <TrendingDown className="w-12 h-12 mx-auto text-amber-500" />
                   <div>
                     <h3 className="text-lg font-bold">Afsus, jarima!</h3>
-                    <p className="text-3xl font-black text-red-600 mt-1">-{activeCell.points} HP</p>
+                    <p className="text-3xl font-black text-red-600 mt-1">-{activeCell.points} ball</p>
                   </div>
                   <Button onClick={() => resolve("ack")} disabled={resolving} className="w-full font-bold" variant="destructive">Davom etish</Button>
                 </div>
@@ -263,8 +263,8 @@ export default function BoardGamePlayPage() {
                 <div className="text-center space-y-4 py-2">
                   <Skull className="w-12 h-12 mx-auto text-red-600 animate-pulse" />
                   <div>
-                    <h3 className="text-lg font-bold text-red-600">Barcha ochkolar kuydi!</h3>
-                    <p className="text-xs text-muted-foreground mt-1">Bu jamoaning HP ballari 0 ga tushirildi 💀</p>
+                    <h3 className="text-lg font-bold text-red-600">Barcha ballar kuydi!</h3>
+                    <p className="text-xs text-muted-foreground mt-1">Jamoaning balli 0 ga tushdi 💀</p>
                   </div>
                   <Button onClick={() => resolve("ack")} disabled={resolving} className="w-full font-bold">Tushunarli</Button>
                 </div>
@@ -274,7 +274,7 @@ export default function BoardGamePlayPage() {
                 <div className="space-y-4">
                   <div className="text-center">
                     <Zap className="w-10 h-10 mx-auto text-purple-600" />
-                    <p className="text-sm font-medium mt-1">Qaysi jamoadan {activeCell.steal_percent}% ochko o'g'irlaysiz?</p>
+                    <p className="text-sm font-medium mt-1">Qaysi jamoadan {activeCell.steal_percent}% ball o'g'irlaysiz?</p>
                   </div>
                   <div className="grid gap-2">
                     {game.team_scores.map((t, i) => i !== game.current_team && (
@@ -286,7 +286,7 @@ export default function BoardGamePlayPage() {
                         }`}
                       >
                         <span>{t.name}</span>
-                        <span>{t.score} HP</span>
+                        <span>{t.score} ball</span>
                       </button>
                     ))}
                   </div>

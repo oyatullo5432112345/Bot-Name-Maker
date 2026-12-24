@@ -139,7 +139,7 @@ export function registerGameSetup(priv: Composer<Context>): void {
           `Qoida juda oddiy:\n` +
           `• birinchi qator — savol\n` +
           `• <b>+</b> bilan — to'g'ri javob (bitta)\n` +
-          `• <b>−</b> bilan — noto'g'ri javoblar\n` +
+          `• <b>-</b> bilan — noto'g'ri javoblar\n` +
           `• savollar orasida bo'sh qator\n` +
           `• birinchi qatorga <code># Nom</code> yozsangiz — to'plam shu nom bilan saqlanadi\n\n` +
           `<b>Namuna</b> (nusxalab o'zgartiring):\n<pre>${esc(QUESTION_FORMAT_EXAMPLE)}</pre>\n` +

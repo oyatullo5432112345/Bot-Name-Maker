@@ -1,4 +1,4 @@
-// Maktab Olami — tanga bilan o'z milliy shaharchangni qurasan va kuchaytirasan.
+// Maktab olami — tanga bilan o'z milliy shaharchangni qurasan va kuchaytirasan.
 // Urush yo'q; har bino daraja oshgani sari ko'rinishi boyib, Registon uslubidagi
 // gumbaz va oltin bezaklar paydo bo'ladi.
 import { useEffect, useState } from "react";
@@ -110,7 +110,7 @@ export default function MaktabOlami() {
   useEffect(() => {
     void (async () => {
       try { const d = await api<GameState>("/tanga/game"); setSt(d); setLiveAccrued(d.accrued ?? 0); }
-      catch (e) { toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message }); }
+      catch (e) { toast({ variant: "destructive", title: "Yuklab bo'lmadi", description: (e as Error).message }); }
       finally { setLoading(false); }
     })();
   }, [toast]);
@@ -154,7 +154,7 @@ export default function MaktabOlami() {
         {/* Yuqori panel */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
           <Link href="/intellektual" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "rgba(243,238,226,0.7)", fontSize: 14 }}>
-            <ArrowLeft size={18} /> Orqaga
+            <ArrowLeft size={18} /> O'yinlar
           </Link>
           <div style={{ display: "flex", gap: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, background: PANEL, border: `1px solid ${GOLD}55`, borderRadius: 999, padding: "6px 14px", fontWeight: 700, color: GOLD }}>🪙 {st?.total ?? "…"}</div>
@@ -163,7 +163,7 @@ export default function MaktabOlami() {
 
         {/* Sarlavha */}
         <div style={{ textAlign: "center", marginBottom: 4 }}>
-          <h1 style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.01em", margin: 0 }}>Maktab Olami</h1>
+          <h1 style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.01em", margin: 0 }}>Maktab olami</h1>
           {st?.unvon && <p style={{ margin: "4px 0 0", fontSize: 13, color: st.unvon.color, fontWeight: 600 }}>{st.unvon.emoji} {st.unvon.title}</p>}
         </div>
 

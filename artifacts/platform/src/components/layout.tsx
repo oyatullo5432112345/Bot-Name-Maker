@@ -432,7 +432,7 @@ function LockedScreen({ nom, onLogout, deleted }: { nom?: string; onLogout: () =
           <>
             <h1 className="text-xl font-extrabold">Maktab o'chirilgan</h1>
             <p className="text-sm text-muted-foreground">
-              {nom ? `${nom} — ` : ""}bu maktab tuman administratori tomonidan o'chirilган va arxivga olingan. Savollar bo'lsa rahbariyatга murojaat qiling.
+              {nom ? `${nom} — ` : ""}bu maktab tuman administratori tomonidan o'chirilgan va arxivga olingan. Savollar bo'lsa rahbariyatga murojaat qiling.
             </p>
           </>
         ) : (
@@ -507,7 +507,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const subExpired = !subDeleted && !!subState?.locked; // #5: obuna tugagan (o'chirilmagan)
   const isAdminUser = user.role === "admin";
   // Obuna BIR XIL: o'quvchi, o'qituvchi, rahbariyat — hammasi bir maktab obunasiga bo'ysunadi.
-  // Obuna tugasa yoki maktab o'chirilsa — adminдan boshqa HAMMA (rahbariyat ham) qulflanadi.
+  // Obuna tugasa yoki maktab o'chirilsa — admindan boshqa HAMMA (rahbariyat ham) qulflanadi.
   if (!isAdminUser && (subDeleted || subExpired)) {
     return <LockedScreen deleted={subDeleted} nom={subState?.nom} onLogout={handleLogout} />;
   }
@@ -515,7 +515,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const faceLockedForMgmt = false;                // obuna tugasa hamma qulflanadi — alohida Face-ID grace yo'q
 
   const isMudir = user.role === "mudir";
-  // Super-admin: Sinflar/Xodimlar/Face ID faqat biror maktab tanlab ICHIGA kirganда ko'rinadi.
+  // Super-admin: Sinflar/Xodimlar/Face ID faqat biror maktab tanlab ICHIGA kirganda ko'rinadi.
   // Maktab "Tuman boshqaruvi → Maktablar" dan tanlanadi (yoki yuqoridagi almashtirgichdan).
   const isAdminRole = user.role === "admin";
   const adminInSchool = isAdminRole && currentViewMaktab() !== "";

@@ -1,4 +1,4 @@
-// Milliy Merge — o'zbek hunarmandchiligini birlashtirib tiklash.
+// Milliy hunar — o'zbek hunarmandchiligini birlashtirib tiklash.
 //   Asosiy buyum tangaga sotib olinadi, birlashtirish bepul, zanjirni oxiriga
 //   yetkazish bir martalik mukofot beradi. Tanga faqat serverda hisoblanadi.
 import { Router, type IRouter } from "express";
@@ -23,8 +23,8 @@ void query(`
 
 const MERGE_BOARD_SIZE = 36; // 6 x 6
 const MERGE_CHAINS: Record<string, { name: string; base_cost: number; reward: number; tiers: string[] }> = {
-  atlas: { name: "Atlas yo'li", base_cost: 12, reward: 60, tiers: ["Ip", "Pilla", "Atlas", "Ko'ylak", "Chapan", "Usta"] },
-  doppi: { name: "Do'ppi", base_cost: 15, reward: 40, tiers: ["Mato", "Tikilgan do'ppi", "Zarduzi", "Usta do'ppisi"] },
+  atlas: { name: "Atlas yo'li", base_cost: 12, reward: 60, tiers: ["Pilla", "Ip", "Atlas", "Ko'ylak", "Chapan", "Usta"] },
+  doppi: { name: "Do'ppi", base_cost: 15, reward: 40, tiers: ["Mato", "Tikilgan do'ppi", "Zardo'zi do'ppi", "Usta do'ppisi"] },
   dasturxan: { name: "Dasturxan", base_cost: 14, reward: 45, tiers: ["Non", "Patir", "Osh", "To'y dasturxani"] },
   cholgu: { name: "Cholg'u", base_cost: 16, reward: 50, tiers: ["Nay", "Dutor", "Rubob", "Ansambl"] },
 };
@@ -95,7 +95,7 @@ router.post("/tanga/merge/buy", requireAuth, async (req, res): Promise<void> => 
       const empty = board.findIndex((c) => c == null);
       if (empty === -1) throw new Refusal(400, "Taxta to'la — avval buyumlarni birlashtiring");
       board[empty] = { chain, tier: 0 };
-      await spendCoins(db, login, `merge_${chain}`, `Merge: ${tiers[0]}`, cost, school);
+      await spendCoins(db, login, `merge_${chain}`, `Milliy hunar: ${tiers[0]}`, cost, school);
       await saveMerge(db, login, school, board, claimed);
       return { ok: true, board, total: total - cost };
     }));
@@ -131,7 +131,7 @@ router.post("/tanga/merge/claim", requireAuth, async (req, res): Promise<void> =
       const { board, claimed } = await loadMerge(login, db);
       if (claimed[chain]) throw new Refusal(400, "Bu zanjir mukofoti allaqachon olingan");
       if (!board.some((c) => c?.chain === chain && c.tier >= tiers.length - 1)) throw new Refusal(400, "Zanjir hali oxiriga yetmagan");
-      await addCoins(db, login, reward, `Merge: ${name} to'liq yig'ildi`, "merge", school);
+      await addCoins(db, login, reward, `Milliy hunar: ${name} to'liq yig'ildi`, "merge", school);
       claimed[chain] = true;
       await saveMerge(db, login, school, board, claimed);
       const { total } = await getBalance(login, db);

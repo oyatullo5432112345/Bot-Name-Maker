@@ -23,7 +23,7 @@ export default function WheelSpinPage() {
   const params = useParams<{ id: string }>();
   const qc = useQueryClient();
   const { toast } = useToast();
-  const fail = (e: unknown) => toast({ variant: "destructive", title: "Bajarilmadi", description: (e as Error).message });
+  const fail = (e: unknown) => toast({ variant: "destructive", title: "Bo'lmadi", description: (e as Error).message });
   const reload = () => qc.invalidateQueries({ queryKey: ["wheel-game", params.id] });
   const [judging, setJudging] = useState(false);
   const [rotation, setRotation] = useState(0);
@@ -214,7 +214,7 @@ export default function WheelSpinPage() {
 
       <div className="flex items-center justify-between">
         <Link href="/games/wheel" className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground bg-secondary/60 px-3 py-1.5 rounded-xl border border-border/50 transition-all">
-          <ArrowLeft className="w-3.5 h-3.5" /> Orqaga
+          <ArrowLeft className="w-3.5 h-3.5" /> Ro'yxatga qaytish
         </Link>
         {game.session_status === "not_started" ? (
           <Button size="sm" onClick={startSession} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-xs font-bold rounded-xl shadow-md">
@@ -303,7 +303,7 @@ export default function WheelSpinPage() {
             className="w-full py-6 text-base font-black gap-2 bg-gradient-to-r from-rose-500 via-pink-500 to-purple-600 hover:from-rose-600 hover:to-purple-700 shadow-xl shadow-rose-500/25 rounded-2xl active:scale-95 transition-all"
           >
             {phase === "spinning" ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
-            {phase === "spinning" ? "Charxpalak aylanmoqda..." : n === 0 ? "Savollar tugadi, o'yinni yakunlang" : "Aylantirish!"}
+            {phase === "spinning" ? "Charxpalak aylanmoqda…" : n === 0 ? "Savollar tugadi, o'yinni yakunlang" : "Aylantirish!"}
           </Button>
 
           {winner && phase === "idle" && (
@@ -343,7 +343,7 @@ export default function WheelSpinPage() {
                 </span>
               </div>
               <Input
-                placeholder="Javobni kiriting..."
+                placeholder="Javobni kiriting"
                 value={answerText}
                 onChange={e => setAnswerText(e.target.value)}
                 className="text-center text-base font-bold rounded-xl py-5 border-border/80 focus:border-rose-500"

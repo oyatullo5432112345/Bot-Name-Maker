@@ -26,7 +26,7 @@ type Tab = "mening" | "reyting" | "dokon" | "unvonlar";
 const SOURCES: Record<string, string> = {
   grade: "📝 Baho", olimpiada: "🏟️ Olimpiada", attendance: "✅ Davomat",
   birthday: "🎂 Tug'ilgan kun", daily_login: "🔑 Kunlik kirish",
-  elib: "📚 Kutubxona", game_idle: "🏫 Maktab Olami", sayohat: "🗺️ Sayohat", new_year: "🎁 Yangi yil", merge: "🧩 Merge", game: "🎮 O'yin", shop: "🛍️ Do'kon", manual: "👤 Admin",
+  elib: "📚 Kutubxona", game_idle: "🏫 Maktab olami", sayohat: "🗺️ Sayohat", new_year: "🎁 Yangi yil", merge: "🧵 Milliy hunar", game: "🎮 O'yin", shop: "🛍️ Do'kon", manual: "👤 Admin",
 };
 
 function formatDate(iso: string) {
