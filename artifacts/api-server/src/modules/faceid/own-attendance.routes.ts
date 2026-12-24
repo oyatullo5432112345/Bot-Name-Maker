@@ -51,7 +51,7 @@ export async function periodLines(mid: number, students: { login: string; full_n
       if (!d && ((isSunday(date) && !holiday) || !firstUse?.day || date < firstUse.day)) continue;
       const pending = date === today && !!started && !started.includes(s.class_name);
       lines.push({
-        date, name: s.full_name, arrived: d?.arrived_time ?? null, left: d?.left_time ?? null,
+        login: s.login, date, name: s.full_name, arrived: d?.arrived_time ?? null, left: d?.left_time ?? null,
         state: dayState({ arrived_time: d?.arrived_time ?? null, status: d?.status ?? "", excused: !!d?.excused, pending }, holiday, holiday || !worked.has(date)),
       });
     }

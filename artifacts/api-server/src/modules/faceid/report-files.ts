@@ -98,7 +98,8 @@ export function attendanceXlsx(date: string, groupTitle: string, lines: Attendan
   return Buffer.from(XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Uint8Array);
 }
 
-export interface PeriodLine { date: string; name: string; arrived: string | null; left: string | null; state: string }
+/** login faylga chiqmaydi, faqat o'quvchilarni ajratish uchun */
+export interface PeriodLine { login: string; date: string; name: string; arrived: string | null; left: string | null; state: string }
 
 /** withName — sinf rahbariga har qatorda o'quvchi ismi ham kerak */
 const periodTable = (lines: PeriodLine[], withName: boolean): string[][] => [

@@ -40,6 +40,7 @@ GET /auth/student-ids  requireRole
 GET /birthdays/today  -
 GET /board-games  requireRole
 GET /board-games/:id  requireRole
+GET /chorak-hisoboti  requireRole
 GET /classes  -
 GET /classes/public  -
 GET /classes/smenalar  requireAuth
@@ -336,6 +337,7 @@ GET /students/public  <  /students/:id
 /staff/new  <ProtectedRoute component={NewStaff} roles={["admin","director","zam_direktor","zavuch"]} />
 /staff/bulk-new  <ProtectedRoute component={BulkNewStaff} roles={["admin","director","zam_direktor","zavuch"]} />
 /staff/:id/subjects  <ProtectedRoute component={StaffSubjectsPage} roles={["admin","director","zam_direktor","zavuch"]} />
+/chorak  <ProtectedRoute component={ChorakSahifa} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /uy-vazifa  <ProtectedRoute component={UyVazifaSahifa} roles={["student","admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
 /baholash  <ProtectedRoute component={BaholashPage} />
 /dars-jadvali  <ProtectedRoute component={DarsJadvaliPage} />
