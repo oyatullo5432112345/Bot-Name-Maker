@@ -1,11 +1,12 @@
 // Bitta odamning yuzini kamera (7 burchak) yoki tayyor suratdan olish. Rasm serverga yuborilmaydi.
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Camera, Image as ImageIcon, Loader2, ShieldCheck, SwitchCamera, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { api, beep, detectFaces, freezeFrame, distance, hasSsd, loadFaceApi, startCamera, stopCamera } from "@/lib/face";
 import { FaceRingOverlay } from "./face-ring";
-import { CHAIN_MAX, POSES, POSE_NAMES, POSE_WAIT_MS, SAMPLES, SHARP_MIN, faceSharpness, fileToImage, simPct, type PoseCtx } from "./face-samples";
+import { CHAIN_MAX, POSES, POSE_WAIT_MS, SAMPLES, SHARP_MIN, faceSharpness, fileToImage, simPct, type PoseCtx } from "./face-samples";
 
 export interface StudentRow { login: string; full_name: string; enrolled: boolean; samples: number; updated_at: string | null }
 
@@ -63,7 +64,7 @@ export function CaptureDialog({ student, onClose, onSaved }: { student: StudentR
       );
       setLiveWarn(
         r.similar
-          ? `⚠️ Bu yuz ${r.similar.name} (${r.similar.class_name}) ga ${simPct(r.similar.distance)}% o'xshash — kadrda to'g'ri o'quvchi ekanini tekshiring`
+          ? `${r.similar.name} (${r.similar.class_name}) ga ${simPct(r.similar.distance)}% o'xshaydi. To'g'ri o'quvchi ekanini tekshiring`
           : null,
       );
     } catch {
@@ -147,7 +148,7 @@ export function CaptureDialog({ student, onClose, onSaved }: { student: StudentR
       runningRef.current = true;
       void captureLoop(fa);
     } catch (e) {
-      setError((e as Error).name === "NotAllowedError" ? "Kameraga ruxsat berilmadi" : (e as Error).message);
+      setError((e as Error).name === "NotAllowedError" ? "Kameraga ruxsat yo'q. Brauzer sozlamalarida ruxsat bering" : (e as Error).name === "NotFoundError" ? "Kamera topilmadi" : (e as Error).message);
       setStage("error");
     }
   };
@@ -197,18 +198,23 @@ export function CaptureDialog({ student, onClose, onSaved }: { student: StudentR
     }
   };
 
-  return (
+  const camera = stage === "capture" || stage === "loading" || stage === "saving"; // matnli bosqichlarda oyna matnga moslashadi
+
+  // Sahifa ichida qolsa, tepa va pastki menyu oynaning ustiga chiqadi
+  return createPortal(
     <div className="fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="w-full sm:max-w-lg bg-background rounded-t-3xl sm:rounded-3xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b">
-          <div>
-            <div className="font-semibold">{student.full_name}</div>
+      <div className="w-full sm:max-w-lg bg-background rounded-t-3xl sm:rounded-3xl max-h-[100dvh] overflow-y-auto">
+        <div className="flex items-center justify-between gap-3 px-4 py-3">
+          <div className="min-w-0">
+            <div className="font-semibold truncate">{student.full_name}</div>
             <div className="text-xs text-muted-foreground">Yuzni ro'yxatga olish</div>
           </div>
-          <button onClick={onClose} className="w-9 h-9 rounded-full hover:bg-accent flex items-center justify-center"><X className="w-5 h-5" /></button>
+          {!(stage === "capture" || stage === "loading") && (
+            <button onClick={onClose} aria-label="Yopish" className="w-10 h-10 shrink-0 rounded-full hover:bg-accent flex items-center justify-center"><X className="w-5 h-5" /></button>
+          )}
         </div>
 
-        <div className="relative aspect-[4/3] bg-black">
+        <div className={`relative bg-[#05070F] ${camera ? "aspect-[4/3]" : ""}`}>
           <video
             ref={videoRef}
             className="absolute inset-0 w-full h-full object-cover"
@@ -218,31 +224,24 @@ export function CaptureDialog({ student, onClose, onSaved }: { student: StudentR
           />
           {stage === "capture" && (
             <>
-              <FaceRingOverlay done={count} total={SAMPLES} hint={hint} />
-              <div className="absolute left-2 right-2 bottom-2 rounded-lg bg-black/60 text-white text-xs px-3 py-2 space-y-1 pointer-events-none">
-                <div>
-                  Burchaklar: {count}/{SAMPLES} — olingan: {POSE_NAMES.slice(0, count).join(", ") || "—"}
-                  {count < SAMPLES && <> · qolgan: {POSE_NAMES.slice(count).join(", ")}</>}
-                </div>
-                {liveWarn && <div className="text-amber-300">{liveWarn}</div>}
-              </div>
+              <FaceRingOverlay done={count} total={SAMPLES} />
               <button
                 onClick={() => { const n = facing === "user" ? "environment" : "user"; setFacing(n); void begin(n); }}
-                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center"
-                title="Kamerani almashtirish"
+                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-black/45 text-white flex items-center justify-center"
+                aria-label="Kamerani almashtirish"
               >
                 <SwitchCamera className="w-5 h-5" />
               </button>
             </>
           )}
           {stage === "consent" && (
-            <div className="absolute inset-0 p-5 flex flex-col justify-center text-white">
+            <div className="relative p-5 text-white">
               <ShieldCheck className="w-10 h-10 text-cyan-400" />
               <div className="mt-3 text-sm text-slate-300 leading-relaxed">
-                Rasm saqlanmaydi — faqat yuzning raqamli izi (128 ta son). U faqat maktabga kirishda davomat uchun ishlatiladi va istalgan vaqtda o'chirilishi mumkin.
+                Rasm saqlanmaydi, faqat yuzning raqamli izi (128 ta son). U faqat davomat uchun ishlatiladi va istalgan vaqtda o'chirilishi mumkin.
               </div>
               <div className="mt-2 text-xs text-slate-400 leading-relaxed">
-                <b className="text-slate-300">Kamera</b> — 7 burchak, eng aniq. <b className="text-slate-300">Rasmdan</b> — tez: tayyor 1–3 ta suratni tanlang (surat ham saqlanmaydi, faqat iz olinadi).
+                <b className="text-slate-300">Kamera</b>: 7 burchak, eng aniq. <b className="text-slate-300">Rasmdan</b>: tayyor 1–3 ta surat, tezroq.
               </div>
               <label className="mt-4 flex items-start gap-3 cursor-pointer">
                 <input type="checkbox" className="mt-1 h-5 w-5 accent-cyan-400" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
@@ -257,7 +256,7 @@ export function CaptureDialog({ student, onClose, onSaved }: { student: StudentR
             </div>
           )}
           {stage === "similar" && similar && (
-            <div className="absolute inset-0 p-5 flex flex-col justify-center text-white">
+            <div className="relative p-5 text-white">
               <div className="text-lg font-semibold text-amber-300">Diqqat: o'xshash yuz</div>
               <div className="mt-2 text-sm text-slate-300">
                 Bu yuz ro'yxatdagi <b>{similar.name}</b> ({similar.class_name}) ga juda o'xshaydi. Kamerada to'g'ri o'quvchi turganiga ishonch hosil qiling (egizaklar bo'lishi ham mumkin).
@@ -265,11 +264,19 @@ export function CaptureDialog({ student, onClose, onSaved }: { student: StudentR
             </div>
           )}
           {stage === "error" && (
-            <div className="absolute inset-0 p-5 flex items-center justify-center text-center text-white">
-              <div className="text-red-300">{error}</div>
+            <div className="relative px-5 py-10 text-center">
+              <div className="text-lg font-semibold text-red-300">{error}</div>
             </div>
           )}
         </div>
+
+        {stage === "capture" && (
+          <div role="status" aria-live="polite" className="px-4 pt-4 text-center">
+            <div className="min-h-14 flex items-center justify-center text-xl font-semibold leading-snug">{hint}</div>
+            <div className="text-sm text-muted-foreground tabular-nums">{count}/{SAMPLES}</div>
+            {liveWarn && <div className="mt-2 rounded-lg bg-amber-400 px-3 py-2 text-sm font-medium text-black">{liveWarn}</div>}
+          </div>
+        )}
 
         <div className="p-4 flex gap-2">
           {stage === "consent" && (
@@ -302,6 +309,7 @@ export function CaptureDialog({ student, onClose, onSaved }: { student: StudentR
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

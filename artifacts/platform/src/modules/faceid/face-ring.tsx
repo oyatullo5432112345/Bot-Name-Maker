@@ -1,7 +1,7 @@
-// Yuz skaneri halqasi: 60 ta tik (bajarilgani yashil), markazda yuz ovali, pastda ko'rsatma.
+// Yuz skaneri halqasi: 60 ta tik (bajarilgani yashil), markazda yuz ovali.
 // Kamera ustiga qo'yiladi (pointer-events yo'q — tugmalarga xalaqit bermaydi).
 
-export function FaceRingOverlay({ done, total, hint }: { done: number; total: number; hint: string }) {
+export function FaceRingOverlay({ done, total }: { done: number; total: number }) {
   const frac = total ? Math.min(1, done / total) : 0;
   const TICKS = 60;
   const lit = Math.round(frac * TICKS);
@@ -42,14 +42,6 @@ export function FaceRingOverlay({ done, total, hint }: { done: number; total: nu
             style={{ animation: "ft-scan 1.6s ease-in-out infinite alternate" }} />
         </g>
       </svg>
-
-      {/* pastki ko'rsatma va hisoblagich */}
-      <div className="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-black/85 via-black/50 to-transparent text-white text-center">
-        <div className="font-semibold text-sm sm:text-base drop-shadow">{hint}</div>
-        <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold tabular-nums">
-          <span className="text-emerald-400">{done}</span>/{total} burchak
-        </div>
-      </div>
     </div>
   );
 }
