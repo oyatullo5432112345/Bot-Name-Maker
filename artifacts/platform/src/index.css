@@ -216,6 +216,9 @@
   --shadow-2xl: 0px 16px 40px -4px rgba(0,0,0,0.5);
 }
 
+/* Tungi rejimda sana va soat tanlagichlarining belgisi ham oq ko'rinsin */
+.dark input, .dark select { color-scheme: dark; }
+
 @layer base {
   * {
     @apply border-border;

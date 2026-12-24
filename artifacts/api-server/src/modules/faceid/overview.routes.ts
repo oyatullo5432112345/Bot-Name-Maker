@@ -1,6 +1,7 @@
 // Face ID boshqaruv sahifasi: bugungi holat sinflar kesimida.
 import { Router, type IRouter } from "express";
 import { query, queryOne } from "../../lib/db.js";
+import { isHoliday } from "../../lib/tatil.js";
 import { uzDateStr } from "../../lib/tg-shared.js";
 import { schoolOf } from "../auth/session.js";
 import { MANAGE, allow } from "./access.js";
@@ -27,7 +28,7 @@ const JOINS = `LEFT JOIN face_profiles fp ON fp.student_login = p.login AND fp.c
 router.get("/faceid/overview", allow(MANAGE, async (u) => {
   const mid = schoolOf(u);
   const today = uzDateStr();
-  const [settings, classes, staff, recent, totals] = await Promise.all([
+  const [settings, classes, staff, recent, totals, holiday] = await Promise.all([
     getSettings(mid),
     query<Counts & { class_name: string }>(
       `SELECT p.class_name, ${COUNTS} FROM users p ${JOINS} AND p.class_name <> '' GROUP BY p.class_name`, [today, mid]),
@@ -45,11 +46,12 @@ router.get("/faceid/overview", allow(MANAGE, async (u) => {
         ORDER BY ts DESC LIMIT 25`, [today, mid]),
     queryOne<{ students: number }>(
       "SELECT COUNT(*)::int AS students FROM users WHERE ($1::int IS NULL OR maktab_id = $1)", [mid]),
+    mid !== null && isHoliday(mid),
   ]);
   classes.sort((a, b) => a.class_name.localeCompare(b.class_name, "uz", { numeric: true }));
   const sum = (k: keyof Counts) => classes.reduce((n, c) => n + c[k], 0);
   return {
-    date: today, time: uzTime(), settings,
+    date: today, time: uzTime(), holiday, settings,
     students: totals?.students ?? 0,
     enrolled: sum("enrolled"), arrived: sum("arrived"), late: sum("late"), left: sum("left"), early: sum("early"),
     classes: staff?.total ? [...classes, { class_name: STAFF_GROUP, ...staff }] : classes,

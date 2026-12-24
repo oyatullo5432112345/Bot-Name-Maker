@@ -1,41 +1,25 @@
 // Face ID — boshqaruv sahifasi. Dizayn: "Face ID Davomat" (radial menyu, shisha kartalar).
 // Ma'lumot: /faceid/overview (bugungi keldi / kechikdi / ketdi / kelmagan, so'nggi harakatlar).
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import {
-  Loader2, Send, ShieldCheck, Clock, Settings2, Trash2, Bell, ListChecks, ChevronRight,
-  GraduationCap, Users,
-} from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CalendarOff, ChevronRight, Clock, GraduationCap, ListChecks, Loader2, Send, Users } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
-import { HolidayManager } from "./holiday-manager";
 import { api } from "@/lib/face";
-import { MsgPauseCard } from "./msg-pause-card";
+import { uzDayText } from "@/lib/uz-date";
+import { SettingsPanel, type Settings } from "./settings-panel";
 
-interface Settings {
-  late_after: string; notify: boolean; threshold: number; min_stay: number; default_end: string;
-  open_from?: string; close_after?: string; quarter_start?: string; quarter_end?: string; hour_limit?: number; turniket_url?: string;
-}
 interface Overview {
-  date: string; time: string; settings: Settings;
+  date: string; time: string; holiday: boolean; settings: Settings;
   students: number; enrolled: number; arrived: number; late: number; left: number; early: number;
   classes: { class_name: string; total: number; enrolled: number; arrived: number; late: number; left: number; early: number }[];
   recent: { student_name: string; class_name: string; kind: "in" | "out"; status: string; time: string }[];
 }
-
-const THRESHOLDS = [
-  { v: 0.42, label: "Qat'iy", hint: "Adashish kam, ba'zan tanimaydi" },
-  { v: 0.48, label: "O'rtacha", hint: "Tavsiya etiladi" },
-  { v: 0.54, label: "Yumshoq", hint: "Tez taniydi, adashish ehtimoli bor" },
-];
 
 // ── Dizayn (Face_ID_Davomat.html dan) ─────────────────────────────────────────
 const CSS = `
@@ -49,6 +33,10 @@ const CSS = `
 .fidp .fsub{color:#9db0e6;font-size:12px;margin-top:4px}
 .fidp .flive{margin-left:auto;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:11px;font-weight:700;color:#34e0a1;background:rgba(52,224,161,.1);border:1px solid rgba(52,224,161,.3)}
 .fidp .flive i{width:7px;height:7px;border-radius:50%;background:#34e0a1;box-shadow:0 0 10px #34e0a1}
+.fidp .rest{--c:#ffc542}.fidp .off{--c:#ff6b8b}
+.fidp .rest,.fidp .off{color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-color:color-mix(in srgb,var(--c) 38%,transparent)}
+.fidp .rest i,.fidp .off i{background:var(--c);box-shadow:0 0 10px var(--c)}
+.fidp .fnote{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:16px;font-size:14px;color:#ffd98a;background:rgba(255,197,66,.1);border:1px solid rgba(255,197,66,.28)}
 .fidp .fhours{display:flex;align-items:center;gap:10px;margin-top:16px;padding:11px 16px;border-radius:16px;background:rgba(255,255,255,.045);font-size:13px;color:#9db0e6}
 .fidp .fhours b{margin-left:auto;font-size:16px;font-weight:700;color:#f1f5ff;font-variant-numeric:tabular-nums}
 .fidp .fstage{margin:14px auto 0;width:100%;aspect-ratio:1;position:relative}
@@ -167,21 +155,9 @@ function RadialMenu({ onGo, onStart }: { onGo: (route: string) => void; onStart:
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return (
-    <div className="space-y-1.5 min-w-0">
-      <Label className="text-sm font-medium">{label}</Label>
-      <div className="w-full">{children}</div>
-      {hint && <p className="text-[11px] leading-snug text-muted-foreground">{hint}</p>}
-    </div>
-  );
-}
-
 export default function FaceIdPage() {
-  const qc = useQueryClient();
   const [, setLocation] = useLocation();
   const { user } = useAuth();
-  const isAdmin = user?.role === "admin";
 
   const ov = useQuery<Overview>({
     queryKey: ["faceid-overview"],
@@ -189,71 +165,8 @@ export default function FaceIdPage() {
     refetchInterval: 30_000,
   });
 
-  const [lateAfter, setLateAfter] = useState("08:00");
-  const [notify, setNotify] = useState(true);
-  const [threshold, setThreshold] = useState("0.48");
-  const [defaultEnd, setDefaultEnd] = useState("13:30");
-  const [openFrom, setOpenFrom] = useState("06:00");
-  const [closeAfter, setCloseAfter] = useState("14:30");
-  const [quarterStart, setQuarterStart] = useState("");
-  const [quarterEnd, setQuarterEnd] = useState("");
-  const [hourLimit, setHourLimit] = useState("36");
-  const [turniketUrl, setTurniketUrl] = useState("");
-  const [isTwoShift, setIsTwoShift] = useState(false);
-  const [smena, setSmena] = useState<"1" | "2">("1");
-  const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
   const [summing, setSumming] = useState(false);
-  const [resetting, setResetting] = useState(false);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const mine = await api<{ ikki_smena?: boolean }>("/maktablar/mine");
-        setIsTwoShift(!!mine.ikki_smena);
-      } catch { /* 1 smenali yoki super-admin */ }
-    })();
-  }, []);
-
-  const apply = (s: Settings) => {
-    setLateAfter(s.late_after);
-    setNotify(s.notify);
-    setThreshold(String(s.threshold));
-    setDefaultEnd(s.default_end ?? "13:30");
-    setOpenFrom(s.open_from ?? "06:00");
-    setCloseAfter(s.close_after ?? "14:30");
-    setQuarterStart(s.quarter_start ?? "");
-    setQuarterEnd(s.quarter_end ?? "");
-    setHourLimit(String(s.hour_limit ?? 36));
-    setTurniketUrl(s.turniket_url ?? "");
-  };
-
-  useEffect(() => {
-    const n = isTwoShift ? Number(smena) : 0;
-    void (async () => {
-      try { apply(await api<Settings>(`/faceid/settings?smena=${n}`)); } catch { /* ignore */ }
-    })();
-  }, [isTwoShift, smena]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const save = async () => {
-    setSaving(true);
-    try {
-      await api("/faceid/settings", {
-        method: "POST",
-        body: JSON.stringify({
-          smena: isTwoShift ? Number(smena) : 0,
-          late_after: lateAfter, notify, threshold: Number(threshold),
-          default_end: defaultEnd, open_from: openFrom, close_after: closeAfter,
-          quarter_start: quarterStart, quarter_end: quarterEnd, hour_limit: Number(hourLimit), turniket_url: turniketUrl.trim(),
-        }),
-      });
-      toast({ title: "✅ Sozlamalar saqlandi" });
-      void qc.invalidateQueries({ queryKey: ["faceid-overview"] });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
-    } finally { setSaving(false); }
-  };
-
   const notifyAbsent = async () => {
     if (!confirm("Hali kelmaganlar ro'yxati sinf rahbarlariga (va direktorga) yuborilsinmi?")) return;
     setSending(true);
@@ -276,18 +189,6 @@ export default function FaceIdPage() {
     } finally { setSumming(false); }
   };
 
-  const resetAll = async () => {
-    if (!confirm("DIQQAT: barcha yuz ma'lumotlari o'chadi. Qaytadan ro'yxatga olish kerak bo'ladi. Davom etasizmi?")) return;
-    setResetting(true);
-    try {
-      const r = await api<{ deleted: number }>("/faceid/reset", { method: "POST" });
-      toast({ title: "O'chirildi", description: `${r.deleted} ta yuz ma'lumoti` });
-      void qc.invalidateQueries({ queryKey: ["faceid-overview"] });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
-    } finally { setResetting(false); }
-  };
-
   const d = ov.data;
   const kelmagan = d ? Math.max(0, d.enrolled - d.arrived) : 0;
   const pct = (n: number) => (d && d.enrolled ? Math.min(100, Math.round((n / d.enrolled) * 100)) : 0);
@@ -295,13 +196,20 @@ export default function FaceIdPage() {
     () => (d ? [...d.classes].sort((a, b) => a.class_name.localeCompare(b.class_name, undefined, { numeric: true })) : []),
     [d],
   );
-  const hours = `${d?.settings.open_from ?? openFrom} – ${d?.settings.close_after ?? closeAfter}`;
+  const hours = d ? `${d.settings.open_from ?? "06:00"} – ${d.settings.close_after ?? "14:30"}` : "…";
+  // Ta'tilda "kelmagan" degan hukm yo'q, faqat kelganlari bor sinflar ko'rinadi
+  const shownClasses = d?.holiday ? classes.filter((c) => c.arrived > 0) : classes;
 
   return (
-    <div className="space-y-5">
+    <Tabs defaultValue="today" className="mx-auto max-w-3xl space-y-4">
       <style>{CSS}</style>
+      <TabsList className="grid h-12 w-full grid-cols-2 rounded-xl">
+        <TabsTrigger value="today" className="h-10 rounded-lg text-base">Bugun</TabsTrigger>
+        <TabsTrigger value="settings" className="h-10 rounded-lg text-base">Sozlamalar</TabsTrigger>
+      </TabsList>
 
       {/* ── Asosiy ko'rinish (dizayn) ── */}
+      <TabsContent value="today" className="mt-0">
       <section className="fidp">
         <div className="fhead">
           <div className="flogo">
@@ -310,8 +218,8 @@ export default function FaceIdPage() {
               <circle cx="12" cy="10" r="2.4" /><path d="M7.9 16.2c.9-1.9 2.3-2.8 4.1-2.8s3.2.9 4.1 2.8" />
             </svg>
           </div>
-          <div><h1>Face ID Davomat</h1><div className="fsub">Yuz orqali keldi/ketdi</div></div>
-          <div className="flive"><i />Onlayn</div>
+          <div><h1>Face ID Davomat</h1><div className="fsub">{uzDayText(d?.date)}</div></div>
+          {ov.isError ? <div className="flive off"><i />Aloqa yo'q</div> : d?.holiday ? <div className="flive rest"><i />Ta'til</div> : <div className="flive"><i />Onlayn</div>}
         </div>
 
         <div className="fhours">
@@ -328,15 +236,16 @@ export default function FaceIdPage() {
 
         {d && (
           <>
+            {d.holiday && <div className="fnote"><CalendarOff className="h-5 w-5 shrink-0" />Bugun ta'til: kelmaganlar hisoblanmaydi</div>}
             <div className="fstats">
               <div className="fstat" style={{ ["--c" as string]: "#34e0a1" }}><small><i />Keldi</small><b>{d.arrived}</b><em style={{ ["--p" as string]: `${pct(d.arrived)}%` }} /></div>
               <div className="fstat" style={{ ["--c" as string]: "#ffc542" }}><small><i />Kechikdi</small><b>{d.late}</b><em style={{ ["--p" as string]: `${pct(d.late)}%` }} /></div>
               <div className="fstat" style={{ ["--c" as string]: "#22e8ff" }}><small><i />Ketdi</small><b>{d.left}</b><em style={{ ["--p" as string]: `${pct(d.left)}%` }} /></div>
-              <div className="fstat" style={{ ["--c" as string]: "#ff6b8b" }}><small><i />Kelmagan</small><b>{kelmagan}</b><em style={{ ["--p" as string]: `${pct(kelmagan)}%` }} /></div>
+              <div className="fstat" style={{ ["--c" as string]: "#ff6b8b" }}><small><i />Kelmagan</small><b>{d.holiday ? "—" : kelmagan}</b><em style={{ ["--p" as string]: `${d.holiday ? 0 : pct(kelmagan)}%` }} /></div>
             </div>
 
             <section className="fcard">
-              <h2>So'nggi kelganlar <span>{d.date}</span></h2>
+              <h2>So'nggi o'tganlar</h2>
               {d.recent.slice(0, 5).map((r, i) => {
                 const late = r.kind === "in" && r.status === "late";
                 const early = r.kind === "out" && r.status === "early";
@@ -361,20 +270,21 @@ export default function FaceIdPage() {
           </>
         )}
       </section>
+      </TabsContent>
 
       {d && (
-        <>
+        <TabsContent value="today" className="mt-0 space-y-4">
           {/* Sinflar */}
-          <Card>
+          {shownClasses.length > 0 && <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
-                <Users className="w-4 h-4 text-primary" /> Sinflar bo'yicha — bugun
-                <span className="ml-auto text-xs font-normal text-muted-foreground">{classes.length} ta sinf</span>
+                <Users className="w-4 h-4 text-primary" /> Sinflar bo'yicha
+                <span className="ml-auto text-xs font-normal text-muted-foreground">{shownClasses.length} ta sinf</span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="max-h-[420px] overflow-y-auto">
-              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                {classes.map((c) => {
+            <CardContent>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {shownClasses.map((c) => {
                   const p = c.enrolled ? Math.round((c.arrived / c.enrolled) * 100) : 0;
                   const staff = c.class_name === "Xodimlar";
                   return (
@@ -394,111 +304,28 @@ export default function FaceIdPage() {
                 })}
               </div>
             </CardContent>
+          </Card>}
+
+          {/* Xabar yuborish */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2"><Send className="w-4 h-4 text-primary" /> Telegramga yuborish</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2.5">
+              <Button variant="outline" className="w-full justify-between h-11" onClick={() => void notifyAbsent()} disabled={sending}>
+                <span className="flex items-center gap-2">{sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Kelmaganlar — rahbarlarga</span>
+                <ChevronRight className="w-4 h-4 text-muted-foreground" />
+              </Button>
+              <Button variant="outline" className="w-full justify-between h-11" onClick={() => void sendSummary()} disabled={summing}>
+                <span className="flex items-center gap-2">{summing ? <Loader2 className="w-4 h-4 animate-spin" /> : <ListChecks className="w-4 h-4" />} Kunlik xulosa — sinf guruhlariga</span>
+                <ChevronRight className="w-4 h-4 text-muted-foreground" />
+              </Button>
+            </CardContent>
           </Card>
-
-          {/* Sozlamalar */}
-          <div className="grid xl:grid-cols-3 gap-4 items-start">
-            <Card className="xl:col-span-2">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Settings2 className="w-4 h-4 text-primary" /> Sozlamalar
-                  {isTwoShift && <span className="text-xs font-normal text-muted-foreground">· {smena}-smena</span>}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <section className="space-y-2">
-                  <h3 className="text-sm font-semibold">Bayram va tatil kunlari</h3>
-                  <HolidayManager />
-                </section>
-                {isTwoShift && (
-                  <div className="inline-flex rounded-xl bg-muted p-1">
-                    {(["1", "2"] as const).map((s) => (
-                      <button key={s} type="button" onClick={() => setSmena(s)}
-                        className={`px-4 py-1.5 rounded-lg text-sm font-semibold ${smena === s ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
-                        {s}-smena
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-                  <Field label="Kech qolish vaqti" hint="Shu vaqtdan keyin kelgan — kech.">
-                    <Input type="time" value={lateAfter} onChange={(e) => setLateAfter(e.target.value)} />
-                  </Field>
-                  <Field label="Darslar tugashi" hint="Shu vaqtdan oldin ketsa — erta ketdi.">
-                    <Input type="time" value={defaultEnd} onChange={(e) => setDefaultEnd(e.target.value)} />
-                  </Field>
-                  <Field label="Kamera ochilishi" hint="Shu vaqtdan kamera ishlaydi.">
-                    <Input type="time" value={openFrom} onChange={(e) => setOpenFrom(e.target.value)} />
-                  </Field>
-                  <Field label="Kamera yopilishi" hint="Shu vaqtdan keyin kun yakunlanadi.">
-                    <Input type="time" value={closeAfter} onChange={(e) => setCloseAfter(e.target.value)} />
-                  </Field>
-                  <Field label="Tanish aniqligi" hint={THRESHOLDS.find((t) => String(t.v) === threshold)?.hint ?? ""}>
-                    <Select value={threshold} onValueChange={setThreshold}>
-                      <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {THRESHOLDS.map((t) => <SelectItem key={t.v} value={String(t.v)}>{t.label}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                  <Field label="Soat chegarasi" hint="Shu soatga yetganda ogohlantiriladi (odatda 36).">
-                    <Input type="number" min={1} max={500} value={hourLimit} onChange={(e) => setHourLimit(e.target.value)} />
-                  </Field>
-                  <Field label="Turniket manzili" hint="Relay yoki kontroller URL (http/https). Bo'sh = o'chirilgan.">
-                    <Input type="url" placeholder="http://192.168.1.50/open" value={turniketUrl} onChange={(e) => setTurniketUrl(e.target.value)} />
-                  </Field>
-                  <Field label="Chorak boshlanishi" hint="Bo'sh bo'lsa avtomatik.">
-                    <Input type="date" value={quarterStart} onChange={(e) => setQuarterStart(e.target.value)} />
-                  </Field>
-                  <Field label="Chorak tugashi" hint="Bo'sh bo'lsa bugungi kungacha.">
-                    <Input type="date" value={quarterEnd} onChange={(e) => setQuarterEnd(e.target.value)} />
-                  </Field>
-                </div>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t pt-5">
-                  <label className="flex items-center gap-3 text-sm cursor-pointer">
-                    <Switch checked={notify} onCheckedChange={setNotify} />
-                    <span>O'quvchiga Telegramda <b>"Keldingiz / Chiqdingiz"</b> xabari</span>
-                  </label>
-                  <Button onClick={() => void save()} disabled={saving} className="sm:min-w-36">
-                    {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Saqlash
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            <div className="space-y-4">
-              <MsgPauseCard />
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2"><Bell className="w-4 h-4 text-primary" /> Xabarnomalar</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2.5">
-                  <Button variant="outline" className="w-full justify-between h-11" onClick={() => void notifyAbsent()} disabled={sending}>
-                    <span className="flex items-center gap-2">{sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Kelmaganlar — rahbarlarga</span>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </Button>
-                  <Button variant="outline" className="w-full justify-between h-11" onClick={() => void sendSummary()} disabled={summing}>
-                    <span className="flex items-center gap-2">{summing ? <Loader2 className="w-4 h-4 animate-spin" /> : <ListChecks className="w-4 h-4" />} Kunlik xulosa — sinf guruhlariga</span>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </Button>
-                </CardContent>
-              </Card>
-              <div className="flex gap-3 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 p-4 text-xs text-muted-foreground">
-                <ShieldCheck className="w-5 h-5 shrink-0 text-emerald-500" />
-                <span>Rasm saqlanmaydi — faqat yuzning raqamli izi. Ma'lumotni istalgan vaqt o'chirish mumkin.</span>
-              </div>
-              {isAdmin && (
-                <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 space-y-2">
-                  <div className="text-sm font-semibold text-destructive flex items-center gap-2"><Trash2 className="w-4 h-4" /> Xavfli amal</div>
-                  <Button variant="destructive" size="sm" onClick={() => void resetAll()} disabled={resetting}>
-                    {resetting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Trash2 className="w-4 h-4 mr-2" />} Hammasini o'chirish
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
-        </>
+        </TabsContent>
       )}
-    </div>
+
+      <TabsContent value="settings" className="mt-0"><SettingsPanel isAdmin={user?.role === "admin"} /></TabsContent>
+    </Tabs>
   );
 }
