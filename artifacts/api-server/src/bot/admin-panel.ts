@@ -44,7 +44,7 @@ export function registerAdminPanel(bot: Bot, o: { websiteUrl: string; isAdmin: (
       await run(ctx);
       await ctx.answerCallbackQuery().catch(() => {});
     });
-  const welcomeButton = () => new InlineKeyboard().url("🌐 Toshloq tuman platformasi", `${o.websiteUrl}/login`);
+  const welcomeButton = () => new InlineKeyboard().url("Boshlash", `${o.websiteUrl}/login`);
 
   // Boshqalarga bu bo'lim borligi ham bilinmaydi (access.ts)
   const openPanel = async (ctx: Context) => {

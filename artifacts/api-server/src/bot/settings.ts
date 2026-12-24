@@ -21,12 +21,18 @@ export interface BotSettings {
   roleVideoUrls: RoleVideoUrls;
 }
 
+// Bazada saqlanib qolgan eski standart matnlar: admin o'zi yozmagan, shuning uchun yangisi ko'rsatiladi
+const OLD_WELCOME = "✅ *Xush kelibsiz!*\n\nToshloq tuman 3-maktab — *TALIM PLATFORM*\n\nPlatformaga kirish uchun quyidagi tugmani bosing 👇";
+const DEFAULT_WELCOME =
+  "*Ta'lim platformasi*\n\n" +
+  "1. \"Boshlash\" tugmasini bosing\n" +
+  "2. Maktab bergan ID bilan kiring\n" +
+  "3. Telegramni ulang\n\n" +
+  "Baho, davomat va jadval shu yerga keladi.";
+
 let cache: BotSettings = {
   channels: [],
-  welcomeMessage:
-    "✅ *Xush kelibsiz!*\n\n" +
-    "Toshloq tuman 3-maktab — *TALIM PLATFORM*\n\n" +
-    "Platformaga kirish uchun quyidagi tugmani bosing 👇",
+  welcomeMessage: DEFAULT_WELCOME,
   roleVideoUrls: {},
 };
 
@@ -37,6 +43,7 @@ export async function initSettings(): Promise<void> {
     if (rows[0]?.data) {
       // Bazadagi eski kalitlar ham saqlanib qoladi: keyingi saqlashda ular o'chib ketmasin
       cache = { ...cache, ...rows[0].data };
+      if (cache.welcomeMessage.trim() === OLD_WELCOME) cache.welcomeMessage = DEFAULT_WELCOME;
     } else {
       await pool.query("INSERT INTO bot_settings (id, data) VALUES (1, $1) ON CONFLICT (id) DO NOTHING", [JSON.stringify(cache)]);
     }

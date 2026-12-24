@@ -18,8 +18,7 @@ const LOGO_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 // Ilgarigi ro'yxatdan o'tish tugmalari — eski xabarlarda qolgan
 const OLD_BUTTONS = /^(ob:|reg_|login_with_creds$|cancel_login$)/;
 
-const REGISTER_TEXT =
-  "Saytda maktab bergan ID bilan kiring va so'ralganda Telegramni ulang. Shundan keyin baho, davomat va jadval shu yerga keladi.\n\nID yo'qmi? Sinf rahbaringizdan so'rang.";
+const HELP_HINT = `ID yo'qmi? Sinf rahbaringizdan so'rang. Savolingiz bo'lsa, "${B.help}" tugmasini bosing.`;
 
 interface Options { websiteUrl: string; adminId: number }
 
@@ -39,7 +38,7 @@ async function sendWelcome(ctx: Context, reply_markup: InlineKeyboard): Promise<
 const loginButton = (ctx: Context, o: Options): InlineKeyboard => {
   const from = ctx.from!;
   const name = [from.first_name, from.last_name].filter(Boolean).join(" ");
-  return new InlineKeyboard().url("🚀 Platformaga kirish", `${o.websiteUrl}/login?tg=${createTgBindToken(from.id, name)}`);
+  return new InlineKeyboard().url("Boshlash", `${o.websiteUrl}/login?tg=${createTgBindToken(from.id, name)}`);
 };
 
 async function sendLogin(ctx: Context, o: Options): Promise<void> {
@@ -48,15 +47,15 @@ async function sendLogin(ctx: Context, o: Options): Promise<void> {
   if (account) {
     const url = `${o.websiteUrl}/login?token=${createMagicToken(account)}`;
     await ctx.reply(
-      `👋 <b>Xush kelibsiz, ${esc(account.full_name)}!</b>\n\nTugma sizni parolsiz kiritadi. U 15 daqiqa amal qiladi, uni boshqaga yubormang.`,
+      `👋 <b>${esc(account.full_name)}</b>\n\nTugma parolsiz kiritadi. U 15 daqiqa ishlaydi, boshqaga yubormang.`,
       { parse_mode: "HTML", reply_markup: new InlineKeyboard().url("🚀 Platformaga kirish", url) }
     );
-    await sendMainMenu(ctx, from.id);
+    await sendMainMenu(ctx, from.id, "Kerakli bo'limni tanlang 👇");
     return;
   }
 
   await sendWelcome(ctx, loginButton(ctx, o));
-  await sendMainMenu(ctx, from.id, REGISTER_TEXT);
+  await sendMainMenu(ctx, from.id, HELP_HINT);
   await noteNewUser(from.id);
 }
 
@@ -75,7 +74,7 @@ export function registerStart(bot: Bot, o: Options): void {
   bot.hears(B.register, async (ctx) => {
     if (!ctx.from) return;
     if (await payloadByTelegram(ctx.from.id, o.adminId)) await sendLogin(ctx, o);
-    else await ctx.reply(REGISTER_TEXT, { reply_markup: loginButton(ctx, o) });
+    else await sendWelcome(ctx, loginButton(ctx, o));
   });
   bot.callbackQuery("check_membership", async (ctx) => {
     await ctx.answerCallbackQuery();

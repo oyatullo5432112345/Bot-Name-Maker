@@ -27,7 +27,7 @@ export function registerCertificate(bot: Bot, websiteUrl: string): void {
       await ctx.replyWithPhoto(new InputFile(png, "sertifikat.png"), {
         caption: `🎓 <b>${esc(person.full_name)}</b> — Sertifikat\n\n🏫 ${esc(school)}\n📅 ${date}`,
         parse_mode: "HTML",
-        reply_markup: new InlineKeyboard().url("🌐 Platforma", `${websiteUrl}/certificate`),
+        reply_markup: new InlineKeyboard().url("🌐 Platforma", websiteUrl),
       });
     } catch (err) {
       logger.error({ err }, "Sertifikat yaratishda xatolik");
