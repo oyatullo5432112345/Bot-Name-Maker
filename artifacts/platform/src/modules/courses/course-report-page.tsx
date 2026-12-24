@@ -9,6 +9,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Download, RotateCcw, Search } from "lucide-react";
 import { HolidayManager } from "@/modules/faceid/holiday-manager";
 import { api } from "@/lib/face";
+import { useAuth } from "@/lib/use-auth";
+import { csvSaqla } from "./csv";
+import { CLASS_HEADS, ModulHisobot } from "./modul-hisobot";
 
 const ROL_OPTIONS: [string, string][] = [
   ["", "Barchasi"],
@@ -33,7 +36,22 @@ interface Hisobot { jami: number; sertifikatli: number; sertifikatsiz: number; q
 
 const MAX_URINISH = 3;
 
+const BOLIMLAR: ["modul" | "umumiy", string][] = [["modul", "Modullar"], ["umumiy", "Umumiy kurs"]];
+
 export default function KursHisobotPage() {
+  const { user } = useAuth();
+  const [bolim, setBolim] = useState<"modul" | "umumiy">("modul");
+  const sinfRahbari = CLASS_HEADS.includes(user?.role ?? "");
+  return (
+    <div className="mx-auto max-w-4xl space-y-4 pb-12">
+      <BolimSarlavha rasm="kurs" nom={sinfRahbari ? "Sinfim natijalari" : "Kurs hisoboti"} izoh="Kim sertifikat olgani va kim olmagani" />
+      {!sinfRahbari && <Tanlov nom="Bo'lim" qiymat={bolim} tanla={(v) => setBolim(v)} variantlar={BOLIMLAR} />}
+      {sinfRahbari || bolim === "modul" ? <ModulHisobot /> : <UmumiyHisobot />}
+    </div>
+  );
+}
+
+function UmumiyHisobot() {
   const { toast } = useToast();
   const [rol, setRol] = useState("");
   const [hisobot, setHisobot] = useState<Hisobot | null>(null);
@@ -73,29 +91,14 @@ export default function KursHisobotPage() {
   const csvYuklash = () => {
     if (!hisobot) return;
     const sarlavha = ["F.I.O.", "Sinf", "Kurs", "Urinishlar", "Eng yuqori ball", "Sertifikat", "Sertifikat sanasi"];
-    const satrlar = hisobot.qatorlar.map((q) =>
-      [q.full_name, q.sinf, q.kurs_nomi, q.urinish, q.eng_yuqori, q.sertifikat ? "Ha" : "Yo'q", q.sertifikat_sana ?? ""]
-        .map((x) => `"${String(x).replace(/"/g, '""')}"`)
-        .join(",")
-    );
-    const csv = "\uFEFF" + [sarlavha.join(","), ...satrlar].join("\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "kurs-hisobot.csv";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    csvSaqla("kurs-hisobot.csv", [sarlavha, ...hisobot.qatorlar.map((q) => [q.full_name, q.sinf, q.kurs_nomi, q.urinish, q.eng_yuqori, q.sertifikat ? "Ha" : "Yo'q", q.sertifikat_sana ?? ""])]);
   };
 
   const korinadi = (hisobot?.qatorlar ?? []).filter((q) => (holat === "" || q.sertifikat === (holat === "bor")) && q.full_name.toLowerCase().includes(izla.trim().toLowerCase()));
   const foiz = hisobot?.jami ? Math.round((hisobot.sertifikatli / hisobot.jami) * 100) : 0;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 pb-12">
-      <BolimSarlavha rasm="kurs" nom="Kurs hisoboti" izoh="Kim testdan o'tgani va sertifikatlar" />
-
+    <div className="space-y-4">
       {hisobot && (
         <div className="rounded-2xl border bg-card p-4">
           <p className="text-sm text-muted-foreground">Sertifikat olgan</p>

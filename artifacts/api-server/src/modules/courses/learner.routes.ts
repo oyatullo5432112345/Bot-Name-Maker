@@ -9,6 +9,7 @@ import {
   COURSE_NAMES, MAX_ATTEMPTS, PASS_SCORE, TEST_SIZE,
   getLessons, pickQuestions, requireLearner, withoutAnswer, type Learner, type StoredQuestion,
 } from "./course.js";
+import { tekshirManzili } from "./tekshir.routes.js";
 
 const router: IRouter = Router();
 
@@ -129,16 +130,16 @@ router.post("/kurs/test/topshirish", async (req, res): Promise<void> => {
 router.get("/kurs/sertifikat", async (req, res): Promise<void> => {
   try {
     const u = requireLearner(req);
-    const sert = await queryOne<{ ism: string; sana: string; kod: string; maktab: string | null }>(
-      `SELECT c.ism, c.kod, m.nom AS maktab, to_char(c.berilgan AT TIME ZONE 'Asia/Tashkent', 'DD.MM.YYYY') AS sana
+    const sert = await queryOne<{ ism: string; sana: string; kod: string; maktab: string | null; tuman: string | null }>(
+      `SELECT c.ism, c.kod, m.nom AS maktab, m.tuman, to_char(c.berilgan AT TIME ZONE 'Asia/Tashkent', 'DD.MM.YYYY') AS sana
          FROM kurs_sertifikatlar c LEFT JOIN maktablar m ON m.id = c.maktab_id
         WHERE c.login = $1 AND c.kurs_rol = $2`,
       [u.login, u.course]
     );
     if (!sert) throw new Refusal(404, "Sertifikat hali berilmagan");
     const png = await generateCertificatePNG({
-      fullName: sert.ism, role: u.role, date: sert.sana,
-      course: { name: COURSE_NAMES[u.course], school: sert.maktab ?? "Ta'lim platformasi", code: sert.kod },
+      fullName: sert.ism, role: u.role, date: sert.sana, school: sert.maktab ?? "Ta'lim platformasi", tuman: sert.tuman,
+      course: { name: COURSE_NAMES[u.course], code: sert.kod, tekshir: tekshirManzili(sert.kod) },
     });
     res.set("Content-Type", "image/png");
     res.set("Content-Disposition", `attachment; filename="kurs-sertifikat-${sert.kod}.png"`);

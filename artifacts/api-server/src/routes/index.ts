@@ -63,6 +63,7 @@ import libraryReadingRouter from "../modules/library/reading.routes.js";
 import libraryReportsRouter from "../modules/library/reports.routes.js";
 import courseLearnerRouter from "../modules/courses/learner.routes.js";
 import courseModulRouter from "../modules/courses/modul.routes.js";
+import courseCheckRouter from "../modules/courses/tekshir.routes.js";
 import savollarBankiRouter from "../modules/savollar/savollar.routes.js";
 import courseReportRouter from "../modules/courses/report.routes.js";
 // 🔴 YANGI: login sahifasi uchun ochiq (public) ma'lumotlar
@@ -139,6 +140,7 @@ router.use(libraryReadingRouter);
 router.use(libraryReportsRouter);
 router.use(courseLearnerRouter);
 router.use(courseModulRouter);
+router.use(courseCheckRouter);
 router.use(courseReportRouter);
 router.use(savollarBankiRouter);
 

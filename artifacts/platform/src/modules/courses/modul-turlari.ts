@@ -6,7 +6,9 @@ export interface Slayd { sarlavha: string; matn: string; rasm: string; audio?: s
 export interface Savol { id: string; savol: string; variantlar: string[] }
 /** Bosqich hali ochilmagan bo'lsa, uning qismi null keladi */
 export interface ModulToliq extends ModulQisqa {
-  sertifikat: string | null; otish: number; maqsad: string[];
+  sertifikat: string | null; otish: number; qolgan_urinish: number;
+  /** Yakuniy tekshiruv yopilgan bo'lsa, qachon ochilishi */
+  qulf: string | null; maqsad: string[];
   dars: { video: string | null; slaydlar: Slayd[] } | null;
   misol: { vaziyat: string; qadamlar: string[]; xato: string; togri: string } | null;
   savollar: { oqitish: Savol[]; keys: { nom: string; holat: string; dalil: string; bosqichlar: Savol[] }; togrilar: string[] } | null;

@@ -81,12 +81,14 @@ GET /grades  -
 GET /healthz  -
 GET /kurs/hisobot  -
 GET /kurs/holat  -
+GET /kurs/modul-hisobot  -
 GET /kurs/modul-sertifikat/:kod  -
 GET /kurs/modullar  -
 GET /kurs/modullar/:id  -
 GET /kurs/sertifikat  -
 GET /kurs/tatillar  -
 GET /kurs/tatillar/hamma  -
+GET /kurs/tekshir/:kod  -
 GET /kuzatuv/jurnal  -
 GET /kuzatuv/maktablar  -
 GET /kuzatuv/navbatchi  -
@@ -305,6 +307,7 @@ GET /students/public  <  /students/:id
 
 ## Sahifalar (tartibi bilan)
 /login  {user ? <Redirect to="/dashboard" /> : ( <Suspense fallback={<LoadingSpinner />}><Login /></Suspense> )}
+/tekshir/:kod  <Suspense fallback={<LoadingSpinner />}><SertifikatTekshir /></Suspense>
 /register  <Redirect to={user ? "/dashboard" : "/login?register=1"} />
 /  {user ? (user.role === "mudir" ? <Redirect to="/olimpiada" /> : <Redirect to="/dashboard" />) : <Redirect to="/login" />}
 /dashboard  {user?.role === "mudir" ? <Redirect to="/olimpiada" /> : <ProtectedRoute component={Dashboard} />}
@@ -325,7 +328,7 @@ GET /students/public  <  /students/:id
 /olimpiada  <ProtectedRoute component={OlimpiyadaPage} />
 /kurs  <ProtectedRoute component={KursPage} />
 /kurs/modul/:id  <ProtectedRoute component={ModulPage} />
-/kurs/hisobot  <ProtectedRoute component={KursHisobotPage} roles={["admin","director","zam_direktor","zavuch"]} />
+/kurs/hisobot  <ProtectedRoute component={KursHisobotPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /admin/codes  <Redirect to="/admin/login-ids" />
 /admin/reset  <ProtectedRoute component={AdminResetPage} roles={["admin"]} />
 /admin/kuzatuv  <ProtectedRoute component={WatchPage} roles={["admin"]} />

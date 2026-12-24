@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { API_BASE, api, authHeaders } from "@/lib/face";
 import { useAuth } from "@/lib/use-auth";
 import { Fold } from "@/components/fold";
+import { CLASS_HEADS } from "./modul-hisobot";
 import { ModullarRoyxat } from "./modullar-royxat";
 import { useYozuv } from "./yozuv";
 
@@ -141,9 +142,9 @@ export default function KursPage() {
               <Link href="/qollanmalar"><PlayCircle className="mr-2 h-4 w-4" />{tr("Videolar")}</Link>
             </Button>
           )}
-          {["admin", "director", "zam_direktor", "zavuch"].includes(user?.role ?? "") && (
+          {["admin", "director", "zam_direktor", "zavuch", ...CLASS_HEADS].includes(user?.role ?? "") && (
             <Button asChild variant="outline" className="h-11">
-              <Link href="/kurs/hisobot"><BarChart3 className="mr-2 h-4 w-4" />{tr("Kim tugatgan?")}</Link>
+              <Link href="/kurs/hisobot"><BarChart3 className="mr-2 h-4 w-4" />{tr(CLASS_HEADS.includes(user?.role ?? "") ? "Sinfim natijalari" : "Kim tugatgan?")}</Link>
             </Button>
           )}
           <Button variant="outline" className="h-11" onClick={almashtir}>

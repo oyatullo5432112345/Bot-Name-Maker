@@ -2,7 +2,10 @@
 import { Router, type IRouter } from "express";
 import { inTransaction, query } from "../../lib/db.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
-import { COURSE_NAMES, requireManager, type CourseRole } from "./course.js";
+import { COURSE_NAMES, REPORT_ROLES, requireLearner, requireManager, type CourseRole } from "./course.js";
+import { classOfStaff } from "../staff/class-teacher.js";
+import { tayyor } from "./modul-schema.js";
+import { BOSQICHLAR, MODULLAR } from "./modullar.js";
 
 const router: IRouter = Router();
 
@@ -50,6 +53,49 @@ router.get("/kurs/hisobot", async (req, res): Promise<void> => {
         kurs_nomi: COURSE_NAMES[x.kurs_rol as CourseRole] ?? x.kurs_rol,
         sertifikat: x.sertifikat_sana !== null,
       })),
+    });
+  } catch (err) {
+    replyError(res, err);
+  }
+});
+
+const CLASS_ROLES = ["sinf_rahbari", "boshlangich_oqituvchi"];
+
+async function ozSinfi(login: string): Promise<string> {
+  const [xodim] = await query<{ id: string; class_id: string | null }>("SELECT id, class_id FROM staff WHERE login = $1", [login]);
+  return (xodim && (await classOfStaff(xodim.id, xodim.class_id))?.name) ?? "";
+}
+
+// Modullar bo'yicha kim oldi, kim olmadi. ?rol=... Sinf rahbari faqat o'z sinfini ko'radi. Login qaytarilmaydi.
+router.get("/kurs/modul-hisobot", async (req, res): Promise<void> => {
+  try {
+    const u = requireLearner(req);
+    const rahbariyat = REPORT_ROLES.includes(u.role);
+    if (!rahbariyat && !CLASS_ROLES.includes(u.role)) throw new Refusal(403, "Ruxsat yo'q");
+    await tayyor;
+    // Sinf tokendan emas, bazadan olinadi: sinfi almashgan rahbar eskisini ko'rib qolmaydi
+    const sinf = rahbariyat ? null : await ozSinfi(u.login);
+    if (sinf === "") throw new Refusal(400, "Sizga sinf biriktirilmagan");
+    const sorov = String(req.query["rol"] ?? "oquvchi");
+    if (!Object.hasOwn(MODULLAR, sorov)) throw new Refusal(400, "Rol noto'g'ri");
+    const rol: CourseRole = sinf === null ? sorov as CourseRole : "oquvchi";
+    const odamlar = rol === "oquvchi"
+      ? "SELECT login, full_name, COALESCE(class_name, '') AS sinf FROM users WHERE ($1::int IS NULL OR maktab_id = $1) AND ($2::text IS NULL OR class_name = $2)"
+      : `SELECT login, full_name, '' AS sinf FROM staff WHERE ($1::int IS NULL OR maktab_id = $1) AND $2::text IS NULL AND ${
+        rol === "sinf_rahbari" ? "role = 'sinf_rahbari'" : rol === "rahbariyat" ? "role IN ('director', 'zavuch', 'zam_direktor', 'admin')" : "role NOT IN ('sinf_rahbari', 'director', 'zavuch', 'zam_direktor', 'admin')"}`;
+    const qatorlar = await query<{ full_name: string; sinf: string; holat: Record<string, { bosqich: number; qulf: boolean }> | null; olgan: Record<string, { sana: string; ball: number; jami: number }> | null }>(
+      `WITH odam AS (${odamlar})
+       SELECT o.full_name, o.sinf,
+              (SELECT jsonb_object_agg(h.modul_id, jsonb_build_object('bosqich', h.bosqich, 'qulf', COALESCE(h.qulf_gacha > NOW(), FALSE)))
+                 FROM kurs_modul_holat h WHERE h.login = o.login) AS holat,
+              (SELECT jsonb_object_agg(c.modul_id, jsonb_build_object('sana', to_char(c.berilgan AT TIME ZONE 'Asia/Tashkent', 'DD.MM.YYYY'), 'ball', c.ball, 'jami', c.jami))
+                 FROM kurs_modul_sertifikatlar c WHERE c.login = o.login) AS olgan
+         FROM odam o ORDER BY o.sinf, o.full_name`,
+      [u.school, sinf]);
+    res.json({
+      rol, sinf, bosqichlar: BOSQICHLAR,
+      modullar: MODULLAR[rol].map((m) => ({ id: m.id, nom: m.nom, olgan: qatorlar.filter((q) => q.olgan?.[m.id]).length })),
+      qatorlar: qatorlar.map((q) => ({ ...q, holat: q.holat ?? {}, olgan: q.olgan ?? {} })),
     });
   } catch (err) {
     replyError(res, err);

@@ -55,7 +55,7 @@ export function WinterScene() {
     dx: ((i % 5) - 2) * 14,
     op: 0.5 + ((i * 3) % 5) / 10,
   })), []);
-  if (!winter || !mounted || path === "/faceid/kiosk") return null; // kamera ustida xalaqit beradi
+  if (!winter || !mounted || path === "/faceid/kiosk" || path.startsWith("/tekshir")) return null; // kamera ustida xalaqit beradi
   return (
     <>
       <style>{ANIM}</style>

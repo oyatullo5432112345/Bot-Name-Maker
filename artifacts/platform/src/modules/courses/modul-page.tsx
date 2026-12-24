@@ -6,13 +6,14 @@ import { ArrowLeft, ArrowRight, Award, Check, CheckCircle2, Loader2, Lock, Rotat
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
+import { uzVaqt } from "@/lib/uz-date";
 import { DarsPleer } from "./dars-pleer";
 import { BOSQICHLAR, type ModulToliq } from "./modul-turlari";
 import { SavolKarta } from "./savol-karta";
 import { SertifikatOyna } from "./sertifikat-oyna";
 import { useYozuv } from "./yozuv";
 
-interface Natija { ball: number; jami: number; otdi: boolean; sertifikat: string | null; natijalar: { id: string; savol: string; togri: boolean; izoh: string }[] }
+interface Natija { ball: number; jami: number; otdi: boolean; qulflandi: boolean; sertifikat: string | null; natijalar: { id: string; savol: string; togri: boolean; izoh: string }[] }
 type Tr = (s: string) => string;
 
 export default function ModulPage() {
@@ -90,6 +91,10 @@ function ModulIchi({ id }: { id: string }) {
         })}
       </ol>
 
+      {m.qulf && ochiq !== 5 && (
+        <p className="flex gap-3 rounded-2xl bg-amber-500/15 p-4 text-amber-900 dark:text-amber-200"><Lock className="mt-0.5 h-5 w-5 shrink-0" />{tr(`Yakuniy tekshiruv ${uzVaqt(m.qulf)} da ochiladi. Shu vaqtgacha darslarni qaytadan o'ting.`)}</p>
+      )}
+
       {ochiq === 1 && (
         <Bosqich nom={tr("Bu modulda")}>
           <ul className="space-y-3">
@@ -126,8 +131,8 @@ function ModulIchi({ id }: { id: string }) {
 
       {ochiq === 4 && m.savollar && <Savollar m={m} q={m.savollar} tr={tr} tugadi={() => void ot(4)} band={band} />}
 
-      {ochiq === 5 && m.yakuniy && (
-        <Yakun m={m} tr={tr} darsga={() => kor(2)} yangila={yukla} sertifikatOch={() => setSertifikat(true)}
+      {ochiq === 5 && (
+        <Yakun m={m} tr={tr} darsga={() => kor(2)} boshidan={() => { setKorildi(false); kor(1); }} yangila={yukla} sertifikatOch={() => setSertifikat(true)}
           berildi={() => { void qc.invalidateQueries({ queryKey: ["kurs-modullar"] }); setSertifikat(true); }} />
       )}
 
@@ -177,12 +182,12 @@ function Savollar({ m, q, tr, tugadi, band }: { m: ModulToliq; q: NonNullable<Mo
   );
 }
 
-function Yakun({ m, tr, darsga, yangila, berildi, sertifikatOch }: { m: ModulToliq; tr: Tr; darsga: () => void; yangila: () => Promise<unknown>; berildi: () => void; sertifikatOch: () => void }) {
+function Yakun({ m, tr, darsga, boshidan, yangila, berildi, sertifikatOch }: { m: ModulToliq; tr: Tr; darsga: () => void; boshidan: () => void; yangila: () => Promise<unknown>; berildi: () => void; sertifikatOch: () => void }) {
   const { toast } = useToast();
   const [javoblar, setJavoblar] = useState<Record<string, string>>({});
   const [natija, setNatija] = useState<Natija | null>(null);
   const [band, setBand] = useState(false);
-  const savollar = m.yakuniy!;
+  const savollar = m.yakuniy ?? [];
   const soni = Object.keys(javoblar).length;
 
   async function topshir() {
@@ -214,22 +219,36 @@ function Yakun({ m, tr, darsga, yangila, berildi, sertifikatOch }: { m: ModulTol
   if (natija) {
     return (
       <Bosqich nom={tr(`Natija: ${natija.ball}/${natija.jami}`)}>
+        {natija.qulflandi && m.qulf && <p className="flex gap-3 rounded-2xl bg-rose-500/10 p-4"><Lock className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />{tr(`3 marta o'ta olmadingiz. Yakuniy tekshiruv 1 kunga yopildi va ${uzVaqt(m.qulf)} da ochiladi. Ungacha modulni qaytadan o'ting.`)}</p>}
         <p>{tr(`O'tish uchun kamida ${m.otish} ta to'g'ri javob kerak. Quyidagilarni ko'rib chiqing:`)}</p>
         <ul className="space-y-2">
           {natija.natijalar.filter((x) => !x.togri).map((x) => (
             <li key={x.id} className="flex gap-3 rounded-2xl bg-amber-500/15 p-4"><XCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" /><div><p className="font-semibold">{tr(x.savol)}</p><p>{tr(x.izoh)}</p></div></li>
           ))}
         </ul>
+        {natija.qulflandi && m.qulf ? (
+          <Button className="h-12 w-full text-base" onClick={boshidan}>{tr("Modulni boshidan o'tish")} <ArrowRight className="h-5 w-5" /></Button>
+        ) : (<>
+        <p className="font-medium">{tr(`Yana ${m.qolgan_urinish} ta urinish qoldi. Keyin tekshiruv 1 kunga yopiladi.`)}</p>
         <div className="grid gap-2">
           <Button className="h-12 text-base" onClick={() => setNatija(null)}><RotateCcw className="h-5 w-5" /> {tr("Qayta topshirish")}</Button>
           <Button variant="outline" className="h-12" onClick={darsga}>{tr("Darsni qayta eshitish")}</Button>
         </div>
+        </>)}
+      </Bosqich>
+    );
+  }
+  if (m.qulf) {
+    return (
+      <Bosqich nom={tr("Yakuniy tekshiruv yopiq")}>
+        <p className="flex gap-3 text-lg"><Lock className="mt-1 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />{tr(`${uzVaqt(m.qulf)} da ochiladi. Ungacha darsni takrorlang.`)}</p>
+        <Button className="h-12 w-full text-base" onClick={darsga}>{tr("Darsni qayta eshitish")}</Button>
       </Bosqich>
     );
   }
   return (
     <Bosqich nom={tr("Yakuniy tekshiruv")}>
-      <p className="text-muted-foreground">{tr(`${savollar.length} ta savol. ${m.otish} tasi to'g'ri bo'lsa, sertifikat olasiz.`)}</p>
+      <p className="text-muted-foreground">{tr(`${savollar.length} ta savol. Kamida ${m.otish} tasi to'g'ri bo'lsa, sertifikat olasiz. Urinishlar: ${m.qolgan_urinish} ta.`)}</p>
       {savollar.map((s, i) => (
         <fieldset key={s.id} className="space-y-2">
           <legend className="mb-2 text-lg font-semibold leading-snug">{i + 1}. {tr(s.savol)}</legend>

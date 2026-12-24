@@ -27,3 +27,9 @@ export function uzKun(iso: string): string {
   const d = new Date(iso);
   return `${d.getDate()}-${MONTHS[d.getMonth()]}`;
 }
+
+/** "25-dekabr 14:20", Toshkent vaqti */
+export function uzVaqt(iso: string): string {
+  const t = new Date(Date.parse(iso) + 5 * 3_600_000);
+  return `${t.getUTCDate()}-${MONTHS[t.getUTCMonth()]} ${t.toISOString().slice(11, 16)}`;
+}

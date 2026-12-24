@@ -57,6 +57,7 @@ const OlimpiyadaPage = lazy(() => import("@/modules/olympiad/olympiad-page"));
 const KursPage = lazy(() => import("@/modules/courses/course-page"));
 const ModulPage = lazy(() => import("@/modules/courses/modul-page"));
 const KursHisobotPage = lazy(() => import("@/modules/courses/course-report-page"));
+const SertifikatTekshir = lazy(() => import("@/modules/courses/tekshir-page"));
 const AnnouncementsPage = lazy(() => import("@/modules/announcements/announcements-page"));
 const ChatPage = lazy(() => import("@/modules/announcements/support-chat-page"));
 const StudentIdCard = lazy(() => import("@/modules/students/id-card-page"));
@@ -135,6 +136,8 @@ function Router() {
           <Suspense fallback={<LoadingSpinner />}><Login /></Suspense>
         )}
       </Route>
+      {/* Sertifikatdagi QR kod shu sahifani ochadi, kirish shart emas */}
+      <Route path="/tekshir/:kod"><Suspense fallback={<LoadingSpinner />}><SertifikatTekshir /></Suspense></Route>
       {/* Ro'yxatdan o'tish oynasi kirish sahifasining ichida */}
       <Route path="/register">
         <Redirect to={user ? "/dashboard" : "/login?register=1"} />
@@ -169,7 +172,7 @@ function Router() {
       <Route path="/olimpiada"><ProtectedRoute component={OlimpiyadaPage} /></Route>
       <Route path="/kurs"><ProtectedRoute component={KursPage} /></Route>
       <Route path="/kurs/modul/:id"><ProtectedRoute component={ModulPage} /></Route>
-      <Route path="/kurs/hisobot"><ProtectedRoute component={KursHisobotPage} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
+      <Route path="/kurs/hisobot"><ProtectedRoute component={KursHisobotPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
 
       {/* Mahfiy kodlar bekor qilindi — Kirish IDlari sahifasiga yo'naltiramiz */}
       <Route path="/admin/codes"><Redirect to="/admin/login-ids" /></Route>
