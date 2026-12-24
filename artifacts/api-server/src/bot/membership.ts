@@ -2,11 +2,15 @@
 import { InlineKeyboard, type Context, type MiddlewareFn } from "grammy";
 import { logger } from "../lib/logger.js";
 import { loadSettings } from "./settings.js";
+import { whoIs } from "./who.js";
 
 /** Odam a'zo bo'lmagan majburiy kanallar ID lari */
 export async function missingChannels(ctx: Context, userId: number): Promise<string[]> {
   const missing: string[] = [];
-  for (const channel of loadSettings().channels) {
+  const { channels } = loadSettings();
+  const school = channels.some((c) => c.maktabId !== undefined) ? (await whoIs(userId))?.maktab_id : undefined;
+  for (const channel of channels) {
+    if (channel.maktabId !== undefined && channel.maktabId !== school) continue; // boshqa maktab kanali
     try {
       const { status } = await ctx.api.getChatMember(channel.id, userId);
       if (!["member", "administrator", "creator"].includes(status)) missing.push(channel.id);

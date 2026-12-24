@@ -15,6 +15,8 @@ import { Api, Composer, Context, InlineKeyboard, InputFile } from "grammy";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
 import { esc, isRealTelegramId, getLinkedChat } from "../lib/tg-shared.js";
+import { addCoins } from "../modules/games/coins.js";
+import { studentsOfClass, type Classmate } from "./who.js";
 import { createSessionStore } from "./session-store.js";
 import {
   type GQ, type MathLevel,
@@ -33,6 +35,7 @@ export interface GameWho {
   full_name?: string;
   login?: string;
   role?: string;
+  maktab_id?: number | null; // null — bosh admin
 }
 
 export interface GameGroupAuth {
@@ -109,6 +112,7 @@ interface Player {
   name: string;
   login: string | null;
   className: string | null;
+  maktabId: number | null;
   score: number;
   roundStart: number; // raund boshidagi ball (raund yakuni jadvalida +delta uchun)
   correct: number;
@@ -401,17 +405,19 @@ async function onAnswer(pollId: string, user: { id: number; first_name: string; 
       name: [user.first_name, user.last_name].filter(Boolean).join(" ").slice(0, 40) || "O'yinchi",
       login: null,
       className: null,
+      maktabId: null,
       score: 0, roundStart: 0, correct: 0, answered: 0, streak: 0, best: 0, fastMs: null,
     };
     g.players.set(user.id, p);
     // Platformadagi o'quvchi bo'lsa — haqiqiy ismi, logini va sinfi
-    const st = await queryOne<{ login: string; full_name: string; class_name: string }>(
-      "SELECT login, full_name, class_name FROM users WHERE telegram_id = $1 LIMIT 1",
+    const st = await queryOne<{ login: string; full_name: string; class_name: string; maktab_id: number | null }>(
+      "SELECT login, full_name, class_name, maktab_id FROM users WHERE telegram_id = $1 LIMIT 1",
       [user.id]
     ).catch(() => null);
     if (st) {
       p.login = st.login;
       p.className = st.class_name || null;
+      p.maktabId = st.maktab_id;
       p.name = st.full_name.split(" ").slice(0, 2).join(" ");
     }
   }
@@ -452,11 +458,12 @@ async function awardTanga(g: Game, list: Player[]): Promise<Map<number, number>>
     const amount = Math.min(want, Math.max(0, DAILY_CAP - (today?.total ?? 0)));
     if (amount <= 0) continue;
     const place = i < 3 ? `${i + 1}-o'rin` : "qatnashgani uchun";
-    await query(
-      "INSERT INTO tanga_logs (user_login, amount, reason, source) VALUES ($1, $2, $3, 'tg_oyin')",
-      [p.login, amount, `Bilimlar jangi (${g.className}) — ${place}`]
-    ).catch((err) => logger.warn({ err }, "Tanga yozilmadi"));
-    given.set(p.id, amount);
+    try {
+      await addCoins(query, p.login, amount, `Bilimlar jangi (${g.className}) — ${place}`, "tg_oyin", p.maktabId);
+      given.set(p.id, amount);
+    } catch (err) {
+      logger.warn({ err }, "Tanga yozilmadi");
+    }
   }
   return given;
 }
@@ -588,13 +595,10 @@ async function finish(g: Game, silent = false): Promise<void> {
   let report =
     `📊 <b>O'yin hisoboti — ${esc(g.className)}</b>\n${esc(g.title)} · ${asked} savol · aniqlik ${pct}%\n\n` +
     list.map((p, i) => `${i + 1}. ${esc(p.name)} — ${p.score} ball · ${p.correct}/${asked} to'g'ri${p.login ? "" : " <i>(botga ulanmagan)</i>"}`).join("\n");
-  if (g.classId || g.className) {
-    const cls = await query<{ full_name: string; telegram_id: number }>(
-      "SELECT full_name, telegram_id FROM users WHERE class_name = $1 ORDER BY full_name",
-      [g.className]
-    ).catch(() => [] as { full_name: string; telegram_id: number }[]);
+  if (g.classId) {
+    const cls = await studentsOfClass(g.classId).catch((): Classmate[] => []);
     const played = new Set(list.map((p) => p.id));
-    const missing = cls.filter((s) => isRealTelegramId(s.telegram_id) && !played.has(Number(s.telegram_id)));
+    const missing = cls.filter((s) => !!s.telegram_id && isRealTelegramId(s.telegram_id) && !played.has(Number(s.telegram_id)));
     if (missing.length) {
       report += `\n\n<b>Qatnashmadi</b> (botga ulanganlar): ` + missing.slice(0, 40).map((s) => esc(s.full_name)).join(", ");
     }
@@ -630,6 +634,10 @@ interface StatRow {
   best_streak: number;
 }
 
+// Sinf ligasi: $1 — sinf nomi, $2 — maktab. Botga ulanmagan o'yinchining maktabi noma'lum, u nomi bo'yicha qoladi.
+const LEAGUE = `FROM tg_player_stats s LEFT JOIN users u ON u.login = s.login
+  WHERE s.class_name = $1 AND ($2::int IS NULL OR u.login IS NULL OR u.maktab_id = $2)`;
+
 async function sendProfile(ctx: Context, tgId: number): Promise<void> {
   const st = await queryOne<StatRow>("SELECT * FROM tg_player_stats WHERE tg_id = $1", [tgId]).catch(() => null);
   if (!st) {
@@ -637,9 +645,10 @@ async function sendProfile(ctx: Context, tgId: number): Promise<void> {
     return;
   }
   const rating = Number(st.rating);
+  const school = (await deps.whoIs(tgId))?.maktab_id ?? null;
   const [rank, size] = await Promise.all([
-    queryOne<{ n: number }>("SELECT COUNT(*)::int + 1 AS n FROM tg_player_stats WHERE class_name = $1 AND rating > $2", [st.class_name, rating]).catch(() => null),
-    queryOne<{ n: number }>("SELECT COUNT(*)::int AS n FROM tg_player_stats WHERE class_name = $1", [st.class_name]).catch(() => null),
+    queryOne<{ n: number }>(`SELECT COUNT(*)::int + 1 AS n ${LEAGUE} AND s.rating > $3`, [st.class_name, school, rating]).catch(() => null),
+    queryOne<{ n: number }>(`SELECT COUNT(*)::int AS n ${LEAGUE}`, [st.class_name, school]).catch(() => null),
   ]);
   const accuracy = st.answered ? Math.round((Number(st.correct) / Number(st.answered)) * 100) : 0;
   const png = await renderCard(
@@ -671,10 +680,10 @@ async function sendProfile(ctx: Context, tgId: number): Promise<void> {
   }
 }
 
-async function sendClassLeague(ctx: Context, className: string): Promise<void> {
+async function sendClassLeague(ctx: Context, className: string, maktabId: number | null): Promise<void> {
   const rows = await query<StatRow>(
-    "SELECT * FROM tg_player_stats WHERE class_name = $1 ORDER BY rating DESC, wins DESC LIMIT 10",
-    [className]
+    `SELECT s.* ${LEAGUE} ORDER BY s.rating DESC, s.wins DESC LIMIT 10`,
+    [className, maktabId]
   ).catch(() => [] as StatRow[]);
   if (rows.length === 0) {
     await ctx.reply(`Bu sinfda hali reyting yo'q. Birinchi "Bilimlar jangi"dan keyin paydo bo'ladi: /oyin`);
@@ -764,7 +773,8 @@ async function chatsFor(who: GameWho): Promise<ChatRow[]> {
   const rows = await query<ChatRow>(
     `SELECT t.chat_id, t.title, t.purpose, t.class_id, c.name AS class_name
        FROM tg_chats t LEFT JOIN classes c ON c.id = t.class_id
-      WHERE t.purpose IN ('class', 'school') AND t.chat_type <> 'channel'`
+      WHERE t.purpose IN ('class', 'school') AND t.chat_type <> 'channel'
+        AND ($1::int IS NULL OR t.maktab_id = $1)`, [who.maktab_id ?? null]
   );
   const out: ChatRow[] = [];
   for (const r of rows) {
@@ -943,7 +953,7 @@ export function registerGames(priv: Composer<Context>, group: Composer<Context>,
     const who = await deps.whoIs(ctx.from.id);
     const cls = st?.class_name || (who?.kind === "student" ? (who as GameWho & { class_name?: string }).class_name : "") || "";
     if (!cls) { await ctx.reply("Sinfingiz aniqlanmadi. Sinf guruhida /liga yozing."); return; }
-    await sendClassLeague(ctx, cls);
+    await sendClassLeague(ctx, cls, who?.maktab_id ?? null);
   });
 
   // Guruhdan "Botni ochish" havolasi: /start oyin_<chatId>
@@ -960,7 +970,7 @@ export function registerGames(priv: Composer<Context>, group: Composer<Context>,
       const mem = await ctx.api.getChatMember(chatId, ctx.from.id);
       groupAdmin = mem.status === "creator" || mem.status === "administrator";
     } catch { /* e'tiborsiz */ }
-    const staff = isStaff(who);
+    const staff = isStaff(who) && (who.maktab_id == null || who.maktab_id === linked.maktab_id);
     if (!staff && !groupAdmin) { await ctx.reply("⛔ O'yinni guruh admini yoki o'qituvchi boshlaydi."); return; }
     const cls = linked.class_id ? await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [linked.class_id]) : null;
     await openSetup(
@@ -1154,7 +1164,7 @@ export function registerGames(priv: Composer<Context>, group: Composer<Context>,
       teacherId: ctx.from.id,
       teacherName: staffStarter && who ? nameOf(who) : s.starterName ?? ctx.from.first_name,
       teacherLogin: staffStarter && who ? loginOf(who) : `tg:${ctx.from.id}`,
-      awards: staffStarter,
+      awards: staffStarter && !s.byGroupAdmin,
       title: srcLabel(s.src),
       questions,
       rounds: roundPlan(questions.length),
@@ -1379,7 +1389,7 @@ export function registerGames(priv: Composer<Context>, group: Composer<Context>,
     const linked = await getLinkedChat(ctx.chat.id);
     const cls = linked?.class_id ? await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [linked.class_id]) : null;
     if (!cls) { await ctx.reply("Bu guruh sinfga ulanmagan: /boglash"); return; }
-    await sendClassLeague(ctx, cls.name);
+    await sendClassLeague(ctx, cls.name, linked?.maktab_id ?? null);
   });
 
   group.command("natija", async (ctx) => {
