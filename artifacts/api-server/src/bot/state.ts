@@ -14,9 +14,7 @@ export type FState =
       messageId?: number;
     }
   | { type: "cmsg"; classId: string; className: string }
-  | { type: "cmsg_confirm"; classId: string; className: string; messageId: number }
-  | { type: "cpost" }
-  | { type: "cpost_confirm"; messageId: number };
+  | { type: "cmsg_confirm"; classId: string; className: string; messageId: number };
 
 const fstates = createSessionStore<FState>("bot_features", { type: "idle" });
 void fstates.loadAll();

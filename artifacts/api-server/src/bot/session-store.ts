@@ -24,8 +24,6 @@ export interface SessionStore<T> {
   loadAll(): Promise<void>;
 }
 
-const IDLE_VALUES = new Set(["idle", '{"type":"idle"}', '{"step":"idle"}']);
-
 export function createSessionStore<T>(namespace: string, defaultValue: T): SessionStore<T> {
   const cache = new Map<number, T>();
 
