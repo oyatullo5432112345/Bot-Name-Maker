@@ -1,8 +1,10 @@
-// Intellektual o'yinlar — o'yinlarning yagona sahifasi. Tanga o'yinlari hammaga, jamoa o'yinlari o'qituvchi va rahbariyatga.
+// Intellektual o'yinlar — o'yinlarning yagona sahifasi. Aql va tanga o'yinlari hammaga, jamoa o'yinlari o'qituvchi va rahbariyatga.
 import type { ReactNode } from "react";
 import { Link } from "wouter";
-import { ChevronRight, Dices, Gift, LayoutGrid, Trophy } from "lucide-react";
+import { ChevronRight, Dices, Gift, LayoutGrid, Star, Trophy } from "lucide-react";
 import { useAuth } from "@/lib/use-auth";
+import { GAMES, LEVELS } from "@/modules/brain/games";
+import { loadProgress, summary } from "@/modules/brain/progress";
 import { Medallion } from "./merge-medallion";
 
 const STAFF_ROLES = ["admin", "director", "zam_direktor", "zavuch", "teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
@@ -17,7 +19,7 @@ function Section({ title, note, children }: { title: string; note: string; child
   );
 }
 
-function GameCard({ href, title, desc, art }: { href: string; title: string; desc: string; art: ReactNode }) {
+function GameCard({ href, title, desc, art, foot }: { href: string; title: string; desc: string; art: ReactNode; foot?: ReactNode }) {
   return (
     <Link href={href} className="flex min-h-28 items-stretch overflow-hidden rounded-2xl border bg-card transition active:scale-[0.98] hover:border-primary/50">
       <div className="flex w-24 shrink-0 items-center justify-center overflow-hidden bg-[#12183a]">{art}</div>
@@ -25,6 +27,7 @@ function GameCard({ href, title, desc, art }: { href: string; title: string; des
         <div className="min-w-0 flex-1">
           <h3 className="font-bold leading-tight">{title}</h3>
           <p className="mt-1 text-sm leading-snug text-muted-foreground">{desc}</p>
+          {foot}
         </div>
         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
       </div>
@@ -42,6 +45,7 @@ function QuickLink({ href, icon, label }: { href: string; icon: ReactNode; label
 
 export default function BrainGamesPage() {
   const { user } = useAuth();
+  const saved = loadProgress(user?.login ?? "");
   const isStaff = !!user && STAFF_ROLES.includes(user.role);
 
   return (
@@ -53,6 +57,23 @@ export default function BrainGamesPage() {
           <QuickLink href="/reyting?tab=sovgalar" icon={<Gift className="h-5 w-5 text-sky-500" />} label="Sovg'alar" />
         </div>
       </header>
+
+      <Section title="Aql o'yinlari" note="Bepul, tangasiz. Har o'yinda 10 daraja">
+        {GAMES.map((g) => {
+          const { passed, stars } = summary(saved, g.id);
+          return (
+            <GameCard key={g.id} href={`/intellektual/${g.id}`} title={g.title} desc={g.desc}
+              art={<g.icon className="h-10 w-10" style={{ color: g.color }} />}
+              foot={(
+                <div className="mt-2 flex items-center gap-2 text-xs font-bold tabular-nums">
+                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary"><span className="block h-full rounded-full" style={{ width: `${(passed / LEVELS) * 100}%`, background: g.color }} /></span>
+                  <span>{passed}/{LEVELS}</span>
+                  <span className="inline-flex items-center gap-0.5"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />{stars}</span>
+                </div>
+              )} />
+          );
+        })}
+      </Section>
 
       <Section title="Tanga o'yinlari" note="Yig'gan tangangizni sarflab o'ynaysiz">
         <GameCard href="/oyin" title="Maktab olami" desc="Binolar quring, ular har soatda tanga keltiradi"

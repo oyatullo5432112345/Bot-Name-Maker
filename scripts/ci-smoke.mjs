@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { checkAll } from "./check-aql.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const fails = [];
@@ -59,6 +60,11 @@ for (const file of routeFiles) {
 // 5) Endpointlar va sahifalar ro'yxati o'zgarmagan bo'lishi shart
 const routesCheck = spawnSync(process.execPath, [path.join(root, "scripts/check-routes.mjs")], { stdio: "inherit" });
 if (routesCheck.status !== 0) bad("route'lar ro'yxati scripts/routes.snapshot.txt bilan mos emas");
+
+// 6) "Aql o'yinlari" savollarining javoblari to'g'ri bo'lishi shart
+const { errs, info } = checkAll(path.join(root, "artifacts/platform/src/modules/brain/data"));
+if (errs.length) errs.forEach(bad);
+else ok("aql o'yinlari savollari: " + info);
 
 if (fails.length) { console.error(`\n${fails.length} ta tekshiruv muvaffaqiyatsiz.`); process.exit(1); }
 console.log("\nHammasi o'tdi.");

@@ -336,6 +336,7 @@ GET /students/public  <  /students/:id
 /sayohat/:region  <ProtectedRoute component={SayohatPlay} />
 /sayohat  <ProtectedRoute component={SayohatIndex} />
 /pro  <ProtectedRoute component={ProPage} />
+/intellektual/:game  <ProtectedRoute component={BrainPlay} />
 /intellektual  <ProtectedRoute component={Intellektual} />
 /oyin/merge  <ProtectedRoute component={MergeGame} />
 /oyin  <ProtectedRoute component={MaktabOlami} />
