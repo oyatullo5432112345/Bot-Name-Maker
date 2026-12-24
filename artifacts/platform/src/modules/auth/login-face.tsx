@@ -2,10 +2,12 @@
 // Bir nechta kadr yig'ilib, serverga yuboriladi (tiriklikni tekshirish uchun).
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, ScanFace, ArrowLeft, RotateCcw } from "lucide-react";
+import { Loader2, ArrowLeft } from "lucide-react";
 import { loadFaceApi, detectFace } from "@/lib/face";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+
+const OPENING = "Kamera ochilmoqda…";
 
 interface Props {
   maktabId: number;
@@ -19,7 +21,7 @@ export function LoginFace({ maktabId, onSuccess, onBack }: Props) {
   const successRef = useRef(onSuccess);
   successRef.current = onSuccess;
   const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState("Kamera ochilmoqda...");
+  const [status, setStatus] = useState(OPENING);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -28,11 +30,12 @@ export function LoginFace({ maktabId, onSuccess, onBack }: Props) {
     let timer: number | undefined;
     let stream: MediaStream | null = null;
     setError("");
+    setStatus(OPENING);
     setBusy(false);
 
     async function sendDescriptors(descriptors: number[][]) {
       setBusy(true);
-      setStatus("Tekshirilmoqda...");
+      setStatus("Tekshirilmoqda…");
       try {
         const r = await fetch(`${API_BASE}/auth/face-login`, {
           method: "POST",
@@ -42,7 +45,7 @@ export function LoginFace({ maktabId, onSuccess, onBack }: Props) {
         const d = (await r.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; token?: string };
         if (cancelled) return;
         if (!r.ok || !d.token) {
-          setError(d.error || "Yuz tanilmadi. Qayta urinib ko'ring.");
+          setError(d.error || "Tanilmadi. Qayta urinib ko'ring");
           setBusy(false);
           setStatus("");
           return;
@@ -61,9 +64,11 @@ export function LoginFace({ maktabId, onSuccess, onBack }: Props) {
         if (!v || cancelled) return;
         v.srcObject = stream;
         await v.play();
-        setStatus("Yuzingizni kameraga qarating");
+        setStatus("Yuklanmoqda…");
 
         const faceapi = await loadFaceApi();
+        if (cancelled) return;
+        setStatus("Yuzingizni kameraga qarating");
         const descriptors: number[][] = [];
         let lastAt = 0;
 
@@ -74,15 +79,21 @@ export function LoginFace({ maktabId, onSuccess, onBack }: Props) {
             if (f && Date.now() - lastAt > 350) {
               descriptors.push(Array.from(f.descriptor));
               lastAt = Date.now();
-              setStatus(`Tekshirilmoqda... ${descriptors.length}/3`);
+              setStatus(`Aniqlanmoqda… ${descriptors.length}/3`);
               if (descriptors.length >= 3) { await sendDescriptors(descriptors); return; }
             }
           } catch { /* bitta kadr xatosi e'tiborsiz */ }
           timer = window.setTimeout(tick, 150);
         };
         void tick();
-      } catch {
-        if (!cancelled) setError("Kameraga ruxsat berilmadi. Brauzer sozlamalarida kamerani yoqing.");
+      } catch (e) {
+        if (cancelled) return;
+        const name = (e as Error).name;
+        setError(
+          name === "NotAllowedError" ? "Kameraga ruxsat yo'q. Brauzer sozlamalarida ruxsat bering"
+            : name === "NotFoundError" ? "Kamera topilmadi"
+              : stream ? "Yuklab bo'lmadi. Internetni tekshiring" : "Kamera ochilmadi",
+        );
       }
     }
 
@@ -96,26 +107,28 @@ export function LoginFace({ maktabId, onSuccess, onBack }: Props) {
 
   return (
     <div className="w-full">
-      <button onClick={onBack} className="flex items-center gap-1 text-white/80 text-sm mb-4">
+      <button onClick={onBack} className="flex items-center gap-1 -ml-1 mb-3 py-2 text-base text-white">
         <ArrowLeft className="w-4 h-4" /> Orqaga
       </button>
-      <div className="relative mx-auto w-full max-w-xs aspect-[3/4] rounded-3xl overflow-hidden bg-black/40 border border-white/30">
+      {/* Holat matni ham siljitmasdan ko'rinsin: kamera ixcham, xato chiqqanda yashirin */}
+      <div className={`relative mx-auto w-full max-w-[min(14rem,30dvh)] aspect-square rounded-3xl overflow-hidden bg-black/40 border border-white/30 ${error ? "hidden" : ""}`}>
         <video ref={videoRef} muted playsInline className="w-full h-full object-cover -scale-x-100" />
-        <div className="absolute inset-6 rounded-[40%] border-2 border-cyan-300/70 pointer-events-none" />
+        <div className="absolute inset-y-4 inset-x-10 rounded-[50%] border-2 border-cyan-300/70 pointer-events-none" />
         {busy && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/40">
             <Loader2 className="w-8 h-8 text-white animate-spin" />
           </div>
         )}
       </div>
-      {status && <p className="text-center text-white mt-4 font-medium flex items-center justify-center gap-2"><ScanFace className="w-5 h-5" /> {status}</p>}
-      {error && (
-        <div role="alert" className="mt-3 p-3 rounded-xl text-sm text-white bg-red-500/30 border border-red-300/50">
-          {error}
-          <button onClick={() => setAttempt(a => a + 1)} className="mt-2 flex items-center gap-1 underline">
-            <RotateCcw className="w-3.5 h-3.5" /> Qayta urinish
+      {error ? (
+        <div role="alert" className="mt-4 text-center text-white">
+          <p className="text-xl font-semibold leading-snug">{error}</p>
+          <button onClick={() => setAttempt(a => a + 1)} className="mt-4 w-full h-14 rounded-2xl bg-white font-bold text-[#14307f]">
+            Qayta urinish
           </button>
         </div>
+      ) : (
+        <p role="status" className="mt-4 min-h-14 text-center text-xl font-semibold leading-snug text-white">{status}</p>
       )}
     </div>
   );
