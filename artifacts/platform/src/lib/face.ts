@@ -1,4 +1,4 @@
-// Face ID — brauzerda yuzni aniqlash va tanish (@vladmandic/face-api, CDN orqali).
+// Face ID — brauzerda yuzni aniqlash va tanish (@vladmandic/face-api).
 // Kutubxona va modellar faqat Face ID sahifalari ochilganda yuklanadi (~12 MB, keyin kesh).
 // Rasm serverga YUBORILMAYDI — faqat 128 sonli yuz izi (descriptor).
 //
@@ -8,9 +8,9 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-const VERSION = "1.7.15";
-const LIB_URL = `https://cdn.jsdelivr.net/npm/@vladmandic/face-api@${VERSION}/dist/face-api.js`;
-// Modellar o'z serverimizdan (public/models) — CDN'ga bog'liq emas, sekin internetda tezroq
+import libUrl from "@vladmandic/face-api/dist/face-api.js?url";
+
+// Kutubxona ham, modellar (public/models) ham o'z serverimizdan — tashqi saytga bog'liq emas
 const MODEL_URL = import.meta.env.BASE_URL.replace(/\/$/, "") + "/models/";
 
 export const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
@@ -56,7 +56,7 @@ export function loadFaceApi(onProgress?: (msg: string) => void): Promise<any> {
   if (loading) return loading;
   loading = (async () => {
     onProgress?.("Kutubxona yuklanmoqda…");
-    if (!window.faceapi) await loadScript(LIB_URL);
+    if (!window.faceapi) await loadScript(libUrl);
     const faceapi = window.faceapi;
     if (!faceapi) throw new Error("Face ID kutubxonasi ishga tushmadi");
     try {

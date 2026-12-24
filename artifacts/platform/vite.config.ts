@@ -40,6 +40,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        // Faqat Face ID sahifalariga kerak (1,3 MB) — hammaga oldindan yuklanmasin
+        globIgnores: ["**/node_modules/**/*", "assets/face-api-*.js"],
         runtimeCaching: [
           {
             urlPattern: /^\/api\//,
@@ -52,7 +54,8 @@ export default defineConfig({
           },
           {
             // Face ID kutubxonasi va modellari (~12 MB) — bir marta yuklanadi, keyin keshdan
-            urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/npm\/@vladmandic\/face-api@/,
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && (url.pathname.startsWith("/models/") || url.pathname.startsWith("/assets/face-api-")),
             handler: "CacheFirst",
             options: {
               cacheName: "faceid-models",

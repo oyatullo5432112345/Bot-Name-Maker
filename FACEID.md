@@ -100,8 +100,8 @@ keldi / ketdi · internet uzilsa ham ishlaydi.
   - `morning-messages.ts`, `departure-messages.ts`, `daily-report.ts`, `hour-limits.ts` — Telegram xabarlari
   - `jobs.ts` — bot jadvali chaqiradigan ishlar (pauza va tatil shu yerda tekshiriladi)
 - `artifacts/platform/src/lib/face.ts` — kamera, face-api yuklash, ko'p yuzni aniqlash, tez qidiruv
-- `artifacts/platform/src/lib/face-track.ts` — yuzlarni kadrdan kadrga kuzatish va ovoz berish (tez harakat uchun)
-- `artifacts/platform/src/pages/faceid/index.tsx` — boshqaruv sahifasi
-- `artifacts/platform/src/pages/faceid/enroll.tsx` — yuzlarni ro'yxatga olish
-- `artifacts/platform/src/pages/faceid/kiosk.tsx` — eshikdagi kiosk (to'liq ekran)
+- `artifacts/platform/src/modules/faceid/` — sahifalar:
+  - `overview-page.tsx` — boshqaruv; `enroll-page.tsx` + `capture-dialog.tsx`, `face-samples.ts` — yuzlarni ro'yxatga olish
+  - `kiosk-page.tsx` — eshikdagi kiosk: `kiosk-model.ts` (qoidalar), `kiosk-panels.tsx`, `kiosk-toasts.tsx`, `kiosk-overlay.ts` (ekran), `kiosk-storage.ts` (tanlovlar), `scan-queue.ts` (internetsiz navbat), `face-track.ts` (yuzni kadrdan kadrga kuzatish)
+  - `today-page.tsx`, `report-page.tsx`, `student-history-page.tsx`, `requests-page.tsx`, `consent-form-page.tsx`
 - `migrations/012_faceid.sql` — jadvallar (server ishga tushganda ham avtomatik yaratiladi)

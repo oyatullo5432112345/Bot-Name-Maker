@@ -41,7 +41,7 @@ const ProPage = lazy(() => import("@/pages/pro"));
 const BaholashPage = lazy(() => import("@/modules/grades/grades-page"));
 const DarsJadvaliPage = lazy(() => import("@/modules/timetable/timetable-page"));
 const AnalyticsPage = lazy(() => import("@/modules/activity/activity-page"));
-const RozilikPage = lazy(() => import("@/pages/rozilik/index"));
+const RozilikPage = lazy(() => import("@/modules/faceid/consent-form-page"));
 const Kutubxona = lazy(() => import("@/modules/library/library-page"));
 
 const AdminResetPage = lazy(() => import("@/modules/admin/reset-page"));
@@ -59,13 +59,13 @@ const MonitoringIndex = lazy(() => import("@/modules/monitoring/student-home-pag
 const MonitoringAdmin = lazy(() => import("@/modules/monitoring/manage-page"));
 const MonitoringTake = lazy(() => import("@/modules/monitoring/take-page"));
 const MonitoringAnalytics = lazy(() => import("@/modules/monitoring/analytics-page"));
-const FaceIdPage = lazy(() => import("@/pages/faceid/index"));
-const FaceEnrollPage = lazy(() => import("@/pages/faceid/enroll"));
-const FaceKioskPage = lazy(() => import("@/pages/faceid/kiosk"));
-const FaceTodayPage = lazy(() => import("@/pages/faceid/today"));
-const FaceHisobotPage = lazy(() => import("@/pages/faceid/hisobot"));
-const FaceOquvchiPage = lazy(() => import("@/pages/faceid/oquvchi"));
-const FaceSorovPage = lazy(() => import("@/pages/faceid/sorov"));
+const FaceIdPage = lazy(() => import("@/modules/faceid/overview-page"));
+const FaceEnrollPage = lazy(() => import("@/modules/faceid/enroll-page"));
+const FaceKioskPage = lazy(() => import("@/modules/faceid/kiosk-page"));
+const FaceTodayPage = lazy(() => import("@/modules/faceid/today-page"));
+const FaceHisobotPage = lazy(() => import("@/modules/faceid/report-page"));
+const FaceOquvchiPage = lazy(() => import("@/modules/faceid/student-history-page"));
+const FaceSorovPage = lazy(() => import("@/modules/faceid/requests-page"));
 const LoginIdsPage = lazy(() => import("@/modules/auth/login-ids-page"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 

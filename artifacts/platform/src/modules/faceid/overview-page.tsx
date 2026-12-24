@@ -16,9 +16,9 @@ import {
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
-import { HolidayManager } from "@/components/holiday-manager";
+import { HolidayManager } from "./holiday-manager";
 import { api } from "@/lib/face";
-import { MsgPauseCard } from "@/components/msg-pause-card";
+import { MsgPauseCard } from "./msg-pause-card";
 
 interface Settings {
   late_after: string; notify: boolean; threshold: number; min_stay: number; default_end: string;
