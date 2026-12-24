@@ -1,10 +1,12 @@
 import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
+import { Fold } from "@/components/fold";
+import { AmalMenyu } from "@/components/royxat";
 import { Fragment, useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/lib/use-auth";
 import { useListClasses, getListClassesQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Plus, Pencil, Trash2, CalendarDays, Upload, AlertTriangle, CheckCircle2, X } from "lucide-react";
+import { Loader2, Plus, Pencil, Upload, AlertTriangle, CheckCircle2, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
@@ -20,12 +22,13 @@ import { compareClass, gradeOf } from "@/lib/class-order";
 import { COMMON_SUBJECTS, TEACHING_ROLES } from "@/modules/staff/staff-common";
 import { shiftOf, shiftTime, useSchoolShifts } from "@/lib/use-school-shifts";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DarsQatori, KunTanlash } from "./dars-qatori";
 import { LessonBreak } from "./lesson-break";
 import { PeriodsSettingsCard } from "./periods-settings-card";
 import { ShiftSettingsCard } from "./shift-settings-card";
 import { TeacherView } from "./teacher-timetable";
 import { TimetableBulkSection } from "./timetable-bulk-section";
-import { DAYS, subjectColor, type StaffItem, type TimetableEntry } from "./timetable-shared";
+import { DAYS, type StaffItem, type TimetableEntry } from "./timetable-shared";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const getToken = () => localStorage.getItem("talim_auth_token");
@@ -415,10 +418,6 @@ function AdminScheduleView() {
   return (
     <div className="space-y-6">
       <BolimSarlavha rasm="jadval" nom="Dars jadvali" izoh="Sinflar bo'yicha haftalik dars jadvali" />
-      {isEditor && <TimetableBulkSection onSaved={() => void loadTimetable(selectedClassId)} />}
-      {isEditor && <ShiftSettingsCard />}
-      <PeriodsSettingsCard />
-
       <div className="space-y-3">
         {isTwoShift && (
           <Tabs value={String(shiftSel)} onValueChange={(v) => openShift(Number(v))}>
@@ -433,28 +432,26 @@ function AdminScheduleView() {
         )}
         {isTwoShift && shiftSel === 2 && isEditor && Object.keys(PERIOD_TIMES).length === 0 && (
           <p className="rounded-lg border border-amber-500/40 p-3 text-sm text-amber-700 dark:text-amber-300">
-            2-smena dars vaqtlari kiritilmagan. Yuqoridagi "Dars vaqtlari" bo'limida belgilang.
+            2-smena dars vaqtlari kiritilmagan. Pastdagi "Dars vaqtlari" bo'limida belgilang.
           </p>
         )}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-muted-foreground mr-1">Bo'lim:</span>
-            {([["all", "Hammasi"], ["boshlangich", "Boshlang'ich (1–4)"], ["yuqori", "Yuqori (5+)"]] as const).map(([val, lbl]) => (
-              <Button key={val} size="sm" variant={bolimSel === val ? "secondary" : "ghost"} className="h-7 px-2.5 text-xs" onClick={() => setBolimSel(val)}>{lbl}</Button>
-            ))}
-          </div>
+        <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
+          {([["all", "Hammasi"], ["boshlangich", "1–4-sinf"], ["yuqori", "5–11-sinf"]] as const).map(([val, lbl]) => (
+            <button key={val} type="button" aria-pressed={bolimSel === val} onClick={() => setBolimSel(val)}
+              className={`min-h-9 rounded-lg text-sm font-medium ${bolimSel === val ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}>{lbl}</button>
+          ))}
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] gap-1.5">
           {visibleClasses.length === 0 ? (
-            <span className="text-sm text-muted-foreground">Bu filtrda sinf topilmadi</span>
+            <span className="col-span-full text-sm text-muted-foreground">Bu filtrda sinf topilmadi</span>
           ) : (
             visibleClasses.map((c) => (
               <Button
                 key={c.id}
                 size="sm"
                 variant={selectedClassId === c.id ? "default" : "outline"}
-                className="h-8"
+                className="h-10 rounded-xl px-1 font-semibold"
                 onClick={() => setSelectedClassId(c.id)}
               >
                 {c.name}
@@ -464,117 +461,37 @@ function AdminScheduleView() {
         </div>
 
         {selectedClassId && isEditor && (
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Button variant="outline" size="sm" onClick={() => openAdd()}>
-              <Plus className="w-4 h-4 mr-2" />
+          <div className="grid grid-cols-2 gap-2 pt-1 sm:flex">
+            <Button className="h-11" onClick={() => openAdd()}>
+              <Plus className="w-4 h-4" />
               Dars qo'shish
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setTextImportOpen(true)}>
-              <Upload className="w-4 h-4 mr-2" />
+            <Button variant="outline" className="h-11" onClick={() => setTextImportOpen(true)}>
+              <Upload className="w-4 h-4" />
               Matndan yuklash
             </Button>
           </div>
         )}
       </div>
 
-      {isEditor && (
-        <Card className="border-dashed">
-          <CardContent className="py-4">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-              <div>
-                <p className="font-medium text-sm">Dars jadvalini yuklab, avtomatik to'ldirish</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Rasmiy dars jadvali rasmi yoki PDF faylini yuklang — barcha sinflar, o'qituvchilar va soatlar avtomatik kiritiladi.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*,application/pdf"
-                  className="hidden"
-                  onChange={(e) => void handleImportFile(e.target.files?.[0] ?? null)}
-                />
-                <Button onClick={() => fileInputRef.current?.click()} disabled={importing}>
-                  {importing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />}
-                  {importing ? "O'qilmoqda..." : "Jadval faylini yuklash"}
-                </Button>
-              </div>
-            </div>
-            {/* ── yuklash natijasi yaxshiroq ko'rsatiladi */}
-            {importResult && (
-              <div className="mt-3 text-sm rounded-lg bg-secondary/50 p-3">         
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 shrink-0" />
-                    <span className="font-medium text-green-700 dark:text-green-300">
-                      {importResult.saved} ta dars saqlandi
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => setImportResult(null)}
-                    className="text-muted-foreground hover:text-foreground"
-                    title="Yopish"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {importResult.total_parsed} tasi rasmda topildi
-                </p>
-                {importResult.unmatched.length > 0 && (
-                  <div className="mt-2 text-amber-700 dark:text-amber-300">
-                    <p className="font-medium flex items-center gap-1.5">
-                      <AlertTriangle className="w-3.5 h-3.5" />
-                      {importResult.unmatched.length} ta qatorni qo'lda tekshiring:
-                    </p>
-                    <ul className="list-disc pl-5 mt-1 space-y-0.5 text-xs">
-                      {importResult.unmatched.map((u, i) => (
-                        <li key={i}>{u.row.class_name} — {u.row.subject}: {u.reason}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
       {!selectedClassId ? (
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
-            <CalendarDays className="w-8 h-8 mx-auto mb-3 opacity-40" />
+            <BoshRasm rasm="jadval" />
             Dars jadvalini ko'rish uchun sinf tanlang
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {DAYS.map(day => {
-              const isToday = day.id === (new Date().getDay() === 0 ? 1 : new Date().getDay());
-              return (
-                <Button
-                  key={day.id}
-                  variant={selectedDay === day.id ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setSelectedDay(day.id)}
-                  className={isToday && selectedDay !== day.id ? "border-primary/60" : ""}
-                >
-                  {day.name}
-                  {isToday && <span className="ml-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500" />}
-                </Button>
-              );
-            })}
-          </div>
+          <KunTanlash kun={selectedDay} tanla={setSelectedDay} />
 
           <Card>
-            <CardHeader className="pb-3">
+            <CardHeader className="p-4 pb-2">
               <CardTitle className="text-base">
                 {selectedClassName} — {DAYS.find(d => d.id === selectedDay)?.name}
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-2.5 pb-3">
               {loading ? (
                 <div className="flex justify-center py-8">
                   <Loader2 className="w-5 h-5 animate-spin text-primary" />
@@ -599,16 +516,11 @@ function AdminScheduleView() {
                         <button
                           type="button"
                           onClick={() => openAdd(p)}
-                          className="flex w-full items-center gap-4 rounded-lg border border-dashed bg-muted/20 px-4 py-3 text-left text-muted-foreground hover:bg-accent/40 hover:text-foreground transition-colors"
+                          className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-dashed p-2 text-left text-sm text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
                         >
-                          <div className="text-center min-w-[2.5rem]">
-                            <div className="text-lg font-bold">{p}</div>
-                            <div className="text-xs">dars</div>
-                          </div>
-                          <div className="border-l pl-4 flex items-center gap-2">
-                            <Plus className="w-4 h-4" />
-                            <span className="text-sm">{PERIOD_TIMES[p] ? `${PERIOD_TIMES[p]} — dars qo'shish` : "Dars qo'shish"}</span>
-                          </div>
+                          <span className="flex h-10 w-11 shrink-0 items-center justify-center text-lg font-bold">{p}</span>
+                          <span className="flex items-center gap-2"><Plus className="h-4 w-4 shrink-0" /> Dars qo'shish</span>
+                          <span className="ml-auto whitespace-nowrap pr-1 tabular-nums">{PERIOD_TIMES[p]}</span>
                         </button>
                         </Fragment>
                       );
@@ -616,43 +528,13 @@ function AdminScheduleView() {
                     return (
                       <Fragment key={entry.id}>
                       {pause}
-                      <div
-                        className="relative flex items-center justify-between rounded-lg border bg-card px-4 py-3 hover:bg-accent/30 transition-colors overflow-hidden"
-                      >
-                        <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${subjectColor(entry.subject)}`} />
-                        <div className="flex items-center gap-4 flex-1 min-w-0">
-                          <div className="text-center min-w-[2.5rem]">
-                            <div className="text-lg font-bold text-primary">{entry.period}</div>
-                            <div className="text-xs text-muted-foreground">dars</div>
-                          </div>
-                          <div className="border-l pl-4 flex-1 min-w-0">
-                            <div className="font-medium truncate">{entry.subject}</div>
-                            <div className="text-xs text-muted-foreground truncate">
-                              {PERIOD_TIMES[entry.period] ?? "Vaqti belgilanmagan"} · {entry.teacher_name ?? "O'qituvchi belgilanmagan"}
-                            </div>
-                          </div>
-                        </div>
+                      <DarsQatori raqam={entry.period} fan={entry.subject}
+                        izoh={`${PERIOD_TIMES[entry.period] ?? "Vaqti belgilanmagan"} · ${entry.teacher_name ?? "O'qituvchi belgilanmagan"}`}>
                         {isEditor && (
-                          <div className="flex gap-1 shrink-0">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                              onClick={() => openEdit(entry)}
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                              onClick={() => void handleDelete(entry.id)}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
-                          </div>
+                          <AmalMenyu kim={`${entry.period}-dars`} amallar={[{ nom: "Tahrirlash", icon: Pencil, bajar: () => openEdit(entry) }]}
+                            ochirish={{ matn: `${entry.period}-dars (${entry.subject}) jadvaldan o'chiriladi.`, bajar: () => void handleDelete(entry.id) }} />
                         )}
-                      </div>
+                      </DarsQatori>
                       </Fragment>
                     );
                   })}
@@ -662,6 +544,74 @@ function AdminScheduleView() {
           </Card>
         </div>
       )}
+
+      <div className="space-y-2.5">
+        {isEditor && <TimetableBulkSection onSaved={() => void loadTimetable(selectedClassId)} />}
+        {isEditor && (
+          <Fold icon={<Upload className="h-5 w-5" />} title="Rasm yoki PDF dan yuklash" hint="Jadval o'zi o'qib to'ldiriladi">
+            <div>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">
+                    Rasmiy dars jadvali rasmi yoki PDF faylini yuklang — barcha sinflar, o'qituvchilar va soatlar avtomatik kiritiladi.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*,application/pdf"
+                    className="hidden"
+                    onChange={(e) => void handleImportFile(e.target.files?.[0] ?? null)}
+                  />
+                  <Button onClick={() => fileInputRef.current?.click()} disabled={importing}>
+                    {importing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                    {importing ? "O'qilmoqda..." : "Jadval faylini yuklash"}
+                  </Button>
+                </div>
+              </div>
+              {/* ── yuklash natijasi yaxshiroq ko'rsatiladi */}
+              {importResult && (
+                <div className="mt-3 text-sm rounded-lg bg-secondary/50 p-3">         
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 shrink-0" />
+                      <span className="font-medium text-green-700 dark:text-green-300">
+                        {importResult.saved} ta dars saqlandi
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => setImportResult(null)}
+                      className="text-muted-foreground hover:text-foreground"
+                      title="Yopish"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {importResult.total_parsed} tasi rasmda topildi
+                  </p>
+                  {importResult.unmatched.length > 0 && (
+                    <div className="mt-2 text-amber-700 dark:text-amber-300">
+                      <p className="font-medium flex items-center gap-1.5">
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                        {importResult.unmatched.length} ta qatorni qo'lda tekshiring:
+                      </p>
+                      <ul className="list-disc pl-5 mt-1 space-y-0.5 text-xs">
+                        {importResult.unmatched.map((u, i) => (
+                          <li key={i}>{u.row.class_name} — {u.row.subject}: {u.reason}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </Fold>
+        )}
+        {isEditor && <ShiftSettingsCard />}
+        <PeriodsSettingsCard />
+      </div>
 
       {/* ── Dars qo'shish/tahrirlash dialogi ── */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -730,7 +680,7 @@ function AdminScheduleView() {
                 onClick={() => void handleSave(true)}
                 disabled={saving || !formSubject.trim() || !formPeriod}
               >
-                {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                 Saqlab, yana qo'shish
               </Button>
             )}
@@ -738,7 +688,7 @@ function AdminScheduleView() {
               onClick={() => void handleSave(false)}
               disabled={saving || !formSubject.trim() || (!editEntry && !formPeriod)}
             >
-              {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               Saqlash
             </Button>
           </DialogFooter>
@@ -768,7 +718,7 @@ function AdminScheduleView() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setTextImportOpen(false)}>Bekor qilish</Button>
             <Button onClick={handleTextImport} disabled={textImporting || !scheduleText.trim()}>
-              {textImporting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              {textImporting && <Loader2 className="w-4 h-4 animate-spin" />}
               Jadvalga qo'shish
             </Button>
           </DialogFooter>

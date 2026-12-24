@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Clock, Loader2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Fold } from "@/components/fold";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
@@ -43,11 +43,8 @@ export function ShiftSettingsCard() {
   };
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-base"><Clock className="h-5 w-5 text-primary" /> Smena vaqtlari</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <Fold icon={<Clock className="h-5 w-5" />} title="Smena vaqtlari" hint="Kechikish shu vaqtga qarab hisoblanadi">
+      <div className="space-y-4">
         {([["first", "1-smena"], ["second", "2-smena"]] as const).map(([k, title]) => canEdit ? (
           <fieldset key={k} className="space-y-1.5">
             <legend className="text-sm font-semibold">{title}</legend>
@@ -73,7 +70,7 @@ export function ShiftSettingsCard() {
             {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />} Smena vaqtini saqlash
           </Button>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </Fold>
   );
 }

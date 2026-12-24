@@ -558,19 +558,6 @@ html.dark[data-skin="green"] { --primary: 152 60% 48%; }
 html.dark[data-skin="purple"] { --primary: 265 75% 66%; }
 html.dark[data-skin="orange"] { --primary: 24 92% 58%; }
 
-/* ── 3D kartalar: sichqoncha/barmoq bilan egiladi ── */
-.tilt-card {
-  transform-style: preserve-3d;
-  transition: transform 0.15s ease-out, box-shadow 0.2s ease-out;
-  will-change: transform;
-}
-.tilt-card:hover {
-  box-shadow: 0 14px 30px -12px hsl(var(--primary) / 0.35);
-}
-@media (prefers-reduced-motion: reduce) {
-  .tilt-card { transition: none; }
-}
-
 /* O'yin natijasidagi yulduzlar sakrab tushadi */
 @keyframes yulduz-tush { from { opacity: 0; transform: translateY(-40px) scale(0.3) rotate(-60deg); } }
 .yulduz-tush { animation: yulduz-tush 0.6s cubic-bezier(0.34, 1.7, 0.6, 1) backwards; }

@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Fold } from "@/components/fold";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -125,14 +125,8 @@ export function TimetableBulkSection({ onSaved }: { onSaved: () => void }) {
     : 0;
 
   return (
-    <Card className="mb-6">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base flex items-center gap-2">
-          <CalendarDays className="w-5 h-5 text-primary" />
-          Dars jadvalini fayl orqali ommaviy qo'shish
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <Fold icon={<CalendarDays className="h-5 w-5" />} title="Excel fayldan yuklash" hint="Hamma sinf jadvali birdaniga">
+      <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
           <p className="text-sm text-muted-foreground">
             Asl jadval Excel faylini to'g'ridan-to'g'ri yuklang — tizim sinflar, kunlar va darslarni
@@ -255,7 +249,7 @@ export function TimetableBulkSection({ onSaved }: { onSaved: () => void }) {
             </Button>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </Fold>
   );
 }

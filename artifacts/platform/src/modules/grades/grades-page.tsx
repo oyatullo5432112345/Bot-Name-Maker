@@ -1,10 +1,10 @@
-import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
+import { AmalMenyu, Karta, Royxat, Yorliq } from "@/components/royxat";
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState } from "react";
 import { useAuth } from "@/lib/use-auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -21,15 +21,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Star, Plus, Trash2, Search, } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { COMMON_SUBJECTS, TEACHING_ROLES } from "@/modules/staff/staff-common";
 
@@ -61,21 +53,18 @@ type Student = {
 const SUBJECTS = [...COMMON_SUBJECTS, "Tasviriy san'at", "Boshqa"];
 const GRADING_ROLES = ["admin", "director", "zam_direktor", "zavuch", ...TEACHING_ROLES];
 
-const GRADE_COLORS: Record<number, string> = {
-  5: "bg-green-100 text-green-700 border-green-200",
-  4: "bg-blue-100 text-blue-700 border-blue-200",
-  3: "bg-yellow-100 text-yellow-700 border-yellow-200",
-  2: "bg-red-100 text-red-700 border-red-200",
-  1: "bg-gray-100 text-gray-700 border-gray-200",
+const RANG: Record<number, string> = {
+  5: "from-emerald-500 to-emerald-800", 4: "from-blue-500 to-blue-800", 3: "from-amber-500 to-amber-700",
+  2: "from-red-500 to-red-800", 1: "from-slate-500 to-slate-700",
 };
+const BAHOLAR: [number, string][] = [[5, "A'lo"], [4, "Yaxshi"], [3, "Qoniqarli"], [2, "Qoniqarsiz"], [1, "Juda yomon"]];
+/** Bir martada chiqadigan baholar soni */
+const QADAM = 60;
 
-function GradeBadge({ grade }: { grade: number }) {
-  return (
-    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold border ${GRADE_COLORS[grade] ?? ""}`}>
-      <Star className="w-3.5 h-3.5" />
-      {grade}
-    </span>
-  );
+const sana = (iso: string) => new Date(iso).toLocaleDateString("ru-RU", { timeZone: "Asia/Tashkent" });
+
+function BahoBelgi({ baho }: { baho: number }) {
+  return <span aria-label={`Baho ${baho}`} className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-2xl font-extrabold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,.45),0_3px_6px_rgba(0,0,0,.3)] ${RANG[baho] ?? RANG[1]}`}>{baho}</span>;
 }
 
 function AddGradeDialog({ onAdded }: { onAdded: () => void }) {
@@ -148,8 +137,8 @@ function AddGradeDialog({ onAdded }: { onAdded: () => void }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <Plus className="w-4 h-4 mr-2" />
+        <Button className="h-11 w-full sm:w-auto">
+          <Plus className="w-4 h-4" />
           Baho qo'yish
         </Button>
       </DialogTrigger>
@@ -189,42 +178,29 @@ function AddGradeDialog({ onAdded }: { onAdded: () => void }) {
               </div>
             )}
             {studentLogin && (
-              <p className="text-xs text-green-600 font-medium">
+              <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
                 ✓ Tanlandi: {studentName} ({className} sinf)
               </p>
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>Fan <span className="text-destructive">*</span></Label>
-              <Select value={subject} onValueChange={setSubject}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Fan" />
-                </SelectTrigger>
-                <SelectContent>
-                  {SUBJECTS.map((s) => (
-                    <SelectItem key={s} value={s}>{s}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="space-y-1.5">
+            <Label>Fan <span className="text-destructive">*</span></Label>
+            <Select value={subject} onValueChange={setSubject}>
+              <SelectTrigger><SelectValue placeholder="Fanni tanlang" /></SelectTrigger>
+              <SelectContent>{SUBJECTS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
 
-            <div className="space-y-1.5">
-              <Label>Baho <span className="text-destructive">*</span></Label>
-              <Select value={grade} onValueChange={setGrade}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Baho" />
-                </SelectTrigger>
-                <SelectContent>
-                  {[5, 4, 3, 2, 1].map((g) => (
-                    <SelectItem key={g} value={String(g)}>
-                      {g} {g === 5 ? "— A'lo" : g === 4 ? "— Yaxshi" : g === 3 ? "— Qoniqarli" : g === 2 ? "— Qoniqarsiz" : "— Juda yomon"}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <div className="space-y-1.5">
+            <Label>Baho <span className="text-destructive">*</span></Label>
+            <div className="grid grid-cols-5 gap-2">
+              {BAHOLAR.map(([b, nom]) => (
+                <button key={b} type="button" aria-label={`${b}, ${nom}`} aria-pressed={grade === String(b)} onClick={() => setGrade(String(b))}
+                  className={`h-12 rounded-xl text-xl font-extrabold transition active:scale-95 ${grade === String(b) ? `bg-gradient-to-br text-white ring-2 ring-offset-2 ring-offset-background ring-blue-500 ${RANG[b]}` : "bg-muted text-muted-foreground"}`}>{b}</button>
+              ))}
             </div>
+            <p className="h-5 text-sm text-muted-foreground">{BAHOLAR.find(([b]) => String(b) === grade)?.[1]}</p>
           </div>
 
           <div className="space-y-1.5">
@@ -250,6 +226,7 @@ function AddGradeDialog({ onAdded }: { onAdded: () => void }) {
 }
 
 export default function BaholashPage() {
+  const [limit, setLimit] = useState(QADAM);
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -312,37 +289,21 @@ export default function BaholashPage() {
       </div>
 
       {grades.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <Card className="text-center p-3">
-            <p className="text-2xl font-bold text-primary">{grades.length}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Jami baho</p>
-          </Card>
-          <Card className="text-center p-3">
-            <p className="text-2xl font-bold text-green-600">{grades.filter((g) => g.grade >= 4).length}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">A'lo/Yaxshi</p>
-          </Card>
-          <Card className="text-center p-3">
-            <p className="text-2xl font-bold text-yellow-600">{grades.filter((g) => g.grade === 3).length}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Qoniqarli</p>
-          </Card>
-          <Card className="text-center p-3">
-            <p className="text-2xl font-bold text-blue-600">{avgGrade ?? "—"}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">O'rtacha baho</p>
-          </Card>
-        </div>
-      )}
-
-      {Object.keys(subjectStats).length > 0 && (
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Fanlar bo'yicha o'rtacha</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            {Object.entries(subjectStats).map(([subj, stat]) => (
-              <Badge key={subj} variant="secondary" className="gap-1">
-                {subj}: <span className="font-bold">{(stat.total / stat.count).toFixed(1)}</span>
-              </Badge>
-            ))}
+          <CardContent className="space-y-4 p-4">
+            <dl className="grid grid-cols-4 gap-2 text-center">
+              {([["Jami", grades.length], ["4 va 5", grades.filter((g) => g.grade >= 4).length], ["3", grades.filter((g) => g.grade === 3).length], ["O'rtacha", avgGrade ?? "—"]] as const).map(([k, v]) => (
+                <div key={k} className="flex flex-col-reverse"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="text-2xl font-bold tabular-nums">{v}</dd></div>
+              ))}
+            </dl>
+            <div className="border-t pt-3">
+              <h2 className="text-sm text-muted-foreground">Fanlar bo'yicha o'rtacha</h2>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {Object.entries(subjectStats).map(([subj, stat]) => (
+                  <span key={subj} className="rounded-xl border px-3 py-1.5 text-sm">{subj} <b className="tabular-nums">{(stat.total / stat.count).toFixed(1)}</b></span>
+                ))}
+              </div>
+            </div>
           </CardContent>
         </Card>
       )}
@@ -350,91 +311,37 @@ export default function BaholashPage() {
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
-          placeholder="O'quvchi nomi, fan yoki sinf bo'yicha qidirish..."
+          placeholder="Ism, fan yoki sinf..."
           className="pl-9"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
 
-      {isLoading ? (
-        <Card>
-          <CardContent className="pt-6 space-y-3">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-10 bg-muted rounded animate-pulse" />
-            ))}
-          </CardContent>
-        </Card>
-      ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground gap-3">
-          <BoshRasm rasm="baho" />
-          <p className="text-lg font-medium">
-            {search ? "Qidiruv bo'yicha baho topilmadi" : "Hozircha baho yo'q"}
-          </p>
-          {isTeacher && !search && (
-            <p className="text-sm">Baho qo'yish uchun yuqoridagi tugmani bosing</p>
-          )}
-        </div>
-      ) : (
-        <Card>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>O'quvchi</TableHead>
-                {!isStudent && <TableHead>Sinf</TableHead>}
-                <TableHead>Fan</TableHead>
-                <TableHead className="text-center">Baho</TableHead>
-                <TableHead className="hidden sm:table-cell">Izoh</TableHead>
-                <TableHead className="hidden md:table-cell">O'qituvchi</TableHead>
-                <TableHead className="hidden lg:table-cell">Sana</TableHead>
-                {isTeacher && <TableHead className="w-10" />}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((g) => {
-                const canDelete =
-                  isTeacher &&
-                  (user?.role === "admin" || g.teacher_login === user?.login);
-                return (
-                  <TableRow key={g.id}>
-                    <TableCell className="font-medium">{g.student_name}</TableCell>
-                    {!isStudent && <TableCell className="text-muted-foreground text-sm">{g.class_name}</TableCell>}
-                    <TableCell>
-                      <span className="text-sm">{g.subject}</span>
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <GradeBadge grade={g.grade} />
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell text-sm text-muted-foreground max-w-[120px] truncate">
-                      {g.comment || "—"}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
-                      {g.teacher_name}
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">
-                      {new Date(g.created_at).toLocaleDateString("uz-UZ")}
-                    </TableCell>
-                    {isTeacher && (
-                      <TableCell>
-                        {canDelete && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-destructive hover:text-destructive"
-                            onClick={() => deleteMutation.mutate(g.id)}
-                            disabled={deleteMutation.isPending}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
-                        )}
-                      </TableCell>
-                    )}
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </Card>
+      <Royxat rasm="baho" yuklanmoqda={isLoading}
+        bosh={filtered.length === 0 && (
+          <>
+            <p className="text-base font-medium">{search ? "Qidiruv bo'yicha baho topilmadi" : "Hozircha baho yo'q"}</p>
+            {isTeacher && !search && <p className="mt-1">Baho qo'yish uchun yuqoridagi tugmani bosing</p>}
+          </>
+        )}>
+        {filtered.slice(0, limit).map((g) => (
+          <Karta key={g.id} belgi={<BahoBelgi baho={g.grade} />}
+            menyu={isTeacher && (user?.role === "admin" || g.teacher_login === user?.login) && (
+              <AmalMenyu kim={`${g.student_name}, ${g.subject}`} amallar={[]}
+                ochirish={{ matn: `${g.student_name}: ${g.subject} fanidan ${g.grade} baho o'chiriladi.`, bajar: () => deleteMutation.mutate(g.id) }} />
+            )}>
+            <p className="break-words font-semibold leading-snug">{isStudent ? g.subject : g.student_name}</p>
+            {!isStudent && <p className="mt-1 flex flex-wrap items-center gap-2 text-sm"><Yorliq>{g.class_name}</Yorliq>{g.subject}</p>}
+            {g.comment && <p className="mt-1 break-words text-sm">{g.comment}</p>}
+            <p className="mt-1 text-sm text-muted-foreground tabular-nums">{sana(g.created_at)} · {g.teacher_name}</p>
+          </Karta>
+        ))}
+      </Royxat>
+      {!isLoading && filtered.length > limit && (
+        <Button variant="outline" className="h-11 w-full" onClick={() => setLimit(limit + QADAM)}>
+          Yana ko'rsatish ({filtered.length - limit} ta qoldi)
+        </Button>
       )}
     </div>
   );
