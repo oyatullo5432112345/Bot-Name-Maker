@@ -15,7 +15,6 @@ export const POSES: { hint: string; ok: (f: FaceResult, c: PoseCtx) => boolean }
   { hint: "Biroz pastga qarang", ok: (f, c) => f.pitch - c.pitch0 >= 0.04 },
 ];
 export const SAMPLES = POSES.length;
-export const POSE_NAMES = ["to'g'ri", "chap", "o'ng", "chap yarim", "o'ng yarim", "yuqori", "past"]; // burchak nomlari (qamrov matni uchun)
 export const simPct = (d: number) => Math.round(Math.max(0, Math.min(1, (0.6 - d) / 0.6)) * 99);
 export const POSE_WAIT_MS = 2000; // shu vaqt ichida kerakli holat bo'lmasa — bor holatni olamiz (qotib qolmasin)
 export const CHAIN_MAX = 0.62; // yangi namuna oldingilaridan biriga shunchalik yaqin bo'lishi kerak (o'sha odam)
