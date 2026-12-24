@@ -1,230 +1,109 @@
-import { useState, useEffect, useCallback } from "react";
-import { useParams, useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
+// O'qituvchi qaysi sinfga qaysi fandan dars berishi
+import { useCallback, useEffect, useState } from "react";
+import { useParams } from "wouter";
+import { Loader2, X } from "lucide-react";
+import { BoshRasm } from "@/components/bolim-sarlavha";
+import { FormaKarta, FormaSahifa, Saqlash, Sorov } from "@/components/forma";
 import { Label } from "@/components/ui/label";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChevronLeft, Loader2, Plus, Trash2, BookOpen } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { api } from "@/lib/face";
 import { COMMON_SUBJECTS } from "./staff-common";
 
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const getToken = () => localStorage.getItem("talim_auth_token");
-const authHeaders = (): HeadersInit => {
-  const t = getToken();
-  return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
-};
-
-interface StaffMember {
-  id: string;
-  full_name: string;
-  role: string;
-}
-
-interface ClassItem {
-  id: string;
-  name: string;
-}
-
-interface TeacherSubject {
-  id: string;
-  teacher_id: string;
-  class_id: string;
-  subject: string;
-  class_name: string | null;
-}
+interface ClassItem { id: string; name: string }
+interface TeacherSubject { id: string; class_id: string; subject: string; class_name: string | null }
 
 export default function StaffSubjectsPage() {
   const { id } = useParams<{ id: string }>();
-  const [, setLocation] = useLocation();
   const { toast } = useToast();
-
-  const [teacher, setTeacher] = useState<StaffMember | null>(null);
-  const [subjects, setSubjects] = useState<TeacherSubject[]>([]);
+  const [teacher, setTeacher] = useState<{ full_name: string; subjects?: string[] } | null>(null);
+  const [rows, setRows] = useState<TeacherSubject[]>([]);
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const [formClassId, setFormClassId] = useState("");
-  const [formSubject, setFormSubject] = useState("");
+  const [classId, setClassId] = useState("");
+  const [subject, setSubject] = useState("");
   const [saving, setSaving] = useState(false);
+  const [gone, setGone] = useState<TeacherSubject | null>(null);
+  const fail = useCallback((e: unknown) => toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message }), [toast]);
 
-  const loadData = useCallback(async () => {
-    if (!id) return;
-    setLoading(true);
-    const [teacherRes, subjectsRes, classesRes] = await Promise.all([
-      fetch(`${API_BASE}/staff/${id}`, { headers: authHeaders() }),
-      fetch(`${API_BASE}/teacher-subjects?teacher_id=${id}`, { headers: authHeaders() }),
-      fetch(`${API_BASE}/classes`, { headers: authHeaders() }),
-    ]);
-    if (teacherRes.ok) setTeacher(await teacherRes.json() as StaffMember);
-    if (subjectsRes.ok) setSubjects(await subjectsRes.json() as TeacherSubject[]);
-    if (classesRes.ok) setClasses(await classesRes.json() as ClassItem[]);
+  const load = useCallback(async () => {
+    try {
+      const [t, s, c] = await Promise.all([
+        api<{ full_name: string; subjects?: string[] }>(`/staff/${id}`),
+        api<TeacherSubject[]>(`/teacher-subjects?teacher_id=${id}`),
+        api<ClassItem[]>("/classes"),
+      ]);
+      setTeacher(t); setRows(s); setClasses(c);
+    } catch (e) { fail(e); }
     setLoading(false);
-  }, [id]);
+  }, [id, fail]);
+  useEffect(() => { void load(); }, [load]);
 
-  useEffect(() => { void loadData(); }, [loadData]);
-
-  const handleAdd = async () => {
-    if (!formClassId || !formSubject || !id) return;
+  const add = async () => {
     setSaving(true);
     try {
-      const res = await fetch(`${API_BASE}/teacher-subjects`, {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify({ teacher_id: id, class_id: formClassId, subject: formSubject }),
-      });
-      if (res.ok) {
-        toast({ title: "Qo'shildi", description: "Sinf-fan biriktirildi" });
-        setFormClassId("");
-        setFormSubject("");
-        void loadData();
-      } else {
-        const d = await res.json() as { error?: string };
-        toast({ variant: "destructive", title: "Xatolik", description: d.error });
-      }
-    } catch {
-      toast({ variant: "destructive", title: "Xatolik", description: "Server bilan bog'lanib bo'lmadi" });
-    }
+      await api("/teacher-subjects", { method: "POST", body: JSON.stringify({ teacher_id: id, class_id: classId, subject }) });
+      toast({ title: "Biriktirildi" });
+      setClassId(""); // fan qoladi: odatda bitta fanga ketma-ket sinf qo'shiladi
+      await load();
+    } catch (e) { fail(e); }
     setSaving(false);
   };
-
-  const handleDelete = async (tsId: string) => {
+  const remove = async (row: TeacherSubject) => {
     try {
-      const res = await fetch(`${API_BASE}/teacher-subjects/${tsId}`, {
-        method: "DELETE",
-        headers: authHeaders(),
-      });
-      if (res.ok) {
-        toast({ title: "O'chirildi" });
-        void loadData();
-      } else {
-        toast({ variant: "destructive", title: "O'chirib bo'lmadi" });
-      }
-    } catch {
-      toast({ variant: "destructive", title: "Server bilan bog'lanib bo'lmadi" });
-    }
+      await api(`/teacher-subjects/${row.id}`, { method: "DELETE" });
+      toast({ title: "Olib tashlandi" });
+      await load();
+    } catch (e) { fail(e); }
   };
 
-  if (loading) {
-    return (
-      <div className="flex justify-center py-16">
-        <Loader2 className="w-6 h-6 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  const groupedBySubject = subjects.reduce<Record<string, TeacherSubject[]>>((acc, s) => {
-    if (!acc[s.subject]) acc[s.subject] = [];
-    acc[s.subject]!.push(s);
-    return acc;
-  }, {});
+  const own = teacher?.subjects ?? [];
+  const options = [...new Set([...own, ...COMMON_SUBJECTS])]; // o'zining fanlari tepada
+  const groups = [...new Set(rows.map((r) => r.subject))].sort();
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" onClick={() => setLocation("/staff")}>
-          <ChevronLeft className="w-4 h-4" />
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {teacher?.full_name ?? "O'qituvchi"} — Fanlar
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Qaysi sinflarga qaysi fandan dars berishini boshqarish
-          </p>
-        </div>
-      </div>
+    <FormaSahifa rasm="jadval" nom={teacher?.full_name ?? "O'qituvchi"} izoh="Fanlari va sinflari" orqaga={{ href: "/staff", nom: "Xodimlar" }}>
+      {loading ? <Loader2 className="mx-auto my-12 h-7 w-7 animate-spin text-primary" /> : (
+        <>
+          <FormaKarta>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="min-w-0 space-y-2">
+                <Label htmlFor="fan">Fan</Label>
+                <Select value={subject} onValueChange={setSubject}>
+                  <SelectTrigger id="fan" className="h-11"><SelectValue placeholder="Tanlang" /></SelectTrigger>
+                  <SelectContent>{options.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div className="min-w-0 space-y-2">
+                <Label htmlFor="sinf">Sinf</Label>
+                <Select value={classId} onValueChange={setClassId}>
+                  <SelectTrigger id="sinf" className="h-11"><SelectValue placeholder="Tanlang" /></SelectTrigger>
+                  <SelectContent>{classes.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            </div>
+            <Saqlash band={saving} disabled={!classId || !subject} onClick={() => void add()}>Biriktirish</Saqlash>
+          </FormaKarta>
 
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Plus className="w-4 h-4" /> Sinf + Fan biriktirish
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>Sinf</Label>
-              <Select value={formClassId} onValueChange={setFormClassId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Sinfni tanlang..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {classes.map(c => (
-                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label>Fan</Label>
-              <Select value={formSubject} onValueChange={setFormSubject}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Fan tanlang..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {COMMON_SUBJECTS.map(s => (
-                    <SelectItem key={s} value={s}>{s}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <Button
-            className="mt-3"
-            onClick={handleAdd}
-            disabled={saving || !formClassId || !formSubject}
-          >
-            {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}
-            Qo'shish
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">
-            Biriktirishlar ({subjects.length} ta)
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {subjects.length === 0 ? (
-            <div className="text-center py-10 text-muted-foreground text-sm">
-              <BookOpen className="w-8 h-8 mx-auto mb-3 opacity-30" />
-              Hali hech qanday sinf-fan biriktirilmagan
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {Object.entries(groupedBySubject).map(([subject, rows]) => (
-                <div key={subject}>
-                  <div className="text-sm font-semibold text-foreground mb-2 pb-1 border-b">
-                    📚 {subject}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {rows.map(row => (
-                      <div
-                        key={row.id}
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-md border bg-secondary/50 text-sm"
-                      >
-                        <span className="font-medium">{row.class_name ?? row.class_id}</span>
-                        <button
-                          className="text-muted-foreground hover:text-destructive transition-colors"
-                          onClick={() => void handleDelete(row.id)}
-                          title="O'chirish"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+          {groups.length === 0 ? (
+            <div className="rounded-2xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground"><BoshRasm rasm="jadval" />Hali fan biriktirilmagan</div>
+          ) : groups.map((g) => (
+            <section key={g} className="rounded-2xl border bg-card p-4">
+              <h2 className="font-semibold">{g}</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {rows.filter((r) => r.subject === g).map((r) => (
+                  <li key={r.id} className="flex items-center rounded-xl bg-muted pl-3.5 font-semibold">
+                    {r.class_name ?? "Sinf o'chirilgan"}
+                    <button type="button" className="grid h-11 w-11 place-items-center rounded-xl text-muted-foreground hover:text-destructive" aria-label={`${g}, ${r.class_name ?? "sinf"}: olib tashlash`} onClick={() => setGone(r)}><X className="h-4 w-4" /></button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </>
+      )}
+      <Sorov savol={gone && `${gone.class_name ?? "Sinf"} olib tashlansinmi?`} matn={`${teacher?.full_name ?? "O'qituvchi"} bu sinfda "${gone?.subject}" fanidan dars bermaydigan bo'ladi.`}
+        tugma="Olib tashlash" yop={() => setGone(null)} bajar={() => { if (gone) void remove(gone); }} />
+    </FormaSahifa>
   );
 }

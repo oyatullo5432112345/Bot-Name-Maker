@@ -2,6 +2,7 @@
 // Parol bo'sh bo'lsa — o'qituvchi uni "Ro'yxatdan o'tish"da o'zi yaratadi.
 
 import { Copy, Printer } from "lucide-react";
+import { Eslatma } from "@/components/forma";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { PrintSheet } from "@/modules/auth/print-sheet";
@@ -22,18 +23,18 @@ export function StaffCredentials({ items }: { items: Credentials[] }) {
 
   return (
     <div className="space-y-3">
-      <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+      <Eslatma tus="sariq">
         {items.some((c) => c.password)
           ? "Parol faqat hozir ko'rinadi. Chop eting yoki nusxalang va xodimning o'ziga bering."
           : "ID ni faqat o'qituvchining o'ziga bering. U saytda \"Ro'yxatdan o'tish\" → \"O'qituvchiman\" ni bosib, parolni o'zi yaratadi."}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => window.print()}><Printer className="w-4 h-4 mr-1.5" /> Chop etish</Button>
-        <Button size="sm" variant="outline" onClick={() => copy(items)}>
+      </Eslatma>
+      <div className="grid grid-cols-2 gap-2">
+        <Button className="h-11" onClick={() => window.print()}><Printer className="w-4 h-4 mr-1.5" /> Chop etish</Button>
+        <Button className="h-11" variant="outline" onClick={() => copy(items)}>
           <Copy className="w-4 h-4 mr-1.5" /> {items.length > 1 ? "Hammasini nusxalash" : "Nusxalash"}
         </Button>
       </div>
-      <div className="rounded-xl border divide-y">
+      <div className="divide-y rounded-2xl border bg-card px-1">
         {items.map((c) => (
           <div key={c.login_id} className="flex flex-wrap items-center gap-x-5 gap-y-1 px-3 py-2.5">
             <span className="font-medium flex-1 min-w-40 break-words">{c.full_name}</span>
