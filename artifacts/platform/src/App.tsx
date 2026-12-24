@@ -27,7 +27,6 @@ const StaffList = lazy(() => import("@/modules/staff/staff-page"));
 const NewStaff = lazy(() => import("@/modules/staff/staff-new-page"));
 const BulkNewStaff = lazy(() => import("@/modules/staff/staff-bulk-page"));
 const StaffSubjectsPage = lazy(() => import("@/modules/staff/staff-subjects-page"));
-const GamesPage = lazy(() => import("@/modules/games/games-page"));
 const BoardGameList = lazy(() => import("@/modules/games/board-list-page"));
 const BoardGameNew = lazy(() => import("@/modules/games/board-new-page"));
 const BoardGamePlay = lazy(() => import("@/modules/games/board-play-page"));
@@ -204,7 +203,7 @@ function Router() {
       <Route path="/intellektual"><ProtectedRoute component={Intellektual} /></Route>
       <Route path="/oyin/merge"><ProtectedRoute component={MergeGame} /></Route>
       <Route path="/oyin"><ProtectedRoute component={MaktabOlami} /></Route>
-      <Route path="/games"><ProtectedRoute component={GamesPage} /></Route>
+      <Route path="/games"><Redirect to="/intellektual" /></Route>
 
       <Route><Suspense fallback={<LoadingSpinner />}><NotFound /></Suspense></Route>
     </Switch>

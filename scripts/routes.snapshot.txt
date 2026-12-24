@@ -339,4 +339,4 @@ GET /students/public  <  /students/:id
 /intellektual  <ProtectedRoute component={Intellektual} />
 /oyin/merge  <ProtectedRoute component={MergeGame} />
 /oyin  <ProtectedRoute component={MaktabOlami} />
-/games  <ProtectedRoute component={GamesPage} />
+/games  <Redirect to="/intellektual" />

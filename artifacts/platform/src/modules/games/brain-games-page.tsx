@@ -1,67 +1,76 @@
-// Intelektual o'yinlar — bolalar uchun. Qulf yo'q, hamma o'yin ochiq.
+// Intellektual o'yinlar — o'yinlarning yagona sahifasi. Tanga o'yinlari hammaga, jamoa o'yinlari o'qituvchi va rahbariyatga.
+import type { ReactNode } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, Trophy, Gift } from "lucide-react";
+import { ChevronRight, Dices, Gift, LayoutGrid, Trophy } from "lucide-react";
+import { useAuth } from "@/lib/use-auth";
+import { Medallion } from "./merge-medallion";
 
-const GAMES = [
-  {
-    href: "/oyin",
-    title: "Maktab olami",
-    img: "/imagine/maktab-bola-tolik.jpg",
-    ring: "border-indigo-400/50 shadow-[0_10px_30px_rgba(99,102,241,0.35)]",
-  },
-  {
-    href: "/oyin/merge",
-    title: "Merge",
-    img: "/imagine/maktab-olami-sahna.jpg",
-    ring: "border-fuchsia-400/50 shadow-[0_10px_30px_rgba(236,72,153,0.35)]",
-  },
-];
+const STAFF_ROLES = ["admin", "director", "zam_direktor", "zavuch", "teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
 
-export default function IntellektualPage() {
+function Section({ title, note, children }: { title: string; note: string; children: ReactNode }) {
   return (
-    <div className="relative z-10 mx-auto max-w-3xl space-y-5 pb-10">
-      <Link
-        href="/games"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white"
-      >
-        <ArrowLeft className="h-4 w-4" /> O'yinlar
-      </Link>
+    <section>
+      <h2 className="text-lg font-extrabold tracking-tight">{title}</h2>
+      <p className="mb-3 text-sm text-muted-foreground">{note}</p>
+      <div className="grid gap-3 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
 
-      {/* Faqat 3D rasmlarning o'zi — ustida ortiqcha matn va eski tugmalarsiz */}
-      <section className="grid gap-5 sm:grid-cols-2">
-        {GAMES.map((g) => (
-          <Link
-            key={g.href}
-            href={g.href}
-            aria-label={g.title}
-            className={`group block overflow-hidden rounded-[26px] border ${g.ring} bg-[#0b1530] transition-transform duration-300 hover:-translate-y-1 active:scale-[0.98]`}
-          >
-            <img
-              src={g.img}
-              alt={g.title}
-              className="block h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            />
-          </Link>
-        ))}
-      </section>
+function GameCard({ href, title, desc, art }: { href: string; title: string; desc: string; art: ReactNode }) {
+  return (
+    <Link href={href} className="flex min-h-28 items-stretch overflow-hidden rounded-2xl border bg-card transition active:scale-[0.98] hover:border-primary/50">
+      <div className="flex w-24 shrink-0 items-center justify-center overflow-hidden bg-[#12183a]">{art}</div>
+      <div className="flex min-w-0 flex-1 items-center gap-2 p-3.5">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-bold leading-tight">{title}</h3>
+          <p className="mt-1 text-sm leading-snug text-muted-foreground">{desc}</p>
+        </div>
+        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+      </div>
+    </Link>
+  );
+}
 
-      {/* Reyting va Sovg'alar — o'yinlardan keyin, yonma-yon */}
-      <section className="grid grid-cols-2 gap-3">
-        <Link
-          href="/reyting"
-          className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-amber-300/40 bg-gradient-to-b from-[#1b2550] to-[#0e1530] py-5 text-white shadow-md transition active:scale-95"
-        >
-          <Trophy className="h-7 w-7 text-amber-300" />
-          <span className="text-sm font-extrabold">Reyting</span>
-        </Link>
-        <Link
-          href="/reyting?tab=sovgalar"
-          className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-sky-300/40 bg-gradient-to-b from-[#1b2550] to-[#0e1530] py-5 text-white shadow-md transition active:scale-95"
-        >
-          <Gift className="h-7 w-7 text-sky-300" />
-          <span className="text-sm font-extrabold">Sovg'alar</span>
-        </Link>
-      </section>
+function QuickLink({ href, icon, label }: { href: string; icon: ReactNode; label: string }) {
+  return (
+    <Link href={href} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border bg-card text-sm font-bold transition active:scale-95 hover:border-primary/50">
+      {icon} {label}
+    </Link>
+  );
+}
+
+export default function BrainGamesPage() {
+  const { user } = useAuth();
+  const isStaff = !!user && STAFF_ROLES.includes(user.role);
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-7 pb-8">
+      <header>
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Intellektual o'yinlar</h1>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <QuickLink href="/reyting" icon={<Trophy className="h-5 w-5 text-amber-500" />} label="Reyting" />
+          <QuickLink href="/reyting?tab=sovgalar" icon={<Gift className="h-5 w-5 text-sky-500" />} label="Sovg'alar" />
+        </div>
+      </header>
+
+      <Section title="Tanga o'yinlari" note="Yig'gan tangangizni sarflab o'ynaysiz">
+        <GameCard href="/oyin" title="Maktab olami" desc="Binolar quring, ular har soatda tanga keltiradi"
+          art={<img src={`${import.meta.env.BASE_URL}imagine/maktab-olami-bola.webp`} alt="" className="h-full w-full object-cover object-top" />} />
+        <GameCard href="/oyin/merge" title="Milliy hunar" desc="Bir xil buyumlarni birlashtirib, milliy xazinani to'ldiring"
+          art={<div className="grid w-20 grid-cols-2 gap-1">
+            {["atlas", "doppi", "dasturxan", "cholgu"].map((c, i) => <Medallion key={c} chain={c} tier={i + 1} top={false} />)}
+          </div>} />
+      </Section>
+
+      {isStaff && (
+        <Section title="Jamoa o'yinlari" note="O'qituvchi darsda sinf bilan o'tkazadi">
+          <GameCard href="/games/board" title="Zukko jamoalar" desc="2 yoki 3 jamoa savolli kataklarni ochib, ball yig'adi"
+            art={<LayoutGrid className="h-10 w-10 text-amber-400" />} />
+          <GameCard href="/games/wheel" title="Omadli charxpalak" desc="Charxpalak savol yoki o'quvchini tasodifan tanlaydi"
+            art={<Dices className="h-10 w-10 text-rose-400" />} />
+        </Section>
+      )}
     </div>
   );
 }
