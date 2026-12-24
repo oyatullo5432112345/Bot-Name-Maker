@@ -1,5 +1,7 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health.js";
+import turniketRouter from "./turniket.js";
+import turniketQurilmaRouter from "../modules/turniket/qurilmalar.routes.js";
 import authRouter from "../modules/auth/password-login.routes.js";
 import studentsRouter from "../modules/students/students.routes.js";
 import classesRouter from "../modules/students/classes.routes.js";
@@ -73,6 +75,8 @@ router.use(activityMiddleware);
 router.use(publicRouter);
 
 router.use(healthRouter);
+router.use(turniketRouter);
+router.use(turniketQurilmaRouter);
 router.use(authRouter);
 router.use(studentLoginRouter);
 router.use(staffSignupRouter);

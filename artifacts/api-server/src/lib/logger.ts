@@ -16,7 +16,7 @@ function censor(value: unknown, path: string[]): unknown {
 }
 
 /** Manzildagi uzun raqamlar (ID, login) logga yozilmaydi */
-export const safeUrl = (url: string | undefined): string | undefined => url?.split("?")[0]!.replace(/\d{4,}(?=\/|$)/g, "***");
+export const safeUrl = (url: string | undefined): string | undefined => url?.split("?")[0]!.replace(/(\/turniket\/hodisa\/).+/i, "$1***").replace(/\d{4,}(?=\/|$)/g, "***");
 
 export const logger = pino({
   level: process.env.LOG_LEVEL ?? "info",

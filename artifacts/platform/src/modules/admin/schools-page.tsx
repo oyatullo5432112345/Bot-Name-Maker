@@ -11,10 +11,11 @@ import { api } from "@/lib/face";
 import { HolidayManager } from "@/modules/faceid/holiday-manager";
 import { SchoolCard } from "./school-card";
 import { DirectorDialog, SchoolForm, SubscriptionDialog } from "./school-dialogs";
+import { TurniketDialog } from "./turniket-dialog";
 import { post, showError, son, type School } from "./school-types";
 
 interface Archived { id: number; nom: string; tuman: string; purge_in_days: number }
-type Oyna = { tur: "yangi" } | { tur: "tahrir" | "obuna" | "direktor"; school: School };
+type Oyna = { tur: "yangi" } | { tur: "tahrir" | "obuna" | "direktor" | "turniket"; school: School };
 
 export default function MaktablarPage() {
   const [list, setList] = useState<School[]>([]);
@@ -61,6 +62,7 @@ export default function MaktablarPage() {
     edit: () => setOyna({ tur: "tahrir", school: s }),
     director: () => setOyna({ tur: "direktor", school: s }),
     subscription: () => setOyna({ tur: "obuna", school: s }),
+    turniket: () => setOyna({ tur: "turniket", school: s }),
     toggleActive: () => void act(s.id, () => api(`/maktablar/${s.id}`, { method: "PUT", body: JSON.stringify({ is_active: !s.is_active }) }),
       s.is_active ? `${s.nom} kirish sahifasidan yashirildi` : `${s.nom} kirish sahifasida ko'rinadi`),
     toggleSmena: () => void act(s.id, () => api(`/maktablar/${s.id}/smena`, post({ ikki_smena: !s.ikki_smena })),
@@ -150,6 +152,7 @@ export default function MaktablarPage() {
         <SubscriptionDialog school={oyna.school} onClose={yop}
           onPick={(body) => void act(oyna.school.id, () => api(`/maktablar/${oyna.school.id}/subscription`, post(body)), "Obuna yangilandi")} />
       )}
+      {oyna?.tur === "turniket" && <TurniketDialog school={oyna.school} onClose={yop} onSaved={refresh} />}
       {oyna?.tur === "direktor" && (
         <DirectorDialog school={oyna.school} onClose={yop} onSaved={refresh} openStaff={() => void enterSchool(oyna.school.id, "/staff")} />
       )}

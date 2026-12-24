@@ -95,6 +95,7 @@ GET /maktab-periods  -
 GET /maktab-smena  -
 GET /maktablar  -
 GET /maktablar/:id/director  -
+GET /maktablar/:id/turniketlar  -
 GET /maktablar/archive  -
 GET /maktablar/mine  -
 GET /maktablar/public  -
@@ -161,6 +162,7 @@ PATCH /olimpiada/zakovat/:id  requireRole
 PATCH /olimpiada/zakovat/teams/:id  requireRole
 PATCH /staff/:id  requireRole
 PATCH /students/:id  requireRole
+PATCH /turniketlar/:id  -
 POST /admin/grant-pro  -
 POST /admin/reset/:category  -
 POST /admin/staff-ids/regenerate  requireRole
@@ -232,6 +234,8 @@ POST /maktablar/:id/director  -
 POST /maktablar/:id/restore  -
 POST /maktablar/:id/smena  -
 POST /maktablar/:id/subscription  -
+POST /maktablar/:id/turniket  -
+POST /maktablar/:id/turniketlar  -
 POST /monitoring/tests  -
 POST /monitoring/tests/:id/submit  -
 POST /olimpiada-announce  requireAuth
@@ -270,6 +274,9 @@ POST /timetable  requireRole
 POST /timetable/bulk/commit  -
 POST /timetable/bulk/preview  -
 POST /timetable/import  -
+POST /turniket/hodisa  -
+POST /turniket/hodisa/:token  -
+POST /turniketlar/:id/kalit  -
 POST /wheel-games  requireRole
 POST /wheel-games/:id/judge  requireRole
 POST /wheel-games/:id/session/finish  requireRole
