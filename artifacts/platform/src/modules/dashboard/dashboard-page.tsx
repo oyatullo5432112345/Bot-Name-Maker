@@ -1,14 +1,11 @@
 import { useAuth } from "@/lib/use-auth";
 import { useQuery } from "@tanstack/react-query";
-import {
-  useGetDashboardStats,
-  getGetDashboardStatsQueryKey,
-} from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, School, GraduationCap, Loader2, Megaphone, Pin, ChevronRight, Trophy } from "lucide-react";
+import { Megaphone, Pin, ChevronRight, Trophy } from "lucide-react";
 import { Link } from "wouter";
 import { ConfirmCard } from "@/modules/activity/confirm-card";
 import { DashboardHero } from "@/components/dashboard-hero";
+import { AdminDashboard } from "./admin-dashboard";
 import { API_BASE } from "./dashboard-shared";
 import { StudentDashboard } from "./student-dashboard";
 import { TeacherDashboard } from "./teacher-dashboard";
@@ -159,62 +156,6 @@ export default function Dashboard() {
       {isAdminOrDir && <AdminDashboard />}
       {isTeacher && <TeacherDashboard />}
       {isStudent && <StudentDashboard />}
-    </div>
-  );
-}
-
-function AdminDashboard() {
-  const { data: stats, isLoading, isError, refetch } = useGetDashboardStats({
-    query: { queryKey: getGetDashboardStatsQueryKey(), retry: 2 }
-  });
-
-  if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
-  if (isError || !stats) return (
-    <div className="flex flex-col items-center py-12 gap-4 text-muted-foreground">
-      <p>Statistikani yuklashda xatolik yuz berdi.</p>
-      <button onClick={() => refetch()} className="text-primary underline text-sm">Qayta urinish</button>
-    </div>
-  );
-
-  const statCards = [
-    {
-      title: "Jami O'quvchilar", value: stats.total_students,
-      icon: GraduationCap, color: "text-blue-400", bg: "bg-blue-400/10",
-      trend: "Ro'yxatda", trendUp: null, href: "/classes",
-    },
-    {
-      title: "Jami Sinflar", value: stats.total_classes,
-      icon: School, color: "text-indigo-400", bg: "bg-indigo-400/10",
-      trend: "Ro'yxatda", trendUp: null, href: "/classes",
-    },
-    {
-      title: "Xodimlar", value: stats.total_staff,
-      icon: Users, color: "text-purple-400", bg: "bg-purple-400/10",
-      trend: "Ro'yxatga olingan", trendUp: null, href: "/staff",
-    },
-  ];
-
-  return (
-    <div className="space-y-6">
-      <div className="grid gap-3 sm:gap-4 grid-cols-3">
-        {statCards.map(({ title, value, icon: Icon, color, bg, trend, href }) => {
-          const card = (
-            <Card className={`h-full relative overflow-hidden hover-lift ${href ? "cursor-pointer" : ""}`}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-4 px-3 sm:px-4">
-                <CardTitle className="text-[11px] sm:text-xs font-medium text-muted-foreground leading-tight">{title}</CardTitle>
-                <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${bg} flex items-center justify-center shrink-0`}>
-                  <Icon className={`h-4 w-4 ${color}`} />
-                </div>
-              </CardHeader>
-              <CardContent className="px-3 sm:px-4 pb-4 pt-1">
-                <div className={`text-xl sm:text-3xl font-bold ${color} tabular-nums`}>{value}</div>
-                <p className="text-[10px] sm:text-[11px] mt-1 font-medium text-muted-foreground truncate">{trend}</p>
-              </CardContent>
-            </Card>
-          );
-          return href ? <Link key={title} href={href} className="block">{card}</Link> : <div key={title}>{card}</div>;
-        })}
-      </div>
     </div>
   );
 }
