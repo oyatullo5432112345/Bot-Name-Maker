@@ -1,0 +1,99 @@
+// Bitta maktab kartasi: holati, sonlari, ichiga kirish tugmalari va "Boshqarish" menyusi.
+import {
+  CalendarDays, CalendarOff, ChevronRight, CreditCard, Loader2, Lock, Pencil, ScanFace, School as SchoolIcon,
+  SlidersHorizontal, Trash2, UserRound, Users, type LucideIcon,
+} from "lucide-react";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { son, type School } from "./school-types";
+
+export interface SchoolActions {
+  enter: (path: string) => void;
+  edit: () => void; director: () => void; subscription: () => void;
+  toggleActive: () => void; toggleSmena: () => void; remove: () => void;
+}
+
+const DOORS: [string, LucideIcon, string][] = [
+  ["/classes", SchoolIcon, "Sinflar"],
+  ["/staff", Users, "Xodimlar"],
+  ["/faceid", ScanFace, "Face ID"],
+  ["/dars-jadvali", CalendarDays, "Jadval"],
+];
+
+const TONE = {
+  red: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
+  amber: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  gray: "bg-muted text-muted-foreground",
+};
+function Tag({ tone, icon: Icon, children }: { tone: keyof typeof TONE; icon?: LucideIcon; children: ReactNode }) {
+  return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${TONE[tone]}`}>{Icon && <Icon className="h-3 w-3" />}{children}</span>;
+}
+
+export function SchoolCard({ s, busy, on }: { s: School; busy: boolean; on: SchoolActions }) {
+  const sub = s.sub;
+  return (
+    <article className={`rounded-2xl border bg-card p-4 ${s.is_active ? "" : "border-dashed"}`}>
+      <div className="flex items-start gap-3">
+        <button type="button" onClick={() => on.enter("/dashboard")} disabled={busy} className="flex min-w-0 flex-1 items-start gap-3 text-left cursor-pointer">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary/15 text-lg font-bold text-primary">
+            {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : s.id}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1 text-lg font-semibold leading-tight">
+              <span className="truncate">{s.nom}</span><ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+            </span>
+            <span className="block truncate text-sm text-muted-foreground">{s.direktor || s.manzil || `${s.tuman} tumani`}</span>
+          </span>
+        </button>
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" disabled={busy} className="h-10 shrink-0" aria-label={`${s.nom}: boshqarish`}>
+              <SlidersHorizontal className="h-4 w-4" /><span className="hidden min-[400px]:inline">Boshqarish</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-60 [&>*]:min-h-11">
+            <DropdownMenuItem onSelect={on.edit}><Pencil /> Ma'lumotini tahrirlash</DropdownMenuItem>
+            <DropdownMenuItem onSelect={on.director}><UserRound /> Direktor</DropdownMenuItem>
+            <DropdownMenuItem onSelect={on.subscription}><CreditCard /> Obuna</DropdownMenuItem>
+            <DropdownMenuSeparator className="!min-h-0" />
+            <DropdownMenuCheckboxItem checked={!!s.ikki_smena} onCheckedChange={on.toggleSmena}>Ikki smenali</DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={s.is_active} onCheckedChange={on.toggleActive}>Kirish sahifasida ko'rinadi</DropdownMenuCheckboxItem>
+            {s.id !== 3 && (
+              <>
+                <DropdownMenuSeparator className="!min-h-0" />
+                <DropdownMenuItem onSelect={on.remove} className="text-destructive focus:text-destructive"><Trash2 /> Arxivga o'tkazish</DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
+      <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
+        {([["O'quvchi", s.counts.oquvchi], ["Xodim", s.counts.xodim], ["Sinf", s.counts.sinf]] as const).map(([k, v]) => (
+          <div key={k}><dt className="text-muted-foreground">{k}</dt><dd className="text-lg font-semibold tabular-nums">{son(v)}</dd></div>
+        ))}
+      </dl>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {!s.is_active && <Tag tone="gray">Kirish sahifasida yashirilgan</Tag>}
+        {s.tatil && <Tag tone="amber" icon={CalendarOff}>Bugun ta'til</Tag>}
+        {s.ikki_smena && <Tag tone="gray">2 smena</Tag>}
+        {sub && (!sub.active ? <Tag tone="red" icon={Lock}>Obuna tugagan, qulflangan</Tag>
+          : sub.pro_until === null ? <Tag tone="gray">Obuna cheksiz</Tag>
+          : <Tag tone={sub.warn ? "amber" : "gray"} icon={CreditCard}>Obuna: {sub.days_left} kun</Tag>)}
+      </div>
+
+      <div className="mt-4 grid grid-cols-4 gap-2 border-t pt-3">
+        {DOORS.map(([path, Icon, label]) => (
+          <button key={path} type="button" onClick={() => on.enter(path)} disabled={busy}
+            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl bg-primary/10 text-xs font-medium text-primary transition-colors hover:bg-primary/20 cursor-pointer disabled:opacity-50">
+            <Icon className="h-5 w-5" /> {label}
+          </button>
+        ))}
+      </div>
+    </article>
+  );
+}
