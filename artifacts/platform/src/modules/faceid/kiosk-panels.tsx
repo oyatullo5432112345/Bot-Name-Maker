@@ -4,11 +4,11 @@ import {
 } from "lucide-react";
 import type { Detector } from "@/lib/face";
 import { uzDayText } from "@/lib/uz-date";
-import { PRECISION, shortName, type KioskEvent, type Mode, type Precision } from "./kiosk-model";
+import { blockedBy, PRECISION, shortName, type KioskEvent, type LastScan, type MatchInfo, type Mode, type Precision } from "./kiosk-model";
 
 const MODES: [Mode, string][] = [["auto", "AVTO"], ["in", "KELDI"], ["out", "KETDI"]];
 
-export interface Perf { det: Detector; fps: number; faces: number; auto: boolean; dist: number | null; th: number }
+export interface Perf { det: Detector; fps: number; ms: number; faces: number; auto: boolean; match: MatchInfo | null; last: LastScan | null }
 
 export function KioskTopBar(p: {
   running: boolean;
@@ -94,16 +94,37 @@ export function KioskTopBar(p: {
           >
             <Zap className={`w-4 h-4 ${p.perf.det === "ssd" ? "text-cyan-300" : "text-amber-300"}`} />
             <span className="font-semibold">{p.perf.det === "ssd" ? "Aniq" : p.perf.auto ? "Tez (avto)" : "Tez"}</span>
-            {p.perf.fps > 0 && <span className="text-slate-400 tabular-nums">{p.perf.fps} kadr/s</span>}
+            {p.perf.fps > 0 && <span className="text-slate-400 tabular-nums">{p.perf.fps} kadr/s · {p.perf.ms} ms</span>}
             <span className="flex items-center gap-1 text-slate-300 tabular-nums"><Users className="w-3.5 h-3.5" />{p.perf.faces}</span>
-            {p.perf.dist !== null && (
-              <span className={`tabular-nums ${p.perf.dist < p.perf.th ? "text-emerald-300" : "text-rose-300"}`} title="Eng yaqin masofa / chegara">
-                masofa {p.perf.dist.toFixed(2)} / {p.perf.th.toFixed(2)}
+            {p.perf.match && (
+              <span className={`tabular-nums ${p.perf.match.dist < p.perf.match.th ? "text-emerald-300" : "text-rose-300"}`} title="Eng yaqin masofa / chegara">
+                masofa {p.perf.match.dist.toFixed(2)} / {p.perf.match.th.toFixed(2)}
               </span>
             )}
           </button>
         )}
+        {p.running && (p.perf.match || p.perf.last) && <Measures match={p.perf.match} last={p.perf.last} />}
       </div>
+    </div>
+  );
+}
+
+/** Sinov ko'rsatkichlari: 1- va 2-o'rin farqi, kadr nega o'tmadi, oxirgi tanish vaqti */
+function Measures({ match, last }: { match: MatchInfo | null; last: LastScan | null }) {
+  const why = match && blockedBy(match);
+  return (
+    <div className="inline-flex flex-wrap items-center justify-center gap-x-3 rounded-2xl bg-black/50 border border-white/10 px-3 py-1.5 text-xs sm:text-sm text-slate-200 tabular-nums backdrop-blur">
+      {match && Number.isFinite(match.gap) && (
+        <span className={match.gap > match.margin ? "text-emerald-300" : "text-rose-300"} title="Ikkinchi eng yaqin odamgacha farq / kerakli farq">
+          farq {match.gap.toFixed(2)} / {match.margin.toFixed(2)}
+        </span>
+      )}
+      {why && <span className="text-rose-300">{why}</span>}
+      {last && (
+        <span title="Yuz topilgandan tasdiqlangunga qadar">
+          vaqt <b className="text-white">{last.ms} ms</b> · {last.frames} kadr · masofa {last.dist.toFixed(2)}
+        </span>
+      )}
     </div>
   );
 }

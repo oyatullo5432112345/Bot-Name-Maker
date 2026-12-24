@@ -17,7 +17,7 @@ import { associate, matchFrame, VoteBook, type Track } from "./face-track";
 import {
   PRECISION, RING_SEG, confPct, decide, mergePeople, shortName, toMin, uzClock,
   type Action, type DrawItem, type KPerson, type KioskEvent, type Mode, type PeopleReply, type Precision,
-  type PrecisionProfile, type RingState, type ScanReply, type Settings, type Toast, type ToastKind,
+  type LastScan, type MatchInfo, type PrecisionProfile, type RingState, type ScanReply, type Settings, type Toast, type ToastKind,
 } from "./kiosk-model";
 import { drawFaces, lerpBox } from "./kiosk-overlay";
 import { AnnounceScreen, EventStrip, KioskTopBar, StartPanel, type Perf } from "./kiosk-panels";
@@ -78,7 +78,7 @@ export default function FaceKioskPage() {
   // Aniqlik kerak bo'lsa (yon tomon/ko'p odam) — "Aniq" tugmasi bilan SSD'ga o'tiladi.
   const detRef = useRef<Detector>(manualDet ?? "tiny");
   const manualDetRef = useRef<boolean>(manualDet !== null);
-  const perfRef = useRef<{ ema: number; frames: number; shownAt: number; faces: number; dist: number | null; th: number }>({ ema: 0, frames: 0, shownAt: 0, faces: 0, dist: null, th: 0 });
+  const perfRef = useRef<{ ema: number; frames: number; shownAt: number; faces: number; match: MatchInfo | null; last: LastScan | null }>({ ema: 0, frames: 0, shownAt: 0, faces: 0, match: null, last: null });
   const precisionRef = useRef<PrecisionProfile>(PRECISION[readPrecision()]);
 
   const [precision, setPrecisionState] = useState<Precision>(readPrecision);
@@ -102,10 +102,11 @@ export default function FaceKioskPage() {
   const [perf, setPerf] = useState<Perf>({
     det: detRef.current,
     fps: 0,
-    dist: null,
-    th: 0,
+    ms: 0,
     faces: 0,
     auto: false,
+    match: null,
+    last: null,
   });
 
   const recount = () => {
@@ -127,7 +128,7 @@ export default function FaceKioskPage() {
 
   const setDetector = (d: Detector, manual: boolean) => {
     detRef.current = d;
-    perfRef.current = { ema: 0, frames: 0, shownAt: 0, faces: perfRef.current.faces, dist: null, th: perfRef.current.th };
+    perfRef.current = { ...perfRef.current, ema: 0, frames: 0, shownAt: 0, match: null };
     setPerf((p) => ({ ...p, det: d, fps: 0, auto: !manual && d === "tiny" }));
     if (manual) {
       manualDetRef.current = true;
@@ -336,7 +337,7 @@ export default function FaceKioskPage() {
   };
 
   // ── Bitta kadrni qayta ishlash: hamma yuzlar bir vaqtda
-  const processFrame = (faces: FaceResult[], video: HTMLVideoElement) => {
+  const processFrame = (faces: FaceResult[], video: HTMLVideoElement, startedAt: number) => {
     const now = Date.now();
     // Warm-up: kamera ochilishining birinchi 1.2 soniyasida tanish/qo'shish ishlamaydi
     // (eski kadr, yarim ochilgan yuz — noto'g'ri "keldi"/"ketdi" shu yerdan kelardi).
@@ -353,16 +354,17 @@ export default function FaceKioskPage() {
     // Taniyish chegarasi — aniqlik profili belgilaydi (server sozlamasi bilan cheklamaymiz,
     // aks holda 0.48 juda qat'iy bo'lib, aniq yuzni ham "topmadi" qilardi).
     const th = precisionRef.current.threshold;
-    const matches = matchFrame(usable, indexRef.current, th, precisionRef.current.margin);
+    const margin = precisionRef.current.margin;
+    const matches = matchFrame(usable, indexRef.current, th, margin);
     // Diagnostika: kadrdagi eng yaqin masofa (faqat ko'rsatish uchun, tanish mantig'iga ta'sir qilmaydi)
-    const dists = matches.map((m) => m.d).filter((d) => Number.isFinite(d));
-    perfRef.current.dist = dists.length ? Math.min(...dists) : null;
-    perfRef.current.th = th;
+    const near = matches.filter((m) => Number.isFinite(m.d)).sort((a, b) => a.d - b.d)[0];
+    perfRef.current.match = near ? { dist: near.d, th, gap: near.gap, margin } : null;
     const items: DrawItem[] = [];
 
     for (const [face, track] of pairs) {
       let rs = ringRef.current.get(track.id);
-      if (!rs) { rs = { green: 0, cand: null, confirmed: null, confirmedName: "", rejectUntil: 0, sbox: null, miss: 0 }; ringRef.current.set(track.id, rs); }
+      if (!rs) { rs = { green: 0, cand: null, confirmed: null, confirmedName: "", rejectUntil: 0, sbox: null, miss: 0, seenAt: startedAt, frames: 0 }; ringRef.current.set(track.id, rs); }
+      rs.frames++;
       const m = matches.find((x) => x.face === face);
       const p = m?.p ?? null;
 
@@ -397,6 +399,8 @@ export default function FaceKioskPage() {
           const person = peopleRef.current.find((pp) => pp.login === p.login);
           if (person) {
             if (!((shownUntilRef.current.get(person.login) ?? 0) > now)) onRecognized(person, m!.d);
+            perfRef.current.last = { ms: Math.round(performance.now() - rs.seenAt), frames: rs.frames, dist: m!.d };
+            perfRef.current.shownAt = 0; // natijani darhol ko'rsatamiz
             rs.confirmed = person.login;
             rs.confirmedName = person.name;
             items.push({ box: sbox, green: RING_SEG, state: "ok", text: shortName(person.name) });
@@ -442,7 +446,7 @@ export default function FaceKioskPage() {
     if (now - pr.shownAt > 1000) {
       pr.shownAt = now;
       const fps = Math.max(1, Math.round(1000 / (pr.ema + LOOP_GAP_MS)));
-      setPerf((p) => (p.fps === fps && p.faces === pr.faces && p.det === detRef.current && p.dist === pr.dist ? p : { ...p, fps, faces: pr.faces, det: detRef.current, dist: pr.dist, th: pr.th }));
+      setPerf((p) => (p.fps === fps && p.faces === pr.faces && p.det === detRef.current && p.match === pr.match && p.last === pr.last ? p : { ...p, fps, ms: Math.round(pr.ema), faces: pr.faces, det: detRef.current, match: pr.match, last: pr.last }));
     }
   };
 
@@ -471,7 +475,7 @@ export default function FaceKioskPage() {
           if (det === "ssd") setDetector("tiny", false); // SSD ishlamasa — zaxira
           throw e;
         }
-        processFrame(faces, video);
+        processFrame(faces, video, t0);
         worked = true;
       }
     } catch {

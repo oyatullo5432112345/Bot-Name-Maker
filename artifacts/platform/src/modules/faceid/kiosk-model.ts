@@ -64,7 +64,18 @@ export interface RingState {
   rejectUntil: number;       // shu vaqtgacha "Rad etildi" ko'rsatiladi
   sbox: Box | null;          // silliqlangan ramka — aylana yuzga tebranmay yopishadi
   miss: number;              // ketma-ket mos kelmagan kadrlar
+  seenAt: number;            // yuz birinchi ko'ringan kadr boshlangan payt (performance.now)
+  frames: number;            // shundan beri nechta kadr ko'rildi
 }
+
+/** Kadrdagi eng yaqin moslik: ekrandagi "masofa / farq" ko'rsatkichi uchun, tanishga ta'sir qilmaydi */
+export interface MatchInfo { dist: number; th: number; gap: number; margin: number }
+/** Oxirgi tasdiq: yuz topilgandan tasdiqlangunga qadar */
+export interface LastScan { ms: number; frames: number; dist: number }
+
+/** Kadr nega o'tmadi (o'tgan bo'lsa — null) */
+export const blockedBy = (m: MatchInfo): string | null =>
+  m.dist >= m.th ? "masofa uzoq" : m.gap <= m.margin ? "boshqa odamga ham o'xshash" : null;
 
 export const RING_SEG = 128; // aylana 128 ta chiziqdan iborat
 
