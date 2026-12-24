@@ -1,11 +1,12 @@
 // O'qituvchining o'z dars jadvali va biriktirilgan sinflari
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { AlertTriangle, BookOpen, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TiltCard } from "@/components/tilt-card";
-import { usePeriodTimes } from "@/lib/use-period-times";
+import { shiftOf, shiftTime, useSchoolShifts } from "@/lib/use-school-shifts";
+import { LessonBreak } from "./lesson-break";
 import { DAYS, subjectColor, type TeacherSubjectItem, type TimetableEntry } from "./timetable-shared";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
@@ -27,7 +28,7 @@ function isPeriodNow(range: string | undefined, now: Date): boolean {
 }
 
 export function TeacherView({ userId }: { userId: string }) {
-  const PERIOD_TIMES = usePeriodTimes();
+  const { data: shifts } = useSchoolShifts();
   // yakshanba (0) → dushanba (1), shanba (6) saqlanadi
   const todayDow = new Date().getDay();
   const initDay = todayDow === 0 ? 1 : todayDow;
@@ -51,7 +52,7 @@ export function TeacherView({ userId }: { userId: string }) {
   const isTodayEntry = selectedDay === todayDow || (todayDow === 0 && selectedDay === 1);
   const dayEntries = timetable
     .filter(e => e.day_of_week === selectedDay)
-    .sort((a, b) => a.period - b.period);
+    .sort((a, b) => a.smena - b.smena || a.period - b.period);
 
   const scheduledPairs = new Set(timetable.map(e => `${e.class_id}::${e.subject}`));
   const unscheduledAssignments = assignments.filter(
@@ -107,12 +108,18 @@ export function TeacherView({ userId }: { userId: string }) {
             </div>
           ) : (
             <div className="space-y-2">
-              {dayEntries.map(entry => (
-                // rangli chap chiziq + yaxshi dizayn
+              {dayEntries.map((entry, i) => {
+                const prev = dayEntries[i - 1];
+                const shift = shiftOf(shifts, entry.smena);
+                return (
+                <Fragment key={entry.id}>
+                {entry.smena > 0 && entry.smena !== prev?.smena && (
+                  <h3 className="pt-2 text-sm font-semibold first:pt-0">{entry.smena}-smena{shift && `: ${shiftTime(shift)}`}</h3>
+                )}
+                {prev && prev.smena === entry.smena && prev.period + 1 === entry.period && <LessonBreak before={prev.period_time} after={entry.period_time} />}
                 <TiltCard
-                  key={entry.id}
                   className={`relative flex items-center gap-4 rounded-lg border bg-card px-4 py-3 overflow-hidden ${
-                    isTodayEntry && isPeriodNow(PERIOD_TIMES[entry.period], new Date())
+                    isTodayEntry && isPeriodNow(entry.period_time, new Date())
                       ? "ring-2 ring-primary border-primary"
                       : ""
                   }`}
@@ -125,16 +132,18 @@ export function TeacherView({ userId }: { userId: string }) {
                   <div className="border-l pl-4 flex-1 min-w-0">
                     <div className="font-medium truncate flex items-center gap-2">
                       {entry.subject}
-                      {isTodayEntry && isPeriodNow(PERIOD_TIMES[entry.period], new Date()) && (
+                      {isTodayEntry && isPeriodNow(entry.period_time, new Date()) && (
                         <Badge className="text-[10px] px-1.5 py-0">hozir</Badge>
                       )}
                     </div>
                     <div className="text-xs text-muted-foreground truncate">
-                      {PERIOD_TIMES[entry.period]} · {entry.class_name ?? "—"}
+                      {entry.period_time || "Vaqti belgilanmagan"} · {entry.class_name ?? "—"}
                     </div>
                   </div>
                 </TiltCard>
-              ))}
+                </Fragment>
+                );
+              })}
             </div>
           )}
         </CardContent>

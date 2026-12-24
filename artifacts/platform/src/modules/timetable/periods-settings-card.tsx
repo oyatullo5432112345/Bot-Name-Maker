@@ -8,6 +8,7 @@ import { Clock, Loader2, Save } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
 import { DEFAULT_PERIOD_TIMES, usePeriodTimesRaw } from "@/lib/use-period-times";
+import { useSchoolShifts } from "@/lib/use-school-shifts";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const EDIT_ROLES = ["admin", "director", "zam_direktor", "zavuch"];
@@ -17,30 +18,51 @@ const split = (v: string) => {
   return { start: a, end: b };
 };
 
+const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const toTime = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
 export function PeriodsSettingsCard() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const saved = usePeriodTimesRaw();
+  const { data: shifts } = useSchoolShifts();
+  const [shift, setShift] = useState(1);
+  const secondStart = shifts?.second?.start;
   const [rows, setRows] = useState<{ period: number; start: string; end: string }[]>([]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const map = new Map((saved.data ?? []).map((p) => [p.period, p]));
+    const map = new Map(((shift === 2 ? saved.data?.second : saved.data?.first) ?? []).map((p) => [p.period, p]));
     setRows(
       Object.keys(DEFAULT_PERIOD_TIMES).map((k) => {
         const period = Number(k);
         const p = map.get(period);
+        if (!p && shift === 2) return { period, start: "", end: "" };
         if (p) return { period, start: p.start_time, end: p.end_time };
         const d = split(DEFAULT_PERIOD_TIMES[period]!);
         return { period, start: d.start, end: d.end };
       }),
     );
-  }, [saved.data]);
+  }, [saved.data, shift]);
 
   if (!user || !EDIT_ROLES.includes(user.role)) return null;
 
   const update = (period: number, field: "start" | "end", value: string) =>
     setRows((r) => r.map((x) => (x.period === period ? { ...x, [field]: value } : x)));
+
+  // 1-smena dars va tanaffuslari 2-smena boshlanishiga surib qo'yiladi, rahbariyat tuzatib saqlaydi
+  const copyFirst = () => {
+    if (!secondStart) return;
+    const first = Object.entries(DEFAULT_PERIOD_TIMES).map(([k, d]) => {
+      const p = saved.data?.first.find((x) => x.period === Number(k));
+      return { period: Number(k), ...(p ? { start: p.start_time, end: p.end_time } : split(d)) };
+    });
+    const shiftBy = toMin(secondStart) - toMin(first[0]!.start);
+    setRows(first.map((r) => {
+      const start = toMin(r.start) + shiftBy, end = toMin(r.end) + shiftBy;
+      return end < 24 * 60 ? { period: r.period, start: toTime(start), end: toTime(end) } : { period: r.period, start: "", end: "" };
+    }));
+  };
 
   const save = async () => {
     setSaving(true);
@@ -49,7 +71,7 @@ export function PeriodsSettingsCard() {
       const r = await fetch(`${API_BASE}/maktab-periods`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
-        body: JSON.stringify({ periods: rows }),
+        body: JSON.stringify(shift === 2 ? { shift, periods: rows.filter((x) => x.start || x.end) } : { periods: rows }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error((d as { error?: string }).error ?? `Xatolik (${r.status})`);
@@ -73,6 +95,15 @@ export function PeriodsSettingsCard() {
         <p className="text-sm text-muted-foreground">
           Maktabingizning darslar boshlanish va tugash vaqtini belgilang. Dars jadvali va kunlik xabarlarda shu vaqt chiqadi.
         </p>
+        {shifts?.two && (
+          <div className="flex flex-wrap items-center gap-2">
+            {[1, 2].map((n) => (
+              <Button key={n} size="sm" variant={shift === n ? "default" : "outline"} aria-pressed={shift === n} onClick={() => setShift(n)}>{n}-smena</Button>
+            ))}
+            {shift === 2 && <Button size="sm" variant="ghost" onClick={copyFirst}>1-smenadan to'ldirish</Button>}
+          </div>
+        )}
+        {shift === 2 && <p className="text-sm text-muted-foreground">2-smenada bo'lmaydigan darsning vaqtini bo'sh qoldiring.</p>}
         <div className="grid gap-2 sm:grid-cols-2">
           {rows.map((r) => (
             <div key={r.period} className="flex items-center gap-2 rounded-lg border px-3 py-2">

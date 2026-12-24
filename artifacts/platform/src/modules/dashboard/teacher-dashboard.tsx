@@ -5,12 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAuth } from "@/lib/use-auth";
-import { usePeriodTimes } from "@/lib/use-period-times";
 import { API_BASE, authHeaders, DAY_NAMES, type TeacherSubjectEntry, type TimetableEntry } from "./dashboard-shared";
 
 export function TeacherDashboard() {
   const { user } = useAuth();
-  const PERIOD_TIMES = usePeriodTimes();
   const [myClass, setMyClass] = useState<{ class_name: string; students: Array<{ full_name: string; phone_number?: string; login: string }> } | null>(null);
   const [subjects, setSubjects] = useState<TeacherSubjectEntry[]>([]);
   const [timetable, setTimetable] = useState<TimetableEntry[]>([]);
@@ -62,7 +60,7 @@ export function TeacherDashboard() {
 
   if (loading) return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
 
-  const todayEntries = timetable.filter(e => e.day_of_week === selectedDay).sort((a, b) => a.period - b.period);
+  const todayEntries = timetable.filter(e => e.day_of_week === selectedDay).sort((a, b) => a.smena - b.smena || a.period - b.period);
 
   return (
     <div className="space-y-6">
@@ -142,7 +140,7 @@ export function TeacherDashboard() {
                   <div className="border-l pl-4">
                     <div className="font-medium">{entry.subject}</div>
                     <div className="text-xs text-muted-foreground">
-                      {PERIOD_TIMES[entry.period]} {entry.class_name ? `· ${entry.class_name} sinf` : ""}
+                      {entry.smena ? `${entry.smena}-smena · ${entry.period_time || "vaqti belgilanmagan"}` : entry.period_time} {entry.class_name ? `· ${entry.class_name} sinf` : ""}
                     </div>
                   </div>
                 </div>

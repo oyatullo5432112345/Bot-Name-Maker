@@ -35,6 +35,13 @@ export async function secondShiftTimes(mid: number): Promise<Record<number, stri
   return map;
 }
 
+/** Sinfning smenasiga mos dars vaqtlari (2 — ikkinchi smena, qolgani maktabning umumiysi) */
+export const shiftTimesFor = (mid: number | null, shift: number): Promise<Record<number, string>> =>
+  shift === 2 && mid !== null ? secondShiftTimes(mid) : periodTimesFor(mid);
+
+/** SQL: sinfning smenasi; bir smenali maktabda 0 (c — classes, m — maktablar) */
+export const SHIFT_SQL = "CASE WHEN m.ikki_smena THEN COALESCE(c.smena, 1) ELSE 0 END::int";
+
 /** Sozlama o'zgarganda chaqiriladi — keyingi so'rov yangi vaqtni o'qiydi. */
 export function invalidatePeriodTimes(mid: number | null): void {
   if (mid === null) cache.clear();

@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, Loader2, ScanFace, User } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/lib/use-auth";
-import { usePeriodTimes } from "@/lib/use-period-times";
 import { API_BASE, authHeaders, DAY_NAMES, type TimetableEntry } from "./dashboard-shared";
 
 type MyAttendance = {
@@ -66,7 +65,6 @@ function MyAttendanceWidget() {
 
 export function StudentDashboard() {
   const { user } = useAuth();
-  const PERIOD_TIMES = usePeriodTimes();
   const [sinfRahbari, setSinfRahbari] = useState<string | null>(null);
   const [timetable, setTimetable] = useState<TimetableEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -174,7 +172,7 @@ export function StudentDashboard() {
                   <div className="border-l pl-4">
                     <div className="font-medium">{entry.subject}</div>
                     <div className="text-xs text-muted-foreground">
-                      {PERIOD_TIMES[entry.period]} · {entry.teacher_name ?? "O'qituvchi belgilanmagan"}
+                      {entry.period_time || "Vaqti belgilanmagan"} · {entry.teacher_name ?? "O'qituvchi belgilanmagan"}
                     </div>
                   </div>
                 </div>
