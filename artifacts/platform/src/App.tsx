@@ -59,6 +59,7 @@ const KursPage = lazy(() => import("@/modules/courses/course-page"));
 const ModulPage = lazy(() => import("@/modules/courses/modul-page"));
 const KursHisobotPage = lazy(() => import("@/modules/courses/course-report-page"));
 const SertifikatTekshir = lazy(() => import("@/modules/courses/tekshir-page"));
+const OtaOnaSahifa = lazy(() => import("@/modules/ota-ona/ota-ona-page"));
 const AnnouncementsPage = lazy(() => import("@/modules/announcements/announcements-page"));
 const ChatPage = lazy(() => import("@/modules/announcements/support-chat-page"));
 const StudentIdCard = lazy(() => import("@/modules/students/id-card-page"));
@@ -140,6 +141,7 @@ function Router() {
         )}
       </Route>
       {/* Sertifikatdagi QR kod shu sahifani ochadi, kirish shart emas */}
+      <Route path="/ota-ona"><Suspense fallback={<LoadingSpinner />}><OtaOnaSahifa /></Suspense></Route>
       <Route path="/tekshir/:kod"><Suspense fallback={<LoadingSpinner />}><SertifikatTekshir /></Suspense></Route>
       {/* Ro'yxatdan o'tish oynasi kirish sahifasining ichida */}
       <Route path="/register">

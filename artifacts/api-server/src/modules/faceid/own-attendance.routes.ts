@@ -20,7 +20,7 @@ interface Day { login: string; date: string; arrived_time: string | null; left_t
 const isSunday = (d: string) => new Date(d).getUTCDay() === 0;
 
 /** Davr ichidagi har dars kuni bir qator. Holati kunlik hisobotdagi qoida bilan aniqlanadi. */
-async function periodLines(mid: number, students: { login: string; full_name: string; class_name: string }[], from: string, to: string): Promise<PeriodLine[]> {
+export async function periodLines(mid: number, students: { login: string; full_name: string; class_name: string }[], from: string, to: string): Promise<PeriodLine[]> {
   const logins = students.map((s) => s.login);
   const today = uzDateStr();
   const [days, holidays, active, started, firstUse] = await Promise.all([

@@ -14,6 +14,7 @@ import { useAuth } from "@/lib/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { PrintSheet } from "./print-sheet";
 import { StudentIdsSection } from "./student-ids-section";
+import { HavolalarSection } from "@/modules/ota-ona/havolalar-section";
 
 interface StaffIdRow {
   id: string;
@@ -111,18 +112,18 @@ export default function LoginIdsPage() {
   const { user } = useAuth();
   const isManager = MANAGERS.includes(user?.role ?? "");
   const hasStudents = isManager || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user?.role ?? "") || (user?.role === "teacher" && !!user.class_name);
-  const [tab, setTab] = useState<"students" | "staff">("students");
+  const [tab, setTab] = useState<"students" | "parents" | "staff">("students");
   const active = hasStudents ? tab : "staff";
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 pb-12">
-      <BolimSarlavha rasm={active === "students" ? "oquvchi" : "xodim"} nom="Kirish IDlari" izoh={active === "students" ? "O'quvchilar 4 xonali ID bilan kiradi" : "Xodimlar 5 xonali ID va parol bilan kiradi"} />
+      <BolimSarlavha rasm={active === "staff" ? "xodim" : "oquvchi"} nom="Kirish IDlari" izoh={active === "students" ? "O'quvchilar 4 xonali ID bilan kiradi" : active === "parents" ? "Ota-onalar havola yoki QR kod bilan kiradi" : "Xodimlar 5 xonali ID va parol bilan kiradi"} />
       {hasStudents && (
-        <Tanlov nom="Kimlarniki" qiymat={active} tanla={(v) => setTab(v)} variantlar={[["students", "O'quvchilar"], ["staff", isManager ? "Xodimlar" : "Mening ID raqamim"]]} />
+        <Tanlov nom="Kimlarniki" qiymat={active} tanla={(v) => setTab(v)} variantlar={[["students", "O'quvchilar"], ["parents", "Ota-onalar"], ["staff", isManager ? "Xodimlar" : "Mening ID raqamim"]]} />
       )}
       {active === "students"
         ? <StudentIdsSection pickClass={isManager} />
-        : <StaffIds />}
+        : active === "parents" ? <HavolalarSection pickClass={isManager} /> : <StaffIds />}
     </div>
   );
 }

@@ -65,6 +65,8 @@ import courseLearnerRouter from "../modules/courses/learner.routes.js";
 import courseModulRouter from "../modules/courses/modul.routes.js";
 import courseCheckRouter from "../modules/courses/tekshir.routes.js";
 import savollarBankiRouter from "../modules/savollar/savollar.routes.js";
+import otaOnaRouter from "../modules/ota-ona/ota-ona.routes.js";
+import otaOnaHavolaRouter from "../modules/ota-ona/havola.routes.js";
 import courseReportRouter from "../modules/courses/report.routes.js";
 // 🔴 YANGI: login sahifasi uchun ochiq (public) ma'lumotlar
 import publicRouter from "../modules/auth/public-lists.routes.js";
@@ -80,6 +82,8 @@ router.use(publicRouter);
 router.use(healthRouter);
 router.use(turniketRouter);
 router.use(turniketQurilmaRouter);
+router.use(otaOnaRouter);
+router.use(otaOnaHavolaRouter);
 router.use(authRouter);
 router.use(studentLoginRouter);
 router.use(staffSignupRouter);
