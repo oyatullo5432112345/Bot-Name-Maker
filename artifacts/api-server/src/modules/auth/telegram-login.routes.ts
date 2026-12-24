@@ -13,6 +13,7 @@ import { LoginResponse } from "@workspace/api-zod";
 import { query, queryOne } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 import { createSessionToken, getAuthUser, parseTgBindToken } from "./session.js";
+import { noteLinked } from "../../bot/new-users.js";
 import { payloadByTelegram } from "./account.js";
 
 const router: IRouter = Router();
@@ -101,6 +102,7 @@ router.post("/auth/telegram-link", async (req, res): Promise<void> => {
        UNION ALL SELECT 1 FROM staff WHERE telegram_id = $1 AND NOT ($2 = 'staff' AND login = $3)`, [tgId, table, login]);
     if (taken) { res.status(409).json({ error: "Bu Telegram akkaunt boshqa hisobga ulangan" }); return; }
     await query(`UPDATE ${table} SET telegram_id = $1 WHERE login = $2`, [tgId, login]);
+    void noteLinked(tgId);
     res.json({ ok: true });
   } catch (err) {
     logger.error({ err }, "Telegram link xatosi");

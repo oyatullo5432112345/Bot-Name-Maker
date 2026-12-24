@@ -11,6 +11,7 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { LoginResponse } from "@workspace/api-zod";
 import { query } from "../../lib/db.js";
+import { alertAdmin } from "../../lib/admin-alert.js";
 import { clearRateLimit, isRateLimited } from "../../lib/rate-limit.js";
 import { studentByLogin, studentPayload, type StudentAccount } from "./account.js";
 import { createToken, hashPassword, verifyPassword } from "./session.js";
@@ -29,7 +30,10 @@ function sameId(a: string, b: string | null): boolean {
 // ID bor-yo'g'i 4 xonali: har o'quvchiga 8 ta urinish. IP chegarasi keng — butun sinf bitta Wi-Fi'da bo'ladi.
 function tooMany(req: Request, login: string): boolean {
   const ip = String(req.headers["x-forwarded-for"] ?? req.ip ?? "").split(",")[0]!.trim();
-  return isRateLimited(`student:${login.toLowerCase()}`, 8, WINDOW_MS) || isRateLimited(`student-ip:${ip}`, 300, WINDOW_MS);
+  if (isRateLimited(`student:${login.toLowerCase()}`, 8, WINDOW_MS)) return true;
+  const ipLimited = isRateLimited(`student-ip:${ip}`, 300, WINDOW_MS);
+  if (ipLimited) alertAdmin("kirish", "Bir joydan juda ko'p o'quvchi ID si sinab ko'rildi. Kirish vaqtincha to'xtatildi.");
+  return ipLimited;
 }
 
 async function openSession(s: StudentAccount) {

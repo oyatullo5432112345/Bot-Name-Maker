@@ -10,6 +10,7 @@ import { payloadByTelegram } from "../modules/auth/account.js";
 import { createMagicToken, createTgBindToken } from "../modules/auth/session.js";
 import { B, sendMainMenu } from "./menu.js";
 import { channelNames, missingChannels, subscribeKeyboard } from "./membership.js";
+import { noteNewUser } from "./new-users.js";
 import { loadSettings } from "./settings.js";
 
 const LOGO_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/bot/logo.png"); // dist/ ichidan
@@ -35,10 +36,10 @@ async function sendWelcome(ctx: Context, reply_markup: InlineKeyboard): Promise<
   await ctx.reply(text, { parse_mode: "Markdown", reply_markup }).catch(() => ctx.reply(text, { reply_markup }));
 }
 
-const loginButton = (ctx: Context, o: Options): { name: string; kb: InlineKeyboard } => {
+const loginButton = (ctx: Context, o: Options): InlineKeyboard => {
   const from = ctx.from!;
   const name = [from.first_name, from.last_name].filter(Boolean).join(" ");
-  return { name, kb: new InlineKeyboard().url("🚀 Platformaga kirish", `${o.websiteUrl}/login?tg=${createTgBindToken(from.id, name)}`) };
+  return new InlineKeyboard().url("🚀 Platformaga kirish", `${o.websiteUrl}/login?tg=${createTgBindToken(from.id, name)}`);
 };
 
 async function sendLogin(ctx: Context, o: Options): Promise<void> {
@@ -54,15 +55,9 @@ async function sendLogin(ctx: Context, o: Options): Promise<void> {
     return;
   }
 
-  const { name, kb } = loginButton(ctx, o);
-  await sendWelcome(ctx, kb);
+  await sendWelcome(ctx, loginButton(ctx, o));
   await sendMainMenu(ctx, from.id, REGISTER_TEXT);
-  if (o.adminId > 0) {
-    await ctx.api.sendMessage(
-      o.adminId,
-      `🆕 Yangi foydalanuvchi botni ishga tushirdi (hisobi hali ulanmagan)\n\n👤 ${name}${from.username ? ` (@${from.username})` : ""}\n🆔 ${from.id}`
-    ).catch(() => {});
-  }
+  await noteNewUser(from.id);
 }
 
 export function registerStart(bot: Bot, o: Options): void {
@@ -80,7 +75,7 @@ export function registerStart(bot: Bot, o: Options): void {
   bot.hears(B.register, async (ctx) => {
     if (!ctx.from) return;
     if (await payloadByTelegram(ctx.from.id, o.adminId)) await sendLogin(ctx, o);
-    else await ctx.reply(REGISTER_TEXT, { reply_markup: loginButton(ctx, o).kb });
+    else await ctx.reply(REGISTER_TEXT, { reply_markup: loginButton(ctx, o) });
   });
   bot.callbackQuery("check_membership", async (ctx) => {
     await ctx.answerCallbackQuery();

@@ -13,8 +13,11 @@ import {
   faceidGroupSummary, faceidUnexcusedNotify,
 } from "../modules/faceid/jobs.js";
 import { WEBSITE_URL } from "./menu.js";
+import { sendNewUsersDigest } from "./new-users.js";
+import { alertAdmin } from "../lib/admin-alert.js";
 import { rankIcon, topListText, weeklyTop } from "./rating.js";
 import { classTimetableText, teacherTimetableText } from "./timetable.js";
+import { ADMIN_ID } from "./who.js";
 
 function inWindow(hour: number, min: number, h: number, m: number, width = 15): boolean {
   const now = hour * 60 + min;
@@ -89,12 +92,16 @@ export function startScheduler(): void {
       if (day === 6 && inWindow(hour, min, 16, 0) && (await claimJob(`weekly:${date}`))) {
         await jobWeeklyTop();
       }
+      if (inWindow(hour, min, 20, 0) && (await claimJob(`bot-digest:${date}`))) {
+        await sendNewUsersDigest(ADMIN_ID, `bot-digest:${date}`);
+      }
       // #4: har kuni 03:10 da — 15 kundan oshган arxiv maktablarni butunlay o'chirish
       if (inWindow(hour, min, 3, 10) && (await claimJob(`purge-schools:${date}`))) {
         await purgeExpiredSchools().catch((err) => logger.warn({ err }, "arxiv maktablarni tozalash"));
       }
     } catch (err) {
       logger.error({ err }, "Rejalashtirilgan Telegram xabarida xato");
+      alertAdmin("jadval-xato", "Ba'zi rejali xabarlar ketmagan bo'lishi mumkin. Tafsiloti server logida.");
     } finally {
       running = false;
     }

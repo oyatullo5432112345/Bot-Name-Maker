@@ -7,6 +7,7 @@ import { Router, type IRouter } from "express";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { query, queryOne } from "../../lib/db.js";
+import { alertAdmin } from "../../lib/admin-alert.js";
 import { clearRateLimit, isRateLimited } from "../../lib/rate-limit.js";
 import { staffByLogin, staffPayload } from "./account.js";
 import { selfPasswordReady } from "./self-password.js";
@@ -52,6 +53,7 @@ router.post("/staff-signup", async (req, res): Promise<void> => {
   // ID — yagona isbot, shuning uchun urinishlar qattiq cheklangan
   const ip = String(req.headers["x-forwarded-for"] ?? req.ip ?? "").split(",")[0]!.trim();
   if (isRateLimited(`staff-signup:${staff_id}`, 5, HOUR) || isRateLimited(`staff-signup-day:${staff_id}`, 10, 24 * HOUR) || isRateLimited(`staff-signup-ip:${ip}`, 30, HOUR)) {
+    alertAdmin("kirish", "Xodimlar ro'yxatdan o'tishida ID ketma-ket noto'g'ri kiritildi. Urinish vaqtincha to'xtatildi.");
     res.status(429).json({ error: "Juda ko'p urinish. Keyinroq qayta urinib ko'ring yoki rahbariyatdan ID ni aniqlang." });
     return;
   }
