@@ -13,7 +13,7 @@ import {
   type Box, type Detector, type FaceIndex, type FaceResult,
 } from "@/lib/face";
 import { uzToday } from "@/lib/uz-date";
-import { associate, iou, matchFrame, planFrame, VoteBook, type FacePlan, type Track } from "./face-track";
+import { associate, iou, matchFrame, planFrame, searchArea, VoteBook, type FacePlan, type Track } from "./face-track";
 import { faceSharpness } from "./face-samples";
 import {
   PRECISION, RING_SEG, confPct, decide, mergePeople, shortName, toMin, uzClock,
@@ -102,6 +102,8 @@ export default function FaceKioskPage() {
   const [voice, setVoiceState] = useState(voiceRef.current);
   const sharpRef = useRef(0); // shu kamerada tanilgan yuzlarning odatdagi tiniqligi
   const blurRef = useRef<{ box: Box; at: number }[]>([]); // oldingi kadrda xira deb tashlangan yuzlar
+  const boxesRef = useRef<Box[]>([]); // oldingi kadrda topilgan hamma yuz joylari
+  const areaRunRef = useRef(0); // ketma-ket necha kadr faqat yuz atrofidan qidirildi
   // Tanilmay turib uzilgan kuzatuvlar: sekin qurilmada kadr TRACK_TTL_MS dan uzoq bo'lib, kuzatuv har kadrda
   // yangidan boshlanadi. Faqat "vaqt" ko'rsatkichi uchun, tanishga ta'sir qilmaydi.
   const lostRef = useRef<{ track: Track; seenAt: number; frames: number }[]>([]);
@@ -345,12 +347,14 @@ export default function FaceKioskPage() {
   const minFaceOf = (video: HTMLVideoElement) => Math.max(40, Math.min(video.videoWidth, video.videoHeight) * 0.05);
 
   /** Izi hisoblanadigan yuzlarni tanlaydi: juda kichik, xira va yaqinda tanilganlari tejaladi */
+  const isSettled = (t: Track) => { const r = ringRef.current.get(t.id); return !!r && (!!r.confirmed || r.rejectUntil > Date.now()); };
+
   const makePlan = (boxes: Box[], frame: HTMLCanvasElement, video: HTMLVideoElement): FacePlan[] => {
     const now = Date.now();
     return planFrame(boxes, tracksRef.current, {
       now,
       minFace: minFaceOf(video),
-      settled: (t) => { const r = ringRef.current.get(t.id); return !!r && (!!r.confirmed || r.rejectUntil > now); },
+      settled: isSettled,
       sharpness: (b) => faceSharpness(frame, b),
       sharpRef: sharpRef.current,
       skippedBlur: blurRef.current.length > 0,
@@ -528,10 +532,15 @@ export default function FaceKioskPage() {
         const frame = freezeFrame(video);
         let plan: FacePlan[] = [];
         let faces: FaceResult[];
+        const area = searchArea(boxesRef.current, tracksRef.current, {
+          settled: isSettled, inARow: areaRunRef.current, width: frame.width, height: frame.height,
+        });
+        boxesRef.current = [];
+        areaRunRef.current = area ? areaRunRef.current + 1 : 0;
         try {
           faces = await detectFaces(fa, frame, det, {
-            inputSize: precisionRef.current.inputSize, maxFaces: 4, minScore: det === "ssd" ? 0.4 : 0.45,
-            pick: (boxes) => { plan = makePlan(boxes, frame, video); return plan.map((x) => x.kind === "full"); },
+            inputSize: precisionRef.current.inputSize, maxFaces: 4, area, minScore: det === "ssd" ? 0.4 : 0.45,
+            pick: (boxes) => { boxesRef.current = boxes; plan = makePlan(boxes, frame, video); return plan.map((x) => x.kind === "full"); },
           });
         } catch (e) {
           if (det === "ssd") setDetector("tiny", false); // SSD ishlamasa — zaxira

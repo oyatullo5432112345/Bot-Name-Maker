@@ -177,23 +177,59 @@ export function freezeFrame(video: HTMLVideoElement): HTMLCanvasElement {
   return c;
 }
 
+const AREA_INPUT = 160; // kichik joy uchun yetarli: yuz unda to'liq kadrdagidan ham yirikroq ko'rinadi
+let areaCanvas: HTMLCanvasElement | null = null;
+
+/**
+ * Yuzni kadrning faqat bitta kvadratidan qidiradi (to'liq kadr 195 ms, kvadrat 56 ms — GPU'siz o'lchov).
+ * Kioskda, hali tanilmagan yuzda, o'rtacha kadr ~50 ms qisqardi (479 → 430 va 498 → 441 ms).
+ * Joylar to'liq kadr koordinatasida qaytadi. Topilmasa yoki yuz kvadrat chetiga tegib kesilgan
+ * bo'lsa — null: shu kadrning o'zi to'liq qidiriladi.
+ */
+async function detectInArea(faceapi: any, frame: HTMLCanvasElement, a: Box, minScore: number): Promise<any[] | null> {
+  const c = (areaCanvas ??= document.createElement("canvas"));
+  if (c.width !== a.width || c.height !== a.height) {
+    c.width = a.width;
+    c.height = a.height;
+  }
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+  ctx.drawImage(frame, a.x, a.y, a.width, a.height, 0, 0, a.width, a.height);
+  const found: any[] = await faceapi.detectAllFaces(c, new faceapi.TinyFaceDetectorOptions({ inputSize: AREA_INPUT, scoreThreshold: minScore }));
+  const cut = ({ box: b }: any) =>
+    (b.x <= 1 && a.x > 0) || (b.y <= 1 && a.y > 0) ||
+    (b.x + b.width >= a.width - 1 && a.x + a.width < frame.width) ||
+    (b.y + b.height >= a.height - 1 && a.y + a.height < frame.height);
+  if (!found.length || found.some(cut)) return null;
+  const { width: W, height: H } = frame;
+  return found.map((d) => new faceapi.FaceDetection(
+    d.score,
+    new faceapi.Rect((a.x + d.box.x) / W, (a.y + d.box.y) / H, d.box.width / W, d.box.height / H),
+    { width: W, height: H },
+  ));
+}
+
 /**
  * Kadrdagi BARCHA yuzlar (kattasidan kichigiga): joylashuv, 128 sonli iz, bosh holati.
  * SSD — profil va bir nechta odam uchun; Tiny — tez zaxira.
  * `pick` — topilgan joylardan qaysilariga iz hisoblashni tanlaydi (qolganlari natijaga kirmaydi).
+ * `area` — avval faqat shu joydan qidiriladi (faqat Tiny va qotirilgan kadr uchun).
  */
 export async function detectFaces(
   faceapi: any,
   input: HTMLVideoElement | HTMLCanvasElement,
   detector: Detector = "ssd",
-  opts: { inputSize?: number; minScore?: number; maxFaces?: number; pick?: (boxes: Box[]) => boolean[] } = {}
+  opts: { inputSize?: number; minScore?: number; maxFaces?: number; area?: Box | null; pick?: (boxes: Box[]) => boolean[] } = {}
 ): Promise<FaceResult[]> {
   const maxFaces = opts.maxFaces ?? 6;
   const useSsd = detector === "ssd" && hasSsd(faceapi);
   const o = useSsd
     ? new faceapi.SsdMobilenetv1Options({ minConfidence: opts.minScore ?? 0.45, maxResults: maxFaces })
     : new faceapi.TinyFaceDetectorOptions({ inputSize: opts.inputSize ?? 416, scoreThreshold: opts.minScore ?? 0.45 });
-  const found: any[] = [...(await faceapi.detectAllFaces(input, o))].sort((a, b) => b.box.width - a.box.width).slice(0, maxFaces);
+  const near = opts.area && !useSsd && input instanceof HTMLCanvasElement
+    ? await detectInArea(faceapi, input, opts.area, opts.minScore ?? 0.45)
+    : null;
+  const found: any[] = [...(near ?? (await faceapi.detectAllFaces(input, o)))].sort((a, b) => b.box.width - a.box.width).slice(0, maxFaces);
   const keep = opts.pick?.(found.map(({ box: b }) => ({ x: b.x, y: b.y, width: b.width, height: b.height })));
   const chosen = (keep ? found.filter((_, i) => keep[i]) : found).map((d) => faceapi.extendWithFaceDetection({}, d));
   if (!chosen.length) return [];
