@@ -34,6 +34,7 @@ import {
   Lock,
   Activity,
   Palette,
+  Menu,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { backgroundStyle, frameStyle, type Look } from "@/modules/games/player-look";
@@ -230,19 +231,20 @@ function NavSection({ label, children }: { label?: string; children: React.React
 }
 
 // ===================================================
-// Ta'lim Platform logotipi (matnli, sodda)
+// Platforma belgisi va nomi. Bosilganda bosh sahifaga olib boradi.
 // ===================================================
-function TalimTvLogo({ size = "default" }: { size?: "default" | "small" }) {
-  const isSmall = size === "small";
-
+function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="flex items-center gap-2 select-none">
-      <span
-        className={`font-black ${isSmall ? "text-base" : "text-lg"} leading-none tracking-tight text-foreground`}
-      >
-        Ta'lim <span className="text-blue-500">Platform</span>
+    <Link href="/dashboard" aria-label="Ta'lim Platform, bosh sahifa" className="flex min-w-0 select-none items-center gap-2">
+      <img
+        src={`${import.meta.env.BASE_URL}imagine/belgi.webp`} alt="" width={40} height={40}
+        className="h-10 w-10 shrink-0 rounded-xl bg-white object-cover shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_0_0_1px_rgba(0,0,0,0.08)] ring-1 ring-amber-400/60"
+      />
+      <span className={`min-w-0 leading-none ${compact ? "max-[349px]:hidden" : ""}`}>
+        <span className="block text-base font-black tracking-tight text-foreground">Ta'lim</span>
+        <span className={`mt-0.5 block font-bold tracking-wide text-blue-600 dark:text-blue-400 ${compact ? "text-[11px]" : "text-xs"}`}>Platform</span>
       </span>
-    </div>
+    </Link>
   );
 }
 
@@ -258,6 +260,7 @@ function QuickSheet({
   unreadCount,
   handleLogout,
   logoutPending,
+  onSkin,
 }: {
   open: boolean;
   onClose: () => void;
@@ -267,6 +270,7 @@ function QuickSheet({
   unreadCount: number;
   handleLogout: () => void;
   logoutPending: boolean;
+  onSkin: () => void;
 }) {
   const [location] = useLocation();
   const initials = user?.full_name?.[0]?.toUpperCase() ?? "U";
@@ -350,6 +354,13 @@ function QuickSheet({
             ))}
           </div>
 
+          <button
+            onClick={onSkin}
+            className="flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-medium transition-colors hover:bg-accent"
+          >
+            <Palette className="h-4 w-4 text-primary" /> Rang mavzusini almashtirish
+          </button>
+
           {/* Actions */}
           <div className="flex gap-2">
             <button
@@ -374,27 +385,20 @@ function QuickSheet({
   );
 }
 
-// ===================================================
-// Mobile menu button — better than plain hamburger
-// ===================================================
-function MenuButton({ onClick }: { onClick: () => void }) {
+// Telefon panelidagi menyu tugmasi; burchagida o'qilmagan e'lonlar soni
+function MenuButton({ onClick, unread }: { onClick: () => void; unread: number }) {
   return (
     <button
       onClick={onClick}
-      className="relative w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-95"
-      style={{
-        background: "linear-gradient(135deg, #1C64A8, #1EB53A)",
-        boxShadow: "0 2px 8px rgba(28,100,168,0.4)",
-      }}
-      aria-label="Menyu"
+      className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary text-foreground transition active:scale-95"
+      aria-label={unread > 0 ? `Menyu, ${unread} ta yangi e'lon` : "Menyu"}
     >
-      <div className="flex flex-col gap-[4px] items-center justify-center">
-        <div className="w-4 h-[2px] bg-white rounded-full" />
-        <div className="w-3 h-[2px] bg-white/80 rounded-full" />
-        <div className="w-4 h-[2px] bg-white rounded-full" />
-      </div>
-      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full"
-        style={{ background: "#F5A623" }} />
+      <Menu className="h-5 w-5" />
+      {unread > 0 && (
+        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+          {unread > 9 ? "9+" : unread}
+        </span>
+      )}
     </button>
   );
 }
@@ -525,6 +529,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const initials = user.full_name?.[0]?.toUpperCase() ?? "U";
   const isDark = theme === "dark";
 
+  const onHome = location === "/dashboard" || location === "/";
   const isActive = (href: string) =>
     href === "/dashboard" ? location === href || location === "/" : location.startsWith(href);
 
@@ -542,7 +547,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="flex flex-col h-full">
       {/* Sidebar header */}
       <div className="flex items-center justify-between px-4 py-3 border-b">
-        <TalimTvLogo />
+        <Brand />
         <div className="flex items-center gap-1">
           <button
             onClick={cycleSkin}
@@ -698,40 +703,33 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         unreadCount={unreadCount}
         handleLogout={handleLogout}
         logoutPending={logoutMutation.isPending}
+        onSkin={cycleSkin}
       />
 
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile header */}
-        <header className="h-14 flex items-center px-3 border-b bg-background lg:hidden sticky top-0 z-30">
-          <MenuButton onClick={() => setQuickSheetOpen(true)} />
-          <div className="ml-3 flex-1">
-            <TalimTvLogo size="small" />
-          </div>
-          <Link href="/dashboard">
-            <button
-              className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors mr-1 ${
-                location === "/dashboard" || location === "/"
-                  ? "text-primary bg-primary/10"
-                  : "text-muted-foreground hover:text-foreground hover:bg-accent"
-              }`}
-              aria-label="Bosh sahifa"
-            >
-              <Home className="w-4 h-4" />
-            </button>
+        <header className="h-16 flex items-center gap-2 px-3 border-b bg-background shadow-[0_4px_16px_-10px_rgba(0,0,0,0.6)] lg:hidden sticky top-0 z-30">
+          <MenuButton onClick={() => setQuickSheetOpen(true)} unread={unreadCount} />
+          <div className="min-w-0 flex-1"><Brand compact /></div>
+          {/* Bosh sahifada — "shu yerdasiz" belgisi, boshqa sahifalarda — qaytish tugmasi */}
+          <Link
+            href="/dashboard"
+            aria-current={onHome ? "page" : undefined}
+            className={`flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-[13px] font-bold transition active:scale-95 ${
+              onHome
+                ? "border border-primary/40 bg-primary/10 text-primary"
+                : "bg-gradient-to-b from-blue-500 to-blue-700 text-white shadow-[0_3px_10px_rgba(37,99,235,0.45),inset_0_1px_0_rgba(255,255,255,0.35)]"
+            }`}
+          >
+            <Home className="h-4 w-4" /> Bosh sahifa
           </Link>
           <button
-            onClick={cycleSkin}
-            title="Rang mavzusi"
-            className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-          >
-            <Palette className="w-4 h-4" />
-          </button>
-          <button
             onClick={toggleTheme}
-            className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+            aria-label={isDark ? "Kunduzgi rejim" : "Tungi rejim"}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
         </header>
 
