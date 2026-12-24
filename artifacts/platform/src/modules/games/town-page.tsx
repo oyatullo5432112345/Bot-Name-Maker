@@ -223,7 +223,7 @@ export default function MaktabOlami() {
 
                     {/* Bino nomi va daraja (0/10) */}
                     <div className="relative z-10 mt-1 px-0.5">
-                      <span className="block truncate text-base font-extrabold tracking-tight text-amber-50 drop-shadow">
+                      <span className="flex min-h-10 items-end text-base font-extrabold leading-tight tracking-tight text-amber-50 drop-shadow">
                         {b.name}
                       </span>
                       <span className="block text-sm font-extrabold tabular-nums text-sky-200">
@@ -291,10 +291,14 @@ export default function MaktabOlami() {
               })}
             </div>
 
-            <p style={{ fontSize: 12, color: "rgba(243,238,226,0.5)", textAlign: "center", margin: "14px 0 0", lineHeight: 1.6 }}>
-              Binolar vaqt bo'yicha tanga ishlab chiqaradi — qaytib kelganingizda yig'ib olasiz (eng ko'pi {st.cap_hours} soat jamg'ariladi).
-              Bino kuchaygani sari daromadi oshadi va ko'rinishi boyiydi — gumbaz va oltin bezaklar paydo bo'ladi. Tangani platformada ham ishlab topasiz (baho, davomat, faollik).
-            </p>
+            <section style={{ marginTop: 16, background: PANEL, borderRadius: 18, padding: 14, border: "1px solid rgba(255,255,255,0.07)", fontSize: 13.5, lineHeight: 1.55, color: "rgba(243,238,226,0.8)" }}>
+              <h2 style={{ margin: "0 0 6px", fontSize: 15, fontWeight: 700, color: CREAM }}>Qoidalar</h2>
+              <ul style={{ margin: 0, paddingLeft: 18, listStyle: "disc" }}>
+                <li>Binoni kuchaytirish uchun tanga sarflanadi. Har keyingi daraja oldingisidan qimmatroq, eng yuqorisi {st.buildings[0]?.max}-daraja.</li>
+                <li>Har bir daraja soatiga 1 tanga keltiradi. Hozir jami: soatiga {perHour} tanga.</li>
+                <li>Daromad ko'pi bilan {st.cap_hours} soat yig'iladi, keyin to'xtaydi. "Yig'ish" tugmasini bossangiz, sanoq yangidan boshlanadi.</li>
+              </ul>
+            </section>
           </>
         )}
       </div>
