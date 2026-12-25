@@ -3,13 +3,16 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/face";
+import { lavhaSurati } from "@/lib/maktab-surati";
 
 interface Lavha { id: number; nom: string; tatil: boolean; keldi: number; jami: number }
 const SARLAVHA = "Toshloq tumani maktablari";
 const HAR = 4500;
 
 export function MaktabLavhalari() {
-  const { data = [] } = useQuery<Lavha[]>({ queryKey: ["maktab-lavhalari"], queryFn: () => api("/maktablar/lavha"), refetchInterval: 5 * 60_000 });
+  const { data: hamma = [] } = useQuery<Lavha[]>({ queryKey: ["maktab-lavhalari"], queryFn: () => api("/maktablar/lavha"), refetchInterval: 5 * 60_000 });
+  // Surati bor maktab birinchi ko'rinadi
+  const data = [...hamma].sort((a, b) => Number(!lavhaSurati(a.id)) - Number(!lavhaSurati(b.id)));
   const [n, setN] = useState(0);
   useEffect(() => {
     if (data.length <= 2) return;
@@ -50,11 +53,14 @@ function Aylanuvchi({ data, n, joy }: { data: Lavha[]; n: number; joy: number })
 
 function Yuz({ m, orqa }: { m: Lavha; orqa?: boolean }) {
   const foiz = m.jami ? Math.min(100, Math.round((m.keldi / m.jami) * 100)) : 0;
+  const surat = lavhaSurati(m.id);
   return (
-    <div className={`lavha-yuz absolute inset-0 flex flex-col items-center justify-center rounded-xl px-2 text-center text-white ${orqa ? "[transform:rotateY(180deg)]" : ""}`}>
+    <div className={`lavha-yuz absolute inset-0 flex flex-col items-center ${surat ? "justify-end overflow-hidden" : "justify-center px-2"} rounded-xl text-center text-white ${orqa ? "[transform:rotateY(180deg)]" : ""}`}>
+      {surat && <img src={surat} alt="" className="absolute inset-0 h-full w-full rounded-lg object-cover object-top" />}
       {["left-2 top-2", "right-2 top-2", "left-2 bottom-2", "right-2 bottom-2"].map((j) => <i key={j} className={`lavha-mix absolute ${j}`} />)}
-      <b className="max-w-full break-words px-2 text-xl font-extrabold leading-tight lg:text-3xl">{m.nom}</b>
-      {m.keldi > 0 && (
+      {surat ? <b className="relative w-full rounded-b-lg bg-[#123474]/90 py-1 text-base font-bold leading-tight lg:text-lg">{m.nom}{m.keldi > 0 && <span className="block text-xs font-medium tabular-nums text-blue-100">Bugun {m.keldi} / {m.jami}</span>}</b>
+        : <b className="max-w-full break-words px-2 text-xl font-extrabold leading-tight lg:text-3xl">{m.nom}</b>}
+      {!surat && m.keldi > 0 && (
         <>
           <span className="mt-1.5 text-sm font-medium tabular-nums text-blue-100 lg:text-base">Bugun {m.keldi} / {m.jami}</span>
           <span className="mt-1.5 h-1.5 w-4/5 overflow-hidden rounded-full bg-black/35"><i className="block h-full rounded-full bg-emerald-400" style={{ width: `${foiz}%` }} /></span>

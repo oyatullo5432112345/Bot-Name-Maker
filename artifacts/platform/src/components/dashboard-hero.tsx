@@ -2,6 +2,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ChevronRight } from "lucide-react";
 import { useSeason } from "@/lib/season";
+import { maktabimSurati } from "@/lib/maktab-surati";
 import { uzDayText } from "@/lib/uz-date";
 
 const A = "/imagine/";
@@ -82,6 +83,7 @@ export function DashboardHero({
   aside,
 }: DashboardHeroProps) {
   const { winter, setWinter } = useSeason();
+  const surat = maktabimSurati();
   const { days, hours, minutes, seconds } = useNewYearCountdown();
 
   const countdownUnits = [
@@ -95,13 +97,18 @@ export function DashboardHero({
     <div className="relative space-y-3.5 overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-[#0f1f42] via-[#091226] to-[#070d1d] p-3.5 sm:p-4 shadow-xl">
       {/* Salomlashuv va maktab rasmi */}
       <div className="relative isolate z-[2] flex min-h-32 items-center gap-1 overflow-hidden rounded-[18px] bg-[#0f2a66] py-2 pl-4 pr-1 [text-shadow:0_1px_8px_rgba(8,20,60,.8)] sm:min-h-48 sm:pl-6">
-        <img src={`${import.meta.env.BASE_URL}imagine/foto/maktablar.webp`} alt="" className="absolute inset-y-0 right-0 -z-10 h-full w-[68%] object-cover [mask-image:linear-gradient(90deg,transparent,#000_70%)] sm:w-1/2" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0f2a66_38%,rgba(15,42,102,.5)_68%,transparent_88%)] sm:bg-[linear-gradient(90deg,#0f2a66_50%,rgba(15,42,102,.4)_66%,transparent_80%)]" />
+        {!surat.stiker && (
+          <>
+            <img src={surat.src} alt="" className="absolute inset-y-0 right-0 -z-10 h-full w-[68%] object-cover object-right-top [mask-image:linear-gradient(90deg,transparent,#000_45%)] sm:w-1/2" />
+            <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0f2a66_32%,rgba(15,42,102,.4)_60%,transparent_78%)] sm:bg-[linear-gradient(90deg,#0f2a66_50%,rgba(15,42,102,.4)_66%,transparent_80%)]" />
+          </>
+        )}
         <div className="min-w-0 flex-1 py-2">
           <p className="text-sm font-medium text-blue-100">{uzDayText()}</p>
           <h1 className="mt-1 break-words text-base font-extrabold leading-tight text-white min-[360px]:text-xl sm:text-3xl">{greeting}</h1>
           {badge && <span className="mt-2 inline-block rounded-full bg-white/20 px-3 py-1 text-sm font-semibold text-white">{badge}</span>}
         </div>
+        {surat.stiker && <img src={surat.src} alt="" className="mb-1 h-14 w-auto shrink-0 self-end min-[400px]:h-20 sm:mb-2 sm:mr-4 sm:h-36" />}
         {winter && <img src={A + "qish/archa.webp"} alt="" className="-mr-5 h-20 w-auto shrink-0 self-end min-[400px]:-mr-7 min-[400px]:h-24 sm:h-36" />}
       </div>
       {/* Kartalar ro'yxati */}

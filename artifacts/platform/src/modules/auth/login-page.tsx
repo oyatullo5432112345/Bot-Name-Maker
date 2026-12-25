@@ -179,8 +179,8 @@ export default function Login() {
           <p role="status" className="mb-3 rounded-xl bg-white px-4 py-3 text-sm font-medium text-[#14307f]">{linkNotice}</p>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <KimKarta onClick={() => openSheet("student")} label="O‘quvchi" izoh="4 xonali ID bilan" rasm="kim-oquvchi" />
-          <KimKarta onClick={() => openSheet("teacher")} label="O‘qituvchi" izoh="ID va parol bilan" rasm="kim-ustoz" />
+          <KimKarta onClick={() => openSheet("student")} label="O‘quvchi" izoh="4 xonali ID bilan" rasm="stiker-oquvchi" />
+          <KimKarta onClick={() => openSheet("teacher")} label="O‘qituvchi" izoh="ID va parol bilan" rasm="stiker-ustoz" />
         </div>
         <div className="mt-3 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/15 bg-white/[.06]">
           <Qator onClick={() => openSheet("register")} label="Ro‘yxatdan o‘tish" izoh="Birinchi marta kirayotganlar uchun" Belgi={UserPlus} />
@@ -315,14 +315,12 @@ export default function Login() {
 function KimKarta({ onClick, label, izoh, rasm }: { onClick: () => void; label: string; izoh: string; rasm: string }) {
   return (
     <button onClick={onClick} aria-label={label}
-      className="group overflow-hidden rounded-2xl bg-white text-left text-[#0f1930] shadow-lg shadow-black/30 transition active:scale-[.98]">
-      <span className="flex h-24 items-end justify-center bg-[linear-gradient(#dbeafe,#bfdbfe)] min-[400px]:h-28">
-        <img src={`${import.meta.env.BASE_URL}imagine/${rasm}.webp`} alt="" className="h-[88%] w-auto origin-bottom transition-transform duration-300 motion-safe:group-hover:scale-105" />
+      className="rounded-2xl bg-white px-3 py-4 text-left text-[#0f1930] shadow-lg shadow-black/30 transition active:scale-[.98] min-[400px]:px-4">
+      <span className="flex items-center gap-1.5 min-[360px]:gap-2 min-[400px]:gap-2.5">
+        <img src={`${import.meta.env.BASE_URL}imagine/${rasm}.webp`} alt="" className="h-7 w-7 shrink-0 object-contain min-[360px]:h-8 min-[360px]:w-8 min-[400px]:h-9 min-[400px]:w-9" />
+        <span className="text-base font-bold leading-tight min-[360px]:text-lg min-[400px]:text-xl">{label}</span>
       </span>
-      <span className="flex items-center gap-1 px-3 py-2.5 min-[400px]:px-4 min-[400px]:py-3">
-        <span className="min-w-0 flex-1"><span className="block text-lg font-bold leading-tight">{label}</span><span className="mt-0.5 block text-xs leading-snug text-slate-600 min-[400px]:text-sm">{izoh}</span></span>
-        <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-[#1d4ed8]" />
-      </span>
+      <span className="mt-1.5 block text-sm leading-snug text-slate-600">{izoh}</span>
     </button>
   );
 }

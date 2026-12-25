@@ -58,4 +58,5 @@ Asl surat: `https://images.unsplash.com/photo-<raqam>`
 - oyin/m-yulduz: 1565427167526-c9d39f300959
 - oyin/karta-jamoa: olimpiada bilan bir xil
 
-Kirish sahifasidagi `kim-oquvchi`, `kim-ustoz` stikerlari: Microsoft Fluent Emoji 3D (MIT).
+`stiker-oquvchi`, `stiker-ustoz`, `stiker-maktab`: Microsoft Fluent Emoji 3D (MIT).
+`foto/maktab-3`, `foto/maktab-3-lavha`: 3-maktab binosi, platforma egasi bergan surat.
