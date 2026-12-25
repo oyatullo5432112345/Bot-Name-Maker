@@ -1,11 +1,16 @@
-import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
+import { BolimSarlavha } from "@/components/bolim-sarlavha";
+import { Tanlov } from "@/components/forma";
+import { PlatformaJavoblari } from "./platforma-javoblari";
+import { ROLE_LABELS, formatTime, tezSavollar } from "./support-umumiy";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
-import { Send, MessageSquare, ArrowLeft, User } from "lucide-react";
+import { Link } from "wouter";
+import { Send, MessageSquare, ArrowLeft, User, Headset, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
+import { ruscha } from "@/lib/til";
 import { cn } from "@/lib/utils";
 
 interface Msg {
@@ -16,6 +21,10 @@ interface Msg {
   message: string;
   is_from_admin: boolean;
   is_read: boolean;
+  /** Platforma o'zi javob bergan savol yoki javob */
+  yordamchi: boolean;
+  mavzu: string;
+  yol?: string;
   created_at: string;
 }
 
@@ -28,41 +37,25 @@ interface ChatUser {
   unread_count: number;
 }
 
-const ROLE_LABELS: Record<string, string> = {
-  admin: "Admin", director: "Direktor", zam_direktor: "MMTB",
-  zavuch: "O'quv ishlari mudiri", teacher: "O'qituvchi", sinf_rahbari: "Sinf rahbari",
-  boshlangich_oqituvchi: "Boshlang'ich o'qituvchi",
-  student: "O'quvchi", guest: "Hisobi ulanmagan (bot)", kutubxonachi: "Kutubxonachi", mudir: "Obidov Boburjon",
-};
-
 const showError = (e: unknown) =>
   toast({ variant: "destructive", title: "Xabar yuborilmadi", description: e instanceof Error && !(e instanceof TypeError) ? e.message : "Internetni tekshirib, qayta urinib ko'ring" });
-
-function formatTime(iso: string) {
-  const d = new Date(iso);
-  const now = new Date();
-  const isToday = d.toDateString() === now.toDateString();
-  if (isToday) {
-    return d.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
-  }
-  return d.toLocaleDateString("uz-UZ", { day: "2-digit", month: "2-digit", year: "2-digit" });
-}
 
 function MessageBubble({ msg, isMe }: { msg: Msg; isMe: boolean }) {
   return (
     <div className={cn("flex", isMe ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[75%] px-3 py-2 rounded-2xl text-sm shadow-sm break-words",
+          "max-w-[85%] px-3 py-2 rounded-2xl text-[15px] leading-snug shadow-sm break-words",
           isMe
             ? "bg-primary text-primary-foreground rounded-br-sm"
             : "bg-muted text-foreground rounded-bl-sm"
         )}
       >
+        {msg.is_from_admin && (msg.yordamchi || msg.mavzu === "xavfli") && <p className="mb-0.5 text-xs font-semibold text-primary">{isMe ? <span className="text-primary-foreground/80">Platforma javobi</span> : "Ta'lim platformasi"}</p>}
         <p className="whitespace-pre-wrap">{msg.message}</p>
         <p className={cn("text-xs mt-1 text-right", isMe ? "text-primary-foreground/70" : "text-muted-foreground")}>
           {formatTime(msg.created_at)}
-          {isMe && <span className="ml-1">{msg.is_read ? "✓✓" : "✓"}</span>}
+          {isMe && !msg.yordamchi && msg.mavzu !== "xavfli" && <span className="ml-1">{msg.is_read ? "✓✓" : "✓"}</span>}
         </p>
       </div>
     </div>
@@ -70,16 +63,21 @@ function MessageBubble({ msg, isMe }: { msg: Msg; isMe: boolean }) {
 }
 
 // ─── User Chat View ───────────────────────────────────────────────────────────
-function UserChat() {
+const LOGO = `${import.meta.env.BASE_URL}imagine/belgi.webp`;
+
+/** Savolga avval platforma javob beradi. "Admin bilan bog'lanish" bosilsa, suhbat adminga o'tadi */
+function UserChat({ rol }: { rol: string }) {
   const [messages, setMessages] = useState<Msg[]>([]);
+  const [admin, setAdmin] = useState(false);
+  const [tayyor, setTayyor] = useState(false);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const fetchMessages = useCallback(async () => {
     // Internet uzilsa, ekrandagi suhbat o'chib ketmaydi
-    const data = await api<Msg[]>("/support/messages").catch(() => null);
-    if (data) setMessages(data);
+    const data = await api<{ xabarlar: Msg[]; admin: boolean }>("/support/messages?v=2").catch(() => null);
+    if (data) { setMessages(data.xabarlar); setAdmin(data.admin); setTayyor(true); }
   }, []);
 
   useEffect(() => {
@@ -92,14 +90,14 @@ function UserChat() {
     // Faqat xabarlar oynasi siljisin, butun sahifa emas
     const oyna = bottomRef.current?.parentElement;
     oyna?.scrollTo({ top: oyna.scrollHeight, behavior: "smooth" });
-  }, [messages.length]);
+  }, [messages.length, admin]);
 
-  const send = async () => {
-    if (!text.trim() || sending) return;
+  const bajar = async (yol: string, body: object, keyin?: () => void) => {
+    if (sending) return;
     setSending(true);
     try {
-      await api("/support/messages", { method: "POST", body: JSON.stringify({ message: text.trim() }) });
-      setText("");
+      await api(yol, { method: "POST", body: JSON.stringify(body) });
+      keyin?.();
       await fetchMessages();
     } catch (e) {
       showError(e);
@@ -107,52 +105,60 @@ function UserChat() {
       setSending(false);
     }
   };
+  const send = (matn = text) => { if (matn.trim()) void bajar("/support/messages", { message: matn.trim(), til: ruscha() ? "ru" : "uz" }, () => setText("")); };
 
   const handleKey = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
   };
+  const oxirgi = messages[messages.length - 1];
+  const tugmalar = !admin && oxirgi?.yordamchi && oxirgi.is_from_admin && !["salom", "rahmat"].includes(oxirgi.mavzu);
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="flex items-center gap-3 px-4 py-3 border-b bg-muted/30">
-        <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
-          A
-        </div>
-        <div>
-          <p className="font-semibold text-sm">Admin</p>
-          <p className="text-xs text-muted-foreground">Platforma ma'muriyati</p>
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card">
+      <div className="flex items-center gap-3 border-b px-4 py-3">
+        <img src={LOGO} alt="" className="h-10 w-10 shrink-0 rounded-xl object-contain" />
+        <div className="min-w-0">
+          <p className="font-semibold leading-tight">{admin ? "Admin bilan suhbat" : "Ta'lim platformasi"}</p>
+          <p className="text-sm text-muted-foreground">{!admin ? "Savolga darrov javob beradi" : oxirgi?.is_from_admin && !oxirgi.mavzu ? "Admin javob berdi" : "Admin javobi shu yerga keladi"}</p>
         </div>
       </div>
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
-        {messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground gap-2">
-            <BoshRasm rasm="xabar" />
-            <p className="text-sm">Hali xabar yo'q</p>
-            <p className="text-xs">Admin bilan bog'lanish uchun xabar yozing</p>
+      <div className="flex-1 space-y-2 overflow-y-auto px-4 py-4">
+        {!tayyor ? <Loader2 className="mx-auto my-10 h-7 w-7 animate-spin text-muted-foreground" /> : messages.length === 0 ? (
+          <div>
+            <p className="font-medium">Savolingizni yozing yoki tayyorini tanlang:</p>
+            <div className="mt-3 flex flex-col items-start gap-2">
+              {tezSavollar(rol).map((s) => <Button key={s} variant="outline" className="h-auto min-h-11 whitespace-normal text-left" disabled={sending} onClick={() => send(s)}>{s}</Button>)}
+            </div>
           </div>
         ) : (
-          messages.map(msg => (
-            <MessageBubble key={msg.id} msg={msg} isMe={!msg.is_from_admin} />
-          ))
+          messages.map(msg => msg.mavzu === "adminga"
+            ? <p key={msg.id} className="py-1 text-center text-sm text-muted-foreground">Savolingiz adminga yuborildi</p>
+            : <MessageBubble key={msg.id} msg={msg} isMe={!msg.is_from_admin} />)
         )}
+        {tugmalar && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {oxirgi.yol && <Button asChild className="h-11"><Link href={oxirgi.yol}>Bo'limni ochish</Link></Button>}
+            <Button variant="outline" className="h-11" disabled={sending} onClick={() => void bajar("/support/admin", {})}><Headset className="h-4 w-4" /> Admin bilan bog'lanish</Button>
+          </div>
+        )}
+        {admin && <button type="button" disabled={sending || !text.trim()} hidden={!text.trim()} onClick={() => void bajar("/support/messages", { message: text.trim(), kimga: "platforma", til: ruscha() ? "ru" : "uz" }, () => setText(""))} className="min-h-11 text-sm font-medium text-primary underline">Buni admindan emas, platformadan so'rash</button>}
         <div ref={bottomRef} />
       </div>
 
-      {/* Input */}
-      <div className="border-t px-3 py-3 flex items-end gap-2 bg-background">
+      <div className="flex items-end gap-2 border-t px-3 py-3">
         <Textarea
           value={text}
           onChange={e => setText(e.target.value)}
           onKeyDown={handleKey}
-          placeholder="Xabar yozing..."
+          placeholder={admin ? "Adminga yozing..." : "Savolingizni yozing..."}
+          aria-label="Xabar"
           rows={1}
-          className="resize-none min-h-[40px] max-h-[120px]"
+          maxLength={2000}
+          className="max-h-[120px] min-h-[44px] resize-none text-base"
         />
-        <Button size="icon" aria-label="Yuborish" onClick={send} disabled={!text.trim() || sending} className="shrink-0 h-10 w-10">
-          <Send className="w-4 h-4" />
+        <Button size="icon" aria-label="Yuborish" onClick={() => send()} disabled={!text.trim() || sending} className="h-11 w-11 shrink-0">
+          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="w-4 h-4" />}
         </Button>
       </div>
     </div>
@@ -340,16 +346,18 @@ function AdminChat() {
 // ─── Main export ──────────────────────────────────────────────────────────────
 export default function ChatPage() {
   const { user } = useAuth();
+  const [bolim, setBolim] = useState<"chat" | "avto">("chat");
   if (!user) return null;
 
   const isAdmin = user.role === "admin";
 
   return (
     <div className={cn("flex flex-col", "h-[calc(100dvh-12rem)]", isAdmin ? "lg:h-[calc(100dvh-7rem)]" : "lg:h-[calc(100dvh-8rem)]")}>
-      <div className="mb-4"><BolimSarlavha rasm="xabar" nom="Qo'llab-quvvatlash" izoh={isAdmin ? "Foydalanuvchilar xabarlari" : "Savolingizni yozing, admin javob beradi"} /></div>
+      <div className="mb-4"><BolimSarlavha rasm="xabar" nom="Qo'llab-quvvatlash" izoh={isAdmin ? "Murojaatlar va platforma javob bergan savollar" : "Savolingiz bo'lsa, shu yerga yozing"} /></div>
 
-      <div className="flex-1 min-h-0">
-        {isAdmin ? <AdminChat /> : <UserChat />}
+      {isAdmin && <div className="mb-3"><Tanlov nom="Bo'lim" qiymat={bolim} tanla={(v: "chat" | "avto") => setBolim(v)} variantlar={[["chat", "Murojaatlar"], ["avto", "Platforma javoblari"]]} /></div>}
+      <div className={cn("flex-1 min-h-0", bolim === "avto" && "overflow-y-auto")}>
+        {!isAdmin ? <UserChat rol={user.role} /> : bolim === "avto" ? <PlatformaJavoblari /> : <AdminChat />}
       </div>
     </div>
   );
