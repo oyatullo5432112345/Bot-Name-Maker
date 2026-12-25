@@ -156,7 +156,7 @@ export default function Dashboard() {
       />
 
       <div className="flex flex-wrap gap-2.5">
-        {isStudent && <CoinCard login={user.login} />}
+        {isStudent && <CoinCard />}
         {winter && <Sovgalarim className={`grow basis-full ${isStudent ? "md:basis-[42%]" : "lg:basis-[42%]"}`} />}
         {canUseFaceId && (
           <Yolak href={isClassTeacher ? "/faceid/enroll" : "/faceid"} rang="kok" nom="Face ID" izoh={isClassTeacher ? "O'quvchilar yuzini olish" : "Davomat va hisobotlar"}

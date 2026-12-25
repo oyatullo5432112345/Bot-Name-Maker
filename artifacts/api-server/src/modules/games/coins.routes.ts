@@ -3,7 +3,7 @@ import { Router, type IRouter } from "express";
 import { z } from "zod";
 import { query } from "../../lib/db.js";
 import { isoUtc } from "../../lib/iso-utc.js";
-import { getAuthUser, requireAuth, requireRole, schoolOf } from "../auth/session.js";
+import { getAuthUser, requireAuth, requireRole } from "../auth/session.js";
 import { GRADE_COINS_PER_DAY, UNVONLAR, getBalance, getUnvon, spendCoins, withWallet } from "./coins.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { collectRewards } from "./rewards.js";
@@ -41,12 +41,14 @@ router.get("/tanga/my", requireStudent, async (req, res): Promise<void> => {
   } catch (err) { replyError(res, err); }
 });
 
-// GET /api/tanga/leaderboard — maktabning top 50 o'quvchisi; so'rovchining o'zi doim ko'rinadi.
+// GET /api/tanga/leaderboard — tumandagi hamma maktab uchun yagona reyting, top 50; so'rovchining o'zi doim ko'rinadi.
+//   Kirish ID si (login) yuborilmaydi: ro'yxatni boshqa maktablar ham ko'radi, o'z qatori `men` bilan belgilanadi
 //   "Reytingda yuqorida turish" olganlar ro'yxat boshida, lekin o'rni (rank) haqiqiy
 router.get("/tanga/leaderboard", requireAuth, async (req, res): Promise<void> => {
   const user = getAuthUser(req.headers.authorization)!;
+  const login = user["role"] === "student" ? user["login"] as string : null;
   try {
-    const rows = await query<{ rank: number; login: string; name: string; class_name: string; total: number }>(
+    const rows = await query<{ rank: number; login: string; name: string; class_name: string; maktab: string; total: number }>(
       `WITH g AS (SELECT login, SUM(coins) AS c FROM (${GRADE_COINS_PER_DAY}) d GROUP BY login),
             b AS (SELECT user_login AS login, SUM(amount) AS c FROM tanga_logs GROUP BY user_login),
             s AS (SELECT user_login AS login, SUM(cost) AS c FROM shop_purchases GROUP BY user_login),
@@ -54,20 +56,20 @@ router.get("/tanga/leaderboard", requireAuth, async (req, res): Promise<void> =>
                        WHERE item_id = 'reyting_boost' AND created_at > NOW() - make_interval(days => ${BOOST_DAYS})),
             ranked AS (
               SELECT t.*, (ROW_NUMBER() OVER (ORDER BY t.total DESC, t.name, t.login))::int AS rank FROM (
-                SELECT u.login, u.full_name AS name, u.class_name,
+                SELECT u.login, u.full_name AS name, u.class_name, m.nom AS maktab,
                        (COALESCE(g.c, 0) + COALESCE(b.c, 0) - COALESCE(s.c, 0))::int AS total
                   FROM users u
+                  JOIN maktablar m ON m.id = u.maktab_id AND m.deleted_at IS NULL
                   LEFT JOIN g ON g.login = u.login
                   LEFT JOIN b ON b.login = u.login
                   LEFT JOIN s ON s.login = u.login
-                 WHERE ($1::int IS NULL OR u.maktab_id = $1)
-                   AND (g.login IS NOT NULL OR b.login IS NOT NULL)) t)
-       SELECT rank, login, name, class_name, total FROM ranked LEFT JOIN boost USING (login)
-        WHERE rank <= 50 OR login = $2 OR boost.login IS NOT NULL ORDER BY boost.login IS NULL, rank`,
-      [schoolOf(user), user["role"] === "student" ? user["login"] as string : null]
+                 WHERE g.login IS NOT NULL OR b.login IS NOT NULL) t)
+       SELECT rank, login, name, class_name, maktab, total FROM ranked LEFT JOIN boost USING (login)
+        WHERE rank <= 50 OR login = $1 OR boost.login IS NOT NULL ORDER BY boost.login IS NULL, rank`,
+      [login]
     );
     const looks = await getLooks(rows.map(r => r.login));
-    res.json(rows.map(r => ({ ...r, unvon: getUnvon(r.total), look: looks.get(r.login) })));
+    res.json(rows.map(({ login: kim, ...r }) => ({ ...r, men: kim === login, unvon: getUnvon(r.total), look: looks.get(kim) })));
   } catch (err) { replyError(res, err); }
 });
 

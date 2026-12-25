@@ -1,4 +1,4 @@
-// Reyting — tanga bo'yicha reyting (/tanga/leaderboard) va Yangi yil sovg'asi.
+// Reyting — butun tuman uchun yagona tanga reytingi (/tanga/leaderboard) va Yangi yil sovg'asi.
 // Hisoblagich: foydalanuvchining joriy tangasi (/tanga/my).
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
@@ -10,7 +10,7 @@ import { NewYearGift } from "./new-year-gift";
 import { QorboboSovgalari } from "./qorbobo-sovgalari";
 
 interface Unvon { title: string; emoji: string; color: string }
-interface LeaderEntry { rank: number; login: string; name: string; class_name: string; total: number; unvon: Unvon; look: Look }
+interface LeaderEntry { rank: number; men: boolean; name: string; class_name: string; maktab: string; total: number; unvon: Unvon; look: Look }
 interface MyTanga { total: number; unvon: Unvon }
 
 export default function ReytingPage() {
@@ -44,7 +44,7 @@ export default function ReytingPage() {
     return () => { cancelled = true; };
   }, [isStudent]);
 
-  const me = list.find((e) => e.login === user?.login);
+  const me = list.find((e) => e.men);
 
   return (
     <div className="relative z-10 mx-auto max-w-2xl space-y-5 pb-12 text-white">
@@ -67,9 +67,13 @@ export default function ReytingPage() {
 
       {activeTab === "reyting" && (
         <div className="space-y-4">
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight">Tuman reytingi</h1>
+            <p className="text-sm text-slate-300">Hamma maktab o'quvchilari bitta ro'yxatda, eng yaxshi 50 ta</p>
+          </div>
           {isStudent && <div className="flex items-center justify-between rounded-2xl border border-amber-300/40 bg-gradient-to-r from-amber-500/20 via-[#152347] to-[#0f1b38] p-4 shadow-md">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-amber-200/80">Sizning natijangiz</div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-amber-200/80">Tuman bo'yicha o'rningiz</div>
               <div className="mt-0.5 text-lg font-extrabold text-white">
                 {loading ? "Yuklanmoqda…" : me ? <>Siz <span className="text-amber-300">{me.rank}-o'rindasiz</span></> : "Reytingda hali yo'q"}
               </div>
@@ -89,10 +93,10 @@ export default function ReytingPage() {
           ) : (
             <div className="space-y-2">
               {list.map((item) => {
-                const isMe = item.login === user?.login;
+                const isMe = item.men;
                 const pos = item.rank;
                 return (
-                  <div key={item.login} style={backgroundStyle(item.look.bg)}
+                  <div key={item.rank} style={backgroundStyle(item.look.bg)}
                     className={`flex items-center justify-between rounded-2xl border px-4 py-3 backdrop-blur-md ${
                       isMe ? "border-amber-300/60 bg-amber-500/15"
                         : pos === 1 ? "border-amber-300/40 bg-amber-500/10"
@@ -110,7 +114,7 @@ export default function ReytingPage() {
                           {item.unvon?.emoji} {item.name} {item.look.emoji}{isMe && <span className="ml-1 text-xs text-amber-300">(Sen)</span>}
                         </div>
                         <div className="text-xs text-slate-400">
-                          {item.unvon?.title}{item.class_name ? ` · ${item.class_name}` : ""}{item.look.boost_until && " · 📈 Ro'yxat boshida"}
+                          {item.maktab}{item.class_name ? `, ${item.class_name}` : ""}{item.look.boost_until && " · 📈 Ro'yxat boshida"}
                         </div>
                       </div>
                     </div>
