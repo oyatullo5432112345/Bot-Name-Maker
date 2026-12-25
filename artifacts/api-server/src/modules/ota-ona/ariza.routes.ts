@@ -1,23 +1,39 @@
-// Sababli kelmaslik arizasi: ota-ona saytdan yoki botdan yuboradi, sinf rahbari yoki rahbariyat tasdiqlaydi.
-// Tasdiqlangan kunlar Face ID'dagi "oldindan aytilgan kelmaslik"ka (absence_notices) yoziladi, davomat yozuvlariga tegilmaydi.
+// Kelmaslik arizasi: ota-ona saytdan yoki botdan yuboradi. Kasallikni hujjat bilan sinf rahbari yopadi, to'y, dafn, marosim va
+// boshqa sababga sinf rahbari o'tkazgach faqat rahbariyat ruxsat beradi. Rad etilsa kun sababsiz qoladi.
 import { Router, type IRouter } from "express";
-import { inTransaction, query } from "../../lib/db.js";
+import { inTransaction, query, queryOne } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
-import { holidaysBetween } from "../../lib/tatil.js";
-import { CLASS_AND_MANAGE, allow, chosenSchool, isManager, nameOf } from "../faceid/access.js";
-import { addDays } from "../faceid/clock.js";
-import { KUN, arizaQaytar, arizaYubor, matn, otaOnagaAyt } from "./ariza.js";
+import { CLASS_AND_MANAGE, allow, chosenSchool, isManager, nameOf, type AuthUser } from "../faceid/access.js";
+import { IS_HEAD } from "../staff/class-teacher.js";
+import { AVTO, KUN, arizaQaytar, arizaYubor, hujjatQosh, matn, otaOnagaAyt, rahbariyatgaAyt, sababliQil } from "./ariza.js";
 import { arizaTayyor } from "./ariza-schema.js";
+import { RASM_ENG } from "./hujjat.js";
 import { bolaniTop } from "./kalit.js";
 
 const router: IRouter = Router();
 
-// POST /ota-ona/ariza { boshi, oxiri, sabab }
+/** data URL ko'rinishidagi rasm */
+function fayl(v: unknown): Buffer | undefined {
+  if (typeof v !== "string" || !v) return undefined;
+  if (v.length > RASM_ENG * 1.4) throw new Refusal(400, "Rasm juda katta. Kichikroq rasm yuboring");
+  return Buffer.from(v.replace(/^data:[^,]*,/, ""), "base64");
+}
+
+// POST /ota-ona/ariza { boshi, oxiri, tur, izoh?, rasm? }
 router.post("/ota-ona/ariza", async (req, res): Promise<void> => {
   try {
-    await arizaYubor(await bolaniTop(req), req.body ?? {});
-    res.json({ ok: true });
+    const bola = await bolaniTop(req);
+    res.json({ ok: true, ...(await arizaYubor(bola, req.body ?? {}, fayl(req.body?.rasm))) });
+  } catch (err) { replyError(res, err); }
+});
+
+// POST /ota-ona/ariza/:id/hujjat { rasm } — kasallik arizasiga chek yoki ma'lumotnoma qo'shish
+router.post("/ota-ona/ariza/:id/hujjat", async (req, res): Promise<void> => {
+  try {
+    const bola = await bolaniTop(req), rasm = fayl(req.body?.rasm);
+    if (!rasm) throw new Refusal(400, "Rasm yuborilmadi");
+    res.json({ ok: true, ...(await hujjatQosh(bola, req.params["id"]!, rasm)) });
   } catch (err) { replyError(res, err); }
 });
 
@@ -29,42 +45,72 @@ router.post("/ota-ona/ariza/:id/bekor", async (req, res): Promise<void> => {
   } catch (err) { replyError(res, err); }
 });
 
+interface Qator { id: string; sinf: string; bosqich: "sinf" | "rahbar"; holat: string; qaror_kim: string; hujjat_bor: boolean; rahbarsiz: boolean; kutdi: boolean }
+
+/** Kim nima qila oladi. Sinf rahbari kasallikni hujjati bo'lsa o'zi yopadi, qolganini rahbariyatga o'tkazadi.
+ *  Rahbariyat sinf rahbaridan keyin javob beradi; sinfning rahbari yo'q bo'lsa yoki bir kun javob bermasa, o'zi hal qiladi. */
+function huquq(u: AuthUser, a: Qator): "yakun" | "otkaz" | "tekshir" | null {
+  const oz = !!u.class_name && u.class_name === a.sinf, rahbar = isManager(u);
+  if (a.holat === "tasdiqlandi" && a.qaror_kim === AVTO) return "tekshir";
+  if (a.holat !== "kutilmoqda") return null;
+  if (rahbar) return a.bosqich === "rahbar" || oz || a.rahbarsiz || a.kutdi ? "yakun" : null;
+  return a.bosqich === "sinf" && oz ? (a.hujjat_bor ? "yakun" : "otkaz") : null;
+}
+const HOLATI = `a.bosqich, a.holat, a.qaror_kim, a.tekshiruv <> '' AS hujjat_bor, a.yuborildi < NOW() - INTERVAL '24 hours' AS kutdi,
+  NOT EXISTS (SELECT 1 FROM classes c JOIN staff s ON ${IS_HEAD} WHERE c.maktab_id = a.maktab_id AND c.name = o.class_name) AS rahbarsiz`;
+const sinfi = (u: AuthUser) => (isManager(u) ? null : String(u.class_name ?? ""));
+
 // GET /arizalar — kutayotganlari va oxirgi 14 kunda ko'rilganlari. Sinf rahbari faqat o'z sinfinikini ko'radi
 router.get("/arizalar", allow(CLASS_AND_MANAGE, async (u) => {
   await arizaTayyor;
-  return { arizalar: await query(
-    `SELECT a.id, o.full_name AS ism, o.class_name AS sinf, ${KUN}, a.sabab, a.holat, a.javob, a.qaror_kim
+  const qatorlar = await query<Qator>(
+    `SELECT a.id, o.full_name AS ism, o.class_name AS sinf, ${KUN}, a.sabab, a.javob, a.tur, a.tekshiruv, a.qr, a.sinf_kim, a.hujjat IS NOT NULL AS rasm, ${HOLATI}
        FROM kelmaslik_arizalari a JOIN users o ON o.login = a.login
       WHERE a.maktab_id = $1 AND o.maktab_id = $1 AND ($2::text IS NULL OR o.class_name = $2)
         AND (a.holat = 'kutilmoqda' OR (a.holat <> 'bekor' AND a.qaror_vaqti > NOW() - INTERVAL '14 days'))
-      ORDER BY (a.holat = 'kutilmoqda') DESC, a.yuborildi DESC LIMIT 200`,
-    [chosenSchool(u), isManager(u) ? null : String(u.class_name ?? "")]) };
+      ORDER BY (a.holat = 'kutilmoqda') DESC, a.yuborildi DESC LIMIT 200`, [chosenSchool(u), sinfi(u)]);
+  return { arizalar: qatorlar.map(({ rahbarsiz: _r, kutdi: _k, ...a }) => ({ ...a, huquq: huquq(u, { ...a, rahbarsiz: _r, kutdi: _k }) })) };
+}));
+
+// GET /arizalar/:id/rasm — hujjat rasmi: faqat shu sinf rahbari va rahbariyat
+router.get("/arizalar/:id/rasm", allow(CLASS_AND_MANAGE, async (u, req, res) => {
+  await arizaTayyor;
+  const r = await queryOne<{ hujjat: Buffer }>(
+    `SELECT a.hujjat FROM kelmaslik_arizalari a JOIN users o ON o.login = a.login
+      WHERE a.id::text = $1 AND a.maktab_id = $2 AND o.maktab_id = $2 AND a.hujjat IS NOT NULL AND ($3::text IS NULL OR o.class_name = $3)`, [req.params["id"], chosenSchool(u), sinfi(u)]);
+  if (!r) throw new Refusal(404, "Rasm topilmadi");
+  res.set({ "Content-Type": "image/jpeg", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" }).send(r.hujjat);
 }));
 
 // POST /arizalar/:id/qaror { tasdiq: boolean, javob? }
 router.post("/arizalar/:id/qaror", allow(CLASS_AND_MANAGE, async (u, req) => {
-  const tasdiq = req.body?.tasdiq === true, mid = chosenSchool(u);
+  const tasdiq = req.body?.tasdiq === true, mid = chosenSchool(u), ism = nameOf(u), javob = tasdiq ? "" : matn(req.body?.javob, 300);
   await arizaTayyor;
-  const javob = tasdiq ? "" : matn(req.body?.javob, 300);
-  const ariza = await inTransaction(async (tx) => {
-    const [a] = await tx<{ login: string; boshi: string; oxiri: string; sabab: string }>(
-      `UPDATE kelmaslik_arizalari a SET holat = $1, javob = $2, qaror_kim = $3, qaror_vaqti = NOW()
-         FROM users o WHERE a.id::text = $4 AND a.maktab_id = $5 AND a.holat = 'kutilmoqda' AND o.login = a.login AND o.maktab_id = $5 AND ($6::text IS NULL OR o.class_name = $6)
-        RETURNING a.login, ${KUN}, a.sabab`,
-      [tasdiq ? "tasdiqlandi" : "rad", javob, nameOf(u), req.params["id"], mid, isManager(u) ? null : String(u.class_name ?? "")]);
-    if (!a) throw new Refusal(404, "Ariza topilmadi yoki allaqachon ko'rib chiqilgan");
-    if (!tasdiq) return a;
-    const tatil = await holidaysBetween(mid, a.boshi, a.oxiri);
-    for (let d = a.boshi; d <= a.oxiri; d = addDays(d, 1)) {
-      if (tatil.has(d) || new Date(d).getUTCDay() === 0) continue;
-      await tx(
-        `INSERT INTO absence_notices (student_login, date, reason, created_by, maktab_id) VALUES ($1, $2::date, $3, $4, $5)
-         ON CONFLICT (student_login, date) DO UPDATE SET reason = EXCLUDED.reason, created_by = EXCLUDED.created_by`, [a.login, d, a.sabab, nameOf(u), mid]);
+  const { a, nima } = await inTransaction(async (tx) => {
+    const [a] = await tx<Qator & { login: string; full_name: string; class_name: string; maktab_id: number; boshi: string; oxiri: string; sabab: string }>(
+      `SELECT a.id, a.login, o.full_name, o.class_name, o.class_name AS sinf, a.maktab_id, ${KUN}, a.sabab, ${HOLATI}
+         FROM kelmaslik_arizalari a JOIN users o ON o.login = a.login
+        WHERE a.id::text = $1 AND a.maktab_id = $2 AND o.maktab_id = $2 AND ($3::text IS NULL OR o.class_name = $3) FOR UPDATE OF a`, [req.params["id"], mid, sinfi(u)]);
+    const h = a && huquq(u, a);
+    if (!a || !h) throw new Refusal(a?.holat === "kutilmoqda" ? 409 : 404, a?.holat !== "kutilmoqda" ? "Ariza topilmadi yoki allaqachon ko'rib chiqilgan"
+      : a.bosqich === "sinf" ? "Avval sinf rahbari ko'rib chiqadi" : "Bu ariza rahbariyat javobini kutyapti");
+    if (h === "otkaz" && tasdiq) {
+      await tx("UPDATE kelmaslik_arizalari SET bosqich = 'rahbar', sinf_kim = $2, sinf_vaqti = NOW() WHERE id = $1", [a.id, ism]);
+      return { a, nima: "otdi" as const };
     }
-    return a;
+    await tx("UPDATE kelmaslik_arizalari SET holat = $2, javob = $3, qaror_kim = $4, qaror_vaqti = NOW() WHERE id = $1", [a.id, tasdiq ? "tasdiqlandi" : "rad", javob, ism]);
+    if (h === "tekshir") {
+      // Avtomatik ochilgan kasallik bekor qilinsa, faqat o'sha avtomatik yozilgan kunlar olib tashlanadi
+      if (!tasdiq) await tx("DELETE FROM absence_notices WHERE student_login = $1 AND date BETWEEN $2::date AND $3::date AND created_by = $4", [a.login, a.boshi, a.oxiri, AVTO]);
+      return { a, nima: tasdiq ? null : "rad" as const };
+    }
+    if (tasdiq) await sababliQil(tx, a, ism);
+    return { a, nima: tasdiq ? "tasdiq" as const : "rad" as const };
   });
-  void otaOnagaAyt(ariza, tasdiq, javob).catch((err) => logger.warn({ err }, "Ariza javobi ota-onaning Telegramiga ketmadi"));
-  return { ok: true };
+  const yoz = (p: Promise<void>) => void p.catch((err) => logger.warn({ err }, "Ariza javobi haqida xabar ketmadi"));
+  if (nima) yoz(otaOnagaAyt(a, nima, javob));
+  if (nima === "otdi") yoz(rahbariyatgaAyt(a, a));
+  return { ok: true, otdi: nima === "otdi" };
 }));
 
 export default router;

@@ -1,6 +1,6 @@
 // Ota-ona sahifasidagi ariza: farzand kelolmaydigan kunlar va sababi
-import { useState } from "react";
-import { Loader2, MessageCircle, Send } from "lucide-react";
+import { useRef, useState } from "react";
+import { Camera, Loader2, MessageCircle, Send, X } from "lucide-react";
 import { Tanlov } from "@/components/forma";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,19 +11,35 @@ import { useToast } from "@/hooks/use-toast";
 import { API_BASE } from "@/lib/face";
 import { addDays, uzToday } from "@/lib/uz-date";
 import { useBandlik } from "@/lib/yangilanish";
-import { HOLAT, kunlar, type Ariza } from "./shared";
+import { holati, hujjatRasmi, kunlar, type Ariza, type Tur } from "./shared";
 
-const SABABLAR = [["Kasal", "Kasal"], ["Shifokorga boradi", "Shifokorga boradi"], ["Oilaviy sabab", "Oilaviy sabab"]] as const;
+const SABABLAR = [["kasal", "Kasal"], ["marosim", "To'y, marosim"], ["dafn", "O'lim, dafn"], ["boshqa", "Boshqa"]] as const;
 
-async function yubor(kalit: string, yol: string, body: object = {}): Promise<void> {
+interface Javob { avto: boolean; bosqich: "sinf" | "rahbar"; tekshiruv: Ariza["tekshiruv"] }
+/** Yuborilgach nima bo'lishi */
+const keyin = (j: Javob) => j.avto ? "Chek qabul qilindi, kasallik ochildi. Davomatda sababli bo'ladi."
+  : j.tekshiruv === "rasm" ? "QR kod o'qilmadi, hujjatni sinf rahbari o'zi ko'radi."
+  : j.tekshiruv ? "Hujjatni sinf rahbari ko'rib chiqadi."
+  : j.bosqich === "sinf" ? "Avval sinf rahbari, keyin maktab rahbariyati ko'radi." : "Maktab rahbariyati ko'rib chiqadi.";
+
+async function yubor(kalit: string, yol: string, body: object = {}): Promise<Javob> {
   const r = await fetch(`${API_BASE}/ota-ona/ariza${yol}`, { method: "POST", headers: { "X-Ota-Ona": kalit, "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? "Internetni tekshirib, qayta urinib ko'ring");
+  return r.json() as Promise<Javob>;
 }
 
 export function OtaOnaAriza({ kalit, ism, arizalar, bot, yangila }: { kalit: string; ism: string; arizalar: Ariza[]; bot: string | null; yangila: () => Promise<unknown> }) {
   const { toast } = useToast();
   const [ochiq, setOchiq] = useState(false);
   const [bekor, setBekor] = useState("");
+  const input = useRef<HTMLInputElement>(null), qaysi = useRef("");
+  async function hujjat(f?: File) {
+    if (!f) return;
+    setBekor(qaysi.current);
+    try { const j = await yubor(kalit, `/${qaysi.current}/hujjat`, { rasm: await hujjatRasmi(f) }); await yangila(); toast({ title: "Hujjat qo'shildi", description: keyin(j) }); }
+    catch (e) { toast({ variant: "destructive", title: "Hujjat qo'shilmadi", description: (e as Error).message }); }
+    finally { setBekor(""); if (input.current) input.current.value = ""; }
+  }
   async function qaytar(a: Ariza) {
     setBekor(a.id);
     try { await yubor(kalit, `/${a.id}/bekor`); await yangila(); toast({ title: "Ariza qaytarib olindi" }); }
@@ -33,7 +49,7 @@ export function OtaOnaAriza({ kalit, ism, arizalar, bot, yangila }: { kalit: str
   return (
     <section className="rounded-3xl border bg-card p-4">
       <h2 className="text-lg font-bold">Maktabga kelolmaydimi?</h2>
-      <p className="mt-1 text-muted-foreground">Sababini sinf rahbariga yozing. U tasdiqlasa, davomatda "sababli" bo'ladi.</p>
+      <p className="mt-1 text-muted-foreground">Kasal bo'lsa, dori cheki yoki shifokor ma'lumotnomasini yuklang. To'y, dafn va boshqa sababga maktab rahbariyati ruxsat beradi.</p>
       <Button className="mt-3 h-12 w-full text-base" onClick={() => setOchiq(true)}><Send className="h-4 w-4" /> Ariza yuborish</Button>
       {bot && (
         <>
@@ -45,14 +61,20 @@ export function OtaOnaAriza({ kalit, ism, arizalar, bot, yangila }: { kalit: str
         <ul className="mt-3 divide-y border-t">
           {arizalar.map((a) => (
             <li key={a.id} className="py-2.5">
-              <div className="flex items-baseline justify-between gap-3"><b className="font-semibold">{kunlar(a)}</b><span className={`shrink-0 text-sm font-semibold ${HOLAT[a.holat].rang}`}>{HOLAT[a.holat].nom}</span></div>
+              <div className="flex items-baseline justify-between gap-3"><b className="font-semibold">{kunlar(a)}</b><span className={`shrink-0 text-sm font-semibold ${holati(a).rang}`}>{holati(a).nom}</span></div>
               <p className="break-words text-sm text-muted-foreground">{a.sabab}</p>
               {a.javob && <p className="mt-1 break-words text-sm">Javob: {a.javob}</p>}
-              {a.holat === "kutilmoqda" && <Button variant="outline" className="mt-2 h-11" disabled={bekor === a.id} onClick={() => void qaytar(a)}>Qaytarib olish</Button>}
+              {a.holat === "kutilmoqda" && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {a.tur === "kasal" && !a.tekshiruv && <Button className="h-11" disabled={bekor === a.id} onClick={() => { qaysi.current = a.id; input.current?.click(); }}>{bekor === a.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} Chek qo'shish</Button>}
+                  <Button variant="outline" className="h-11" disabled={bekor === a.id} onClick={() => void qaytar(a)}>Qaytarib olish</Button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
       )}
+      <input ref={input} type="file" accept="image/*" className="hidden" aria-label="Chek yoki ma'lumotnoma" onChange={(e) => void hujjat(e.target.files?.[0])} />
       {ochiq && <Oyna kalit={kalit} ism={ism} yop={() => setOchiq(false)} yangila={yangila} />}
     </section>
   );
@@ -63,15 +85,25 @@ function Oyna({ kalit, ism, yop, yangila }: { kalit: string; ism: string; yop: (
   const bugun = uzToday(), ertaga = addDays(bugun, 1);
   const [qachon, setQachon] = useState<"bugun" | "ertaga" | "boshqa">("bugun");
   const [oraliq, setOraliq] = useState({ boshi: bugun, oxiri: ertaga });
-  const [tur, setTur] = useState("");
+  const [tur, setTur] = useState<Tur | "">("");
+  const [rasm, setRasm] = useState("");
+  const [oqilmoqda, setOqilmoqda] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
   const [izoh, setIzoh] = useState("");
   const [band, setBand] = useState(false);
   useBandlik(true);
   const kun = qachon === "bugun" ? { boshi: bugun, oxiri: bugun } : qachon === "ertaga" ? { boshi: ertaga, oxiri: ertaga } : oraliq;
-  const sabab = [tur, izoh.trim()].filter(Boolean).join(": ");
+  const tayyor = tur !== "" && (tur !== "boshqa" || izoh.trim().length >= 3);
+  async function tanla(f?: File) {
+    if (!f) return;
+    setOqilmoqda(true);
+    try { setRasm(await hujjatRasmi(f)); }
+    catch (e) { toast({ variant: "destructive", title: "Rasm olinmadi", description: (e as Error).message }); }
+    finally { setOqilmoqda(false); if (input.current) input.current.value = ""; }
+  }
   async function saqla() {
     setBand(true);
-    try { await yubor(kalit, "", { ...kun, sabab }); await yangila(); toast({ title: "Ariza yuborildi", description: "Sinf rahbari ko'rib chiqadi." }); yop(); }
+    try { const j = await yubor(kalit, "", { ...kun, tur, izoh, ...(tur === "kasal" && rasm ? { rasm } : {}) }); await yangila(); toast({ title: "Ariza yuborildi", description: keyin(j) }); yop(); }
     catch (e) { toast({ variant: "destructive", title: "Yuborilmadi", description: (e as Error).message }); setBand(false); }
   }
   return (
@@ -90,11 +122,30 @@ function Oyna({ kalit, ism, yop, yangila }: { kalit: string; ism: string; yop: (
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="ar-izoh">Sababi</Label>
-            <Tanlov nom="Sababi" qiymat={tur} tanla={(v) => setTur(v === tur ? "" : v)} variantlar={SABABLAR} />
-            <Textarea id="ar-izoh" rows={3} maxLength={250} className="text-base" placeholder="Qo'shimcha izoh yoki boshqa sabab" value={izoh} onChange={(e) => setIzoh(e.target.value)} />
+            <Label>Sababi</Label>
+            <Tanlov nom="Sababi" qiymat={tur} tanla={(v) => setTur(v as Tur)} variantlar={SABABLAR} />
           </div>
-          <Button type="submit" className="h-12 w-full text-base" disabled={band || sabab.length < 3 || !kun.boshi || !kun.oxiri}>{band ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-4 w-4" />} Yuborish</Button>
+          {tur === "kasal" && (
+            <div className="space-y-2">
+              <Label>Dorixona cheki yoki ma'lumotnoma</Label>
+              <input ref={input} type="file" accept="image/*" className="hidden" aria-label="Hujjat surati" onChange={(e) => void tanla(e.target.files?.[0])} />
+              {rasm ? (
+                <div className="flex items-center gap-3 rounded-xl border p-2">
+                  <img src={rasm} alt="Yuklangan hujjat" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
+                  <span className="min-w-0 flex-1 text-sm font-medium">Hujjat tayyor</span>
+                  <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label="Rasmni olib tashlash" onClick={() => setRasm("")}><X className="h-5 w-5" /></Button>
+                </div>
+              ) : <Button type="button" variant="outline" className="h-12 w-full" disabled={oqilmoqda} onClick={() => input.current?.click()}>{oqilmoqda ? <Loader2 className="h-5 w-5 animate-spin" /> : <Camera className="h-5 w-5" />} Suratga olish yoki tanlash</Button>}
+              <p className="text-sm text-muted-foreground">Chekdagi QR kod to'liq ko'rinsin: sanasi to'g'ri kelsa, kasallik o'zi ochiladi (3 kungacha). Hujjatni faqat sinf rahbari va rahbariyat ko'radi. Hali yo'q bo'lsa, keyin qo'shsangiz ham bo'ladi.</p>
+            </div>
+          )}
+          {tur !== "" && (
+            <div className="space-y-2">
+              <Label htmlFor="ar-izoh">{tur === "boshqa" ? "Sababini yozing" : "Izoh (ixtiyoriy)"}</Label>
+              <Textarea id="ar-izoh" rows={2} maxLength={250} className="text-base" value={izoh} onChange={(e) => setIzoh(e.target.value)} />
+            </div>
+          )}
+          <Button type="submit" className="h-12 w-full text-base" disabled={band || oqilmoqda || !tayyor || !kun.boshi || !kun.oxiri}>{band ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-4 w-4" />} Yuborish</Button>
         </form>
       </DialogContent>
     </Dialog>

@@ -48,8 +48,8 @@ export default function FaceSorovPage() {
     try {
       if (mode === "absence") {
         const date = addDays(uzToday(), day === "today" ? 0 : 1);
-        await api("/faceid/absence-notice", { method: "POST", body: JSON.stringify({ student_login: login, date, reason }) });
-        toast({ title: "Sababli kelmaslik belgilandi" });
+        const j = await api<{ kutadi?: boolean }>("/faceid/absence-notice", { method: "POST", body: JSON.stringify({ student_login: login, date, reason }) });
+        toast(j.kutadi ? { title: "Rahbariyatga yuborildi", description: "Tasdiqlansa, davomatda sababli bo'ladi" } : { title: "Sababli kelmaslik belgilandi" });
       } else {
         if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(leaveTime)) { toast({ variant: "destructive", title: "Ketish vaqtini HH:MM ko'rinishida kiriting" }); return; }
         await api("/faceid/exit-request", { method: "POST", body: JSON.stringify({ student_login: login, leave_time: leaveTime, reason }) });

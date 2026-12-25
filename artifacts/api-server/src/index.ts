@@ -52,7 +52,6 @@ startWatchHub(server);
 
 server.listen(port, () => {
   logger.info({ port }, "Server listening ✅");
-  if (process.env["NODE_ENV"] === "production" && process.env["RENDER"]) void import("./lib/soliq-sinov.js").then((m) => m.soliqSinovi());
 });
 
 server.on("error", (err: NodeJS.ErrnoException) => {

@@ -7,6 +7,7 @@ import { uzDateStr } from "../../lib/tg-shared.js";
 import { CLASS_AND_MANAGE, allow, chosenSchool, isManager, nameOf } from "./access.js";
 import { DATE_RE, TIME_RE, addDays, dateOrToday } from "./clock.js";
 import { personFor } from "./people.js";
+import { xodimSorovi } from "../ota-ona/ariza.js";
 
 const router: IRouter = Router();
 const APPROVERS = ["director", "zavuch", "zam_direktor"];
@@ -23,6 +24,11 @@ router.post("/faceid/absence-notice", allow(CLASS_AND_MANAGE, async (u, req) => 
   const why = cleanReason(reason);
   if (!student_login || !why) throw new Refusal(400, "O'quvchi va sabab kerak");
   const person = await personFor(u, student_login);
+  // Oldindan ruxsatni faqat rahbariyat beradi: sinf rahbarining so'rovi unga yuboriladi
+  if (!isManager(u)) {
+    await xodimSorovi(person, day, why, nameOf(u));
+    return { ok: true, date: day, kutadi: true };
+  }
   await query(
     `INSERT INTO absence_notices (student_login, date, reason, created_by, maktab_id)
      VALUES ($1, $2::date, $3, $4, $5)

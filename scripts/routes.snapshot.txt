@@ -46,6 +46,7 @@ GET /announcements/tayyor  requireRole
 GET /announcements/tayyor/fayl/:tur  -
 GET /announcements/tayyor/namuna  requireRole
 GET /arizalar  -
+GET /arizalar/:id/rasm  -
 GET /arxiv  requireRole
 GET /auth/bot-login  -
 GET /auth/me  -
@@ -329,6 +330,7 @@ POST /oquv-yili/qaytar  requireRole
 POST /orinbosar  -
 POST /ota-ona/ariza  -
 POST /ota-ona/ariza/:id/bekor  -
+POST /ota-ona/ariza/:id/hujjat  -
 POST /ota-ona/havolalar  requireRole
 POST /ota-ona/havolalar/almashtir  requireRole
 POST /sayohat/admin/questions  -

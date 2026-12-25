@@ -2,9 +2,11 @@
 // Ota-ona saytdagi sahifasidan bir marta ulanadi (/start ota_<kalit>), hisob ochish shart emas.
 import { InlineKeyboard, type Composer, type Context } from "grammy";
 import { Refusal } from "../lib/reply-error.js";
+import { telegramClient } from "../lib/telegram-api.js";
 import { esc, uzDateStr } from "../lib/tg-shared.js";
 import { addDays } from "../modules/faceid/clock.js";
-import { MAX_KUN, OLDINGA, ORQAGA, arizaQaytar, arizaYubor, bolaArizalari, oraliq, type Ariza } from "../modules/ota-ona/ariza.js";
+import { MAX_KUN, OLDINGA, ORQAGA, TURLAR, arizaQaytar, arizaYubor, bolaArizalari, hujjatQosh, oraliq, type Ariza, type Tur, type Yuborildi } from "../modules/ota-ona/ariza.js";
+import { RASM_ENG } from "../modules/ota-ona/hujjat.js";
 import { farzandUla, farzandlar, type Farzand } from "../modules/ota-ona/telegram.js";
 import { haftalikXulosa } from "../modules/ota-ona/haftalik.js";
 import { B, WEBSITE_URL, sendMainMenu, siteButton } from "./menu.js";
@@ -12,8 +14,14 @@ import { getF, setF, type FState } from "./state.js";
 
 type Qoralama = Extract<FState, { type: "ariza" }>;
 
-const SABABLAR = ["Kasal", "Shifokorga boradi", "Oilaviy sabab"];
-const HOLAT: Record<Ariza["holat"], string> = { kutilmoqda: "⏳ Ko'rib chiqilmoqda", tasdiqlandi: "✅ Tasdiqlandi", rad: "❌ Rad etildi" };
+const TUGMA: Record<Tur, string> = { kasal: "🤒 Kasal", marosim: "🎉 To'y yoki marosim", dafn: "🕯 O'lim, dafn", boshqa: "✏️ Boshqa sabab" };
+const holati = (a: Ariza) => a.holat === "tasdiqlandi" ? "✅ Tasdiqlandi" : a.holat === "rad" ? "❌ Rad etildi, sababsiz" : a.bosqich === "sinf" ? "⏳ Sinf rahbari ko'ryapti" : "⏳ Rahbariyat javobini kutyapti";
+/** Yuborilgach nima bo'lishi */
+const keyin = (y: Yuborildi) => y.avto ? "🩺 Chek qabul qilindi, kasallik ochildi. Davomatda sababli bo'ladi. Chek to'g'ri kelmasa, sinf rahbari bekor qilishi mumkin."
+  : y.tekshiruv === "rasm" ? "Rasmdagi QR kod o'qilmadi, hujjatni sinf rahbari o'zi ko'radi. Javobi shu yerga keladi."
+  : y.tekshiruv ? "Hujjatni sinf rahbari ko'rib chiqadi. Javobi shu yerga keladi."
+  : y.bosqich === "sinf" ? "Avval sinf rahbari, keyin maktab rahbariyati ko'radi. Javobi shu yerga keladi." : "Maktab rahbariyati ko'radi. Javobi shu yerga keladi.";
+const RASM_SORA = "📷 Dorixona chekini yoki shifokor ma'lumotnomasini suratga olib, shu yerga yuboring.\n\nChekdagi QR kod aniq va to'liq ko'rinsin: sanasi to'g'ri kelsa, kasallik o'zi ochiladi (3 kungacha).";
 const HAFTA = ["Yak", "Du", "Se", "Chor", "Pay", "Ju", "Shan"];
 const ESKIRGAN = "Bu tugma eskirgan. /ariza yuboring.";
 const ULANMAGAN =
@@ -56,7 +64,8 @@ async function arizalarim(ctx: Context, bolalar: Farzand[]): Promise<void> {
   for (const b of bolalar) {
     const arizalar = (await bolaArizalari(b.login)).slice(0, 5);
     qismlar.push(`👤 <b>${esc(b.full_name)}</b>, ${esc(b.class_name)}\n` + (arizalar.length === 0 ? "Ariza yo'q" : arizalar.map((a) =>
-      `📅 ${oraliq(a.boshi, a.oxiri)}: ${esc(a.sabab)}\n${HOLAT[a.holat]}${a.javob ? `. Javob: ${esc(a.javob)}` : ""}`).join("\n\n")));
+      `📅 ${oraliq(a.boshi, a.oxiri)}: ${esc(a.sabab)}\n${holati(a)}${a.javob ? `. Javob: ${esc(a.javob)}` : ""}`).join("\n\n")));
+    for (const a of arizalar) if (a.holat === "kutilmoqda" && a.tur === "kasal" && !a.tekshiruv) kb.text(`📷 Hujjat qo'shish: ${oraliq(a.boshi, a.oxiri)}`, `oa:h:${a.id}`).row();
     for (const a of arizalar) if (a.holat === "kutilmoqda") kb.text(`↩️ Qaytarib olish: ${oraliq(a.boshi, a.oxiri)}`, `oa:q:${a.id}`).row();
   }
   await chiqar(ctx, `<b>Arizalarim</b>\n\n${qismlar.join("\n\n")}`.slice(0, 4000), kb);
@@ -88,14 +97,25 @@ function kunlar(dan: string, gacha: string, data: (d: string) => string): Inline
 
 async function sababSora(ctx: Context, s: Qoralama): Promise<void> {
   const kb = new InlineKeyboard();
-  SABABLAR.forEach((x, i) => kb.text(x, `oa:s:${i}`).row());
-  await chiqar(ctx, `📅 ${oraliq(s.boshi!, s.oxiri!)}\n\nSababi nima?`, bekorTugma(kb.text("✏️ O'zim yozaman", "oa:s:x")));
+  for (const [tur, nom] of Object.entries(TUGMA)) kb.text(nom, `oa:s:${tur}`).row();
+  await chiqar(ctx, `📅 ${oraliq(s.boshi!, s.oxiri!)}\n\nSababi nima?`, bekorTugma(kb));
+}
+
+const sababi = (s: Qoralama) => [s.tur === "boshqa" ? "" : TURLAR[s.tur!], s.izoh].filter(Boolean).join(": ");
+
+/** Telegramdagi rasmni oladi. Hajmi oldindan tekshiriladi */
+async function faylOl(ctx: Context, id: string): Promise<Buffer> {
+  const f = await ctx.api.getFile(id);
+  if (!f.file_path || (f.file_size ?? 0) > RASM_ENG) throw new Refusal(400, "Rasm juda katta. Kichikroq rasm yuboring");
+  const r = await fetch(`${telegramClient.apiRoot}/file/bot${process.env["TELEGRAM_BOT_TOKEN"]}/${f.file_path}`, { signal: AbortSignal.timeout(30_000) }).catch(() => null);
+  if (!r?.ok) throw new Refusal(502, "Rasm yuklanmadi, qayta yuboring");
+  return Buffer.from(await r.arrayBuffer());
 }
 
 async function tasdiqSora(ctx: Context, s: Qoralama): Promise<void> {
   const bola = (await farzandlar(ctx.from!.id)).find((b) => b.havola === s.havola);
   if (!bola) { setF(ctx.from!.id, { type: "idle" }); await ctx.reply(ULANMAGAN); return; }
-  await chiqar(ctx, `<b>Arizani tekshiring</b>\n\n👤 ${esc(bola.full_name)}, ${esc(bola.class_name)} sinf\n📅 ${oraliq(s.boshi!, s.oxiri!)}\n📝 ${esc(s.sabab!)}\n\nSinf rahbariga yuborilsinmi?`,
+  await chiqar(ctx, `<b>Arizani tekshiring</b>\n\n👤 ${esc(bola.full_name)}, ${esc(bola.class_name)} sinf\n📅 ${oraliq(s.boshi!, s.oxiri!)}\n📝 ${esc(sababi(s))}${s.fayl ? "\n📎 Hujjat rasmi biriktirildi" : ""}\n\nYuborilsinmi?`,
     bekorTugma(new InlineKeyboard().text("✅ Yuborish", "oa:ok").text("✏️ Sababni o'zgartirish", `oa:k:${s.boshi}:${s.oxiri}`)));
 }
 
@@ -116,7 +136,7 @@ export function registerOtaOna(priv: Composer<Context>): void {
   priv.callbackQuery("oa:yop", async (ctx) => {
     setF(ctx.from.id, { type: "idle" });
     await ctx.answerCallbackQuery();
-    await ctx.editMessageText("❌ Bekor qilindi, ariza yuborilmadi.").catch(() => {});
+    await ctx.editMessageText("❌ Bekor qilindi, hech narsa yuborilmadi.").catch(() => {});
   });
   priv.callbackQuery(/^oa:b:([\w-]+)$/, async (ctx) => {
     const bola = (await farzandlar(ctx.from.id)).find((b) => b.havola === ctx.match[1]);
@@ -147,26 +167,44 @@ export function registerOtaOna(priv: Composer<Context>): void {
     setF(ctx.from!.id, yangi);
     await sababSora(ctx, yangi);
   });
-  qadam(/^oa:s:(\d|x)$/, async (ctx, s) => {
-    const sabab = SABABLAR[Number(ctx.match[1])];
-    const yangi: Qoralama = { ...s, sabab, yozadi: !sabab };
+  qadam(/^oa:s:(kasal|marosim|dafn|boshqa)$/, async (ctx, s) => {
+    const tur = ctx.match[1] as Tur, yangi: Qoralama = { type: "ariza", havola: s.havola, boshi: s.boshi, oxiri: s.oxiri, tur, yozadi: tur === "boshqa", rasm: tur === "kasal" };
     setF(ctx.from!.id, yangi);
-    if (sabab) await tasdiqSora(ctx, yangi);
-    else await chiqar(ctx, "✏️ Sababini yozib yuboring. Masalan: isitmasi bor.", bekorTugma(new InlineKeyboard()));
+    if (tur === "kasal") await chiqar(ctx, RASM_SORA, bekorTugma(new InlineKeyboard().text("Hujjatsiz yuborish", "oa:hujjatsiz")));
+    else if (tur === "boshqa") await chiqar(ctx, "✏️ Sababini yozib yuboring. Masalan: musobaqaga boradi.", bekorTugma(new InlineKeyboard()));
+    else await tasdiqSora(ctx, yangi);
   }, (s) => s.boshi);
+  qadam("oa:hujjatsiz", async (ctx, s) => {
+    const yangi: Qoralama = { ...s, rasm: false, fayl: undefined };
+    setF(ctx.from!.id, yangi);
+    await tasdiqSora(ctx, yangi);
+  }, (s) => s.tur === "kasal" && !s.qosh);
   qadam("oa:ok", async (ctx, s) => {
     setF(ctx.from!.id, { type: "idle" }); // ikki marta bosilsa ham bitta ariza
     const bola = (await farzandlar(ctx.from!.id)).find((b) => b.havola === s.havola);
     const kb = new InlineKeyboard().text("📋 Arizalarim", "oa:royxat");
     try {
       if (!bola) throw new Refusal(404, "Havola almashtirilgan. Sinf rahbaridan yangisini so'rang.");
-      await arizaYubor(bola, s);
-      await chiqar(ctx, `✅ <b>Ariza yuborildi</b>\n\n👤 ${esc(bola.full_name)}\n📅 ${oraliq(s.boshi!, s.oxiri!)}\n📝 ${esc(s.sabab!)}\n\nSinf rahbari ko'rib chiqqach, javobi shu yerga keladi.`, kb);
+      const y = await arizaYubor(bola, s, s.fayl ? await faylOl(ctx, s.fayl) : undefined);
+      await chiqar(ctx, `✅ <b>Ariza yuborildi</b>\n\n👤 ${esc(bola.full_name)}\n📅 ${oraliq(s.boshi!, s.oxiri!)}\n📝 ${esc(sababi(s))}\n\n${keyin(y)}`, kb);
     } catch (err) {
       if (!(err instanceof Refusal)) { setF(ctx.from!.id, s); await ctx.reply("❌ Ariza yuborilmadi. Birozdan keyin \"✅ Yuborish\" tugmasini qayta bosing."); throw err; }
-      await chiqar(ctx, `❌ Ariza yuborilmadi.\n\n${esc(err.message)}`, kb);
+      // Hujjat to'g'ri kelmasa, boshidan boshlamaydi: boshqa rasm yuborsa bo'ladi
+      if (s.fayl) setF(ctx.from!.id, { ...s, fayl: undefined, rasm: true });
+      await chiqar(ctx, `❌ Ariza yuborilmadi.\n\n${esc(err.message)}`, s.fayl ? bekorTugma(new InlineKeyboard().text("Hujjatsiz yuborish", "oa:hujjatsiz")) : kb);
     }
-  }, (s) => s.boshi && s.sabab);
+  }, (s) => s.boshi && s.tur && !s.rasm && !s.yozadi);
+
+  // Yuborilgan kasallik arizasiga keyin hujjat qo'shish
+  priv.callbackQuery(/^oa:h:([\w-]+)$/, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    for (const b of await farzandlar(ctx.from.id)) {
+      if (!(await bolaArizalari(b.login)).some((a) => a.id === ctx.match[1])) continue;
+      setF(ctx.from.id, { type: "ariza", havola: b.havola, rasm: true, qosh: ctx.match[1]! });
+      await ctx.reply(RASM_SORA, { ...HTML, reply_markup: new InlineKeyboard().text("❌ Bekor qilish", "oa:yop") });
+      return;
+    }
+  });
 
   priv.callbackQuery(/^oa:q:([\w-]+)$/, async (ctx) => {
     const bolalar = await farzandlar(ctx.from.id);
@@ -179,13 +217,30 @@ export function registerOtaOna(priv: Composer<Context>): void {
     if (bolalar.length) await arizalarim(ctx, bolalar);
   });
 
-  // O'zi yozgan sabab
+  // O'zi yozgan sabab yoki hujjat rasmi
   priv.on("message", async (ctx, next) => {
     const s = getF(ctx.from.id);
-    if (s.type !== "ariza" || !s.yozadi) { await next(); return; }
-    const sabab = (ctx.message.text ?? "").trim().slice(0, 300);
-    if (sabab.length < 3) { await ctx.reply("Sababini so'z bilan yozing. Masalan: isitmasi bor."); return; }
-    const yangi: Qoralama = { ...s, sabab, yozadi: false };
+    if (s.type !== "ariza" || !(s.yozadi || s.rasm)) { await next(); return; }
+    if (s.rasm) {
+      const hujjat = ctx.message.document, fayl = ctx.message.photo?.at(-1)?.file_id ?? (hujjat?.mime_type?.startsWith("image/") ? hujjat.file_id : undefined);
+      if (!fayl) { await ctx.reply("Rasm kutyapman: chek yoki ma'lumotnomani suratga olib yuboring."); return; }
+      if (!s.qosh) { const yangi: Qoralama = { ...s, fayl, rasm: false }; setF(ctx.from.id, yangi); await tasdiqSora(ctx, yangi); return; }
+      const bola = (await farzandlar(ctx.from.id)).find((b) => b.havola === s.havola);
+      if (!bola) { setF(ctx.from.id, { type: "idle" }); await ctx.reply(ULANMAGAN); return; }
+      try {
+        const y = await hujjatQosh(bola, s.qosh, await faylOl(ctx, fayl));
+        setF(ctx.from.id, { type: "idle" });
+        await ctx.reply(`✅ <b>Hujjat qo'shildi</b>\n\n${keyin(y)}`, HTML);
+      } catch (err) {
+        if (!(err instanceof Refusal)) throw err;
+        if (err.status === 404) setF(ctx.from.id, { type: "idle" });
+        await ctx.reply(`❌ ${esc(err.message)}`, { ...HTML, reply_markup: new InlineKeyboard().text("❌ Bekor qilish", "oa:yop") });
+      }
+      return;
+    }
+    const izoh = (ctx.message.text ?? "").trim().slice(0, 250);
+    if (izoh.length < 3) { await ctx.reply("Sababini so'z bilan yozing. Masalan: musobaqaga boradi."); return; }
+    const yangi: Qoralama = { ...s, izoh, yozadi: false };
     setF(ctx.from.id, yangi);
     await tasdiqSora(ctx, yangi);
   });
