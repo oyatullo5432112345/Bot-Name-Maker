@@ -107,6 +107,7 @@ GET /maktablar  -
 GET /maktablar/:id/director  -
 GET /maktablar/:id/turniketlar  -
 GET /maktablar/archive  -
+GET /maktablar/lavha  -
 GET /maktablar/mine  -
 GET /maktablar/public  -
 GET /monitoring/analytics/class/:className  -

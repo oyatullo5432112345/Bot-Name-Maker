@@ -1,5 +1,5 @@
-// Kirish sahifasi: haqiqiy sinfxona surati (Unsplash, bepul litsenziya: photo-1580582932707-520aed937b7b) va kim kirishini tanlash. Tugma bosilsa panel ochiladi:
-// o'quvchi va ro'yxatdan o'tish (maktab → sinf → ism → 4 xonali ID), o'qituvchi (5 xonali ID + parol),
+// Kirish sahifasi: logotip, tuman maktablarining aylanuvchi lavhalari (maktab-lavhalari.tsx) va kim kirishini tanlash.
+// Tugma bosilsa panel ochiladi: o'quvchi va ro'yxatdan o'tish (maktab → sinf → ism → 4 xonali ID), o'qituvchi (5 xonali ID + parol),
 // Ro'yxatdan o'tishda avval kim ekani so'raladi: o'quvchi yoki o'qituvchi (staff-signup.tsx).
 // Face ID (maktab → yuz). Panel faqat tugma bosilganda ko'rinadi.
 
@@ -9,12 +9,12 @@ import { useAuth } from "@/lib/use-auth";
 import { IdPasswordForm } from "./id-password-form";
 import { KodKataklar, TogriMuhr, togriKutish, type KodNatija } from "./kod-kataklar";
 import { Guirlanda } from "@/components/qish-bezak";
+import { MaktabLavhalari } from "./maktab-lavhalari";
 import { LoginFace } from "./login-face";
 import { StaffSignup } from "./staff-signup";
 import { CheckCircle2, ChevronLeft, ChevronRight, X, GraduationCap, Loader2, Hash, Eye, EyeOff, Presentation, ScanFace, Search, UserPlus, UsersRound } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const RASM = import.meta.env.BASE_URL + "imagine/kirish/";
 const QADAM: StStep[] = ["school", "class", "student", "pin"];
 
 type Sheet = null | "student" | "register" | "teacher" | "teacher-signup" | "face";
@@ -164,37 +164,28 @@ export default function Login() {
   }
 
   return (
-    <div className="relative min-h-[100dvh] overflow-hidden bg-[#0a1122] text-white" style={{ fontFamily: "Inter, sans-serif" }}>
-      <picture aria-hidden className="absolute inset-x-0 top-0 block h-[62dvh] lg:h-full">
-        <source media="(min-width: 1024px)" srcSet={`${RASM}sinfxona.webp`} />
-        <img src={`${RASM}sinfxona-tik.webp`} alt="" fetchPriority="high" className="h-full w-full object-cover object-[50%_30%] lg:object-center" />
-      </picture>
-      {/* Yozuvlar o'qiladigan bo'lishi uchun rasm chetlari qoraytiriladi */}
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[62dvh] bg-[linear-gradient(rgba(10,17,34,.72),transparent_24%,transparent_52%,#0a1122)] lg:h-full lg:bg-[linear-gradient(90deg,transparent_45%,rgba(10,17,34,.78)),linear-gradient(rgba(10,17,34,.6),transparent_22%)]" />
-      <Guirlanda className="relative -mb-11 sm:-mb-14" />
-      <main className="relative isolate mx-auto flex min-h-[100dvh] max-w-md flex-col px-4 pb-6 pt-4 in-data-[season=winter]:pt-14 md:max-w-xl lg:max-w-none lg:px-12 lg:py-8 lg:in-data-[season=winter]:pt-16">
-        <header className="flex items-center gap-3">
-          <img src={import.meta.env.BASE_URL + "imagine/belgi.webp"} alt="" className="h-12 w-12 rounded-xl" />
-          <span className="text-lg font-semibold leading-tight">Ta‘lim <span className="block text-sm font-medium text-white/80">Platforma</span></span>
-        </header>
+    <div className="relative min-h-[100dvh] overflow-hidden bg-[#0a1a3f] text-white lg:grid lg:grid-cols-[1.15fr_1fr]" style={{ fontFamily: "Inter, sans-serif" }}>
+      <section className="relative rounded-b-[2rem] bg-[linear-gradient(170deg,#fff,#eef4ff_55%,#d5e3fb)] pb-6 text-[#0f2a5f] shadow-[0_14px_40px_-10px_rgba(0,0,0,.55)] lg:flex lg:min-h-[100dvh] lg:flex-col lg:justify-center lg:rounded-none lg:pb-0">
+        <Guirlanda className="lg:absolute lg:inset-x-0 lg:top-0" />
+        <h1 className="px-4 pt-4 lg:pt-16">
+          <img src={import.meta.env.BASE_URL + "imagine/logotip.webp"} alt="Ta‘lim platformasi" width={502} height={575} fetchPriority="high" className="mx-auto h-[clamp(120px,21dvh,190px)] w-auto lg:h-[38dvh]" />
+        </h1>
+        <MaktabLavhalari />
+      </section>
 
-        <div className="relative mt-auto pt-[24dvh] lg:my-auto lg:ml-auto lg:w-[27rem] lg:rounded-2xl lg:border lg:border-white/15 lg:bg-[#0a1122]/85 lg:p-8 lg:shadow-2xl lg:backdrop-blur-md">
-          {/* Past ekranda sarlavha surat ustiga chiqsa ham o'qiladi */}
-          <div aria-hidden className="absolute -inset-x-4 -bottom-6 top-[calc(24dvh-4.5rem)] -z-10 bg-[linear-gradient(transparent,rgba(10,17,34,.88)_5rem,#0a1122_11rem)] md:hidden" />
-          <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight">Platformaga kirish</h1>
-          <p className="mb-4 mt-1 text-sm text-white/75">Kim ekaningizni tanlang</p>
-          {linkNotice && (
-            <p role="status" className="mb-3 rounded-xl bg-white px-4 py-3 text-sm font-medium text-[#14307f]">{linkNotice}</p>
-          )}
-          <div className="grid grid-cols-2 gap-3">
-            <KimKarta onClick={() => openSheet("student")} label="O‘quvchi" izoh="4 xonali ID bilan" Belgi={GraduationCap} />
-            <KimKarta onClick={() => openSheet("teacher")} label="O‘qituvchi" izoh="ID va parol bilan" Belgi={Presentation} />
-          </div>
-          <div className="mt-3 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/15 bg-[#111b33]">
-            <Qator onClick={() => openSheet("register")} label="Ro‘yxatdan o‘tish" izoh="Birinchi marta kirayotganlar uchun" Belgi={UserPlus} />
-            <Qator onClick={() => openSheet("face")} label="Face ID orqali kirish" izoh="Yuzingizni kameraga ko‘rsating" Belgi={ScanFace} />
-            <Qator onClick={() => setLocation("/ota-ona")} label="Ota-onalar uchun" izoh="Farzandingiz davomati va baholari" Belgi={UsersRound} />
-          </div>
+      <main className="relative mx-auto w-full max-w-md px-4 pb-6 pt-5 md:max-w-xl lg:max-w-[30rem] lg:self-center lg:px-8">
+        <h2 className="mb-3 text-xl font-bold lg:mb-5 lg:text-3xl">Kim bo‘lib kirasiz?</h2>
+        {linkNotice && (
+          <p role="status" className="mb-3 rounded-xl bg-white px-4 py-3 text-sm font-medium text-[#14307f]">{linkNotice}</p>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <KimKarta onClick={() => openSheet("student")} label="O‘quvchi" izoh="4 xonali ID bilan" Belgi={GraduationCap} />
+          <KimKarta onClick={() => openSheet("teacher")} label="O‘qituvchi" izoh="ID va parol bilan" Belgi={Presentation} />
+        </div>
+        <div className="mt-3 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/15 bg-white/[.06]">
+          <Qator onClick={() => openSheet("register")} label="Ro‘yxatdan o‘tish" izoh="Birinchi marta kirayotganlar uchun" Belgi={UserPlus} />
+          <Qator onClick={() => openSheet("face")} label="Face ID orqali kirish" izoh="Yuzingizni kameraga ko‘rsating" Belgi={ScanFace} />
+          <Qator onClick={() => setLocation("/ota-ona")} label="Ota-onalar uchun" izoh="Farzandingiz davomati va baholari" Belgi={UsersRound} />
         </div>
       </main>
 
@@ -203,7 +194,7 @@ export default function Login() {
           <div className="fixed inset-0 z-40 flex items-end justify-center lg:items-center">
             <div className="absolute inset-0 bg-[#050912]/70" onClick={closeSheet} />
             <section
-              className="relative flex max-h-[86dvh] w-full max-w-md flex-col rounded-t-3xl border-t border-white/15 bg-[#0f1930] px-5 pb-7 pt-5 shadow-2xl lg:rounded-2xl lg:border"
+              className="relative flex max-h-[86dvh] w-full max-w-md flex-col rounded-t-3xl border-t border-white/15 bg-[#0d2250] px-5 pb-7 pt-5 shadow-2xl lg:rounded-2xl lg:border"
               style={{ animation: "talimSheetUp .28s ease-out" }}
               role="dialog"
               aria-label={sheetTitle}
@@ -324,10 +315,9 @@ export default function Login() {
 function KimKarta({ onClick, label, izoh, Belgi }: { onClick: () => void; label: string; izoh: string; Belgi: typeof UserPlus }) {
   return (
     <button onClick={onClick} aria-label={label}
-      className="flex flex-col items-start rounded-2xl bg-white p-4 text-left text-[#0f1930] shadow-lg shadow-black/30 transition hover:bg-blue-50 active:scale-[.98]">
-      <Belgi className="h-8 w-8 text-[#1d4ed8]" strokeWidth={1.75} />
-      <span className="mt-3 text-lg font-bold leading-tight">{label}</span>
-      <span className="mt-0.5 text-sm text-slate-600">{izoh}</span>
+      className="flex items-center gap-2.5 rounded-2xl bg-white p-3 text-left min-[400px]:gap-3 min-[400px]:p-4 text-[#0f1930] shadow-lg shadow-black/30 transition hover:bg-blue-50 active:scale-[.98]">
+      <Belgi className="h-8 w-8 shrink-0 text-[#1d4ed8]" strokeWidth={1.75} />
+      <span className="min-w-0"><span className="block text-base font-bold leading-tight min-[400px]:text-lg">{label}</span><span className="mt-0.5 block text-xs leading-snug text-slate-600 min-[400px]:text-sm">{izoh}</span></span>
     </button>
   );
 }
