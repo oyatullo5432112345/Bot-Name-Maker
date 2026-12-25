@@ -1,0 +1,114 @@
+// Sinf guruhlariga qiziqtiradigan tayyor xabarlarni saytdan yuborish. Matnlar va kim qaysi guruhga yubora olishi botdagi bilan bir xil.
+import { Router, type IRouter, type Request } from "express";
+import { bellashuvMatni, kunSavoli, sinfHolatlari, sinfTaklifYubor } from "../../bot/sinf-taklif.js";
+import { taklifFayli, taklifMatni, taklifYubor } from "../../bot/taklif.js";
+import { classesFor, whoByLogin } from "../../bot/who.js";
+import { query } from "../../lib/db.js";
+import { logger } from "../../lib/logger.js";
+import { Refusal, replyError } from "../../lib/reply-error.js";
+import { sleep, tgApi } from "../../lib/tg-shared.js";
+import { getAuthUser, requireRole, schoolOf } from "../auth/session.js";
+import { ANNOUNCEMENT_MANAGERS as MANAGERS } from "./audience.js";
+
+const router: IRouter = Router();
+const guard = requireRole(...MANAGERS, "teacher", "sinf_rahbari", "boshlangich_oqituvchi");
+
+const TURLAR = ["bellashuv", "savol", "sertifikat", "oquvchi", "ustoz"] as const;
+type Tur = (typeof TURLAR)[number];
+interface Guruh { chat_id: string; sinf_id: string | null; sinf: string; maktab: string }
+
+/** Shu odam yubora oladigan guruhlar: rahbariyatga maktabining hammasi, ustozga o'z sinflariniki, ko'rish rejimidagi adminga shu maktabniki */
+async function guruhlar(req: Request, purpose: "class" | "teachers"): Promise<Guruh[]> {
+  const u = getAuthUser(req.headers.authorization)!;
+  const rahbar = MANAGERS.includes(String(u["role"]));
+  if (!rahbar && purpose === "teachers") return [];
+  const who = rahbar ? null : await whoByLogin(String(u["login"]));
+  const sinflar = rahbar ? null : who ? (await classesFor(who)).map((c) => c.id) : [];
+  const rows = await query<Guruh>(
+    `SELECT t.chat_id::text AS chat_id, c.id::text AS sinf_id, COALESCE(c.name, '') AS sinf, COALESCE(m.nom, '') AS maktab
+       FROM tg_chats t LEFT JOIN classes c ON c.id = t.class_id LEFT JOIN maktablar m ON m.id = COALESCE(c.maktab_id, t.maktab_id)
+      WHERE t.purpose = $1 AND ($1 <> 'class' OR c.id IS NOT NULL)
+        AND ($2::int IS NULL OR COALESCE(c.maktab_id, t.maktab_id) = $2) AND ($3::text[] IS NULL OR c.id::text = ANY($3))`,
+    [purpose, schoolOf(u), sinflar]);
+  return rows.sort((a, b) => a.maktab.localeCompare(b.maktab, "uz", { numeric: true }) || a.sinf.localeCompare(b.sinf, "uz", { numeric: true }));
+}
+
+/** So'rovdagi xabar turi va guruhlar. `sinf` berilsa faqat o'sha sinfniki */
+async function tanlov(req: Request, src: Record<string, unknown>): Promise<{ tur: Tur; chatlar: Guruh[] }> {
+  const tur = TURLAR.find((t) => t === src["tur"]);
+  if (!tur) throw new Refusal(400, "Xabar turi noto'g'ri");
+  const hammasi = await guruhlar(req, tur === "ustoz" ? "teachers" : "class");
+  const chatlar = src["sinf"] && tur !== "ustoz" ? hammasi.filter((g) => g.sinf_id === String(src["sinf"])) : hammasi;
+  if (!chatlar.length) throw new Refusal(404, tur === "ustoz" ? "Ustozlar guruhi hali ulanmagan" : "Botga ulangan sinf guruhi topilmadi");
+  return { tur, chatlar };
+}
+
+// GET /announcements/tayyor: qaysi guruhlarga yuborish mumkin
+router.get("/announcements/tayyor", guard, async (req, res): Promise<void> => {
+  try {
+    const [sinflar, ustozlar] = await Promise.all([guruhlar(req, "class"), guruhlar(req, "teachers")]);
+    const bor = new Map<string, { id: string; nom: string; maktab: string; guruh: number }>();
+    for (const g of sinflar) {
+      const s = bor.get(g.sinf_id!);
+      if (s) s.guruh++; else bor.set(g.sinf_id!, { id: g.sinf_id!, nom: g.sinf, maktab: g.maktab, guruh: 1 });
+    }
+    res.json({ sinflar: [...bor.values()], ustozlar: ustozlar.length });
+  } catch (err) { replyError(res, err); }
+});
+
+// GET /announcements/tayyor/namuna?tur=&sinf= : guruhga boradigan xabarning o'zi
+router.get("/announcements/tayyor/namuna", guard, async (req, res): Promise<void> => {
+  try {
+    const { tur, chatlar } = await tanlov(req, req.query);
+    if (tur !== "bellashuv" && tur !== "savol") { res.json({ matn: taklifMatni(tur), fayl: tur }); return; }
+    const holat = [...(await sinfHolatlari(chatlar.map((c) => c.sinf_id!))).values()].sort((a, b) => b.kirgan - a.kirgan)[0]!;
+    if (tur === "bellashuv") { res.json({ sinf: holat.nom, matn: bellashuvMatni(holat) }); return; }
+    const q = kunSavoli(holat.nom);
+    res.json({ sinf: holat.nom, savol: { matn: q.savol, variantlar: q.variantlar, togri: q.togri } });
+  } catch (err) { replyError(res, err); }
+});
+
+// Namunadagi rasm va videolar. Bular guruhlarga ochiq tarqatiladi, maxfiy emas: <img> va <video> token yubora olmaydi
+router.get("/announcements/tayyor/fayl/:tur", (req, res): void => {
+  const tur = (["sertifikat", "oquvchi", "ustoz"] as const).find((t) => t === req.params["tur"]);
+  if (!tur) { res.status(404).json({ error: "Topilmadi" }); return; }
+  res.sendFile(taklifFayli(tur), { maxAge: "1h" });
+});
+
+const TAKROR_MS = 10 * 60_000;
+const yuborilgan = new Map<string, number>(); // "chat:tur" → vaqti. Tugma ikki marta bosilsa guruhga ikkinchi nusxa ketmaydi
+
+// POST /announcements/tayyor { tur, sinf? }
+router.post("/announcements/tayyor", guard, async (req, res): Promise<void> => {
+  try {
+    if (!tgApi) throw new Refusal(503, "Telegram bot sozlanmagan");
+    const api = tgApi;
+    const { tur, chatlar } = await tanlov(req, (req.body ?? {}) as Record<string, unknown>);
+    const bot = (await api.getMe().catch(() => { throw new Refusal(502, "Telegram javob bermadi. Birozdan keyin qayta bosing."); })).username;
+    const holatlar = tur === "bellashuv" || tur === "savol" ? await sinfHolatlari(chatlar.map((c) => c.sinf_id!)) : null;
+    const hozir = Date.now();
+    for (const [k, v] of yuborilgan) if (hozir - v > TAKROR_MS) yuborilgan.delete(k);
+    // Navbat birdan band qilinadi: parallel ikkinchi so'rov shu guruhlarni o'tkazib yuboradi
+    const navbat = chatlar.filter((c) => !yuborilgan.has(`${c.chat_id}:${tur}`));
+    if (!navbat.length) throw new Refusal(409, "Bu xabar hozirgina yuborilgan. 10 daqiqadan keyin qayta yuborish mumkin.");
+    for (const c of navbat) yuborilgan.set(`${c.chat_id}:${tur}`, hozir);
+    let ketdi = 0;
+    const ketmadi: string[] = [];
+    for (const c of navbat) {
+      try {
+        if (tur === "bellashuv" || tur === "savol") await sinfTaklifYubor(api, Number(c.chat_id), tur, holatlar!.get(c.sinf_id!)!, bot);
+        else await taklifYubor(api, Number(c.chat_id), tur, bot);
+        ketdi++;
+      } catch (err) {
+        yuborilgan.delete(`${c.chat_id}:${tur}`);
+        ketmadi.push(c.sinf || "Ustozlar guruhi");
+        logger.warn({ err, chat: c.chat_id, tur }, "Tayyor xabar guruhga yuborilmadi");
+      }
+      await sleep(60);
+    }
+    if (!ketdi) throw new Refusal(502, "Telegram xabarni qabul qilmadi. Bot guruhda turganini tekshiring.");
+    res.json({ ketdi, jami: navbat.length, ketmadi });
+  } catch (err) { replyError(res, err); }
+});
+
+export default router;

@@ -42,6 +42,14 @@ export async function whoIs(tgId: number): Promise<Who | null> {
   return student ? { kind: "student", tgId, ...student } : null;
 }
 
+/** Saytdan kirgan xodim: bot bilan bir xil sinf qoidasi ishlashi uchun */
+export async function whoByLogin(login: string): Promise<Who | null> {
+  const s = await queryOne<{ id: string; login: string; full_name: string; role: string; class_id: string | null; maktab_id: number; is_head: boolean }>(
+    `SELECT s.id, s.login, s.full_name, s.role, s.class_id, COALESCE(s.maktab_id, $2) AS maktab_id,
+            EXISTS (SELECT 1 FROM classes c WHERE ${IS_HEAD}) AS is_head FROM staff s WHERE s.login = $1`, [login, DEFAULT_SCHOOL]);
+  return s && { kind: "staff", tgId: 0, ...s };
+}
+
 export function isManagement(who: Who | null): who is StaffWho {
   return who?.kind === "admin" || (who?.kind === "staff" && MANAGEMENT_ROLES.has(who.role));
 }

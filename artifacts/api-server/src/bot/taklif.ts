@@ -1,7 +1,7 @@
 // Platformaga taklif: tayyor video yoki rasm va matn. E'lon bo'limida tanlanadi, avval yuboruvchining o'ziga ko'rinadi.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { InlineKeyboard, InputFile, type Context } from "grammy";
+import { InlineKeyboard, InputFile, type Api } from "grammy";
 import { siteUrl } from "../lib/site-url.js";
 import { uzDateStr } from "../lib/tg-shared.js";
 
@@ -9,7 +9,7 @@ export type Taklif = "oquvchi" | "ustoz" | "sertifikat";
 
 const SONIYA: Record<Exclude<Taklif, "sertifikat">, number> = { oquvchi: 54, ustoz: 44 };
 const idlar = new Map<Taklif, string>(); // Telegram bergan fayl raqami: fayl bir marta yuklanadi
-const fayl = (t: Taklif) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/bot/video", `taklif-${t}.${t === "sertifikat" ? "jpg" : "mp4"}`); // dist/ ichidan
+export const taklifFayli = (t: Taklif) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/bot/video", `taklif-${t}.${t === "sertifikat" ? "jpg" : "mp4"}`); // dist/ ichidan
 
 export function taklifMatni(t: Taklif, bugun = uzDateStr()): string {
   if (t === "sertifikat") return `🎓 <b>Bunday sertifikat sizda ham bo'lishi mumkin!</b>
@@ -62,12 +62,12 @@ export function taklifTugmalari(botNomi: string): InlineKeyboard {
   return kb.url("🤖 Botga ulanish", `https://t.me/${botNomi}?start=sinf`);
 }
 
-/** Taklifni yuboruvchining o'ziga ko'rsatadi, xabar raqamini qaytaradi */
-export async function taklifKorsat(ctx: Context, t: Taklif): Promise<number> {
-  const manba = idlar.get(t) ?? new InputFile(fayl(t));
-  const umumiy = { caption: taklifMatni(t), parse_mode: "HTML" as const, reply_markup: taklifTugmalari(ctx.me.username) };
-  const m = await (t === "sertifikat" ? ctx.replyWithPhoto(manba, umumiy)
-    : ctx.replyWithVideo(manba, { ...umumiy, supports_streaming: true, width: 960, height: 1200, duration: SONIYA[t] })
+/** Bitta chatga yuboradi (ko'rib chiqish uchun yuboruvchining o'ziga ham), xabar raqamini qaytaradi */
+export async function taklifYubor(api: Api, chatId: number, t: Taklif, botNomi: string): Promise<number> {
+  const manba = idlar.get(t) ?? new InputFile(taklifFayli(t));
+  const umumiy = { caption: taklifMatni(t), parse_mode: "HTML" as const, reply_markup: taklifTugmalari(botNomi) };
+  const m = await (t === "sertifikat" ? api.sendPhoto(chatId, manba, umumiy)
+    : api.sendVideo(chatId, manba, { ...umumiy, supports_streaming: true, width: 960, height: 1200, duration: SONIYA[t] })
   ).catch((err: unknown) => { idlar.delete(t); throw err; });
   const id = "photo" in m ? m.photo.at(-1)?.file_id : m.video?.file_id;
   if (id) idlar.set(t, id);

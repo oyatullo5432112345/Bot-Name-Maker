@@ -15,6 +15,7 @@ import { api } from "@/lib/face";
 import { formatDistanceToNow } from "date-fns";
 import { uz } from "date-fns/locale";
 import { tasdiqla } from "@/lib/tasdiq";
+import { TayyorXabar } from "./tayyor-xabar";
 
 type Priority = "normal" | "important" | "urgent";
 
@@ -105,7 +106,7 @@ export default function AnnouncementsPage() {
   return (
     <div className="space-y-6">
       <BolimSarlavha rasm="elon" nom="E'lonlar" izoh="Maktab e'lonlari va muhim xabarlar" />
-      <div className="empty:hidden flex items-center justify-between flex-wrap gap-3">
+      <div className="empty:hidden flex flex-wrap items-center gap-2">
         {canPost && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -159,6 +160,7 @@ export default function AnnouncementsPage() {
             </DialogContent>
           </Dialog>
         )}
+        {canPost && <TayyorXabar />}
       </div>
 
       {(urgentCount > 0 || importantCount > 0) && (
