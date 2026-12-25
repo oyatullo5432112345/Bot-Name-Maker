@@ -1,7 +1,7 @@
 // Sinf kartasida: Telegram guruhi bormi va unga o'quvchilar ID ro'yxati yuborilganmi
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, KeyRound, Loader2, MessageCircle, MessageCircleOff } from "lucide-react";
+import { CheckCircle2, KeyRound, Link2, Loader2, MessageCircle, MessageCircleOff } from "lucide-react";
 import { Sorov } from "@/components/forma";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -19,9 +19,10 @@ export function useGuruhlar(): Guruh[] | undefined {
   return useQuery<Guruh[], Error>({ queryKey: KALIT, queryFn: () => api<Guruh[]>("/classes/guruhlar"), enabled: rahbar }).data;
 }
 
-export function GuruhHolati({ sinf, soni, guruhlar }: { sinf: string; soni: number; guruhlar: Guruh[] }) {
+export function GuruhHolati({ sinfId, sinf, soni, guruhlar }: { sinfId: string; sinf: string; soni: number; guruhlar: Guruh[] }) {
   const { toast } = useToast();
   const qc = useQueryClient();
+  const bot = useQuery<{ bot: string | null }>({ queryKey: ["bot-nomi"], queryFn: () => api("/classes/guruhlar/bot"), staleTime: Infinity, enabled: !guruhlar.length }).data?.bot;
   const [sorov, setSorov] = useState<Guruh | null>(null);
   const [band, setBand] = useState("");
 
@@ -38,7 +39,12 @@ export function GuruhHolati({ sinf, soni, guruhlar }: { sinf: string; soni: numb
     }
   }
 
-  if (!guruhlar.length) return <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><MessageCircleOff className="h-4 w-4 shrink-0" /> Telegram guruhi yo'q</p>;
+  if (!guruhlar.length) return (
+    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+      <p className="flex items-center gap-1.5 text-muted-foreground"><MessageCircleOff className="h-4 w-4 shrink-0" /> Telegram guruhi yo'q</p>
+      {bot && <Button asChild variant="outline" className="h-10"><a href={`https://t.me/${bot}?startgroup=s_${sinfId}`} target="_blank" rel="noreferrer"><Link2 className="h-4 w-4" /> Ulash</a></Button>}
+    </div>
+  );
   return (
     <>
       {guruhlar.map((g) => (

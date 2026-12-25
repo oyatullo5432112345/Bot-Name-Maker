@@ -3,6 +3,7 @@ import { InlineKeyboard, Keyboard, type Context } from "grammy";
 import { query } from "../lib/db.js";
 import { siteUrl } from "../lib/site-url.js";
 import { esc } from "../lib/tg-shared.js";
+import { ulanmaganlar } from "../modules/students/guruh-ulash.js";
 import { farzandlar } from "../modules/ota-ona/telegram.js";
 import { isRootAdmin, menuRole, staffName, whoIs, type MenuRole, type Who } from "./who.js";
 
@@ -27,6 +28,7 @@ export const B = {
   mToday: "📊 Maktab bugun",
   mPost: "📣 E'lon yuborish",
   mChats: "🔗 Guruh va kanallar",
+  ulash: "🔗 Sinf guruhini ulash",
   game: "🎮 Sinf o'yini",
   gameProfile: "🎮 O'yin profilim",
   games: "🎮 O'yinlar",
@@ -59,8 +61,9 @@ const MENUS: Record<MenuRole, string[][]> = {
   admin: [[B.mToday, B.mPost], [B.inbox, B.mChats], [B.app]],
 };
 
-function menuFor(role: MenuRole, root: boolean, otaOna: boolean): Keyboard {
+function menuFor(role: MenuRole, root: boolean, otaOna: boolean, guruhsiz: boolean): Keyboard {
   const kb = new Keyboard();
+  if (guruhsiz) kb.text(B.ulash).row();
   if (otaOna) kb.text(B.ariza).row();
   const rows = root ? [...MENUS[role].slice(0, -1), [B.settings, ...MENUS[role].at(-1)!]] : MENUS[role];
   for (const row of rows) {
@@ -77,6 +80,9 @@ function menuFor(role: MenuRole, root: boolean, otaOna: boolean): Keyboard {
 export async function sendMainMenu(ctx: Context, tgId: number, text?: string): Promise<void> {
   const who = await whoIs(tgId);
   const otaOna = (await farzandlar(tgId)).length > 0;
+  const role = menuRole(who);
+  // Rahbarning sinfi guruhga ulanmagan bo'lsa, tugma yuqorida turadi; ulangach yo'qoladi
+  const guruhsiz = role === "head" && who?.kind === "staff" && !!who.class_id && (await ulanmaganlar([{ id: who.class_id }])).length > 0;
   const title = !who
     ? otaOna ? "👨‍👩‍👧 <b>Ota-ona</b>" : "Boshlash uchun ro'yxatdan o'ting."
     : who.kind === "student"
@@ -84,16 +90,14 @@ export async function sendMainMenu(ctx: Context, tgId: number, text?: string): P
       : `👨‍🏫 <b>${esc(staffName(who))}</b>`;
   await ctx.reply(text ?? `${title}\n\nKerakli bo'limni tanlang 👇`, {
     parse_mode: "HTML",
-    reply_markup: menuFor(menuRole(who), isRootAdmin(tgId), otaOna),
+    reply_markup: menuFor(role, isRootAdmin(tgId), otaOna, guruhsiz),
   });
 }
 
 const APP_HELP = `${B.app} — to'liq platforma`;
 const CLASS_GROUP_HELP =
   `\n\n<b>Sinf guruhini ulash</b>\n` +
-  `1. Botni sinf guruhiga qo'shing\n` +
-  `2. Bot "qaysi sinf?" deb so'raydi — sinfni bosing\n` +
-  `Guruhga dars jadvali, tabriklar va haftalik reyting chiqib turadi.`;
+  `/guruh yozing, sinfni bosing va guruhingizni tanlang. Bot guruhga o'zi qo'shiladi va ulanadi.`;
 const TEACHER_HELP = [
   `${B.tAttendance} — sinf davomatini 1 daqiqada belgilash`,
   `${B.tMessage} — uy vazifasi, rasm yoki faylni sinfga yuborish`,

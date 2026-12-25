@@ -49,6 +49,7 @@ GET /board-games/:id  requireRole
 GET /chorak-hisoboti  requireRole
 GET /classes  -
 GET /classes/guruhlar  requireRole
+GET /classes/guruhlar/bot  requireRole
 GET /classes/public  -
 GET /classes/smenalar  requireAuth
 GET /confirm/status  -

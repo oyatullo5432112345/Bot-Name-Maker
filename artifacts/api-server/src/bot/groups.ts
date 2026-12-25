@@ -8,6 +8,7 @@ import {
 } from "../lib/tg-shared.js";
 import { Refusal } from "../lib/reply-error.js";
 import { logger } from "../lib/logger.js";
+import { boshqaGuruhda, ulanmaganlar } from "../modules/students/guruh-ulash.js";
 import { guruhIdlarTayyor, idlarYubor, yuborildiAyt } from "../modules/students/guruh-idlar.js";
 import { makeChannelMandatory, takenByOtherSchool } from "./channels.js";
 import { topListText, weeklyTop } from "./rating.js";
@@ -77,32 +78,58 @@ function classKbFrom(list: ClassRef[], withSchool = false): InlineKeyboard {
   return kb;
 }
 
-/** Guruhni ulash uchun tanlov klaviaturasi.
- *  Bir nechta maktab bo'lsa — AVVAL maktab tanlanadi (g:sch), keyin shu maktab sinflari.
- *  Shunda turli maktablarning bir xil nomli sinflari (8-A) chalkashmaydi. */
-async function classPicker(auth: GroupAuth): Promise<InlineKeyboard | null> {
-  // Maktab xodimi — faqat o'z maktabi sinflari, to'g'ridan-to'g'ri
-  if (!auth.groupAdmin && auth.who && auth.who.maktab_id !== null) {
-    const mine = await classesFor(auth.who);
-    return mine.length ? classKbFrom(mine) : null;
+interface Tanlov { matn: string; kb?: InlineKeyboard }
+
+/** Maktab sinflaridan faqat guruhi yo'qlari */
+async function maktabSinflari(mid: number | null, boshqaMaktab: boolean): Promise<Tanlov> {
+  const hammasi = await classesOfSchool(mid);
+  const bosh = await ulanmaganlar(hammasi);
+  const kb = classKbFrom(bosh);
+  if (boshqaMaktab) kb.row().text("⬅️ Boshqa maktab", "g:schback");
+  const matn = bosh.length ? "<b>Bu guruh qaysi sinfniki?</b> Tanlang 👇"
+    : hammasi.length ? "✅ Bu maktabda hamma sinfning guruhi ulangan."
+    : NO_CLASSES_TEXT;
+  return { matn, kb: bosh.length || boshqaMaktab ? kb : undefined };
+}
+
+/** Guruhni ulash uchun tanlov. Guruhi bor sinflar ko'rsatilmaydi.
+ *  Xodim avval o'z sinflarini ko'radi. Notanish guruh adminidan oldin maktab so'raladi (g:sch):
+ *  turli maktablarning bir xil nomli sinflari (8-A) chalkashmasin. */
+async function classPicker(auth: GroupAuth): Promise<Tanlov> {
+  if (auth.who?.kind === "staff" && auth.who.maktab_id !== null) {
+    const rahbariyat: boolean = isManagement(auth.who);
+    const ozi = await classesFor(auth.who);
+    const bosh = await ulanmaganlar(ozi);
+    if (bosh.length) {
+      const kb = classKbFrom(bosh);
+      if (auth.groupAdmin && !rahbariyat) kb.row().text("Boshqa sinf", `g:sch:${auth.who.maktab_id}`);
+      const { class_id: sinfi } = auth.who;
+      const oziniki = bosh.find((c) => c.id === sinfi);
+      if (oziniki) return { matn: `<b>Bu ${esc(oziniki.name)} sinfining guruhimi?</b> Sinfni bosing 👇`, kb };
+      return { matn: "<b>Bu guruh qaysi sinfniki?</b> Tanlang 👇", kb };
+    }
+    if (!auth.groupAdmin) {
+      return { matn: ozi.length ? "✅ Sizning sinflaringizning guruhlari allaqachon ulangan." : "Sizga hali sinf biriktirilmagan. Maktab rahbariyatiga murojaat qiling." };
+    }
+    return maktabSinflari(auth.who.maktab_id, false);
   }
-  // Maktablar sonini MAKTABLAR jadvalidan olamiz (sinflarning maktab_id si bo'yicha emas).
-  // Shunda 2+ maktab bo'lsa — sinflar qanday taqsimlangandan qat'i nazar, avval maktab so'raladi.
-  const schoolRows = await query<{ id: number; nom: string }>(
-    "SELECT id, nom FROM maktablar WHERE deleted_at IS NULL ORDER BY nom"
-  ).catch(() => [] as { id: number; nom: string }[]);
-  if (schoolRows.length >= 2) {
-    const kb = new InlineKeyboard();
-    schoolRows.forEach((s, i) => { kb.text(`🏫 ${s.nom || `${s.id}-maktab`}`, `g:sch:${s.id}`); if (i % 2 === 1) kb.row(); });
-    return kb;
-  }
-  // Bitta (yoki nol) maktab — to'g'ridan-to'g'ri sinflar
-  const all = await classesOfSchool(null);
-  return all.length ? classKbFrom(all) : null;
+  const maktablar = await query<{ id: number; nom: string; bosh: number }>(
+    `SELECT m.id, m.nom, COUNT(c.id)::int AS bosh FROM maktablar m
+       LEFT JOIN classes c ON c.maktab_id = m.id AND c.name <> ''
+        AND NOT EXISTS (SELECT 1 FROM tg_chats t WHERE t.purpose = 'class' AND t.class_id = c.id)
+      WHERE m.deleted_at IS NULL GROUP BY m.id, m.nom ORDER BY m.id`);
+  if (maktablar.length < 2) return maktabSinflari(null, false);
+  const kb = new InlineKeyboard();
+  const ochiq = maktablar.filter((m) => m.bosh > 0);
+  if (ochiq.length === 0) return { matn: "✅ Hamma sinfning guruhi ulangan." };
+  ochiq.forEach((m, i) => { kb.text(`🏫 ${m.nom || `${m.id}-maktab`}`, `g:sch:${m.id}`); if (i % 2 === 1) kb.row(); });
+  return { matn: "<b>Bu guruh qaysi maktabniki?</b> Tanlang 👇", kb };
 }
 
 const NO_CLASSES_TEXT =
   "Saytda hali birorta sinf yaratilmagan. Admin saytga kirib, <b>Sinflar</b> bo'limida sinf qo'shsin, keyin /boglash yozing.";
+const BAND_TEXT = "Bu sinfning guruhi allaqachon ulangan. Guruh almashgan bo'lsa, avval eskisida /uzish yozing.";
+const HAVOLA_KUTISH_MS = 4000;
 
 export function registerGroup(group: Composer<Context>): void {
   // Bot guruh/kanalga qo'shildi yoki chiqarildi
@@ -159,16 +186,9 @@ export function registerGroup(group: Composer<Context>): void {
     // Guruhga qo'shildi yoki admin qilindi — ulanmagan bo'lsa, darhol sinf so'raymiz
     const promoted = newStatus === "administrator" && oldStatus !== "administrator";
     if (!wasOut && !promoted) return;
-    if (await getLinkedChat(chat.id)) return;
-    const kb = await classPicker({ ok: true, who: null, staff: false, groupAdmin: true, anonymous: false, name: "" });
-    await ctx.reply(
-      `👋 Assalomu alaykum! Men maktab platformasi botiman.\n\n` +
-        (kb
-          ? `<b>Bu guruh qaysi sinfniki?</b> Guruh admini yoki o'qituvchi tanlasin — avval maktab, so'ng sinf 👇`
-          : NO_CLASSES_TEXT) +
-        `\n\nUlangandan keyin: har kuni ertalab dars jadvali 📅, tug'ilgan kun tabriklari 🎂, haftalik reyting 🏆, o'qituvchi xabarlari ✉️ va 🎮 "Bilimlar jangi" o'yini.`,
-      { parse_mode: "HTML", reply_markup: kb ?? undefined }
-    ).catch(() => {});
+    // Ulash havolasi bilan qo'shilgan bo'lsa, ketidan /start s_<sinf> keladi va guruh o'zi ulanadi: savol kerak emas
+    // Kutish fonda: bot bu orada boshqa xabarlarni qabul qilaveradi
+    setTimeout(() => void guruhdanSora(ctx, upd.from?.id).catch((err) => logger.warn({ err }, "Yangi guruhga savol yuborilmadi")), HAVOLA_KUTISH_MS);
   });
 
   // Supergroup'ga aylanganda chat ID o'zgaradi
@@ -191,6 +211,19 @@ export function registerGroup(group: Composer<Context>): void {
         reply_markup: new InlineKeyboard().url("🤖 Botga ulanish", `https://t.me/${ctx.me.username}?start=sinf`),
       }
     ).catch(() => {});
+  });
+
+  // Ulash havolasi: /start s_<sinf>
+  group.command("start", async (ctx, next) => {
+    const classId = /^s_([0-9a-f-]{36})$/.exec(typeof ctx.match === "string" ? ctx.match.trim() : "")?.[1];
+    if (!classId) return next();
+    const auth = await groupAuth(ctx);
+    const title = "title" in ctx.chat && ctx.chat.title ? ctx.chat.title : String(ctx.chat.id);
+    if (!auth.ok || !(await mayBindClass(auth, classId))) {
+      await ctx.reply("⛔ Guruhni faqat guruh admini yoki shu sinf o'qituvchisi ulay oladi.");
+      return;
+    }
+    await bindClass(ctx, classId, title, auth);
   });
 
   group.command(["start", "yordam", "help"], async (ctx) => {
@@ -257,8 +290,8 @@ export function registerGroup(group: Composer<Context>): void {
       if (all.length === 0) { await ctx.reply(NO_CLASSES_TEXT, { parse_mode: "HTML" }); return; }
       const found = all.filter((c) => normClass(c.name) === a);
       if (found.length === 0) {
-        const kb = await classPicker(auth);
-        await ctx.reply(`❌ "${esc(arg)}" sinfi topilmadi. Ro'yxatdan tanlang 👇`, { parse_mode: "HTML", reply_markup: kb ?? undefined });
+        const { matn, kb } = await classPicker(auth);
+        await ctx.reply(`❌ "${esc(arg)}" sinfi topilmadi.\n\n${matn}`, { parse_mode: "HTML", reply_markup: kb });
         return;
       }
       if (found.length > 1) {
@@ -269,11 +302,16 @@ export function registerGroup(group: Composer<Context>): void {
     } else if (!auth.groupAdmin && auth.who?.kind === "staff" && auth.who.class_id) {
       classId = auth.who.class_id;
     }
+    const hozir = await getLinkedChat(ctx.chat.id);
+    if (!a && hozir?.class_id) {
+      const c = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [hozir.class_id]);
+      await ctx.reply(`✅ Bu guruh <b>${esc(c?.name)}</b> sinfiga ulangan.\n\nBoshqa sinfga o'tkazish: /uzish, keyin /boglash`, { parse_mode: "HTML" });
+      return;
+    }
 
     if (!classId) {
-      const kb = await classPicker(auth);
-      if (!kb) { await ctx.reply(NO_CLASSES_TEXT, { parse_mode: "HTML" }); return; }
-      await ctx.reply("<b>Bu guruh qaysi sinfniki?</b> Tanlang (avval maktab, so'ng sinf) 👇", { parse_mode: "HTML", reply_markup: kb });
+      const { matn, kb } = await classPicker(auth);
+      await ctx.reply(matn, { parse_mode: "HTML", reply_markup: kb });
       return;
     }
     if (!(await mayBindClass(auth, classId))) { await ctx.reply("⛔ Bu sinf sizga biriktirilmagan."); return; }
@@ -287,6 +325,11 @@ export function registerGroup(group: Composer<Context>): void {
       await ctx.answerCallbackQuery({ text: "⛔ Faqat guruh admini yoki shu sinf o'qituvchisi tanlay oladi", show_alert: true });
       return;
     }
+    // Eski xabardagi tugma: sinf shu orada boshqa guruhga ulangan bo'lishi mumkin
+    if (ctx.chat && await boshqaGuruhda(classId, ctx.chat.id)) {
+      await ctx.answerCallbackQuery({ text: BAND_TEXT, show_alert: true });
+      return;
+    }
     await ctx.answerCallbackQuery("✅");
     await ctx.deleteMessage().catch(() => {});
     const title = ctx.chat && "title" in ctx.chat && ctx.chat.title ? ctx.chat.title : "";
@@ -297,27 +340,15 @@ export function registerGroup(group: Composer<Context>): void {
   group.callbackQuery(/^g:sch:(\d+)$/, async (ctx) => {
     const mid = Number(ctx.match[1]);
     await ctx.answerCallbackQuery().catch(() => {});
-    const classes = await classesOfSchool(mid);
-    if (classes.length === 0) {
-      await ctx.editMessageText(
-        "Bu maktabda hali sinf yo'q (yoki sinflar boshqa maktabga biriktirilgan). Saytda <b>Sinflar</b> bo'limida shu maktabga sinf qo'shing.",
-        { parse_mode: "HTML", reply_markup: new InlineKeyboard().text("⬅️ Boshqa maktab", "g:schback") }
-      ).catch(() => {});
-      return;
-    }
-    const kb = classKbFrom(classes);
-    kb.row().text("⬅️ Boshqa maktab", "g:schback");
-    await ctx.editMessageText("<b>Qaysi sinf?</b> Tanlang 👇", { parse_mode: "HTML", reply_markup: kb })
-      .catch(async () => { await ctx.editMessageReplyMarkup({ reply_markup: kb }).catch(() => {}); });
+    const { matn, kb } = await maktabSinflari(mid, true);
+    await ctx.editMessageText(matn, { parse_mode: "HTML", reply_markup: kb }).catch(() => {});
   });
 
   // "Boshqa maktab" → maktab tanlashga qaytish
   group.callbackQuery("g:schback", async (ctx) => {
-    const kb = await classPicker({ ok: true, who: null, staff: false, groupAdmin: true, anonymous: false, name: "" });
+    const { matn, kb } = await classPicker({ ok: true, who: null, staff: false, groupAdmin: true, anonymous: false, name: "" });
     await ctx.answerCallbackQuery().catch(() => {});
-    if (!kb) { await ctx.editMessageText(NO_CLASSES_TEXT, { parse_mode: "HTML" }).catch(() => {}); return; }
-    await ctx.editMessageText("<b>Bu guruh qaysi maktabniki?</b> Tanlang 👇", { parse_mode: "HTML", reply_markup: kb })
-      .catch(async () => { await ctx.editMessageReplyMarkup({ reply_markup: kb }).catch(() => {}); });
+    await ctx.editMessageText(matn, { parse_mode: "HTML", reply_markup: kb }).catch(() => {});
   });
 
   group.command("uzish", async (ctx) => {
@@ -402,6 +433,18 @@ export function registerGroup(group: Composer<Context>): void {
   // Qolgan barcha guruh xabarlari — e'tiborsiz (spam qilmaymiz)
 }
 
+/** Yangi guruhda: qaysi sinfniki? Botni qo'shgan odam xodim bo'lsa, avval uning sinflari chiqadi */
+async function guruhdanSora(ctx: Context, kim: number | undefined): Promise<void> {
+  if (!ctx.chat || (await getLinkedChat(ctx.chat.id))) return;
+  const who = kim ? await whoIs(kim) : null;
+  const staff = isStaffLike(who);
+  const { matn, kb } = await classPicker({ ok: true, who: staff ? who : null, staff, groupAdmin: true, anonymous: false, name: "" });
+  await ctx.reply(
+    `👋 <b>Assalomu alaykum!</b>\nMen Ta'lim platformasining botiman.\n\n${matn}\n\n<i>Guruh admini yoki o'qituvchi tanlaydi.</i>`,
+    { parse_mode: "HTML", reply_markup: kb }
+  );
+}
+
 async function mayBindClass(auth: GroupAuth, classId: string): Promise<boolean> {
   if (auth.groupAdmin) return true;
   return !!auth.who && (await canUseClass(auth.who, classId));
@@ -431,6 +474,7 @@ async function notifyLinked(ctx: Context, title: string, target: string, classId
 async function bindClass(ctx: Context, classId: string, title: string, auth: GroupAuth): Promise<void> {
   const cls = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [classId]);
   if (!cls || !ctx.chat) return;
+  if (await boshqaGuruhda(classId, ctx.chat.id)) { await ctx.reply(`⚠️ <b>${esc(cls.name)}</b>: ${BAND_TEXT}`, { parse_mode: "HTML" }); return; }
   const by = ctx.from && !auth.anonymous ? ctx.from.id : null;
   await linkChat({ chatId: ctx.chat.id, chatType: ctx.chat.type, title, purpose: "class", classId, linkedBy: by });
   await ctx.reply(

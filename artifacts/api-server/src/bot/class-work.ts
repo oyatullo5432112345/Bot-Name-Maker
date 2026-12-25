@@ -4,6 +4,7 @@ import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
 import { esc, getClassChats, isRealTelegramId, sleep, uzDateStr } from "../lib/tg-shared.js";
 import { attKeyboard, attText } from "./attendance.js";
+import { ulanmaganlar, ulashHavola } from "../modules/students/guruh-ulash.js";
 import { B, MENU_BUTTONS, schoolsKeyboard } from "./menu.js";
 import { getF, setF, type FState } from "./state.js";
 import {
@@ -87,6 +88,7 @@ async function runClassAction(ctx: Context, who: StaffWho, action: "att" | "msg"
     .row()
     .text("✅ Davomat qilish", `f:pick:att:${cls.id}`)
     .text("✉️ Xabar yuborish", `f:pick:msg:${cls.id}`);
+  if ((await ulanmaganlar([cls])).length) kb.row().url("🔗 Sinf guruhini ulash", ulashHavola(ctx.me.username, cls.id));
   let chunk = head;
   for (const line of lines) {
     if (chunk.length + line.length > 3800) {
@@ -224,10 +226,12 @@ export function registerPendingMessage(priv: Composer<Context>): void {
       const linked = students.filter((x) => isRealTelegramId(x.telegram_id)).length;
       const kb = new InlineKeyboard();
       if (groups.length) kb.text("👥+👤 Guruh va o'quvchilarga", "f:cm:both").row().text("👥 Faqat guruhga", "f:cm:grp").row();
-      kb.text("👤 Faqat o'quvchilarga", "f:cm:dm").row().text("❌ Bekor qilish", "f:cancel");
+      kb.text("👤 Faqat o'quvchilarga", "f:cm:dm").row();
+      if (!groups.length) kb.url("🔗 Sinf guruhini ulash", ulashHavola(ctx.me.username, s.classId)).row();
+      kb.text("❌ Bekor qilish", "f:cancel");
       await ctx.reply(
         `📨 <b>${esc(s.className)}</b> — xabar tayyor.\n\n` +
-          `👥 Ulangan guruh: ${groups.length}\n👤 Botga ulangan o'quvchilar: ${linked} / ${students.length}\n\nQayerga yuboramiz?`,
+          `👥 Sinf guruhi: ${groups.length ? "ulangan" : "ulanmagan"}\n👤 Botga ulangan o'quvchilar: ${linked} / ${students.length}\n\nQayerga yuboramiz?`,
         { parse_mode: "HTML", reply_markup: kb, reply_parameters: { message_id: ctx.message.message_id } }
       );
       return;
