@@ -1,20 +1,21 @@
 // Sinf rahbari va rahbariyat: ota-onalardan kelgan arizalar. Bosh sahifada faqat kutayotganlari soni chiqadi.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronRight, ExternalLink, Image as Rasm, Loader2, X } from "lucide-react";
+import { Check, ChevronRight, ExternalLink, FileText, Image as Rasm, Loader2, X } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { API_BASE, api, authHeaders } from "@/lib/face";
 import { matnSora } from "@/lib/tasdiq";
-import { holati, kunlar, type Ariza } from "./shared";
+import { holati, kunlar, pdfOl, type Ariza } from "./shared";
 
 /** huquq: yakun — o'zi hal qiladi, otkaz — rahbariyatga o'tkazadi, tekshir — chek bilan o'zi ochilgan, ko'rib chiqish kerak */
 type Qator = Ariza & { ism: string; sinf: string; qaror_kim: string; sinf_kim: string; qr: string; rasm: boolean; huquq: "yakun" | "otkaz" | "tekshir" | null };
 const TEKSHIRUV: Record<Ariza["tekshiruv"], string> = {
   "": "", chek: "Chekdagi sana mos. Chekning o'zini soliq saytida ko'ring.", takror: "Diqqat: bu chek boshqa o'quvchida ham ishlatilgan.",
   qr: "Hujjatda rasmiy QR kod bor, uni ochib ko'ring.", rasm: "QR kod o'qilmadi, rasmni o'zingiz ko'ring.",
+  dmed: "DMED'da ochib, ismi va kunlarini solishtiring.",
 };
 const KEY = ["arizalar"];
 const useArizalar = () => useQuery<{ arizalar: Qator[] }, Error>({ queryKey: KEY, queryFn: () => api("/arizalar"), refetchInterval: 2 * 60_000, retry: false });
@@ -62,12 +63,24 @@ export function Arizalar() {
     catch (e) { toast({ variant: "destructive", title: "Bo'lmadi", description: (e as Error).message }); }
     finally { setBand(""); await qc.invalidateQueries({ queryKey: KEY }); }
   }
+  const pdf = useRef<HTMLInputElement>(null);
+  async function dmed(f?: File) {
+    if (!f) return;
+    setBand("dmed");
+    try {
+      const j = await api<{ ism: string; sinf: string; boshi: string; oxiri: string }>("/arizalar/dmed", { method: "POST", body: JSON.stringify({ pdf: await pdfOl(f) }) });
+      toast({ title: `${j.ism}, ${j.sinf}`, description: `${kunlar(j)}: davomatda sababli bo'ladi.` });
+    } catch (e) { toast({ variant: "destructive", title: "Ma'lumotnoma olinmadi", description: (e as Error).message }); }
+    finally { setBand(""); if (pdf.current) pdf.current.value = ""; await qc.invalidateQueries({ queryKey: KEY }); }
+  }
   const hamma = data?.arizalar ?? [], ish = hamma.filter((a) => a.huquq), kutadi = hamma.filter((a) => !a.huquq && a.holat === "kutilmoqda"), korilgan = hamma.filter((a) => !a.huquq && a.holat !== "kutilmoqda");
   return (
     <section className="rounded-2xl border bg-card p-4">
       <h2 className="text-lg font-bold">Kelmaslik arizalari</h2>
+      <Button variant="outline" className="mt-3 h-11 w-full sm:w-auto" disabled={!!band} onClick={() => pdf.current?.click()}>{band === "dmed" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} DMED ma'lumotnomasi (PDF)</Button>
+      <input ref={pdf} type="file" accept="application/pdf,.pdf" className="hidden" aria-label="DMED ma'lumotnomasi" onChange={(e) => void dmed(e.target.files?.[0])} />
       {error && <p role="alert" className="mt-2 text-destructive">{error.message}</p>}
-      {data && !ish.length && <p className="mt-1 text-muted-foreground">Javobingizni kutayotgan ariza yo'q.</p>}
+      {data && !ish.length && <p className="mt-3 text-muted-foreground">Javobingizni kutayotgan ariza yo'q.</p>}
       <ul className="divide-y">
         {[...ish, ...kutadi, ...(hammasi ? korilgan : [])].map((a) => (
           <li key={a.id} className="py-3">
@@ -75,17 +88,17 @@ export function Arizalar() {
             <p>{kunlar(a)}</p>
             <p className="break-words text-muted-foreground">{a.sabab}</p>
             {a.sinf_kim && a.holat === "kutilmoqda" && <p className="text-sm text-muted-foreground">Sinf rahbari tasdiqlagan: {a.sinf_kim}</p>}
-            {a.huquq === "tekshir" && <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300">Chek bilan avtomatik ochildi</p>}
+            {a.huquq === "tekshir" && <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300">{a.tekshiruv === "dmed" ? "DMED ma'lumotnomasi bilan ochildi" : "Chek bilan avtomatik ochildi"}</p>}
             {a.huquq && a.tekshiruv && <p className={`text-sm ${a.tekshiruv === "takror" ? "font-semibold text-rose-700 dark:text-rose-300" : "text-muted-foreground"}`}>{TEKSHIRUV[a.tekshiruv]}</p>}
             {(a.rasm || a.qr) && (
               <div className="mt-2 flex flex-wrap gap-2">
                 {a.rasm && <Button variant="outline" className="h-11" onClick={() => setOchiq(a)}><Rasm className="h-4 w-4" /> Rasmi</Button>}
-                {a.qr && <Button asChild variant="outline" className="h-11"><a href={a.qr} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> {a.tekshiruv === "qr" ? "QR havolasi" : "Soliq saytida"}</a></Button>}
+                {a.qr && <Button asChild variant="outline" className="h-11"><a href={a.qr} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> {a.tekshiruv === "dmed" ? "DMED'da ochish" : a.tekshiruv === "qr" ? "QR havolasi" : "Soliq saytida"}</a></Button>}
               </div>
             )}
             {a.huquq ? (
               <div className="mt-2 grid grid-cols-2 gap-2">
-                <Button className="h-11 px-2" disabled={band === a.id} onClick={() => void qaror(a, true)}><Check className="h-4 w-4" /> {a.huquq === "otkaz" ? "Rahbariyatga" : a.huquq === "tekshir" ? "Chek to'g'ri" : "Tasdiqlash"}</Button>
+                <Button className="h-11 px-2" disabled={band === a.id} onClick={() => void qaror(a, true)}><Check className="h-4 w-4" /> {a.huquq === "otkaz" ? "Rahbariyatga" : a.huquq === "tekshir" ? (a.tekshiruv === "dmed" ? "Hujjat to'g'ri" : "Chek to'g'ri") : "Tasdiqlash"}</Button>
                 <Button variant="outline" className="h-11 px-2" disabled={band === a.id} onClick={() => void qaror(a, false)}><X className="h-4 w-4" /> {a.huquq === "tekshir" ? "Bekor qilish" : "Rad etish"}</Button>
               </div>
             ) : <p className={`text-sm font-semibold ${holati(a).rang}`}>{holati(a).nom}{a.qaror_kim && `, ${a.qaror_kim}`}</p>}

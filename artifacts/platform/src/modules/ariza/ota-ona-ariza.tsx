@@ -1,6 +1,6 @@
 // Ota-ona sahifasidagi ariza: farzand kelolmaydigan kunlar va sababi
 import { useRef, useState } from "react";
-import { Camera, Loader2, MessageCircle, Send, X } from "lucide-react";
+import { Camera, FileText, Loader2, MessageCircle, Send, X } from "lucide-react";
 import { Tanlov } from "@/components/forma";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,11 +11,11 @@ import { useToast } from "@/hooks/use-toast";
 import { API_BASE } from "@/lib/face";
 import { addDays, uzToday } from "@/lib/uz-date";
 import { useBandlik } from "@/lib/yangilanish";
-import { holati, hujjatRasmi, kunlar, type Ariza, type Tur } from "./shared";
+import { holati, hujjatRasmi, kunlar, pdfOl, type Ariza, type Tur } from "./shared";
 
 const SABABLAR = [["kasal", "Kasal"], ["marosim", "To'y, marosim"], ["dafn", "O'lim, dafn"], ["boshqa", "Boshqa"]] as const;
 
-interface Javob { avto: boolean; bosqich: "sinf" | "rahbar"; tekshiruv: Ariza["tekshiruv"] }
+interface Javob { boshi?: string; oxiri?: string; avto: boolean; bosqich: "sinf" | "rahbar"; tekshiruv: Ariza["tekshiruv"] }
 /** Yuborilgach nima bo'lishi */
 const keyin = (j: Javob) => j.avto ? "Chek qabul qilindi, kasallik ochildi. Davomatda sababli bo'ladi."
   : j.tekshiruv === "rasm" ? "QR kod o'qilmadi, hujjatni sinf rahbari o'zi ko'radi."
@@ -40,6 +40,17 @@ export function OtaOnaAriza({ kalit, ism, arizalar, bot, yangila }: { kalit: str
     catch (e) { toast({ variant: "destructive", title: "Hujjat qo'shilmadi", description: (e as Error).message }); }
     finally { setBekor(""); if (input.current) input.current.value = ""; }
   }
+  const pdf = useRef<HTMLInputElement>(null);
+  async function dmed(f?: File) {
+    if (!f) return;
+    setBekor("dmed");
+    try {
+      const j = await yubor(kalit, "/dmed", { pdf: await pdfOl(f) }), kun = kunlar({ boshi: j.boshi!, oxiri: j.oxiri! });
+      await yangila();
+      toast(j.avto ? { title: "Ma'lumotnoma qabul qilindi", description: `${kun}: davomatda sababli bo'ladi.` } : { title: "Ma'lumotnoma yuborildi", description: "Hujjatni sinf rahbari ko'rib chiqadi." });
+    } catch (e) { toast({ variant: "destructive", title: "Ma'lumotnoma olinmadi", description: (e as Error).message }); }
+    finally { setBekor(""); if (pdf.current) pdf.current.value = ""; }
+  }
   async function qaytar(a: Ariza) {
     setBekor(a.id);
     try { await yubor(kalit, `/${a.id}/bekor`); await yangila(); toast({ title: "Ariza qaytarib olindi" }); }
@@ -49,8 +60,10 @@ export function OtaOnaAriza({ kalit, ism, arizalar, bot, yangila }: { kalit: str
   return (
     <section className="rounded-3xl border bg-card p-4">
       <h2 className="text-lg font-bold">Maktabga kelolmaydimi?</h2>
-      <p className="mt-1 text-muted-foreground">Kasal bo'lsa, dori cheki yoki shifokor ma'lumotnomasini yuklang. To'y, dafn va boshqa sababga maktab rahbariyati ruxsat beradi.</p>
+      <p className="mt-1 text-muted-foreground">Kasal bo'lsa, DMED ma'lumotnomasini (PDF) yuklang: kunlari o'zi sababli bo'ladi. Boshqa sabab yoki dori cheki uchun ariza yuboring.</p>
       <Button className="mt-3 h-12 w-full text-base" onClick={() => setOchiq(true)}><Send className="h-4 w-4" /> Ariza yuborish</Button>
+      <Button variant="outline" className="mt-2 h-12 w-full text-base" disabled={!!bekor} onClick={() => pdf.current?.click()}>{bekor === "dmed" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} DMED ma'lumotnomasi (PDF)</Button>
+      <input ref={pdf} type="file" accept="application/pdf,.pdf" className="hidden" aria-label="DMED ma'lumotnomasi" onChange={(e) => void dmed(e.target.files?.[0])} />
       {bot && (
         <>
           <Button asChild variant="outline" className="mt-2 h-12 w-full text-base"><a href={`https://t.me/${bot}?start=ota_${kalit}`} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" /> Telegram botga ulash</a></Button>

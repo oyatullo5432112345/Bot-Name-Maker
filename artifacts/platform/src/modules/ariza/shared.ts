@@ -3,7 +3,7 @@ import { uzKun } from "@/lib/uz-date";
 export type Tur = "kasal" | "marosim" | "dafn" | "boshqa";
 export interface Ariza {
   id: string; boshi: string; oxiri: string; sabab: string; holat: "kutilmoqda" | "tasdiqlandi" | "rad"; javob: string;
-  tur: Tur; bosqich: "sinf" | "rahbar"; tekshiruv: "" | "chek" | "takror" | "qr" | "rasm";
+  tur: Tur; bosqich: "sinf" | "rahbar"; tekshiruv: "" | "chek" | "takror" | "qr" | "rasm" | "dmed";
 }
 export const kunlar = (a: Pick<Ariza, "boshi" | "oxiri">) => (a.boshi === a.oxiri ? uzKun(a.boshi) : `${uzKun(a.boshi)} – ${uzKun(a.oxiri)}`);
 
@@ -27,4 +27,11 @@ export async function hujjatRasmi(f: File): Promise<string> {
     g.imageSmoothingQuality = "high"; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height);
     return c.toDataURL("image/jpeg", 0.85);
   } finally { URL.revokeObjectURL(url); }
+}
+
+/** DMED'dan yuklab olingan PDF: o'zgartirilmasdan yuboriladi */
+export async function pdfOl(f: File): Promise<string> {
+  if (f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) throw new Error("DMED'dan yuklab olingan PDF faylni tanlang");
+  if (f.size > 4_000_000) throw new Error("Fayl juda katta");
+  return new Promise((ok, yoq) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => yoq(new Error("Faylni ochib bo'lmadi")); r.readAsDataURL(f); });
 }
