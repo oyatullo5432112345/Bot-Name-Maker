@@ -20,7 +20,7 @@ interface MyTanga {
   history: Array<{ reason: string; amount: number; source: string; created_at: string }>;
 }
 interface LeaderEntry {
-  rank: number; login: string; name: string; class_name: string;
+  rank: number; men: boolean; name: string; class_name: string; maktab: string;
   total: number; unvon: Unvon; look: Look;
 }
 type Tab = "mening" | "reyting" | "dokon" | "unvonlar";
@@ -61,7 +61,6 @@ export default function TangaPage() {
     { id: "unvonlar", label: "Unvonlar", icon: <Crown className="w-3.5 h-3.5" /> },
   ];
 
-  const myLogin = user?.login;
   const MEDAL: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
   return (
@@ -75,7 +74,7 @@ export default function TangaPage() {
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`flex-1 flex items-center justify-center min-h-11 gap-1.5 py-2 px-2 rounded-lg text-sm font-medium transition-all ${
+            className={`flex-1 flex flex-col min-[420px]:flex-row items-center justify-center min-h-11 gap-1 min-[420px]:gap-1.5 py-2 px-1 rounded-lg text-sm font-medium transition-all ${
               tab === t.id ? "bg-background shadow text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -218,11 +217,12 @@ export default function TangaPage() {
           <Card><CardContent className="py-12 text-center text-muted-foreground">{lbError ? lbError.message : "Hali ma'lumot yo'q"}</CardContent></Card>
         ) : (
           <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">Tuman reytingi: hamma maktab o'quvchilari bitta ro'yxatda</p>
             {leaderboard.map(s => (
               <Card
-                key={s.login}
+                key={s.rank}
                 style={backgroundStyle(s.look.bg)}
-                className={s.login === myLogin ? "border-amber-400/60 bg-amber-50/50 dark:bg-amber-900/10 ring-1 ring-amber-400/30" : ""}
+                className={s.men ? "border-amber-400/60 bg-amber-50/50 dark:bg-amber-900/10 ring-1 ring-amber-400/30" : ""}
               >
                 <CardContent className="py-3 px-4">
                   <div className="flex items-center gap-3">
@@ -236,12 +236,12 @@ export default function TangaPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-base">{s.unvon.emoji}</span>
-                        <p className={`font-semibold text-sm truncate ${s.login === myLogin ? "text-amber-600 dark:text-amber-400" : ""}`}>
+                        <p className={`font-semibold text-sm truncate ${s.men ? "text-amber-600 dark:text-amber-400" : ""}`}>
                           {s.name} {s.look.emoji}
-                          {s.login === myLogin && <span className="text-xs ml-1 text-amber-500">(Sen)</span>}
+                          {s.men && <span className="text-xs ml-1 text-amber-500">(Sen)</span>}
                         </p>
                       </div>
-                      <p className="text-xs text-muted-foreground">{s.class_name} · {s.unvon.title}{s.look.boost_until && " · 📈 Ro'yxat boshida"}</p>
+                      <p className="text-xs text-muted-foreground">{s.maktab}, {s.class_name}{s.look.boost_until && " · 📈 Ro'yxat boshida"}</p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-lg font-black text-amber-600 dark:text-amber-400 tabular-nums">{s.total}</p>
