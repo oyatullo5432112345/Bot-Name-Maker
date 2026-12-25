@@ -1,6 +1,6 @@
 # Onlayn kurs ovozlari
 
-Slayd ovozlari `artifacts/platform/public/audio/kurs/` da turadi. Ularni `yarat.py` yaratadi, server yoki brauzer yaratmaydi.
+Slayd ovozlari `artifacts/platform/public/audio/kurs/` da turadi. Har slayd ikki ovozda (ayol va erkak), manzili va gaplar vaqti moduldagi `ovozlar` da. Ularni `yarat.py` yaratadi, server yoki brauzer yaratmaydi.
 
 Ovoz modeli: [repli-ai/lumo-uzbek-tts](https://huggingface.co/repli-ai/lumo-uzbek-tts), litsenziyasi Apache-2.0. Ovozlar sun'iy, haqiqiy odamniki emas. Model repozitoriyaga qo'shilmagan.
 
