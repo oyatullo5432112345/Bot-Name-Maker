@@ -4,7 +4,7 @@
   "nom": "Xavfsiz kirish",
   "rasm": "qulf",
   "daqiqa": 10,
-  "video": null,
+  "video": "/video/kurs/oquvchi-kirish.mp4",
   "maqsad": [
    "ID raqam bilan to'g'ri kirish",
    "ID raqamni begonadan himoya qilish",
@@ -391,7 +391,7 @@
   "nom": "Baho, jadval va tanga",
   "rasm": "baho",
   "daqiqa": 10,
-  "video": null,
+  "video": "/video/kurs/oquvchi-baho.mp4",
   "maqsad": [
    "Baholarni va dars jadvalini topish",
    "Baho noto'g'ri bo'lsa to'g'ri yo'l tutish",
@@ -778,7 +778,7 @@
   "nom": "Kutubxona va testlar",
   "rasm": "kutubxona",
   "daqiqa": 10,
-  "video": null,
+  "video": "/video/kurs/oquvchi-kutubxona.mp4",
   "maqsad": [
    "Kitob olish va muddatini bilish",
    "Kitobdan keyin testga tayyorlanish",
