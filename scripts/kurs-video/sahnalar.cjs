@@ -1,0 +1,149 @@
+// Dars videolari sahnalari. Har slayd uchun bitta funksiya: g = gaplar boshlanadigan soniyalar (ovoz faylidan).
+// foto: fon surati; tel: ekranlar [nom, soniya, y0, y1]; bos: barmoq [x, y, soniya]; ram: belgilash [x, y, en, boy, soniya];
+// k: kartalar [soniya, matn, belgi, izoh]; belgi: ok, no, raqam yoki @stiker; pin, chat, daftar, son: alohida bo'laklar.
+const S = {};
+S["oquvchi-kirish"] = [
+  (g) => ({ foto: "telefon", pin: [0.6], k: [[g[1], "Uy kalitidek saqlang", "@qulf"], [g[2], "Faqat sizniki", "ok"]] }),
+  (g) => ({ foto: "sinf", tel: [["ko0", 0], ["ko2", 1.2], ["ko3", 2.6], ["ko4", g[1]], ["ko5", g[1] + 2.4], ["ko6", g[1] + 3.6]], bos: [[100, 534, 1], [180, 723, 2.4], [67, 696, g[1] - 0.2], [150, 351, g[1] + 2.2]], k: [[1.3, "Maktab", 1], [2.7, "Sinf", 2], [g[1] + 0.2, "Ismingiz", 3], [g[1] + 2.6, "ID raqam", 4]] }),
+  (g) => ({ foto: "talaba", k: [[0.6, "Maktabni tanlang", 1], [g[1], "Sinf va ismingizni toping", 2], [g[2], "4 ta raqamni yozing", 3], [g[3], "Yarim daqiqa kifoya", "ok"]] }),
+  (g) => ({ foto: "yozuv", pin2: [0.8, g[1] + 1.2, g[1] + 3], k: [[g[2], "Ertalab va kechqurun takrorlang", "ok", "3 kunda esda qoladi"]] }),
+  (g) => ({ foto: "dostlar", chat: [[0.5, 0, "ID raqaming nechi? Menga ham ayt"], [g[1], 1, "Yo'q, u faqat meniki"]], k: [[g[2], "Raqamni bilgan odam nomingizdan kiradi", "no"]] }),
+  (g) => ({ foto: "qol-telefon", tel: [["o-bosh", 0], ["o-menu", g[1], 96]], bos: [[29, 31, g[1] - 0.2], [290, 799, g[1] + 2.6]], k: [[0.7, "Birovning telefoni", "@xabar"], [g[1] + 2.4, "Chiqish", "ok"], [g[2], "Chiqmasangiz, sahifangiz ochiq qoladi", "no"]] }),
+  (g) => ({ foto: "telefon", chat: [[0.5, 0, "Tabriklaymiz! Sizga 500 tanga sovg'a. ID raqamingizni yozing"], [g[1], 2, "Bu aldov!"]], k: [[g[2], "Maktab raqamni yozishmada so'ramaydi", "ok"]] }),
+  (g) => ({ foto: "ustoz", k: [[g[1], "Sinf rahbaringizga ayting", "@oquvchi"], [g[1] + 2.2, "Raqamni topib beradi", "ok"], [g[1] + 3.6, "Yoki yangisini qiladi", "ok"]] }),
+  (g) => ({ foto: "soat", tel: [["ko5", 0], ["ko6", 1.4]], k: [[0.7, "Shoshmasdan yozing", "ok"], [g[1], "Ko'p xato: kirish vaqtincha yopiladi", "@qulf"], [g[2], "Begona topib olmasligi uchun", "ok"]] }),
+  (g) => ({ foto: "talabalar", bosh: "Uch odat", k: [[0.5, "Raqamni yodlang", 1], [1.9, "Hech kimga aytmang", 2], [3.3, "Begona telefonda chiqib keting", 3], [g[1], "Raqam bilinsa: shu kuniyoq ayting", "@xabar"]] }),
+];
+S["oquvchi-baho"] = [
+  (g) => ({ foto: "daftar", tel: [["o-baho", 0, 0, 200]], ram: [[14, 574, 362, 92, g[1]]], k: [[0.8, "Baholash bo'limi", "@baho"], [g[1], "1 dan 5 gacha", "ok"], [g[2], "Izohini ham o'qing", "ok"]] }),
+  (g) => ({ foto: "yozuv", tel: [["o-baho", 0, 200]], ram: [[80, 606, 296, 30, 0.9]], k: [[0.9, "Izoh: ustozning maslahati", "@xabar"], [g[1], "Qaysi mavzuni takrorlash", "ok"], [g[2], "Ko'chiring va 2 ta misol yeching", "ok"]] }),
+  (g) => ({ foto: "taqvim", grafik: [0.5, g[1]], k: [[g[2], "Shu fanga har kuni +15 daqiqa", "ok"]] }),
+  (g) => ({ foto: "sinfxona", tel: [["o-jadval", 0, 0, 260]], ram: [[14, 453, 362, 560, 1.4]], k: [[0.9, "Haftalik darslar", "@jadval"], [g[1], "Ertangi kunni ko'ring", "ok"], [g[1] + 2.4, "Sumkani tayyorlang", "ok"]] }),
+  (g) => ({ foto: "kitoblar", bosh: "Kechqurungi 3 ish", k: [[g[1], "Kitob va daftarlarni soling", 1], [g[2], "Uy vazifasini tekshiring", 2], [g[3], "Birinchi dars vaqtini biling", 3]] }),
+  (g) => ({ foto: "ustoz", k: [[0.6, "Shu fan o'qituvchisiga ayting", "@xodim"], [2.2, "Tinch va aniq", "ok"], [g[1], "Bahoni faqat uni qo'ygan ustoz tuzatadi", "ok"]] }),
+  (g) => ({ foto: "suhbat", chat: [[g[1], 1, "Ustoz, daftarimda 4 turibdi, platformada esa 3 ko'rinyapti. Bir qarab bera olasizmi?"], [g[2] - 1.4, 0, "Albatta, hozir ko'ramiz"]], k: [[0.6, "Tanaffusda yaqinlashing", "@oquvchi"], [g[2], "Xotirjam gap tez hal bo'ladi", "ok"]] }),
+  (g) => ({ foto: "qogoz-stol", tel: [["o-tanga", 0], ["o-dokon", g[1]]], k: [[0.7, "Yaxshi baho", "@tanga"], [1.9, "Har kungi kirish", "@tanga"], [3.2, "Darsni qoldirmaslik", "@tanga"], [g[1], "Do'kondan bezak olasiz", "@sovga"], [g[2], "Tanga pul emas", "no"]] }),
+  (g) => ({ foto: "soat2", tanga: [0.8, 3.2], k: [[1.6, "Har kuni kiring", "ok"], [g[1], "Bir kunda ko'pga urinmang", "no"], [g[2], "Oz-ozdan, oy oxirida ko'p", "ok"]] }),
+  (g) => ({ foto: "talabalar", bosh: "Eslab qoling", k: [[0.5, "Baho yordam beradi", 1], [g[1], "Izohni o'qing, jadvalga qarang", 2], [g[1] + 3, "Xato bo'lsa, ustozga ayting", 3], [g[2], "Tanga: yaxshi odat sovg'asi", "@tanga"]] }),
+];
+S["oquvchi-kutubxona"] = [
+  (g) => ({ foto: "javon", tel: [["o-kutub", 0, 0, 300]], bos: [[85, 760, 2.4]], ram: [[14, 403, 362, 172, g[1]]], k: [[0.8, "Yoqqan kitobni oling", "@kutubxona"], [g[1], "Bir vaqtda bitta kitob", "ok"]] }),
+  (g) => ({ foto: "kitob-ochiq", k: [[0.6, "Qisqa mazmunini o'qing", 1], [g[1], "Birinchi betini ochib ko'ring", 2], [g[2], "Qiziq bo'lsa, oling", "ok"], [g[2] + 2.1, "Zerikarli bo'lsa, boshqasi", "no"], [g[3], "Yoqqan kitob tez o'qiladi", "@kutubxona"]] }),
+  (g) => ({ foto: "taqvim2", son: [0.6, "10", "kun beriladi"], k: [[g[1], "Har kuni ozdan o'qing", "ok"], [g[1] + 2, "Bemalol ulgurasiz", "ok"]] }),
+  (g) => ({ foto: "yozuv", hisob: [0.8, g[1]], k: [[g[2], "Taxminan 20 daqiqa", "@jadval"], [g[3], "Oxirgi kuni shoshmaysiz", "ok"]] }),
+  (g) => ({ foto: "daftar2", daftar: [g[1], ["1-bob: Hoshimjon qalpoqcha topdi", "2-bob: U maktabdan qochdi", "3-bob: Xatosini tushundi"]], k: [[g[2], "Test oldidan shuni o'qing", "ok"]] }),
+  (g) => ({ foto: "test", k: [[0.6, "O'qib bo'ldingizmi? Test!", "@monitoring"], [g[1], "Savollar kitobdan", "ok"], [g[2], "Shoshilmang, oxirigacha o'qing", "ok"]] }),
+  (g) => ({ foto: "test", savol: [0.6, g[1] + 1.2, "Qaysi biri", "noto'g'ri", "?"], k: [[g[2], "Savolni oxirigacha", 1], [g[2] + 1.9, "Hamma javobni ham", 2], [g[3], "Keyin belgilang", "ok"]] }),
+  (g) => ({ foto: "talaba", javob: [0.7, g[1]], k: [[g[2], "Shu joyni kitobdan topib o'qing", "@kutubxona"]] }),
+  (g) => ({ foto: "yozayotgan", k: [[0.6, "Testni o'zingiz yeching", "ok"], [g[1], "Maqsad ball emas", "no"], [g[1] + 1.7, "Kitobni tushunish", "ok"]] }),
+  (g) => ({ foto: "javon", bosh: "Eslab qoling", k: [[0.5, "Qiziq kitob tanlang", 1], [2, "Kuniga ozdan o'qing", 2], [3.7, "Asosiy voqeani yozing", 3], [g[1], "Testni o'zingiz yeching", 4]] }),
+];
+S["oqituvchi-hisob"] = [
+  (g) => ({ foto: "noutbuk", tel: [["ku3", 0], ["ku4", 1.6]], k: [[0.7, "ID raqam", 1], [1.8, "Parol", 2], [g[1], "Har bir baho sizning nomingizda", "@baho"]] }),
+  (g) => ({ foto: "noutbuk2", k: [[0.7, "Hisob ochiq qolsa", "no"], [2.6, "Begona baho qo'yadi", "no"], [g[1], "Tizim buni siz deb biladi", "no"], [g[2], "Hisobni himoya qiling", "@qulf"]] }),
+  (g) => ({ foto: "noutbuk2", ustun: [["Yaramaydi", "no", [[0.8, "1985"], [2.2, "Telefon raqami"]]], ["Kuchli", "ok", [[g[1], "Harf va raqam aralash"], [g[1] + 2.3, "Faqat shu saytda"]]]] }),
+  (g) => ({ foto: "yozuv", parol: [0.8, 1.5, g[1] + 1], k: [[g[2], "Ism, fan nomi, maktab raqami", "no", "topish oson"]] }),
+  (g) => ({ foto: "sinfxona", ustun: [["Yozmang", "no", [[1, "Doska yoniga"], [2.4, "Monitorga"], [3.6, "Daftar muqovasiga"]]], ["To'g'ri", "ok", [[g[1], "Yodda saqlang"], [g[2] + 1.6, "Uyda, qulflangan joyda"]]]] }),
+  (g) => ({ foto: "noutbuk3", tel: [["n-menu", 0, 96]], bos: [[290, 799, 2.8]], k: [[2.4, "Chiqish tugmasini bosing", "ok"], [g[1], "Oynani yopish yetarli emas", "no"]] }),
+  (g) => ({ foto: "qol-telefon", tel: [["n-bosh", 0], ["n-menu", g[2] + 1, 96]], bos: [[290, 799, g[2] + 2.6]], k: [[g[1], "Ekran qulfini qo'ying", "@qulf"], [g[2], "O'quvchiga berishdan oldin chiqing", "ok"]] }),
+  (g) => ({ foto: "noutbuk", bosh: "Begona kirgan bo'lsa", k: [[2.2, "Parolni almashtiring", 1], [3.6, "Ma'muriyatga ayting", 2], [g[1], "Kutmang!", "@elon"]] }),
+  (g) => ({ foto: "telefon", chat: [[0.6, 0, "Men texnik xodimman. Parolingizni ayting, tekshiraman"], [g[1], 1, "Yo'q. Haqiqiy xodim parol so'ramaydi"]], k: [[g[2], "Gapni to'xtating, ma'muriyatdan so'rang", "ok"]] }),
+  (g) => ({ foto: "talabalar", bosh: "Eslab qoling", k: [[0.5, "Parolni hech kimga aytmang", 1], [2.4, "Ish tugasa, chiqing", 2], [4, "Telefonga qulf qo'ying", 3], [g[1], "Shubha: avval parol, keyin xabar", "@qulf"]] }),
+];
+S["oqituvchi-baho"] = [
+  (g) => ({ foto: "sinf", tel: [["n-baho", 0], ["x-qoy1", 1.6, 96], ["x-qoy", 4.1, 96]], bos: [[195, 252, 1.4], [126, 658, 4]], k: [[1.8, "Sinf va fan", 1], [4, "1 dan 5 gacha baho", 2], [g[1], "Shu kunning o'zida", "@jadval"]] }),
+  (g) => ({ foto: "royxat", tel: [["x-qoy", 0, 96]], ram: [[25, 430, 340, 85, g[1] + 1.6], [25, 540, 340, 55, g[1] + 3]], bos: [[195, 819, g[2] + 2.6]], k: [[0.6, "O'xshash ismlar ko'p", "@oquvchi"], [g[1] + 1.4, "Sinf, ism, fan", "ok"], [g[2], "5 soniyalik tekshiruv", "ok"]] }),
+  (g) => ({ foto: "dars", mezon: [g[1]], k: [[0.7, "Mezonni oldindan ayting", "ok"], [g[2], "E'tiroz kamayadi", "ok"]] }),
+  (g) => ({ foto: "yozuv2", tel: [["x-qoy", 0, 96]], ram: [[25, 742, 340, 48, 1]], k: [[1.8, "Nima yaxshi", 1], [3.4, "Nimani takrorlash kerak", 2], [g[1], "Bir gap yetadi", "ok"]] }),
+  (g) => ({ foto: "daftar", izoh: [[0.6, "Matematika", "Hisob to'g'ri, birliklarni ham yozing"], [g[1], "Ona tili", "Fikr yaxshi, vergullarni takrorlang"], [g[2], "Ingliz tili", "Talaffuz ravon, 15 ta yangi so'z yodlang"]] }),
+  (g) => ({ foto: "qogoz-stol", ustun: [["Yordam bermaydi", "no", [[0.5, "Yomon"], [1.4, "Bo'lmaydi"], [2.2, "Harakat qiling"]]], ["Aniq ish", "ok", [[g[2] + 2.3, "Qaysi mavzu"], [g[2] + 3.4, "Qaysi mashq"]]]] }),
+  (g) => ({ foto: "noutbuk3", tel: [["n-baho", 0, 0, 160]], ram: [[14, 640, 362, 140, 1]], k: [[0.7, "O'z bahongizni tahrirlaysiz", "ok"], [g[1], "Boshqa ustozniki yopiq", "@qulf"]] }),
+  (g) => ({ foto: "suhbat", k: [[0.6, "Oxirigacha tinglang", 1], [g[1], "Ishni birga ko'ring", 2], [g[2], "Xato bo'lsa, tuzating va ayting", 3], [g[3], "Ishonch oshadi", "ok"]] }),
+  (g) => ({ foto: "dars", k: [[0.6, "Baho: shaxsiy ma'lumot", "@qulf"], [g[1], "Sinf oldida muhokama qilmang", "no"], [g[1] + 2.4, "Ochiq guruhga joylamang", "no"]] }),
+  (g) => ({ foto: "talabalar", bosh: "Eslab qoling", k: [[0.5, "Shu kunning o'zida qo'ying", 1], [2.4, "Saqlashdan oldin tekshiring", 2], [4.6, "Bitta aniq maslahat yozing", 3], [g[1], "Xatoni darrov tuzating", 4], [g[2], "Faqat o'quvchi va ota-onasi bilan", "@qulf"]] }),
+];
+S["oqituvchi-oyin"] = [
+  (g) => ({ foto: "dars", ustun: [["O'yin", "ok", [[0.7, "Mavzuni mustahkamlaydi"]]], ["O'yin emas", "no", [[g[1], "Yangi mavzuni tushuntirish"]]]] }),
+  (g) => ({ foto: "kitoblar", ustun: [["O'yinga mos", "ok", [[2.2, "Sana"], [3.1, "Atama"], [4, "Formula"], [4.9, "Tarjima"]]], ["Oddiy topshiriq", "no", [[g[1], "Uzoq fikrlanadigan masala"]]]] }),
+  (g) => ({ foto: "noutbuk3", tel: [["x-taxtalar", 0], ["x-taxta", 1.6]], bos: [[195, 307, 1.4], [190, 617, 3], [127, 707, 4.2]], k: [[2.4, "Jamoalar soni", 1], [3.8, "Kataklar", 2], [5, "Savollar", 3], [g[1], "Darsdan oldin", "@jadval"]] }),
+  (g) => ({ foto: "yozuv2", k: [[0.5, "Bitta gapdan oshmasin", 1], [g[1], "Javobi ham bitta", 2], [g[2], "Osondan qiyinga", 3], [g[3], "Hamma ishonch bilan qatnashadi", "ok"]] }),
+  (g) => ({ foto: "noutbuk3", bosh: "Bir kun oldin sinang", k: [[g[1], "Savollar o'qiladimi", 1], [g[1] + 2.1, "Ovoz ishlaydimi", 2], [g[1] + 3.4, "Internet bormi", 3], [g[2], "5 daqiqa sarflab, 10 daqiqa tejaysiz", "ok"]] }),
+  (g) => ({ foto: "jamoa", jamoa: [0.7], k: [[g[1], "Har safar boshqa o'quvchi javob bersin", "ok"]] }),
+  (g) => ({ foto: "talabalar", bosh: "Uchta qoida", k: [[g[1], "Navbatdagi o'quvchi javob beradi", 1], [g[2], "Maslahatga 30 soniya", 2], [g[3], "Xatoga kulinmaydi", 3]] }),
+  (g) => ({ foto: "soat", son: [0.6, "15", "daqiqadan ko'p emas"], k: [[g[1], "Vaqt tugasa, to'xtating", "ok"], [g[2], "Qolgan savollar: keyingi darsga", "@jadval"]] }),
+  (g) => ({ foto: "dars", k: [[0.7, "Oxirgi 5 daqiqa", "@jadval"], [2.4, "Eng ko'p xato qilingan savol", "@monitoring"], [g[1], "Bilim shu yerda mustahkamlanadi", "ok"]] }),
+  (g) => ({ foto: "jamoa", bosh: "Eslab qoling", k: [[0.5, "Mavzu o'tilgach o'ynang", 1], [2.4, "Savollarni oldindan tayyorlang", 2], [4.4, "Jamoalarni aralash tuzing", 3], [g[1], "Qiyin savolni birga ko'ring", 4]] }),
+];
+S["rahbar-id"] = [
+  () => ({ foto: "sinf", tel: [["n-id", 0]], ram: [[14, 520, 362, 640, 2.6]], k: [[0.6, "Kirish IDlari bo'limi", "@qulf"], [2.8, "Har bir o'quvchining raqami", "ok"]] }),
+  (g) => ({ foto: "qol-telefon", tel: [["o-bosh", 0], ["o-baho", 1.8], ["o-tanga", 3]], k: [[1.6, "Baholari", "@baho"], [2.7, "Tangasi", "@tanga"], [3.7, "Yozishmalari", "@xabar"], [g[1], "Begona bola nomidan ish qiladi", "no"], [g[2], "Uy kalitidek qarang", "@qulf"]] }),
+  (g) => ({ foto: "qogoz-stol", varaq: [0.8, g[1] + 1.4], k: [[g[1], "Kesib, alohida qog'ozda bering", "ok"]] }),
+  (g) => ({ foto: "royxat", bosh: "Jurnal bilan solishtiring", k: [[g[1], "Ism va familiya to'g'ri", "ok"], [g[1] + 2.2, "Hamma bola bor", "ok"], [g[2], "Yetishmagan bola: ma'muriyatga", "@xabar"]] }),
+  (g) => ({ foto: "dars", chat: [[g[1], 1, "Buni yodlab oling"], [g[2], 1, "Hech kimga aytmang, do'stingizga ham"], [g[3], 1, "Unutsangiz, darrov mening oldimga keling"]], bosh: "Uch gap" }),
+  () => ({ foto: "sinfxona", bosh: "Nima qilmaslik kerak", k: [[0.5, "Ro'yxatni devorga ilmang", "no"], [2.2, "Sinf guruhiga yubormang", "no"], [3.8, "O'quvchiga tarqattirmang", "no"]] }),
+  (g) => ({ foto: "talabalar", k: [[0.7, "Sinfdoshidan berib yubormang", "no"], [g[1], "O'zingizda saqlab turing", "ok"], [g[2], "Bolaning o'ziga yoki ota-onasiga", "ok"]] }),
+  (g) => ({ foto: "qol-telefon", tel: [["n-id", 0]], bos: [[334, 617, 1.5]], k: [[0.7, "Yangi raqam bering", "ok"], [g[1], "Eskisi ishlamay qoladi", "@qulf"]] }),
+  (g) => ({ foto: "taqvim2", chat: [[1.6, 1, "Kim kira olmadi?"]], k: [[0.5, "Bir haftadan keyin so'rang", "@jadval"], [g[1], "Odatda 2-3 bola qiynaladi", "@oquvchi"], [g[2], "Alohida yordam bering", "ok"]] }),
+  (g) => ({ foto: "talabalar", bosh: "Eslab qoling", k: [[0.5, "Har kimga faqat o'z raqami", 1], [g[1], "Devorga ham, guruhga ham emas", 2], [g[2], "Bilinsa: shu kuniyoq yangisi", 3]] }),
+];
+S["rahbar-davomat"] = [
+  (g) => ({ foto: "imzo", k: [[0.7, "Avval yozma rozilik", "@sertifikat"], [g[1], "Roziliksiz: davomat qo'lda", "ok"]] }),
+  (g) => ({ foto: "suhbat", chat: [[g[1], 1, "Yuz faqat maktabga kelganini belgilash uchun kerak"]], k: [[0.6, "Oddiy tilda tushuntiring", "ok"], [g[2], "Majburlamang", "no"], [g[2] + 2.4, "Bolaga farqi bo'lmaydi", "ok"]] }),
+  (g) => ({ kiosk: [0.4], foto: "sinfxona", k: [[0.6, "Yorug' joy", "ok"], [2.2, "Kameraga to'g'ri qarasin", "ok"], [g[1], "Niqob", "no"], [g[1] + 0.9, "Qora ko'zoynak", "no"], [g[1] + 2, "Bosh kiyim soyasi", "no"]] }),
+  (g) => ({ kiosk: [0.4], foto: "sinfxona", k: [[0.6, "Derazaga qarab tursin", 1], [g[1], "Kamera yuz balandligida", 2], [g[2], "Sochi ko'zini yopmasin", 3], [g[3], "O'z ko'zoynagida olinsin", 4]] }),
+  (g) => ({ kiosk: [0.4, "tanilmadi"], foto: "sinfxona", k: [[0.7, "Oynani arting", 1], [2.8, "Yorug'likni tekshiring", 2], [g[1], "Suratini ko'ring", 3], [g[2], "Qayta ro'yxatdan o'tkazing", 4], [g[3], "Ungacha qo'lda belgilang", "ok"]] }),
+  (g) => ({ foto: "dars", tel: [["n-bugun", 0, 0, 240]], ram: [[14, 638, 362, 320, 1.8]], k: [[1.8, "Kelmagan va kechikkanlar", "@faceid"], [g[1], "Birinchi soatdan keyin ko'ring", "@jadval"]] }),
+  (g) => ({ foto: "soat2", ustun: [["Kechikkan", "ok", [[g[1], "Maktabda"]]], ["Kelmagan", "no", [[g[1] + 2.2, "Qayerdaligi noma'lum"], [g[2] + 1, "Avval shulardan boshlang"]]]] }),
+  (g) => ({ foto: "qol-telefon", chat: [[0.7, 1, "Assalomu alaykum. Bugun Sardor darsga kelmadi, tinchlikmi?"], [2.8, 0, "Isitmasi chiqdi, uyda"]], k: [[g[1], "Sababini yozib qo'ying", "ok"]] }),
+  (g) => ({ foto: "royxat", daftar: [0.6, ["Dushanba: Aziz kechikdi", "Chorshanba: Aziz kechikdi", "Juma: Aziz kechikdi"]], k: [[g[1], "3 marta: tasodif emas", "no"], [g[2], "Avval bola, keyin ota-ona bilan", "ok"]] }),
+  (g) => ({ foto: "talabalar", bosh: "Eslab qoling", k: [[0.5, "Avval rozilik", 1], [1.8, "Yorug' joyda surat", 2], [g[1], "Birinchi soatdan keyin ro'yxat", 3], [g[2], "Shu kuniyoq ota-onaga qo'ng'iroq", 4]] }),
+];
+S["rahbar-otaona"] = [
+  (g) => ({ foto: "taqvim", k: [[0.7, "Baho tushdi", "@baho"], [1.8, "Davomat yomonlashdi", "@faceid"], [3.4, "Chorak oxirini kutmang", "no"], [g[1], "O'sha haftada bog'laning", "ok"]] }),
+  (g) => ({ foto: "suhbat", chat: [[g[1] + 1.4, 1, "Farzandingiz bugun juda chiroyli she'r aytdi!"]], k: [[0.6, "Oldindan tanishib oling", "ok"], [g[2], "Keyin xavotirsiz gaplashadi", "ok"]] }),
+  (g) => ({ foto: "qol-telefon", ustun: [["Xabar", "ok", [[0.8, "Oddiy ma'lumot"]]], ["Qo'ng'iroq", "ok", [[g[1], "Nozik mavzu"], [g[1] + 2, "Yoki uchrashuv"]]]], k: [[g[2], "Yozuvda ohang bilinmaydi", "no"]] }),
+  (g) => ({ foto: "noutbuk2", tel: [["o-baho", 0, 0, 200], ["n-bugun", 2.2, 0, 150]], k: [[0.9, "Baholar", "@baho"], [2.3, "Davomat", "@faceid"], [g[1], "Qaysi kun, qaysi fan", "ok"]] }),
+  (g) => ({ foto: "yozuv", daftar: [g[1], ["1. Bitta yaxshi gap", "2. Bitta aniq dalil", "3. Bitta savol", "4. Bitta taklif"], 1.15], k: [[g[2], "5 daqiqalik suhbat", "@jadval"]] }),
+  (g) => ({ foto: "suhbat", ustun: [["Shunday", "ok", [[0.6, "Avval yaxshi tomoni"]]], ["Bunday emas", "no", [[g[1], "Boshqa bolalar bilan solishtirish"]]]] }),
+  (g) => ({ foto: "ona", chat: [[g[1] + 1.2, 1, "Uyda dars qilish qanday o'tyapti?"], [g[2], 0, "Oqshomlari telefonda ko'p o'tiradi..."]], k: [[0.6, "Siz maktabda, ota-ona uyda ko'radi", "@oquvchi"], [g[2] + 1.6, "Asosiy sabab shu yerda ochiladi", "ok"]] }),
+  (g) => ({ foto: "suhbat", chat: [[g[1] + 0.8, 1, "Sizni tushundim. Keling, birga ko'rib chiqamiz"]], k: [[0.6, "Ovozni ko'tarmang", "no"], [2, "Gapini bo'lmang", "no"], [g[2], "Cho'zilsa, ertaga qoldiring", "@jadval"]] }),
+  () => ({ foto: "imzo", bosh: "Kelishib oling", k: [[1, "Kim nima qiladi", 1], [2.8, "Qachon qayta gaplashiladi", 2]] }),
+  (g) => ({ foto: "ona", bosh: "Eslab qoling", k: [[0.5, "Vaqtida bog'laning", 1], [1.9, "Dalil bilan gapiring", 2], [3.4, "Solishtirmang", 3], [g[1], "Aniq kelishuv bilan tugating", 4], [g[2], "Yaxshi natijani ham ayting", "ok"]] }),
+];
+S["rahbariyat-boshlash"] = [
+  (g) => ({ foto: "bino", tel: [["d-sinf", 0], ["d-oquvchi", 1.7], ["d-xodim", 3]], k: [[0.6, "Sinflar", 1], [1.8, "O'quvchilar", 2], [3.1, "Xodimlar", 3], [g[1], "Har kim o'z sinfiga tushadi", "ok"]] }),
+  (g) => ({ foto: "jamoa-ish", k: [[0.6, "Kim kiritishini belgilang", "@xodim"], [g[1], "Uch kishi: bola ikki marta kiritiladi", "no"], [g[2], "Bitta mas'ul", "ok"], [g[2] + 1.6, "Bitta tekshiruvchi", "ok"]] }),
+  (g) => ({ foto: "sinfxona", ustun: [["Bir xil", "ok", [[0.8, "5-A"], [1.5, "5-A"], [2.2, "5-A"]]], ["Ikki xil sinf", "no", [[g[1], "5A"], [g[1] + 1.6, "5-A"]]]], k: [[g[2], "Yozish qoidasini kelishing", "ok"]] }),
+  (g) => ({ foto: "noutbuk3", tel: [["d-oquvchi", 0], ["d-yukla", 1.6]], bos: [[90, 252, 1.4]], ram: [[25, 415, 340, 260, 2.2]], k: [[1.8, "Birdaniga qo'shing", "ok"], [g[1], "Ism va sinflarni ko'zdan kechiring", "@monitoring"]] }),
+  (g) => ({ foto: "royxat", bosh: "3 narsani tekshiring", k: [[g[1], "Ism va familiya to'liq", 1], [g[1] + 1.8, "Takrorlangan bola yo'q", 2], [g[1] + 3.6, "Sinf nomi to'g'ri", 3], [g[2], "Jadvalda tuzatish osonroq", "ok"]] }),
+  (g) => ({ foto: "yigilish", tel: [["d-bosh", 0], ["n-bosh", 2]], k: [[0.7, "Direktor ko'radi", "@maktablar"], [2.1, "Sinf rahbari ko'radi", "@sinflar"], [g[1], "Faqat o'z ishiga keraklisini", "ok"]] }),
+  (g) => ({ foto: "noutbuk", tel: [["d-xodim", 0], ["d-yangi", 2]], bos: [[286, 252, 1.8], [195, 507, g[2] - 0.5]], k: [[0.6, "Rahbariyat", 1], [1.9, "Sinf rahbarlari", 2], [3.6, "Fan o'qituvchilari", 3], [g[1], "Lavozimi va fani", "ok"], [g[2], "Kirish ma'lumotini shaxsan bering", "@qulf"]] }),
+  (g) => ({ foto: "noutbuk2", k: [[0.6, "Bitta hisob, ikki kishi", "no"], [g[1], "Ishdan ketgan xodim", "@xodim"], [g[1] + 1.8, "Hisobini o'sha kuni yoping", "@qulf"]] }),
+  (g) => ({ foto: "taqvim2", tel: [["d-bosh", 0, 0, 300]], k: [[0.7, "Har kuni 5 daqiqa", "@jadval"], [g[1], "Kim hali kirmagan", 1], [g[1] + 1.9, "Qaysi sinf bo'sh", 2], [g[2], "Kichik muammo shu hafta hal bo'lsin", "ok"]] }),
+  (g) => ({ foto: "bino", bosh: "Eslab qoling", k: [[0.9, "Sinflar, o'quvchilar, xodimlar", 1], [g[1], "Avval bitta sinfda sinang", 2], [g[2], "Har kimning o'z hisobi", 3], [g[2] + 2, "Ketgan xodimniki yopilsin", 4]] }),
+];
+S["rahbariyat-davomat"] = [
+  () => ({ foto: "royxat", tel: [["d-hisobot", 0, 0, 200]], ram: [[14, 395, 362, 220, 1.6]], k: [[2, "Sababsiz kelmaganlar", 1], [3.5, "Kechikkanlar", 2], [4.6, "Takrorlanayotgan ismlar", 3]] }),
+  (g) => ({ foto: "sinfxona", ustun: [["Sababli", "ok", [[0.8, "Kasal bola"], [2.4, "Sababi yozilgan"]]], ["Sababsiz", "no", [[g[1], "Xabarsiz kelmagan"]]]], k: [[g[2], "Aralashsa, xulosa noto'g'ri chiqadi", "no"]] }),
+  (g) => ({ foto: "talabalar", son: [0.6, "90%", "100 boladan 10 tasi yo'q"], k: [[g[1], "Foizdan keyin ismlarni oching", "ok"], [g[2], "Yordam aniq bolaga beriladi", "@oquvchi"]] }),
+  (g) => ({ foto: "taqvim", tel: [["x-bayram", 0, 420, 460]], ram: [[14, 990, 362, 170, 1]], k: [[0.7, "Bayram va ta'til kunlari", "@jadval"], [3, "Kelmagan deb hisoblanmaydi", "ok"], [g[1], "Oldindan belgilang", "ok"]] }),
+  (g) => ({ foto: "sinfxona", ustunlar: [0.6], k: [[g[1], "Kiosk navbati uzunmi?", 1], [g[1] + 2.2, "Dars almashtirilganmi?", 2], [g[2], "Ayblashdan oldin jadvalga qarang", "@jadval"]] }),
+  (g) => ({ foto: "taqvim2", son: [0.6, "10", "daqiqa, har dushanba"], k: [[2.4, "O'tgan haftani ko'ring", "@faollik"], [g[1], "Oy oxirida muammo kattaroq bo'ladi", "no"]] }),
+  (g) => ({ kiosk: [0.4, "ochiq"], foto: "sinfxona", k: [[1.6, "Avval texnikani tekshiring", "@faceid"], [g[1], "Kiosk yoniqmi", 1], [g[1] + 1.2, "Internet bormi", 2], [g[2], "Sinf to'la bo'lsa, ayb qurilmada", "ok"]] }),
+  (g) => ({ foto: "dars", k: [[0.5, "Raqam jazo uchun emas", "no"], [g[1], "Kimga yordam kerakligini ko'rsatadi", "ok"]] }),
+  (g) => ({ foto: "yigilish", ustun: [["Yig'ilishda", "ok", [[1.2, "Sinf va raqamlar"]]], ["Ko'rsatmang", "no", [[3.4, "Bolalarning ismi"]]]], k: [[g[1], "Alohida bola: faqat sinf rahbari bilan", "@qulf"]] }),
+  (g) => ({ foto: "royxat", bosh: "Eslab qoling", k: [[0.5, "Bayramlarni oldindan belgilang", 1], [2.5, "Har dushanba hisobot", 2], [4.6, "Foizdan keyin ismlar", 3], [g[1], "Avval texnika", 4], [g[2], "Raqam yordam uchun", "ok"]] }),
+];
+S["rahbariyat-turniket"] = [
+  (g) => ({ foto: "bino", turniket: [0.5, 1.6], k: [[1.8, "O'tganini xabar qiladi", "@xabar"], [g[1], "Platforma uni ochmaydi, yopmaydi", "no"], [g[1] + 2.4, "Faqat xabarni qabul qiladi", "ok"]] }),
+  (g) => ({ foto: "sinfxona", ustun: [["Kiosk", "ok", [[0.7, "Planshetda ishlaydi"], [2.4, "Yuzni platforma taniydi"]]], ["Turniket", "ok", [[g[1], "Yuzni qurilma taniydi"], [g[1] + 2.6, "Platformaga natija keladi"]]]], k: [[g[2], "Qaysi biri buzilganini ayting", "@xabar"]] }),
+  (g) => ({ foto: "jamoa-ish", bosh: "Tayyorlab qo'ying", k: [[1.6, "Doimiy tok", 1], [2.8, "Ishonchli internet", 2], [4.2, "Mas'ul odam", 3], [g[1], "Yonida rozetka va tarmoq simi", "ok"]] }),
+  (g) => ({ foto: "noutbuk2", manzil: [0.7], k: [[g[1], "Ichida kalit bor", "@qulf"], [g[1] + 2, "Faqat o'rnatuvchi mutaxassisga", "ok"]] }),
+  (g) => ({ foto: "noutbuk2", k: [[0.6, "Yangi manzil olindi", "ok"], [2.4, "Eskisi shu zahoti ishlamaydi", "no"], [g[1], "Shu kuniyoq qurilmaga yozdiring", "ok"], [g[2], "Aks holda xabar kelmaydi", "no"]] }),
+  () => ({ foto: "noutbuk", tel: [["x-tur2", 0, 60]], ram: [[36, 488, 100, 38, 1.6]], k: [[1.6, "Aloqada", "ok"], [3.6, "So'nggi 10 daqiqada xabar kelgan", "ok"]] }),
+  (g) => ({ foto: "soat", tel: [["x-tur2", 0, 60]], k: [[0.8, "Darsdan 20 daqiqa oldin", "@jadval"], [g[1], "Aloqada: hammasi joyida", "ok"], [g[2], "Bo'lmasa, tuzatishga vaqt bor", "@monitoring"]] }),
+  (g) => ({ foto: "jamoa-ish", bosh: "Shu tartibda", k: [[0.6, "Tok", 1], [1.7, "Internet", 2], [2.8, "Manzil", 3], [g[1], "Ko'p vaqtni tejaydi", "ok"]] }),
+  (g) => ({ foto: "qol-telefon", chat: [[0.5, 3, "Ishlamayapti"], [g[1] + 1.4, 1, "Asosiy eshik, soat 7:40 dan beri, oynada \"Aloqa yo'q\" yozuvi turibdi"]], k: [[g[2], "Telefonda ham hal bo'lishi mumkin", "ok"]] }),
+  (g) => ({ foto: "bino", bosh: "Eslab qoling", k: [[0.5, "Platforma faqat xabar oladi", 1], [g[1], "Manzil maxfiy", 2], [g[2], "Tok, internet, manzil", 3], [g[3], "Ungacha davomat qo'lda", "ok"]] }),
+];
+module.exports = S;

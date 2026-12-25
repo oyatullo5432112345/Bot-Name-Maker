@@ -4,7 +4,7 @@
   "nom": "Hisob xavfsizligi",
   "rasm": "qulf",
   "daqiqa": 10,
-  "video": null,
+  "video": "/video/kurs/oqituvchi-hisob.mp4",
   "maqsad": [
    "ID va parolni to'g'ri saqlash",
    "Umumiy kompyuterda xavfsiz ishlash",
@@ -391,7 +391,7 @@
   "nom": "Aniq baho va foydali izoh",
   "rasm": "baho",
   "daqiqa": 10,
-  "video": null,
+  "video": "/video/kurs/oqituvchi-baho.mp4",
   "maqsad": [
    "Bahoni o'z vaqtida va to'g'ri kiritish",
    "O'quvchiga yordam beradigan izoh yozish",
@@ -778,7 +778,7 @@
   "nom": "O'yin bilan dars o'tish",
   "rasm": "sinflar",
   "daqiqa": 10,
-  "video": null,
+  "video": "/video/kurs/oqituvchi-oyin.mp4",
   "maqsad": [
    "Doska o'yinini tayyorlash",
    "Sinfni jamoalarga to'g'ri bo'lish",

@@ -4,7 +4,7 @@
   "nom": "Maktabni ishga tushirish",
   "rasm": "maktablar",
   "daqiqa": 10,
-  "video": null,
+  "video": "/video/kurs/rahbariyat-boshlash.mp4",
   "maqsad": [
    "Ma'lumotni to'g'ri tartibda kiritish",
    "Xodimga o'z lavozimini berish",
@@ -391,7 +391,7 @@
   "nom": "Davomat hisobotini o'qish",
   "rasm": "faollik",
   "daqiqa": 10,
-  "video": null,
+  "video": "/video/kurs/rahbariyat-davomat.mp4",
   "maqsad": [
    "Hisobotdagi asosiy raqamlarni tushunish",
    "Bayram kunlarini oldindan belgilash",
@@ -778,7 +778,7 @@
   "nom": "Turniket va nosozliklar",
   "rasm": "monitoring",
   "daqiqa": 10,
-  "video": null,
+  "video": "/video/kurs/rahbariyat-turniket.mp4",
   "maqsad": [
    "Turniket platformaga qanday ulanishini bilish",
    "Xabar matnidan nosozlikni topish",

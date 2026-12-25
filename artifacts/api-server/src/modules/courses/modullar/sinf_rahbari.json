@@ -4,7 +4,7 @@
   "nom": "ID raqamlarni xavfsiz tarqatish",
   "rasm": "qulf",
   "daqiqa": 10,
-  "video": null,
+  "video": "/video/kurs/rahbar-id.mp4",
   "maqsad": [
    "Har bir o'quvchiga o'z raqamini berish",
    "Raqam oshkor bo'lsa almashtirish",
@@ -391,7 +391,7 @@
   "nom": "Davomat va Face ID",
   "rasm": "jadval",
   "daqiqa": 10,
-  "video": null,
+  "video": "/video/kurs/rahbar-davomat.mp4",
   "maqsad": [
    "Rozilik olish tartibini bilish",
    "Yuzni sifatli ro'yxatdan o'tkazish",
@@ -778,7 +778,7 @@
   "nom": "Ota-ona bilan suhbat",
   "rasm": "xabar",
   "daqiqa": 10,
-  "video": null,
+  "video": "/video/kurs/rahbar-otaona.mp4",
   "maqsad": [
    "Suhbatga dalil bilan tayyorlanish",
    "Tinch va aniq gapirish",
