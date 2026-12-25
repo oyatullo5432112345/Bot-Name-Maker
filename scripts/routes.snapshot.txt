@@ -189,6 +189,7 @@ GET /tanga/merge  requireAuth
 GET /tanga/my  requireRole
 GET /tanga/shop  requireAuth
 GET /teacher-subjects  requireAuth
+GET /til  requireAuth
 GET /timetable  requireAuth
 GET /tuman/maktab/:id  requireRole
 GET /tuman/umumiy  requireRole

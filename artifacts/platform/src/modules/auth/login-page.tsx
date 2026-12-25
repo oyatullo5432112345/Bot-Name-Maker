@@ -1,3 +1,4 @@
+import { TilTanlash } from "@/components/til-tanlash";
 // Kirish sahifasi: logotip, tuman maktablarining aylanuvchi lavhalari (maktab-lavhalari.tsx) va kim kirishini tanlash.
 // Tugma bosilsa panel ochiladi: o'quvchi va ro'yxatdan o'tish (maktab → sinf → ism → 4 xonali ID), o'qituvchi (5 xonali ID + parol),
 // Ro'yxatdan o'tishda avval kim ekani so'raladi: o'quvchi yoki o'qituvchi (staff-signup.tsx).
@@ -187,6 +188,7 @@ export default function Login() {
           <Qator onClick={() => openSheet("face")} label="Face ID orqali kirish" izoh="Yuzingizni kameraga ko‘rsating" Belgi={ScanFace} />
           <Qator onClick={() => setLocation("/ota-ona")} label="Ota-onalar uchun" izoh="Farzandingiz davomati va baholari" Belgi={UsersRound} />
         </div>
+        <TilTanlash oq className="mt-4" />
       </main>
 
       {/* Tugma bosilganda ochiladigan panel: telefonda pastdan, kompyuterda o'rtada */}

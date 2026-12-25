@@ -42,6 +42,7 @@ import {
   Landmark,
 } from "lucide-react";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
+import { MenyuTili } from "@/components/til-tanlash";
 import { PastkiQator } from "@/components/pastki-qator";
 import { Archazor, Guirlanda } from "@/components/qish-bezak";
 import { Input } from "@/components/ui/input";
@@ -251,7 +252,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
         src={`${import.meta.env.BASE_URL}imagine/belgi.webp`} alt="" width={40} height={40}
         className="h-10 w-10 shrink-0 rounded-xl bg-white object-cover shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_0_0_1px_rgba(0,0,0,0.08)] ring-1 ring-amber-400/60"
       />
-      <span className={`min-w-0 leading-none ${compact ? "max-[349px]:hidden" : ""}`}>
+      <span translate="no" className={`min-w-0 leading-none ${compact ? "max-[349px]:hidden" : ""}`}>
         <span className="block text-base font-black tracking-tight text-foreground">Ta'lim</span>
         <span className={`mt-0.5 block font-bold tracking-wide text-blue-600 dark:text-blue-400 ${compact ? "text-[11px]" : "text-xs"}`}>Platform</span>
       </span>
@@ -333,6 +334,7 @@ function QuickSheet({
           >
             <Menu className="h-5 w-5" /> Hamma bo'limlar
           </button>
+          <MenyuTili />
           <div className="grid grid-cols-2 gap-2.5">
             <button onClick={onSkin} className="flex h-12 items-center justify-center gap-2 rounded-2xl border text-sm font-medium transition-colors hover:bg-accent">
               <Palette className="h-5 w-5 text-primary" /> Rangi
@@ -534,6 +536,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input type="search" className="h-11 pl-9" placeholder="Bo'lim qidirish" aria-label="Bo'lim qidirish" value={qidiruv} onChange={(e) => setQidiruv(e.target.value)} />
         </label>
+        <MenyuTili />
         <p className="px-3 py-4 text-center text-sm text-muted-foreground group-has-[a]/menyu:hidden">Bunday bo'lim topilmadi</p>
         {isTuman && <NavSection><NavLink href="/dashboard" icon={LayoutDashboard} label="Tuman maktablari" active={onHome || isActive("/tuman")} /></NavSection>}
         {!isTuman && <>

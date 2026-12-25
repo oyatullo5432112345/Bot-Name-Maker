@@ -18,6 +18,9 @@ const T = {
   kutubxona: ["/kutubxona", BookOpen, "Kutubxona"],
 } satisfies Record<string, Tugma>;
 
+// Tor joyga sig'adigan ruscha nomlar, qolganlari lug'atdan
+const QISQA_RU: Record<string, string> = { "Jadval": "Уроки", "E'lonlar": "Новости", "Monitoring": "Тесты", "Faollik": "Актив" };
+
 function tugmalar(role: string): Tugma[] {
   switch (role) {
     case "student": return [T.jadval, T.baho, T.vazifa, T.oyin, T.elon];
@@ -51,7 +54,7 @@ export function PastkiQator({ role, faol, elon }: { role: string; faol: (href: s
                     <span className="absolute -top-0.5 right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{elon > 9 ? "9+" : elon}</span>
                   )}
                 </span>
-                <span className={`max-w-full truncate text-[11px] leading-tight min-[360px]:text-xs ${tanlangan ? "font-bold" : "font-medium"}`}>{nom}</span>
+                <span data-ru={QISQA_RU[nom]} className={`max-w-full truncate text-[11px] leading-tight min-[360px]:text-xs ${tanlangan ? "font-bold" : "font-medium"}`}>{nom}</span>
               </Link>
             </li>
           );

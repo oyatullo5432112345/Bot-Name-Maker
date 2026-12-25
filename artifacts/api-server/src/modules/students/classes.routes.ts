@@ -8,7 +8,7 @@ import {
   AssignTeacherBody,
   AssignTeacherResponse,
 } from "@workspace/api-zod";
-import { tilTayyor } from "../../lib/til.js";
+import { oquvchiTili, tilTayyor } from "../../lib/til.js";
 import { requireAuth, requireManager, getAuthUser, schoolOf } from "../auth/session.js";
 import { egasizlarniOchir } from "../rasmlar/ombor.js";
 import { IS_HEAD, setClassTeacher } from "../staff/class-teacher.js";
@@ -132,6 +132,14 @@ router.patch("/classes/:id/smena", requireManager, async (req, res): Promise<voi
   if (mid !== null) await query("UPDATE classes SET smena = $2 WHERE id = $1 AND maktab_id = $3", [id, smena, mid]);
   else await query("UPDATE classes SET smena = $2 WHERE id = $1", [id, smena]);
   res.json({ ok: true, smena });
+});
+
+// Ilovani ruschaga almashtirish kimga taklif qilinadi: rus sinf o'quvchisi va rus sinfi bor maktab xodimlari
+router.get("/til", requireAuth, async (req, res): Promise<void> => {
+  const u = getAuthUser(req.headers.authorization)!;
+  if (u.role === "student") { res.json({ rus: (await oquvchiTili(String(u["login"]))) === "ru" }); return; }
+  await tilTayyor;
+  res.json({ rus: Boolean(await queryOne("SELECT 1 FROM classes WHERE til = 'ru' AND maktab_id = $1 LIMIT 1", [schoolOf(u)])) });
 });
 
 // Rus sinflar: guruhiga keldi-ketdi ruscha, rasmiy xabarlar ikki tilda boradi
