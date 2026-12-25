@@ -316,7 +316,9 @@ function KimKarta({ onClick, label, izoh, rasm }: { onClick: () => void; label: 
   return (
     <button onClick={onClick} aria-label={label}
       className="group overflow-hidden rounded-2xl bg-white text-left text-[#0f1930] shadow-lg shadow-black/30 transition active:scale-[.98]">
-      <img src={`${import.meta.env.BASE_URL}imagine/foto/${rasm}.webp`} alt="" width={544} height={320} className="aspect-[17/10] w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
+      <span className="flex h-24 items-end justify-center bg-[linear-gradient(#dbeafe,#bfdbfe)] min-[400px]:h-28">
+        <img src={`${import.meta.env.BASE_URL}imagine/${rasm}.webp`} alt="" className="h-[88%] w-auto origin-bottom transition-transform duration-300 motion-safe:group-hover:scale-105" />
+      </span>
       <span className="flex items-center gap-1 px-3 py-2.5 min-[400px]:px-4 min-[400px]:py-3">
         <span className="min-w-0 flex-1"><span className="block text-lg font-bold leading-tight">{label}</span><span className="mt-0.5 block text-xs leading-snug text-slate-600 min-[400px]:text-sm">{izoh}</span></span>
         <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-[#1d4ed8]" />
