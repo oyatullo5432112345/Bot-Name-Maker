@@ -28,7 +28,7 @@ export function QorboboSovgalari() {
         <div className="min-w-0">
           <h3 id="qorbobo-nom" className="text-lg font-bold leading-tight">Qorbobo sovg'alari</h3>
           <p className="text-sm text-slate-300">
-            {!yopiq.length ? "Qorbobo Bosh sahifada uchib o'tganda tashlagan sovg'alar shu yerga tushadi."
+            {!yopiq.length ? "Qorbobo Bosh sahifada kuniga 3 ta sovg'a tashlaydi: birinchi kirganingizda 1 ta, keyingisida 2 ta. Ular shu yerga tushadi."
               : ochiq ? `${yopiq.length} ta sovg'a ochilishini kutyapti. Birini bosing.` : `${yopiq.length} ta sovg'a saqlanyapti.`}
           </p>
         </div>
