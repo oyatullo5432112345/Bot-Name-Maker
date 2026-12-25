@@ -1,6 +1,7 @@
 // Qorbobo tashlagan sovg'alar: har biri Sovg'alar bo'limida turadi, 1-dekabr soat 10:00 dan ochiladi.
 // Bezak va tilak, tanga berilmaydi. Shu qurilmada, har foydalanuvchi uchun alohida saqlanadi.
 import { useMemo, useSyncExternalStore } from "react";
+import { uzToday } from "@/lib/uz-date";
 
 export const ICHIDA: readonly (readonly [string, string, string])[] = [
   ["oyin/m-ayiqcha", "Ayiqcha", "Bugun yaqinlaringizdan birini iliq so'z bilan xursand qiling."],
@@ -49,6 +50,37 @@ export const ochsaBoladi = () => Date.now() >= ochilishVaqti().getTime();
 export function sovgaQosh(login: string, id: number, rang: number) {
   const s = oqi(xom(login));
   if (s.yopiq.length < ENG_KOP) yoz(login, { ...s, yopiq: [...s.yopiq, { id, rang }] });
+}
+
+// Kunlik me'yor: kunning birinchi kirishida 1 ta, keyingi kirishida 2 ta sovg'a. Keyin Qorbobo sovg'asiz uchib o'tadi.
+const KUNLIK = 3;
+const kunKalit = (login: string) => `talim_qorbobo_kun_${login}`;
+const KIRISH = "talim_qorbobo_kirish"; // shu kirishda jami nechtagacha berilishi (sessionStorage)
+
+/** Bugun nechta sovg'a tashlangani */
+function bugunBerildi(login: string): number {
+  try {
+    const [kun, n] = (localStorage.getItem(kunKalit(login)) ?? "").split(" ");
+    return kun === uzToday() ? Number(n) || 0 : 0;
+  } catch { return KUNLIK; } // xotira yopiq bo'lsa hisoblab bo'lmaydi
+}
+
+/** Shu uchishda tashlanadigan sovg'alarning bugungi tartib raqamlari (0, 1, 2). Bo'sh bo'lsa sovg'asiz uchadi */
+export function bugungiSovgalar(login: string): number[] {
+  const berildi = bugunBerildi(login);
+  let chegara = berildi === 0 ? 1 : KUNLIK;
+  try {
+    const belgi = `${uzToday()} ${login} `, eski = sessionStorage.getItem(KIRISH);
+    if (eski?.startsWith(belgi)) chegara = Number(eski.slice(belgi.length));
+    else sessionStorage.setItem(KIRISH, belgi + chegara);
+  } catch { return []; }
+  return [0, 1, 2].filter((i) => i >= berildi && i < chegara);
+}
+
+/** Sovg'a tashlanganini yozadi. Boshqa oynada allaqachon berilgan bo'lsa false */
+export function sovgaBerildi(login: string, raqam: number): boolean {
+  if (raqam < bugunBerildi(login)) return false;
+  try { localStorage.setItem(kunKalit(login), `${uzToday()} ${raqam + 1}`); return true; } catch { return false; }
 }
 
 /** Ochadi va ichidagi narsaning ICHIDA dagi raqamini qaytaradi. Hammasi chiqmaguncha takrorlanmaydi */

@@ -1,10 +1,10 @@
-// Bosh sahifadagi Qorbobo: tepadan pastga uch marta aylanib uchadi, qor sepadi, sovg'a tashlaydi.
+// Bosh sahifadagi Qorbobo: qor sepib uchadi, har o'tishda bitta sovg'a tashlaydi. Kunlik sovg'alar tugasa bir marta tez uchib o'tadi.
 // Har sovg'a Sovg'alar bo'limiga ham tushadi (lib/qorbobo-sovga.ts).
 // Sovg'a faqat bezak va tilak: tanga berilmaydi. Tanga sovg'asi alohida (modules/rating/new-year-gift.tsx).
 import { useEffect, useRef, useState } from "react";
 import { SovgaOynasi, type Ochilgan } from "@/components/sovga-oynasi";
 import { useToast } from "@/hooks/use-toast";
-import { ochsaBoladi, sovgaOch, sovgaQosh } from "@/lib/qorbobo-sovga";
+import { bugungiSovgalar, ochsaBoladi, sovgaBerildi, sovgaOch, sovgaQosh } from "@/lib/qorbobo-sovga";
 import { useAuth } from "@/lib/use-auth";
 
 const RASM = import.meta.env.BASE_URL + "imagine/";
@@ -41,27 +41,31 @@ export function Qorbobo() {
     if (!uchmoqda || !el || !cv || !g) return;
     const W = innerWidth, H = innerHeight, w = el.offsetWidth, h = el.offsetHeight, d = Math.min(devicePixelRatio, 2);
     cv.width = W * d; cv.height = H * d; g.scale(d, d); g.fillStyle = "#fff"; g.shadowColor = "rgba(56,130,200,.55)"; g.shadowBlur = 3 * d; // och fonda ham ko'rinsin
-    const otish = W < 640 ? 5200 : 7500; // bir o'tish, ms
-    const tashla = [0, 1, 2].map(() => .3 + Math.random() * .4);
+    const raqamlar = bugungiSovgalar(login), jami = Math.max(1, raqamlar.length);
+    const otish = (W < 640 ? 5200 : 7500) * (raqamlar.length ? 1 : .45); // bir o'tish, ms
+    const tashla = raqamlar.map(() => .3 + Math.random() * .4);
     const zarra: { x: number; y: number; vx: number; vy: number; r: number; umr: number }[] = [];
     let vaqt = 0, oxirgi = performance.now(), raf = 0;
     const kadr = (hozir: number) => {
       const dt = Math.min(50, hozir - oxirgi); oxirgi = hozir; vaqt += dt;
       const n = Math.floor(vaqt / otish), p = (vaqt % otish) / otish;
       g.clearRect(0, 0, W, H);
-      if (n < 3) {
+      if (n < jami) {
         const chap = n === 1; // ikkinchi o'tishda o'ngdan chapga
         const x = -w + (W + w) * (chap ? 1 - p : p);
-        const y = H * (.08 + n * .24 + p * .2) + Math.sin(p * 9) * 10 - (n === 2 ? h * .6 : 0);
+        const y = H * (.08 + n * .24 + p * .2) + Math.sin(p * 9) * 10;
         el.style.transform = `translate3d(${x}px,${y}px,0) scaleX(${chap ? -1 : 1}) rotate(${5 + Math.cos(p * 9) * 3}deg)`;
         const sx = x + w * (chap ? .75 : .25), sy = y + h * .85; // chana ostidan qor to'kiladi
         for (let i = 0; i < 2; i++) zarra.push({ x: sx + (Math.random() - .5) * w * .3, y: sy, vx: (chap ? 1 : -1) * Math.random() * .05, vy: .03 + Math.random() * .07, r: 1.2 + Math.random() * 2.6, umr: 2600 });
-        if (p > tashla[n]!) {
+        const raqam = raqamlar[n];
+        if (raqam !== undefined && p > tashla[n]!) {
           tashla[n] = 2;
-          const joy = W * [.18, .82, .5][n]! - 36; // uchtasi uch joyga tushadi, ustma-ust bo'lmaydi
+          if (sovgaBerildi(login, raqam)) {
+          const joy = W * [.5, .18, .82][raqam]! - 36; // uchtasi uch joyga tushadi, ustma-ust bo'lmaydi
           const id = Date.now();
-          sovgaQosh(login, id, n);
-          setSovgalar((s) => [...s, { id, x: joy, dx: sx - 36 - joy, y: sy, y2: Math.max(sy + 40, H - 190 - Math.random() * 60), rang: n }]);
+          sovgaQosh(login, id, raqam);
+          setSovgalar((s) => [...s, { id, x: joy, dx: sx - 36 - joy, y: sy, y2: Math.max(sy + 40, H - 190 - Math.random() * 60), rang: raqam }]);
+          }
         }
       } else el.style.visibility = "hidden";
       for (let i = zarra.length - 1; i >= 0; i--) {
@@ -70,7 +74,7 @@ export function Qorbobo() {
         z.x += (z.vx + Math.sin(z.umr / 260) * .02) * dt; z.y += z.vy * dt;
         g.globalAlpha = Math.min(1, z.umr / 900); g.beginPath(); g.arc(z.x, z.y, z.r, 0, 7); g.fill();
       }
-      if (n < 3 || zarra.length) raf = requestAnimationFrame(kadr); else setUchmoqda(false);
+      if (n < jami || zarra.length) raf = requestAnimationFrame(kadr); else setUchmoqda(false);
     };
     raf = requestAnimationFrame(kadr);
     return () => cancelAnimationFrame(raf);
