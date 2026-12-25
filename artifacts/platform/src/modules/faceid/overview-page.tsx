@@ -150,7 +150,7 @@ export default function FaceIdPage() {
         <nav aria-label="Face ID amallari" className="grid grid-cols-3 gap-2 sm:gap-3">
           {AMALLAR.map((a) => (
             <Link key={a.yol} href={a.yol} className="flex min-w-0 flex-col items-center rounded-2xl border bg-card px-1.5 py-3 text-center shadow-sm transition-colors hover:border-primary">
-              <img src={bolimRasmi(a.rasm)} alt="" width={64} height={64} className="h-16 w-16 rounded-2xl object-cover" />
+              <img src={bolimRasmi(a.rasm)} alt="" width={64} height={64} className="h-16 w-16 object-contain" />
               <span className="mt-2 text-sm font-bold leading-tight">{a.nom}</span>
               <span className="mt-0.5 text-xs leading-tight text-muted-foreground">{a.izoh}</span>
             </Link>

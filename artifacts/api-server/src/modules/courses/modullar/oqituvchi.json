@@ -2,7 +2,7 @@
  {
   "id": "oqituvchi-hisob",
   "nom": "Hisob xavfsizligi",
-  "rasm": "xodim",
+  "rasm": "qulf",
   "daqiqa": 8,
   "video": null,
   "maqsad": [
@@ -14,7 +14,7 @@
    {
     "sarlavha": "Sizning hisobingiz",
     "matn": "Siz ID raqam va parol bilan kirasiz. Tizimdagi har bir baho sizning nomingiz bilan yoziladi.",
-    "rasm": "xodim",
+    "rasm": "qulf",
     "audio": "/audio/kurs/oqituvchi-hisob-1-bfa3a3fe.mp3",
     "vaqt": [
      0.0,
