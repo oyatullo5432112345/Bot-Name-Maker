@@ -1,128 +1,110 @@
-// Yangi kitob qo'shish: muqova, PDF, audio va test savollari
-import { useState } from "react";
-import { Check, Upload } from "lucide-react";
+// Elektron kitob qo'shish (PDF yoki audio) va kitob kartasini tahrirlash
+import { useEffect, useState } from "react";
+import { ImagePlus, Loader2, Upload } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
+import { useBandlik } from "@/lib/yangilanish";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ASOSIY, ODDIY, Shell } from "./library-shared";
+import { ASOSIY, Muqova, ODDIY, Shell, type Book } from "./library-shared";
+import { readDataUrl, shrinkCover } from "./muqova-rasm";
+import { Savollar, chala, type QDraft } from "./savollar";
 
 const MAX_MB = 20;
 const MAX_TOTAL = 47_000_000; // server bitta so'rovda 50 MB gacha qabul qiladi (base64)
+type Fayl = { mime: string; b64: string; nom: string };
 
-const readDataUrl = (file: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error("o'qilmadi")); r.readAsDataURL(file); });
-
-async function fileToParts(file: File): Promise<{ mime: string; b64: string }> {
-  const url = await readDataUrl(file);
-  return { mime: file.type, b64: url.slice(url.indexOf(",") + 1) };
-}
-
-/** Telefon surati bir necha MB bo'ladi: muqova uchun 480px kifoya */
-async function shrinkCover(file: File): Promise<string> {
-  const img = new Image();
-  img.src = await readDataUrl(file);
-  await img.decode();
-  const scale = Math.min(1, 480 / img.naturalWidth);
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(img.naturalWidth * scale);
-  canvas.height = Math.round(img.naturalHeight * scale);
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.82);
-}
-
-interface QDraft { q: string; options: string[]; correct: number }
-export function AddBookDialog({ onClose, onDone, hammaga }: { hammaga: boolean; onClose: () => void; onDone: () => void }) {
+/** Muqova rasmi: bosilsa kamera yoki galereya ochiladi, tanlangani shu yerda ko'rinadi */
+export function MuqovaTanlash({ nom, url, onTanla }: { nom: string; url: string; onTanla: (rasm: string) => void }) {
   const { toast } = useToast();
-  const [f, setF] = useState({ title: "", author: "", cover_url: "", pdf_url: "", audio_url: "", excerpt: "", description: "" });
-  const [coverData, setCoverData] = useState("");
-  const [coverName, setCoverName] = useState("");
-  const [pdfFile, setPdfFile] = useState<{ mime: string; b64: string } | null>(null);
-  const [pdfName, setPdfName] = useState("");
-  const [audioFile, setAudioFile] = useState<{ mime: string; b64: string } | null>(null);
-  const [audioName, setAudioName] = useState("");
-  const [qs, setQs] = useState<QDraft[]>(Array.from({ length: 10 }, () => ({ q: "", options: ["", "", "", ""], correct: 0 })));
-  const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
-  const setQ = (i: number, patch: Partial<QDraft>) => setQs((p) => p.map((q, n) => n === i ? { ...q, ...patch } : q));
-  const setOpt = (i: number, oi: number, v: string) => setQs((p) => p.map((q, n) => n === i ? { ...q, options: q.options.map((o, k) => k === oi ? v : o) } : q));
-
-  const pick = async (file: File | null, kind: "cover" | "pdf" | "audio") => {
-    if (!file) return;
-    if (file.size > MAX_MB * 1024 * 1024) { toast({ variant: "destructive", title: "Fayl juda katta", description: `Eng ko'pi ${MAX_MB} MB` }); return; }
-    try {
-      if (kind === "cover") { setCoverData(await shrinkCover(file)); setCoverName(file.name); }
-      else { const parts = await fileToParts(file); if (kind === "pdf") { setPdfFile(parts); setPdfName(file.name); } else { setAudioFile(parts); setAudioName(file.name); } }
-    } catch { toast({ variant: "destructive", title: "Faylni o'qib bo'lmadi" }); }
+  const tanla = async (f: File | undefined) => {
+    if (!f) return;
+    try { onTanla(await shrinkCover(f)); } catch { toast({ variant: "destructive", title: "Rasmni o'qib bo'lmadi", description: "Boshqa rasm tanlang" }); }
   };
+  return (
+    <label className="block w-24 shrink-0 cursor-pointer">
+      {url ? <Muqova nom={nom} url={url} /> : (
+        <span className="flex aspect-[2/3] w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed bg-muted/40 px-1 text-center text-xs font-medium leading-tight text-muted-foreground">
+          <ImagePlus className="h-6 w-6 text-primary" /> Muqova rasmi
+        </span>
+      )}
+      {url && <span className="mt-1 block text-center text-xs font-medium text-primary">Almashtirish</span>}
+      <input type="file" accept="image/*" className="hidden" onChange={(e) => { void tanla(e.target.files?.[0]); e.target.value = ""; }} />
+    </label>
+  );
+}
+
+function FaylTanlash({ nom, fayl, accept, onTanla }: { nom: string; fayl: Fayl | null; accept: string; onTanla: (f: Fayl) => void }) {
+  const { toast } = useToast();
+  const tanla = async (f: File | undefined) => {
+    if (!f) return;
+    if (f.size > MAX_MB * 1024 * 1024) { toast({ variant: "destructive", title: "Fayl juda katta", description: `Eng ko'pi ${MAX_MB} MB` }); return; }
+    try { const url = await readDataUrl(f); onTanla({ mime: f.type, b64: url.slice(url.indexOf(",") + 1), nom: f.name }); }
+    catch { toast({ variant: "destructive", title: "Faylni o'qib bo'lmadi" }); }
+  };
+  return (
+    <label className={`${ODDIY} min-w-0 cursor-pointer border-dashed py-2`}>
+      <Upload className="h-4 w-4 shrink-0 text-primary" /> <span className="min-w-0 break-all">{fayl?.nom ?? nom}</span>
+      <input type="file" accept={accept} className="hidden" onChange={(e) => void tanla(e.target.files?.[0])} />
+    </label>
+  );
+}
+
+export function AddBookDialog({ book, onClose, onDone }: { /** Berilsa, shu kitob tahrirlanadi */ book?: Book; onClose: () => void; onDone: () => void }) {
+  const { toast } = useToast();
+  const [f, setF] = useState({ title: book?.title ?? "", author: book?.author ?? "", description: book?.description ?? "", janr: book?.janr ?? "", pdf_url: "", audio_url: "" });
+  const [muqova, setMuqova] = useState("");
+  const [pdf, setPdf] = useState<Fayl | null>(null);
+  const [audio, setAudio] = useState<Fayl | null>(null);
+  const [qs, setQs] = useState<QDraft[] | null>(book ? null : []);
+  const [busy, setBusy] = useState(false);
+  useBandlik(true);
+  useEffect(() => { if (book) api<QDraft[]>(`/elib/books/${book.id}/savollar`).then(setQs, () => setQs([])); }, [book]);
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
 
   const save = async () => {
-    if (!f.title.trim()) { toast({ variant: "destructive", title: "Sarlavha kerak" }); return; }
-    // Yarim to'ldirilgan savol jimgina tashlab yuborilmaydi
-    const touched = qs.map((q, i) => ({ ...q, n: i + 1 })).filter((q) => q.q.trim() || q.options.some((o) => o.trim()));
-    const unfinished = touched.filter((q) => !q.q.trim() || q.options.some((o) => !o.trim()));
-    if (unfinished.length) { toast({ variant: "destructive", title: `${unfinished.map((q) => q.n).join(", ")}-savol to'liq emas`, description: "Savol va 4 ta variantni to'ldiring yoki savolni bo'shating" }); return; }
-    const questions = touched.map(({ q, options, correct }) => ({ q, options, correct }));
-    if ((pdfFile?.b64.length ?? 0) + (audioFile?.b64.length ?? 0) > MAX_TOTAL) { toast({ variant: "destructive", title: "Fayllar birga juda katta", description: "PDF va audio birga 35 MB dan oshmasin yoki birini havola bilan qo'shing" }); return; }
+    const xato = (title: string, description?: string) => toast({ variant: "destructive", title, description });
+    if (!f.title.trim()) { xato("Kitob nomini yozing"); return; }
+    if (!book && !pdf && !audio && !f.pdf_url.trim() && !f.audio_url.trim()) { xato("PDF yoki audio qo'shing", "Qog'oz kitob \"Maktab kitoblari\" bo'limida qo'shiladi"); return; }
+    const notoliq = chala(qs ?? []);
+    if (notoliq.length) { xato(`${notoliq.join(", ")}-savol to'liq emas`, "Savol va 4 ta variantni to'ldiring yoki savolni olib tashlang"); return; }
+    if ((pdf?.b64.length ?? 0) + (audio?.b64.length ?? 0) > MAX_TOTAL) { xato("Fayllar birga juda katta", "PDF va audio birga 35 MB dan oshmasin yoki birini havola bilan qo'shing"); return; }
     setBusy(true);
+    const { pdf_url, audio_url, ...karta } = f;
+    const fayli = (x: Fayl | null) => (x ? { mime: x.mime, b64: x.b64 } : undefined);
     try {
-      await api("/elib/books", { method: "POST", body: JSON.stringify({
-        ...f, cover_url: coverData || f.cover_url,
-        pdf_data: pdfFile ?? undefined, audio_data: audioFile ?? undefined, questions,
-      }) });
-      toast({ title: "Kitob qo'shildi", description: `${questions.length} ta savol bilan` }); onDone();
-    }
-    catch (e) { toast({ variant: "destructive", title: "Bo'lmadi", description: (e as Error).message }); }
+      if (book) await api(`/elib/books/${book.id}`, { method: "PATCH", body: JSON.stringify({ ...karta, cover_url: muqova || undefined, questions: qs ?? undefined }) });
+      else await api("/elib/books", { method: "POST", body: JSON.stringify({ ...karta, cover_url: muqova, pdf_url, audio_url, pdf_data: fayli(pdf), audio_data: fayli(audio), questions: qs ?? [] }) });
+      toast({ title: book ? "Saqlandi" : "Kitob qo'shildi" });
+      onDone();
+    } catch (e) { xato("Bo'lmadi", (e as Error).message); }
     finally { setBusy(false); }
   };
 
-  const fayl = (kind: "cover" | "pdf" | "audio", nom: string, accept: string) => (
-    <label className={`${ODDIY} min-w-0 cursor-pointer border-dashed py-2`}>
-      <Upload className="h-4 w-4 shrink-0 text-primary" /> <span className="min-w-0 break-all">{nom}</span>
-      <input type="file" accept={accept} className="hidden" onChange={(e) => void pick(e.target.files?.[0] ?? null, kind)} />
-    </label>
-  );
   return (
-    <Shell title="Yangi kitob" onClose={onClose} wide>
-      {hammaga && <p className="rounded-xl bg-primary/10 px-3 py-2 text-sm">Maktab tanlanmagan: kitob hamma maktabga ochiq bo'ladi.</p>}
-      <Input className="h-11" placeholder="Kitob nomi *" value={f.title} onChange={(e) => set("title", e.target.value)} />
-      <Input className="h-11" placeholder="Muallif" value={f.author} onChange={(e) => set("author", e.target.value)} />
-      <div className="flex items-center gap-3">
-        {coverData && <img src={coverData} alt="" className="h-16 w-11 shrink-0 rounded-md object-cover" />}
-        <div className="grid min-w-0 flex-1">{fayl("cover", coverName || "Muqova rasmini yuklash", "image/*")}</div>
-      </div>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {fayl("pdf", pdfName || "PDF yuklash", "application/pdf,.pdf")}
-        <Input className="h-11" placeholder="yoki PDF havolasi" value={f.pdf_url} onChange={(e) => set("pdf_url", e.target.value)} />
-        {fayl("audio", audioName || "Audio yuklash", "audio/*")}
-        <Input className="h-11" placeholder="yoki audio havolasi" value={f.audio_url} onChange={(e) => set("audio_url", e.target.value)} />
-      </div>
-      <p className="text-sm text-muted-foreground">PDF va audio shart emas. Bitta fayl {MAX_MB} MB dan oshmasin.</p>
-      <Textarea rows={2} placeholder="Kitob haqida qisqacha" value={f.description} onChange={(e) => set("description", e.target.value)} />
-      <Textarea rows={2} placeholder="Parcha (kitobdan qisqa ko'chirma)" value={f.excerpt} onChange={(e) => set("excerpt", e.target.value)} />
-
-      <div>
-        <h3 className="font-bold">Test savollari, 10 tagacha</h3>
-        <p className="text-sm text-muted-foreground">To'g'ri javobni doirachani bosib belgilang. O'tish uchun yarmidan ko'pi to'g'ri bo'lishi kerak. Savol bo'lmasa, o'quvchi kitobni topshirib yangisini oladi.</p>
-      </div>
-      {qs.map((q, i) => (
-        <div key={i} className="space-y-2 rounded-2xl border p-2.5">
-          <Input placeholder={`${i + 1}-savol`} value={q.q} onChange={(e) => setQ(i, { q: e.target.value })} />
-          {q.options.map((o, oi) => {
-            const togri = q.correct === oi;
-            return (
-              <div key={oi} className="flex items-center gap-2">
-                <button onClick={() => setQ(i, { correct: oi })} aria-label={`${i + 1}-savol: ${oi + 1}-variant to'g'ri`} aria-pressed={togri}
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 ${togri ? "border-emerald-600 bg-emerald-600 text-white" : "text-transparent"}`}><Check className="h-4 w-4" /></button>
-                <Input placeholder={`${oi + 1}-variant${togri ? " (to'g'ri)" : ""}`} value={o} onChange={(e) => setOpt(i, oi, e.target.value)} />
-              </div>
-            );
-          })}
+    <Shell title={book ? "Kitobni tahrirlash" : "Elektron kitob qo'shish"} onClose={onClose} wide>
+      <div className="flex gap-3">
+        <MuqovaTanlash nom={f.title} url={muqova || (book?.cover_url ?? "")} onTanla={setMuqova} />
+        <div className="min-w-0 flex-1 space-y-2">
+          <Input className="h-11" placeholder="Kitob nomi" value={f.title} onChange={set("title")} />
+          <Input className="h-11" placeholder="Muallif" value={f.author} onChange={set("author")} />
+          <Input className="h-11" placeholder="Janri: hikoya, ertak, darslik" value={f.janr} maxLength={40} onChange={set("janr")} />
         </div>
-      ))}
-      <button onClick={() => void save()} disabled={busy} className={ASOSIY}>{busy ? "Saqlanmoqda" : "Kitobni saqlash"}</button>
+      </div>
+      {!book && (
+        <>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <FaylTanlash nom="PDF yuklash" fayl={pdf} accept="application/pdf,.pdf" onTanla={setPdf} />
+            <Input className="h-11" placeholder="yoki PDF havolasi" value={f.pdf_url} onChange={set("pdf_url")} />
+            <FaylTanlash nom="Audio yuklash" fayl={audio} accept="audio/*" onTanla={setAudio} />
+            <Input className="h-11" placeholder="yoki audio havolasi" value={f.audio_url} onChange={set("audio_url")} />
+          </div>
+          <p className="text-sm text-muted-foreground">Kitob hamma maktabga ochiladi. Bitta fayl 20 MB dan oshmasin. Muallifi yoki nashriyoti ruxsat bergan kitobni yuklang.</p>
+        </>
+      )}
+      <Textarea rows={3} placeholder="Kitob haqida qisqacha" value={f.description} onChange={set("description")} />
+      {qs ? <Savollar qs={qs} setQs={setQs} /> : <Loader2 className="mx-auto h-5 w-5 animate-spin text-primary" />}
+      <button onClick={() => void save()} disabled={busy || !qs} className={ASOSIY}>{busy ? "Saqlanmoqda" : "Saqlash"}</button>
     </Shell>
   );
 }

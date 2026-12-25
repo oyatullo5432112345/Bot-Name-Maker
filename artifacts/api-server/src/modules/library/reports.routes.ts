@@ -30,7 +30,7 @@ router.get("/elib/history", requireLibrarian, async (req, res): Promise<void> =>
 
 interface ClassStat { maktab_id: number; class_name: string; total: number; passed: number }
 interface SchoolStat {
-  maktab_id: number; maktab_nom: string; book_count: number; borrow_count: number; passed_count: number;
+  maktab_id: number; maktab_nom: string; book_count: number; nusxa: number; borrow_count: number; passed_count: number;
   classes: Omit<ClassStat, "maktab_id">[];
 }
 
@@ -38,8 +38,8 @@ router.get("/elib/overview", requireLibrarian, async (req, res): Promise<void> =
   const { school } = currentReader(req);
   try {
     const [books, classes, names] = await Promise.all([
-      query<{ maktab_id: number; cnt: number }>(
-        "SELECT maktab_id, COUNT(*)::int AS cnt FROM elib_books WHERE maktab_id IS NOT NULL AND ($1::int IS NULL OR maktab_id = $1) GROUP BY maktab_id", [school]),
+      query<{ maktab_id: number; cnt: number; nusxa: number }>(
+        "SELECT maktab_id, COUNT(*)::int AS cnt, SUM(soni)::int AS nusxa FROM elib_nusxalar WHERE soni > 0 AND ($1::int IS NULL OR maktab_id = $1) GROUP BY maktab_id", [school]),
       query<ClassStat>(
         `SELECT maktab_id, COALESCE(NULLIF(class_name, ''), '—') AS class_name, COUNT(*)::int AS total,
                 COUNT(*) FILTER (WHERE quiz_passed)::int AS passed
@@ -50,11 +50,11 @@ router.get("/elib/overview", requireLibrarian, async (req, res): Promise<void> =
     const schools = new Map<number, SchoolStat>();
     const statOf = (id: number): SchoolStat => {
       const found = schools.get(id)
-        ?? { maktab_id: id, maktab_nom: nameById.get(id) ?? `${id}-maktab`, book_count: 0, borrow_count: 0, passed_count: 0, classes: [] };
+        ?? { maktab_id: id, maktab_nom: nameById.get(id) ?? `${id}-maktab`, book_count: 0, nusxa: 0, borrow_count: 0, passed_count: 0, classes: [] };
       schools.set(id, found);
       return found;
     };
-    for (const b of books) statOf(b.maktab_id).book_count = b.cnt;
+    for (const b of books) Object.assign(statOf(b.maktab_id), { book_count: b.cnt, nusxa: b.nusxa });
     for (const { maktab_id, ...c } of classes) {
       const s = statOf(maktab_id);
       s.borrow_count += c.total;

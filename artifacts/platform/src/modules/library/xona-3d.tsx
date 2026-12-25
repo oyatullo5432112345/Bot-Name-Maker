@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { Loader2, Maximize2, X } from "lucide-react";
 import * as THREE from "three";
 import { ruscha } from "@/lib/til";
-import type { Book } from "./library-shared";
+import { muqovaTuri, type Book } from "./library-shared";
 
 type Nuqta = "a" | "b" | "c" | "d";
 // Koordinatalar Blender'dagi bilan bir xil: (x, z, -y), metrda
@@ -27,8 +27,7 @@ function nomliYuz(nom: string): HTMLCanvasElement {
   const c = document.createElement("canvas"), W = 256, H = 384;
   c.width = W; c.height = H;
   const x = c.getContext("2d")!;
-  const rang = ["#1e3a8a", "#14532d", "#7a1f3d", "#5b2a12", "#0f5a66"][[...nom].reduce((a, h) => a + h.charCodeAt(0), 0) % 5]!;
-  x.fillStyle = rang; x.fillRect(0, 0, W, H);
+  x.fillStyle = muqovaTuri(nom).mato; x.fillRect(0, 0, W, H);
   x.strokeStyle = "#e9c27a"; x.lineWidth = 3; x.strokeRect(14, 14, W - 28, H - 28);
   x.fillStyle = "#f6dfae"; x.font = "700 32px Georgia, serif"; x.textAlign = "center"; x.textBaseline = "middle";
   const satr: string[] = [];

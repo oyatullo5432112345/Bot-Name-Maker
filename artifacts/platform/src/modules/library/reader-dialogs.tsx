@@ -3,28 +3,27 @@ import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
-import { ASOSIY, Bosh, Muqova, Pending, QATOR, Shell, StatusChip, localTime, useLoad } from "./library-shared";
+import { ASOSIY, Bosh, Muqova, Pending, QATOR, Shell, StatusChip, sana, useLoad } from "./library-shared";
 
 interface HistRow { id: string; title: string; author: string; cover_url: string; borrowed_at: string; returned_at: string | null; quiz_passed: boolean; quiz_score: number; question_count: number }
-export function MyHistoryDialog({ onClose }: { onClose: () => void }) {
+/** Olgan va testini topshirgan kitoblar */
+export function Tarixim() {
   const { data: rows, error } = useLoad<HistRow[]>("/elib/my-history");
+  if (!rows) return <Pending error={error} />;
+  if (rows.length === 0) return <Bosh>Hali kitob olmagansiz.</Bosh>;
   return (
-    <Shell title="O'qigan kitoblarim" onClose={onClose}>
-      {!rows ? <Pending error={error} /> : rows.length === 0 ? <Bosh>Hali kitob olmagansiz.</Bosh> : (
-        <div className="space-y-2">
-          {rows.map((h) => (
-            <div key={h.id} className={`${QATOR} flex items-center gap-3`}>
-              <Muqova nom={h.title} url={h.cover_url} kichik />
-              <div className="min-w-0 flex-1">
-                <p className="break-words font-bold leading-snug">{h.title}</p>
-                <p className="mb-1 text-sm text-muted-foreground">{[h.author, localTime(h.borrowed_at, true)].filter(Boolean).join(", ")}</p>
-                <StatusChip h={h} />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </Shell>
+    <ul className="grid gap-2 sm:grid-cols-2">
+      {rows.map((h) => (
+        <li key={h.id} className={`${QATOR} flex items-center gap-3`}>
+          <Muqova nom={h.title} url={h.cover_url} kichik />
+          <div className="min-w-0 flex-1">
+            <p className="break-words font-bold leading-snug">{h.title}</p>
+            <p className="mb-1 text-sm text-muted-foreground">{[h.author, sana(h.borrowed_at)].filter(Boolean).join(", ")}</p>
+            <StatusChip h={h} />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 

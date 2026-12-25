@@ -1,192 +1,152 @@
-// Kutubxona (/kutubxona): kitoblar ro'yxati yoki 3D xona va oynalar
-import { useEffect, useMemo, useState, lazy, Suspense } from "react";
-import { Loader2, Trophy, Plus, Send, MessageSquare, Lock, Clock, BookMarked, History, Building2, Box, LayoutGrid, CheckCircle2, Search, type LucideIcon } from "lucide-react";
+// Kutubxona (/kutubxona): elektron kitoblar, maktabdagi qog'oz kitoblar va o'quvchining o'zi yoki kutubxonachi ish stoli
+import { useCallback, useEffect, useState } from "react";
+import { BookOpen, ChevronRight, ClipboardCheck, Hand, Library, Loader2, Plus, Send, Trophy, UserRound, type LucideIcon } from "lucide-react";
 import { useLocation } from "wouter";
 import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
-import { AmalMenyu } from "@/components/royxat";
-import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { AddBookDialog } from "./add-book-dialog";
-import { BookActions, BookDialog, type BookHandlers } from "./book-actions";
+import { ArizaHolati, BookDialog, Muddat } from "./book-actions";
+import { IshStoli, useStol } from "./ish-stoli";
+import { Kitoblar } from "./kitoblar";
 import { InboxDialog, OverviewDialog, ReadersDialog } from "./librarian-dialogs";
+import { ASOSIY, Muqova, ODDIY, Pending, qolidami, testiQolgan, type Book, type BooksResp } from "./library-shared";
+import { MaktabKitobiDialog } from "./maktab-kitobi";
 import { DavomEt, Seriya } from "./oqish-lavha";
-import { Muqova, canBorrow, foizi, type Book, type BooksResp } from "./library-shared";
 import { QuizDialog } from "./quiz-dialog";
-import { LeaderboardDialog, MessageDialog, MyHistoryDialog } from "./reader-dialogs";
+import { LeaderboardDialog, MessageDialog, Tarixim } from "./reader-dialogs";
 
-const Xona3D = lazy(() => import("./xona-3d"));
+type Bolim = "elektron" | "maktab" | "meniki" | "arizalar";
+type Oyna = "leaderboard" | "message" | "inbox" | "readers" | "overview" | "elektron" | "maktab";
 
-type DialogName = "leaderboard" | "add" | "message" | "inbox" | "mine" | "readers" | "overview";
-type Tugma = { nom: string; icon: LucideIcon; oyna: DialogName };
-const daysLeft = (due: string) => Math.ceil((new Date(due).getTime() - Date.now()) / 86_400_000);
+function Olingan({ b, onTest }: { b: Book; onTest: () => void }) {
+  return (
+    <section className="space-y-3 rounded-2xl border bg-card p-3 shadow-sm">
+      <div className="flex items-center gap-3">
+        <Muqova nom={b.title} url={b.cover_url} kichik />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-muted-foreground">{qolidami(b) ? "Qo'lingizdagi kitob" : "Topshirilgan, testi qolgan"}</p>
+          <h2 className="break-words font-bold leading-snug">{b.title}</h2>
+          {qolidami(b) && <Muddat muddat={b.my_borrow!.due_at} />}
+        </div>
+      </div>
+      {b.question_count > 0 && !b.my_borrow!.quiz_passed && <button onClick={onTest} className={`${ASOSIY} w-full`}>{`Test yechish, ${b.question_count} savol`}</button>}
+    </section>
+  );
+}
 
 export default function Kutubxona() {
-  const { toast } = useToast();
   const [, git] = useLocation();
   const [data, setData] = useState<BooksResp | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState("");
-  const [quizBook, setQuizBook] = useState<Book | null>(null);
+  const [xato, setXato] = useState("");
+  const [bolim, setBolim] = useState<Bolim>(() => (new URLSearchParams(location.search).get("bolim") === "arizalar" ? "arizalar" : "elektron"));
   const [openId, setOpenId] = useState("");
-  const [dialog, setDialog] = useState<DialogName | null>(null);
-  const [janr, setJanr] = useState("");
-  const [soz, setSoz] = useState("");
+  const [oyna, setOyna] = useState<Oyna | null>(null);
+  const [quizBook, setQuizBook] = useState<Book | null>(null);
+  const [tahrir, setTahrir] = useState<Book | null>(null);
   const [oxirgisi] = useState(() => { try { return localStorage.getItem("talim_oxirgi_kitob") ?? ""; } catch { return ""; } });
-  const [use3D, setUse3D] = useState(false);
+  const boshqaradi = !!data?.can_manage;
+  const { stol, xato: stolXato, yangila: stolYangila } = useStol(!boshqaradi);
 
-  const load = async () => { try { setData(await api<BooksResp>("/elib/books")); } catch (e) { toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message }); } finally { setLoading(false); } };
-  useEffect(() => { void load(); }, []); // eslint-disable-line
+  const load = useCallback(async () => {
+    try { setData(await api<BooksResp>("/elib/books")); setXato(""); } catch (e) { setXato((e as Error).message); }
+  }, []);
+  useEffect(() => {
+    void load();
+    // Kutubxonachi tasdiqlagani o'quvchi sahifaga qaytganda ko'rinadi
+    const qaytdi = () => { if (!document.hidden) void load(); };
+    document.addEventListener("visibilitychange", qaytdi);
+    return () => document.removeEventListener("visibilitychange", qaytdi);
+  }, [load]);
+  const hammasi = useCallback(async () => { await Promise.all([load(), boshqaradi ? stolYangila() : null]); }, [load, stolYangila, boshqaradi]);
 
-  const borrow = async (b: Book) => {
-    setBusy(b.id);
-    try { await api("/elib/borrow", { method: "POST", body: JSON.stringify({ book_id: b.id }) }); toast({ title: "Olindi!", description: `${data?.borrow_days} kun muddatga berildi` }); await load(); }
-    catch (e) { toast({ variant: "destructive", title: "Bo'lmadi", description: (e as Error).message }); }
-    finally { setBusy(""); }
-  };
-  const giveBack = async (b: Book) => {
-    if (!b.my_borrow) return;
-    setBusy(b.id);
-    try { await api("/elib/return", { method: "POST", body: JSON.stringify({ borrow_id: b.my_borrow.id }) }); toast({ title: "Topshirildi" }); await load(); }
-    catch (e) { toast({ variant: "destructive", title: "Bo'lmadi", description: (e as Error).message }); }
-    finally { setBusy(""); }
-  };
-  const del = async (b: Book) => {
-    setBusy(b.id);
-    try { await api(`/elib/books/${b.id}`, { method: "DELETE" }); await load(); }
-    catch (e) { toast({ variant: "destructive", title: "Bo'lmadi", description: (e as Error).message }); }
-    finally { setBusy(""); }
-  };
-
-  const close = () => setDialog(null);
-  const books = useMemo(() => data?.books ?? [], [data]);
-  const openBook = books.find((b) => b.id === openId);
-  const reading = books.filter((b) => !b.ochiq && b.my_borrow && !b.my_borrow.quiz_passed && !canBorrow(b));
-  const davom = books.find((b) => b.id === oxirgisi && b.ochiq && b.oqish && !b.oqish.tugatdi) ?? books.find((b) => b.ochiq && b.oqish && !b.oqish.tugatdi);
-  const janrlar = [...new Set(books.map((b) => b.janr).filter(Boolean))];
-  const qidir = soz.trim().toLowerCase();
-  const korinadi = useMemo(() => books.filter((b) => (!janr || b.janr === janr) && (!qidir || `${b.title} ${b.author}`.toLowerCase().includes(qidir))), [books, janr, qidir]);
-  const handlers: Omit<BookHandlers, "data"> = {
-    busy,
-    onBorrow: (b) => void borrow(b),
-    onReturn: (b) => void giveBack(b),
-    onQuiz: (b) => { setOpenId(""); setQuizBook(b); },
-  };
-  const tugmalar: Tugma[] = [
-    { nom: "Reyting", icon: Trophy, oyna: "leaderboard" },
-    { nom: "O'qiganlarim", icon: BookMarked, oyna: "mine" },
-    ...(data?.can_manage ? [
-      { nom: "Umumiy", icon: Building2, oyna: "overview" },
-      { nom: "Kim nima o'qigan", icon: History, oyna: "readers" },
-      { nom: "Xabarlar", icon: MessageSquare, oyna: "inbox" },
-      { nom: "Kitob qo'shish", icon: Plus, oyna: "add" },
-    ] as Tugma[] : [{ nom: "Xabar yozish", icon: Send, oyna: "message" } as Tugma]),
+  const books = data?.books ?? [];
+  const elektron = books.filter((b) => b.ochiq), qogoz = books.filter((b) => b.nusxalar.length > 0 || (boshqaradi && !b.ochiq && b.meniki));
+  const openBook = books.find((b) => b.id === openId), arizadagi = books.find((b) => b.id === data?.ariza?.book_id);
+  const olingan = books.filter((b) => qolidami(b) || testiQolgan(b));
+  const yarim = (b: Book) => b.ochiq && b.oqish && !b.oqish.tugatdi;
+  const davom = books.find((b) => b.id === oxirgisi && yarim(b)) ?? books.find(yarim);
+  const joriy: Bolim = boshqaradi ? (bolim === "meniki" ? "arizalar" : bolim) : bolim === "arizalar" ? "meniki" : bolim;
+  const yangi = boshqaradi ? stol?.arizalar.length ?? 0 : olingan.length + (data?.ariza ? 1 : 0);
+  const bolimlar: [Bolim, string, LucideIcon, number][] = [
+    ["elektron", "Elektron", BookOpen, 0], ["maktab", "Maktabda", Library, 0],
+    boshqaradi ? ["arizalar", "Arizalar", ClipboardCheck, yangi] : ["meniki", "Meniki", UserRound, yangi],
   ];
+  const yop = () => setOyna(null);
+  const ochDavom = () => { if (davom) git(`/kutubxona/oqish/${davom.id}`); };
+  const bosh = (matn: string) => <div className="rounded-2xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground"><BoshRasm rasm="kutubxona" /> {matn}</div>;
 
   return (
-    <div className="space-y-5 animate-fade-in-up">
-      <BolimSarlavha rasm="kutubxona" nom="Kutubxona" izoh="Kitob o'qing, testdan o'ting va tanga oling" />
+    <div className="space-y-4 animate-fade-in-up">
+      <BolimSarlavha rasm="kutubxona" nom="Kutubxona" izoh="Platformada o'qing yoki maktabdan kitob oling" />
 
-      <div className={`grid grid-cols-3 gap-2 ${data?.can_manage ? "lg:grid-cols-6" : ""}`}>
-        {tugmalar.map(({ nom, icon: Icon, oyna }) => (
-          <button key={oyna} onClick={() => setDialog(oyna)}
-            className="flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border bg-card px-1 py-2 text-center text-[13px] font-semibold leading-tight transition-colors hover:bg-muted/50">
-            <Icon className="h-5 w-5 text-primary" /> {nom}
-          </button>
-        ))}
-      </div>
+      {!data ? (xato ? <Pending error={xato} /> : <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>) : (
+        <>
+          <nav className="grid grid-cols-3 gap-1 rounded-2xl bg-muted p-1">
+            {bolimlar.map(([k, nom, Icon, n]) => (
+              <button key={k} onClick={() => setBolim(k)} aria-pressed={joriy === k} className={`flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl px-1 text-sm font-semibold ${joriy === k ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
+                <Icon className={`h-4 w-4 shrink-0 ${joriy === k ? "text-primary" : ""}`} /> <span>{nom}</span>
+                {n > 0 && <span className="rounded-full bg-red-600 px-1.5 text-xs font-bold leading-5 text-white tabular-nums">{n}</span>}
+              </button>
+            ))}
+          </nav>
 
-      {data?.locked && (
-        <p className="flex items-center gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
-          <Lock className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" /> Qo'lingizdagi kitobni tugatsangiz, yangisini olasiz.
-        </p>
-      )}
+          {joriy === "elektron" && (
+            <>
+              {davom && <DavomEt book={davom} />}
+              <Kitoblar key="e" books={elektron} data={data} qogoz={false} davom={davom} onOch={(b) => setOpenId(b.id)} onDavom={ochDavom} bosh={bosh("Hali elektron kitob yo'q")}
+                tugma={boshqaradi && <button onClick={() => setOyna("elektron")} className={`${ODDIY} w-full sm:w-auto`}><Plus className="h-4 w-4 text-primary" /> Elektron kitob qo'shish</button>} />
+            </>
+          )}
 
-      {davom && <DavomEt book={davom} />}
-      <Seriya />
+          {joriy === "maktab" && (
+            <>
+              {arizadagi && (
+                <button onClick={() => setOpenId(arizadagi.id)} className="flex min-h-12 w-full items-center gap-2.5 rounded-2xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-left text-sm">
+                  <Hand className="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
+                  <span className="min-w-0 flex-1 leading-snug"><span>Arizangiz:</span> <b className="break-words">{arizadagi.title}</b></span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </button>
+              )}
+              <Kitoblar key="m" books={qogoz} data={data} qogoz onOch={(b) => setOpenId(b.id)} onDavom={ochDavom}
+                bosh={bosh(boshqaradi ? "Maktabingizdagi kitoblarni qo'shing: muqovasini suratga oling yoki Exceldan ro'yxatni ko'chiring" : "Maktab kitoblari hali qo'shilmagan")}
+                tugma={boshqaradi && (data.maktab === null ? <p className="rounded-xl bg-muted px-3 py-2.5 text-sm">Kitob qo'shish uchun avval maktabni tanlang.</p>
+                  : <button onClick={() => setOyna("maktab")} className={`${ASOSIY} w-full sm:w-auto`}><Plus className="h-4 w-4" /> Maktab kitobini qo'shish</button>)} />
+            </>
+          )}
 
-      {data && reading.map((b) => {
-        const kun = daysLeft(b.my_borrow!.due_at), testi = !!b.my_borrow!.returned_at;
-        return (
-          <section key={b.id} className="space-y-3 rounded-2xl border bg-card p-3 shadow-sm">
-            <div className="flex items-center gap-3">
-              <Muqova nom={b.title} url={b.cover_url} kichik />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm text-muted-foreground">{testi ? "Topshirilgan, testi qolgan" : "Hozir o'qiyapsiz"}</p>
-                <h2 className="break-words font-bold leading-snug">{b.title}</h2>
-                {!testi && <p className={`mt-0.5 flex items-center gap-1.5 text-sm ${kun > 0 ? "text-muted-foreground" : "font-semibold text-red-600 dark:text-red-400"}`}><Clock className="h-4 w-4" /> {kun > 0 ? `${kun} kun qoldi` : "Muddati o'tgan"}</p>}
-              </div>
-            </div>
-            <BookActions book={b} data={data} {...handlers} />
-          </section>
-        );
-      })}
+          {joriy === "arizalar" && <IshStoli stol={stol} xato={stolXato} yangila={hammasi} admin={data.maktab === null} onOyna={setOyna} />}
 
-      {loading ? (
-        <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>
-      ) : !data || books.length === 0 ? (
-        <div className="rounded-2xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
-          <BoshRasm rasm="kutubxona" /> {data?.can_manage ? "Hali kitob yo'q. \"Kitob qo'shish\" tugmasi orqali qo'shing." : "Hali kitob qo'shilmagan"}
-        </div>
-      ) : (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-bold">{books.length} ta kitob</h2>
-            <div className="flex gap-1 rounded-xl bg-muted p-1">
-              {([[false, "Ro'yxat", LayoutGrid], [true, "3D xona", Box]] as const).map(([v, nom, Icon]) => (
-                <button key={nom} onClick={() => setUse3D(v)} aria-pressed={use3D === v}
-                  className={`flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium ${use3D === v ? "bg-background shadow-sm" : "text-muted-foreground"}`}><Icon className="h-4 w-4" /> {nom}</button>
-              ))}
-            </div>
-          </div>
-          {books.length > 6 && (
-            <div className="space-y-2">
-              <label className="relative block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input value={soz} onChange={(e) => setSoz(e.target.value)} placeholder="Kitob yoki muallif" aria-label="Kitob qidirish" className="h-11 w-full rounded-xl border bg-card pl-9 pr-3 text-base sm:text-sm" /></label>
-              {janrlar.length > 1 && (
-                <div className="flex flex-wrap gap-2">
-                  {["", ...janrlar].map((j) => <button key={j} onClick={() => setJanr(j)} aria-pressed={janr === j} className={`min-h-9 rounded-full border px-3.5 text-sm font-medium ${janr === j ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>{j || "Hammasi"}</button>)}
+          {joriy === "meniki" && (
+            <>
+              {arizadagi && (
+                <div className="space-y-2">
+                  <button onClick={() => setOpenId(arizadagi.id)} className="flex w-full items-center gap-3 rounded-2xl border bg-card p-3 text-left shadow-sm"><Muqova nom={arizadagi.title} url={arizadagi.cover_url} kichik /><span className="min-w-0 break-words font-bold leading-snug">{arizadagi.title}</span></button>
+                  <ArizaHolati ariza={data.ariza!} yangila={hammasi} />
                 </div>
               )}
-            </div>
+              {olingan.map((b) => <Olingan key={b.id} b={b} onTest={() => setQuizBook(b)} />)}
+              <Seriya />
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={() => setOyna("leaderboard")} className={ODDIY}><Trophy className="h-4 w-4 text-primary" /> Bellashuv</button>
+                <button onClick={() => setOyna("message")} className={ODDIY}><Send className="h-4 w-4 text-primary" /> Xabar yozish</button>
+              </div>
+              <h2 className="text-lg font-bold">O'qigan kitoblarim</h2>
+              <Tarixim />
+            </>
           )}
-          {korinadi.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Bunday kitob topilmadi</p> : use3D ? (
-            <Suspense fallback={<div className="flex h-[62vh] min-h-[400px] items-center justify-center rounded-2xl border"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}>
-              <Xona3D books={korinadi} davom={davom} onSelect={(b) => setOpenId(b.id)} onDavom={() => davom && git(`/kutubxona/oqish/${davom.id}`)}
-                onXato={() => { setUse3D(false); toast({ title: "Bu qurilmada 3D ishlamadi", description: "Kitoblar ro'yxatda ochildi" }); }} />
-            </Suspense>
-          ) : (
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
-              {korinadi.map((b) => (
-                <li key={b.id} className="relative min-w-0 rounded-2xl border bg-card p-2.5 shadow-sm">
-                  <button onClick={() => setOpenId(b.id)} className="block w-full text-left">
-                    <Muqova nom={b.title} url={b.cover_url} />
-                    <span className="mt-2 block break-words font-bold leading-snug">{b.title}</span>
-                    {b.author && <span className="block break-words text-sm text-muted-foreground">{b.author}</span>}
-                    {b.my_borrow?.quiz_passed ? <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><CheckCircle2 className="h-4 w-4" /> O'qilgan</span>
-                      : b.ochiq && b.oqish ? <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: `${foizi(b)}%` }} /></span>
-                      : reading.includes(b) && <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-amber-700 dark:text-amber-300"><Clock className="h-4 w-4" /> {b.my_borrow?.returned_at ? "Testi qolgan" : "O'qiyapsiz"}</span>}
-                  </button>
-                  {data.can_manage && !b.fond && (!b.ochiq || data.hammaga) && (
-                    <span className="absolute right-3.5 top-3.5 rounded-xl bg-background/90 shadow">
-                      <AmalMenyu kim={b.title} amallar={[]} ochirish={{ matn: `"${b.title}" va o'quvchilarning shu kitob bo'yicha natijalari o'chadi.`, bajar: () => void del(b) }} />
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        </>
       )}
 
-      {openBook && data && <BookDialog book={openBook} data={data} {...handlers} onClose={() => setOpenId("")} />}
+      {openBook && data && <BookDialog book={openBook} data={data} yangila={hammasi} onQuiz={(b) => { setOpenId(""); setQuizBook(b); }} onTahrir={(b) => { setOpenId(""); setTahrir(b); }} onClose={() => setOpenId("")} />}
       {quizBook && <QuizDialog book={quizBook} onClose={() => setQuizBook(null)} onDone={() => { setQuizBook(null); void load(); }} />}
-      {dialog === "leaderboard" && <LeaderboardDialog onClose={close} />}
-      {dialog === "mine" && <MyHistoryDialog onClose={close} />}
-      {dialog === "message" && <MessageDialog onClose={close} />}
-      {dialog === "overview" && <OverviewDialog onClose={close} />}
-      {dialog === "readers" && <ReadersDialog onClose={close} />}
-      {dialog === "inbox" && <InboxDialog onClose={close} />}
-      {dialog === "add" && <AddBookDialog hammaga={!!data?.hammaga} onClose={close} onDone={() => { close(); void load(); }} />}
+      {tahrir && <AddBookDialog book={tahrir} onClose={() => setTahrir(null)} onDone={() => { setTahrir(null); void load(); }} />}
+      {oyna === "elektron" && <AddBookDialog onClose={yop} onDone={() => { yop(); void load(); }} />}
+      {oyna === "maktab" && data && <MaktabKitobiDialog books={books} onClose={yop} onSaqlandi={() => void load()} />}
+      {oyna === "leaderboard" && <LeaderboardDialog onClose={yop} />}
+      {oyna === "message" && <MessageDialog onClose={yop} />}
+      {oyna === "overview" && <OverviewDialog onClose={yop} />}
+      {oyna === "readers" && <ReadersDialog onClose={yop} />}
+      {oyna === "inbox" && <InboxDialog onClose={yop} />}
     </div>
   );
 }

@@ -7,7 +7,7 @@ interface FondKitob {
   id: string; fayl: string; v: string; nom: string; muallif: string; janr: string; sinf: string; sahifa: number;
   tavsif: string; parcha: string; manba: string; litsenziya: string; savollar: { q: string; options: string[]; correct: number }[];
 }
-export interface FondBook extends Book { sahifa: number; janr: string; sinf: string; manba: string; litsenziya: string; savolSoni: number }
+export interface FondBook extends Book { sahifa: number; sinf: string; manba: string; litsenziya: string; savolSoni: number }
 
 export const FOND: FondBook[] = (royxat as FondKitob[]).map((k) => ({
   id: k.id, title: k.nom, author: k.muallif, description: k.tavsif, excerpt: k.parcha, questions: k.savollar,
