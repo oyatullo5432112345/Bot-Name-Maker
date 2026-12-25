@@ -27,7 +27,7 @@ export function SovgaOynasi({ ochilgan, yop }: { ochilgan: Ochilgan | null; yop:
                   {Array.from({ length: 16 }, (_, i) => (
                     <i key={i} aria-hidden className="qor-sochil absolute left-1/2 top-1/2 h-2.5 w-1.5 rounded-sm" style={{ background: ["#fbbf24", "#f87171", "#34d399", "#7dd3fc"][i % 4], ["--b" as string]: `${i * 22.5}deg`, ["--m" as string]: `${70 + (i % 3) * 18}px` }} />
                   ))}
-                  <img src={`${RASM}${ich[0]}.webp`} alt="" className="qor-chiq relative h-36 w-36 object-contain" />
+                  <img src={`${RASM}${ich[0]}.webp`} alt="" className="qor-chiq relative h-36 w-36 rounded-3xl object-cover shadow-xl ring-4 ring-white/90" />
                 </>
               ) : <img src={`${RASM}qish/sovga${ochilgan.rang}.webp`} alt="" className="qor-silkin h-36 w-36" />}
             </div>

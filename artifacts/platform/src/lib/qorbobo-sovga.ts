@@ -4,18 +4,18 @@ import { useMemo, useSyncExternalStore } from "react";
 
 export const ICHIDA: readonly (readonly [string, string, string])[] = [
   ["oyin/m-ayiqcha", "Ayiqcha", "Bugun yaqinlaringizdan birini iliq so'z bilan xursand qiling."],
-  ["qish/konfet", "Shirin tayoqcha", "Yangi yilingiz shirin va quvnoq o'tsin!"],
-  ["qish/mandarin", "Mandarinlar", "Uyingiz mandarin hidiga to'lsin, oilangiz jam bo'lsin!"],
+  ["oyin/m-shokolad", "Shokolad", "Yangi yilingiz shirin va quvnoq o'tsin!"],
+  ["oyin/m-mandarin", "Mandarinlar", "Uyingiz mandarin hidiga to'lsin, oilangiz jam bo'lsin!"],
   ["oyin/m-keks", "Keks", "Choy bilan juda mazali. Do'stingizga ham ulashing!"],
-  ["qish/qorbola", "Qor odam", "Qor yog'sa, do'stlaringiz bilan haqiqiysini yasang!"],
+  ["oyin/m-qorodam", "Qor odam", "Qor yog'sa, do'stlaringiz bilan haqiqiysini yasang!"],
   ["oyin/m-kitob", "Kitoblar", "Ta'tilda bitta yaxshi kitob o'qib chiqing."],
   ["oyin/m-soat", "Soat", "Vaqtingiz barakali, har kuningiz mazmunli bo'lsin!"],
   ["oyin/m-olma", "Olma", "Sog' bo'ling! Tashqariga issiq kiyinib chiqing."],
-  ["oyin/m-poyga", "Poyga mashinasi", "Maqsadingiz sari shunday tez boring!"],
+  ["oyin/m-mashina", "Sport mashinasi", "Maqsadingiz sari shunday tez boring!"],
   ["oyin/m-ordak", "O'rdakcha", "Bu o'rdakcha suvda emas, qorda suzadi. Bir kulib qo'ying!"],
-  ["oyin/yulduz", "Tilak yulduzi", "Ko'zingizni yumib, bitta orzu qiling. Yangi yilda ushalsin!"],
+  ["oyin/m-yulduz", "Tilak yulduzi", "Ko'zingizni yumib, bitta orzu qiling. Yangi yilda ushalsin!"],
   ["oyin/m-choynak", "Issiq choynak", "Sovuq kunda bir piyola issiq choy ichib oling."],
-  ["qish/archa", "Archa", "Archa qishda ham yashil. Siz ham doim yosh va quvnoq bo'ling!"],
+  ["oyin/m-archa", "Archa", "Archa qishda ham yashil. Siz ham doim yosh va quvnoq bo'ling!"],
 ];
 
 export interface Sovgalar { yopiq: { id: number; rang: number }[]; ochilgan: Record<number, number> }

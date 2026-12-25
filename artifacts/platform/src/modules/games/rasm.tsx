@@ -1,4 +1,4 @@
-// O'yinlardagi 3D rasmlar. Hammasi scripts/blender dagi fayllar bilan chizilgan, public/imagine/oyin ichida turadi.
+// O'yinlardagi rasmlar (public/imagine/oyin). Kartalar haqiqiy surat, manbasi scripts/suratlar-manbasi.md da.
 import type { CSSProperties } from "react";
 
 export const rasm = (nom: string) => `${import.meta.env.BASE_URL}imagine/oyin/${nom}.webp`;
