@@ -8,6 +8,7 @@ import { ArizalarKartasi } from "@/modules/ariza/arizalar";
 import { SertifikatBanner } from "@/modules/courses/sertifikat-banner";
 import { DashboardHero } from "@/components/dashboard-hero";
 import { AdminDashboard } from "./admin-dashboard";
+import { SuratTugma } from "./surat-tugma";
 import { BolimTugmalar } from "./bolim-tugmalar";
 import { CoinCard } from "./coin-card";
 import { API_BASE } from "./dashboard-shared";
@@ -150,6 +151,7 @@ export default function Dashboard() {
       <DashboardHero
         greeting={getMorningGreeting((user.full_name ?? "").split(/\s+/).slice(0, 2).join(" "))}
         badge={user.class_name && `${user.class_name} sinf`}
+        burchak={user.role === "admin" && <SuratTugma />}
         canUseFaceId={canUseFaceId}
         faceIdHref={faceIdHref}
         faceIdSub={faceIdSub}

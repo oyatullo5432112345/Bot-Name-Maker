@@ -2,6 +2,7 @@ import { replyError } from "../../lib/reply-error.js";
 import { isHoliday, uzToday } from "../../lib/tatil.js";
 import { Router, type IRouter } from "express";
 import { query } from "../../lib/db.js";
+import { tayyor as rasmTayyor } from "../admin/maktab-rasmi-schema.js";
 
 const router: IRouter = Router();
 
@@ -17,13 +18,18 @@ router.get("/maktablar/public", async (_req, res): Promise<void> => {
   }
 });
 
-interface Lavha { id: number; nom: string; direktor: string; tatil: boolean; keldi: number; jami: number }
+interface Lavha { id: number; nom: string; direktor: string; tatil: boolean; keldi: number; jami: number; rasm: string | null }
 let lavhalar: { at: number; rows: Promise<Lavha[]> } | null = null;
 
+/** Maktab surati o'zgarganda chaqiriladi: kirish sahifasi eski ro'yxatni ko'rsatib turmasin */
+export const lavhaYangila = () => { lavhalar = null; };
+
 async function lavhaOl(): Promise<Lavha[]> {
+  await rasmTayyor;
   const rows = await query<Omit<Lavha, "tatil">>(
     `SELECT m.id, m.nom, COUNT(u.login)::int AS jami,
             COALESCE((SELECT s.full_name FROM staff s WHERE s.maktab_id = m.id AND s.role = 'director' ORDER BY s.created_at LIMIT 1), m.direktor, '') AS direktor,
+            (SELECT r.versiya FROM maktab_rasmlari r WHERE r.maktab_id = m.id) AS rasm,
             COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM face_checkins_arxiv f WHERE f.student_login = u.login AND f.date = $1::date AND f.checked_at IS NOT NULL)
                                 OR EXISTS (SELECT 1 FROM attendance a WHERE a.student_login = u.login AND a.date = $1::date AND a.status IN ('present', 'late')))::int AS keldi
        FROM maktablar m LEFT JOIN users u ON u.maktab_id = m.id

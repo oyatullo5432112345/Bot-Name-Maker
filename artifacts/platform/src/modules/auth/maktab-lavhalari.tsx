@@ -1,18 +1,16 @@
 // Kirish sahifasida tuman maktablari: devordagi lavhadek bitta karta, navbat bilan aylanib keyingi maktabni ko'rsatadi.
 // Chapda maktab surati (yo'q bo'lsa stiker), o'ngda nomi, o'quvchilar soni va direktori.
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/face";
-import { lavhaSurati } from "@/lib/maktab-surati";
+import { maktabSurati, useLavhalar, type Lavha } from "@/lib/maktab-surati";
 
-interface Lavha { id: number; nom: string; direktor: string; tatil: boolean; keldi: number; jami: number }
 const SARLAVHA = "Toshloq tumani maktablari";
 const HAR = 5500;
+const surati = (m: Lavha) => maktabSurati(m.id, m.rasm, true);
 
 export function MaktabLavhalari() {
-  const { data: hamma = [] } = useQuery<Lavha[]>({ queryKey: ["maktab-lavhalari"], queryFn: () => api("/maktablar/lavha"), refetchInterval: 5 * 60_000 });
+  const { data: hamma = [] } = useLavhalar();
   // Surati bor maktab birinchi ko'rinadi
-  const data = [...hamma].sort((a, b) => Number(!lavhaSurati(a.id)) - Number(!lavhaSurati(b.id)));
+  const data = [...hamma].sort((a, b) => Number(!surati(a)) - Number(!surati(b)));
   const [n, setN] = useState(0);
   useEffect(() => {
     if (hamma.length < 2) return;
@@ -52,7 +50,7 @@ function Aylanuvchi({ data, n }: { data: Lavha[]; n: number }) {
 }
 
 function Yuz({ m, orqa }: { m: Lavha; orqa?: boolean }) {
-  const surat = lavhaSurati(m.id);
+  const surat = surati(m);
   return (
     <div className={`lavha-yuz absolute inset-0 grid grid-cols-[46%_1fr] overflow-hidden rounded-xl text-white ${orqa ? "[transform:rotateY(180deg)]" : ""}`}>
       {surat ? <img src={surat} alt="" className="h-full w-full object-cover object-top" />
