@@ -45,10 +45,10 @@ export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) 
 
   return (
     <section className="relative isolate -mx-4 -mt-4 overflow-hidden rounded-b-[2rem] bg-[linear-gradient(175deg,#0a1a47,#173a86_55%,#4d80cf)] text-white shadow-xl shadow-blue-950/30 md:mx-0 md:mt-0 md:rounded-3xl">
-      {foto && <img src={surat.src} alt="" className="absolute right-0 top-0 -z-20 h-48 w-full object-cover object-top [mask-image:linear-gradient(#000_60%,transparent)] md:h-full md:w-3/5 md:[mask-image:linear-gradient(90deg,transparent,#000_35%)]" />}
+      {foto && <img src={surat.src} alt="" className={`absolute right-0 ${winter ? "top-[3.75rem] md:top-0" : "top-0"} -z-20 h-48 w-full object-cover object-top [mask-image:linear-gradient(#000_60%,transparent)] md:h-full md:w-3/5 md:[mask-image:linear-gradient(90deg,transparent,#000_35%)]`} />}
       {foto && <div aria-hidden className="absolute inset-0 -z-20 hidden md:block md:bg-[linear-gradient(90deg,#0f2966_40%,rgba(15,41,102,.35)_60%,transparent_80%)]" />}
 
-      <div className={`flex flex-col px-5 pb-5 pt-5 sm:p-6 md:min-h-44 md:max-w-[56%] md:justify-center md:py-5 ${foto ? "pt-36" : ""}`}>
+      <div className={`flex flex-col px-5 pb-5 sm:px-6 md:min-h-44 md:max-w-[56%] md:justify-center md:py-5 ${foto ? (winter ? "pt-52" : "pt-36") : winter ? "pt-[4.75rem]" : "pt-5"}`}>
         <div className="flex items-center gap-4">
         <ProfilRasmi className="h-16 w-16 rounded-full border-[3px] border-white/80 bg-[#2b77e0] text-2xl text-white shadow-lg" />
         <div className="min-w-0 flex-1">
@@ -60,7 +60,7 @@ export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) 
       </div>
 
       {/* Suratdagi maktab nomini yopmasin: surat bo'lsa tugmalar pastroqda */}
-      <div className={`absolute right-2 flex gap-1.5 ${foto ? "top-[8.25rem] md:bottom-2 md:top-auto" : "top-2"}`}>
+      <div className={`absolute right-2 flex gap-1.5 ${foto ? `${winter ? "top-[12.25rem]" : "top-[8.25rem]"} md:bottom-2 md:top-auto` : winter ? "top-[4.25rem] md:top-2" : "top-2"}`}>
         {burchak}
         <button type="button" aria-pressed={winter} onClick={() => setWinter(!winter)} title={winter ? "Qishki bezakni o'chirish" : "Qishki bezakni yoqish"} aria-label="Qishki bezak"
           className={`grid h-11 w-11 place-items-center rounded-full ring-1 ring-white/30 transition active:scale-95 ${winter ? "bg-white text-[#1c4ba8]" : "bg-[#0f2a66]/85 text-white"}`}>
