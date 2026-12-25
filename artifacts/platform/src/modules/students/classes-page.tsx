@@ -474,7 +474,7 @@ export default function ClassesList() {
               <span className={`block break-words font-semibold leading-snug ${cls.teacher_name ? "" : "text-amber-700 dark:text-amber-400"}`}>{cls.teacher_name || "Rahbar biriktirilmagan"}</span>
               <span className="mt-1 block text-sm text-muted-foreground tabular-nums">{cls.student_count || 0} o'quvchi</span>
             </Link>
-            {guruhlar && <GuruhHolati sinf={cls.name} soni={cls.student_count || 0} guruhlar={guruhlar.filter((g) => g.class_id === cls.id)} />}
+            {guruhlar && <GuruhHolati sinfId={cls.id} sinf={cls.name} soni={cls.student_count || 0} guruhlar={guruhlar.filter((g) => g.class_id === cls.id)} />}
             {isTwoShift && (isAdmin
               ? <Button variant="outline" size="sm" className="mt-2" title="Smenani almashtirish" onClick={() => void cycleSmena(cls.id)}>{sec.shift}-smena</Button>
               : <p className="text-sm text-muted-foreground">{sec.shift}-smena</p>)}

@@ -1,6 +1,7 @@
 // Sinflar bo'limi: qaysi sinfning Telegram guruhi bor va unga ID ro'yxati yuborilganmi.
 import { Router, type IRouter } from "express";
 import { query, queryOne } from "../../lib/db.js";
+import { botNomi } from "../../lib/telegram-api.js";
 import { logger } from "../../lib/logger.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { getAuthUser, MANAGE_ROLES, requireRole, schoolOf } from "../auth/session.js";
@@ -20,6 +21,9 @@ router.get("/classes/guruhlar", guard, async (req, res): Promise<void> => {
         WHERE t.purpose = 'class' AND ($1::int IS NULL OR c.maktab_id = $1) ORDER BY t.created_at`, [schoolOf(getAuthUser(req.headers.authorization)!)]));
   } catch (err) { replyError(res, err); }
 });
+
+// GET /classes/guruhlar/bot — guruh ulash havolasi uchun bot nomi
+router.get("/classes/guruhlar/bot", guard, (_req, res) => { res.json({ bot: botNomi() }); });
 
 // POST /classes/guruhlar/:id/idlar — ID ro'yxatini guruhga bir marta yuborish
 router.post("/classes/guruhlar/:id/idlar", guard, async (req, res): Promise<void> => {

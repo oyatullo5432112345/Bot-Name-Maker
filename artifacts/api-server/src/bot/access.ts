@@ -18,6 +18,7 @@ const DESCRIPTIONS = {
   liga: "Sinf o'yin ligasi",
   oyin: "Bilimlar jangi — sinf o'yini",
   xabar: "Sinfga xabar yuborish",
+  guruh: "Sinf guruhini ulash",
   sertifikat: "Sertifikat olish",
   kanal: "Maktab kanalini ulash",
   majburiy: "Majburiy kanallar holati",
@@ -28,8 +29,8 @@ type Command = keyof typeof DESCRIPTIONS;
 
 const GUEST: Command[] = ["start", "yordam"];
 const PUPIL: Command[] = ["menu", "jadval", "baholar", "davomat", "reyting", "profil", "liga", "sertifikat", ...GUEST];
-const TEACHER: Command[] = ["menu", "jadval", "davomat", "xabar", "oyin", "reyting", "sertifikat", ...GUEST];
-const BOSS: Command[] = ["menu", "davomat", "xabar", "jadval", "oyin", "reyting", "kanal", "majburiy", "sertifikat", ...GUEST];
+const TEACHER: Command[] = ["menu", "jadval", "davomat", "xabar", "guruh", "oyin", "reyting", "sertifikat", ...GUEST];
+const BOSS: Command[] = ["menu", "davomat", "xabar", "guruh", "jadval", "oyin", "reyting", "kanal", "majburiy", "sertifikat", ...GUEST];
 
 /** Telegramning "/" ro'yxatida ko'rinadigan buyruqlar */
 const COMMANDS: Record<MenuRole, Command[]> = {
@@ -39,7 +40,7 @@ const COMMANDS: Record<MenuRole, Command[]> = {
   head: TEACHER,
   staff: ["menu", "sertifikat", ...GUEST],
   boss: BOSS,
-  admin: ["menu", "davomat", "xabar", "oyin", "reyting", "kanal", "majburiy", ...GUEST],
+  admin: ["menu", "davomat", "xabar", "guruh", "oyin", "reyting", "kanal", "majburiy", ...GUEST],
 };
 const ROOT_COMMANDS: Command[] = ["majburiy_yubor", "admin"];
 
@@ -50,7 +51,7 @@ const HIDDEN: Partial<Record<MenuRole, string[]>> = {
 const FOR_ALL = new Set(["start", "yordam", "menu", "id", "ariza"]);
 
 const EVERYONE: string[] = [B.register, B.help, B.app, B.ariza];
-const WORK: string[] = [B.tSchedule, B.tAttendance, B.tMessage, B.tClass, B.game, B.news];
+const WORK: string[] = [B.tSchedule, B.tAttendance, B.tMessage, B.tClass, B.ulash, B.game, B.news];
 /**
  * Ruxsat berilgan tugmalar. Menyudan kengroq: eski klaviatura odamlarning ekranida qolgan,
  * o'z roliga tegishli eski tugma ham ishlashi kerak.

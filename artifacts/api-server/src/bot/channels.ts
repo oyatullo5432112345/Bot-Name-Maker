@@ -3,10 +3,10 @@ import { Refusal } from "../lib/reply-error.js";
 import { idlarYubor, yuborildiAyt } from "../modules/students/guruh-idlar.js";
 import type { Composer, Context } from "grammy";
 import { esc, getLinkedChat, linkChat, sendToChat, unlinkChat, type ChatPurpose } from "../lib/tg-shared.js";
-import { showChatsGrouped } from "./chats-list.js";
+import { registerChatsList, showChats, ulashTanlovi } from "./chats-list.js";
 import { B } from "./menu.js";
 import { addChannel, loadSettings, removeChannel } from "./settings.js";
-import { canUseClass, isManagement, sameSchool, whoIs, type Who } from "./who.js";
+import { canUseClass, isManagement, isStaffLike, sameSchool, whoIs, type Who } from "./who.js";
 
 // Kanal "maktab kanali" sifatida ulanganda — uni MAJBURIY a'zolik ro'yxatiga ham
 // qo'shadi (o'quvchilar a'zo bo'lishi shart bo'ladi). Qo'shilish havolasini ham
@@ -38,8 +38,21 @@ export function registerChannels(priv: Composer<Context>): void {
   priv.hears(B.mChats, async (ctx) => {
     const who = await whoIs(ctx.from!.id);
     if (!isManagement(who)) { await ctx.reply("Bu bo'lim faqat maktab rahbariyati uchun."); return; }
-    await showChatsGrouped(ctx, who.maktab_id);
+    await showChats(ctx, who.maktab_id);
   });
+
+  registerChatsList(priv);
+
+  // Sinf guruhini ulash: faqat guruhi yo'q sinflar chiqadi
+  const ulash = async (ctx: Context) => {
+    const who = await whoIs(ctx.from!.id);
+    if (!isStaffLike(who)) return;
+    if (who.maktab_id === null) { await showChats(ctx, null); return; }
+    const { matn, kb } = await ulashTanlovi(who, ctx.me.username);
+    await ctx.reply(matn, { parse_mode: "HTML", reply_markup: kb });
+  };
+  priv.hears(B.ulash, ulash);
+  priv.command("guruh", ulash);
 
   // Notanish odam ulagan guruhga ID ro'yxatini yuborishni tasdiqlash
   priv.callbackQuery(/^f:idl:(-?\d+)$/, async (ctx) => {
@@ -72,7 +85,7 @@ export function registerChannels(priv: Composer<Context>): void {
     await sendToChat(chatId, "ℹ️ Bu guruh maktab platformasidan uzildi.");
     if (isManagement(who)) {
       await ctx.deleteMessage().catch(() => {});
-      await showChatsGrouped(ctx, who.maktab_id);
+      await showChats(ctx, who.maktab_id);
     } else {
       await ctx.editMessageText(`✖️ «${esc(linked.title)}» guruhi uzildi.`, { parse_mode: "HTML" }).catch(() => {});
     }

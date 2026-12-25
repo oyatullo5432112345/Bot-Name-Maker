@@ -2,6 +2,7 @@
 import { InlineKeyboard, type Context } from "grammy";
 import { query, queryOne } from "../../lib/db.js";
 import { esc } from "../../lib/tg-shared.js";
+import { ulashTanlovi } from "../chats-list.js";
 import { canUseClass, isManagement, whoIs, type Who } from "../who.js";
 import { games, srcLabel } from "./game.js";
 import { VALID_MON_Q } from "./questions-source.js";
@@ -42,12 +43,8 @@ export async function openSetup(
   if (!chat) {
     const chats = await chatsFor(who as Who);
     if (chats.length === 0) {
-      await ctx.api.sendMessage(
-        tgId,
-        `🎮 <b>Bilimlar jangi</b>\n\nO'yin sinf guruhida o'tadi, lekin sizda hali ulangan guruh yo'q.\n\n` +
-          `1. Botni sinf guruhiga qo'shing\n2. Guruhda <code>/boglash</code> yozing\n3. Keyin shu tugmani qayta bosing`,
-        { parse_mode: "HTML" }
-      );
+      const { matn, kb } = await ulashTanlovi(who as Who, ctx.me.username);
+      await ctx.api.sendMessage(tgId, `🎮 <b>Bilimlar jangi</b>\n\nO'yin sinf guruhida o'tadi. Avval guruhni ulang.\n\n${matn}`, { parse_mode: "HTML", reply_markup: kb });
       return;
     }
     if (chats.length > 1) {
