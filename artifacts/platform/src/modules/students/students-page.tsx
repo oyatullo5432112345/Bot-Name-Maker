@@ -2,6 +2,7 @@ import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { SinfSurati } from "@/components/sinf-surati";
 import { useRasmlar } from "@/lib/rasmlar";
 import { KetdiOynasi, type Ketuvchi } from "@/modules/arxiv/ketdi-oynasi";
+import { Qarindoshlar } from "@/modules/oila/qarindoshlar";
 import { toqqizmi, useKollej } from "@/modules/oquv-yili/kollej";
 import { AmalMenyu, Harflar, Karta, Royxat, Yorliq } from "@/components/royxat";
 import { useState, useEffect } from "react";
@@ -197,6 +198,8 @@ export default function StudentsList() {
           </div>
         )}
       </div>
+
+      {(canManage || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user?.role ?? "")) && !classFromUrl && <Qarindoshlar />}
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[180px] max-w-sm">

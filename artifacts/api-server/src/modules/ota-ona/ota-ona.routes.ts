@@ -10,7 +10,7 @@ import { addDays } from "../faceid/clock.js";
 import { periodLines } from "../faceid/own-attendance.routes.js";
 import { sinfVazifalari } from "../uy-vazifa/vazifalar.js";
 import { bolaArizalari } from "./ariza.js";
-import { bolaniTop } from "./kalit.js";
+import { bolaniTop, oilaHavolalari } from "./kalit.js";
 
 const router: IRouter = Router();
 const DAVOMAT_KUN = 30;
@@ -20,7 +20,7 @@ router.get("/ota-ona", async (req, res): Promise<void> => {
   try {
     const bola = await bolaniTop(req);
     const bugun = uzDateStr();
-    const [davomat, baholar, darslar, vazifalar, arizalar] = await Promise.all([
+    const [davomat, baholar, darslar, vazifalar, arizalar, oila] = await Promise.all([
       periodLines(bola.maktab_id, [bola], addDays(bugun, -DAVOMAT_KUN), bugun),
       query<{ fan: string; baho: number; izoh: string; ustoz: string; sana: string }>(
         `SELECT subject AS fan, grade AS baho, COALESCE(comment, '') AS izoh, COALESCE(teacher_name, '') AS ustoz,
@@ -33,12 +33,13 @@ router.get("/ota-ona", async (req, res): Promise<void> => {
           WHERE c.maktab_id = $1 AND c.name = $2 ORDER BY t.day_of_week, t.period`, [bola.maktab_id, bola.class_name]),
       sinfVazifalari(bola),
       bolaArizalari(bola.login),
+      oilaHavolalari(bola.login),
     ]);
     const vaqtlar = darslar.length ? await shiftTimesFor(bola.maktab_id, darslar[0]!.smena) : {};
     res.set("Cache-Control", "no-store").set("X-Robots-Tag", "noindex").json({
       ism: bola.full_name, sinf: bola.class_name, maktab: bola.maktab, bugun,
       davomat: davomat.map((d) => ({ sana: d.date, holat: d.state, keldi: d.arrived, ketdi: d.left })),
-      baholar, arizalar, bot: botNomi(),
+      baholar, arizalar, oila, bot: botNomi(),
       vazifalar: vazifalar.map(({ id: _, ...v }) => v),
       jadval: darslar.map(({ smena: _, ...d }) => ({ ...d, vaqt: vaqtlar[d.dars] ?? "" })),
     });

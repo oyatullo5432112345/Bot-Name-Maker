@@ -15,6 +15,7 @@ DELETE /lab/rooms/:id  -
 DELETE /maktablar/:id  -
 DELETE /maktablar/:id/rasm  -
 DELETE /monitoring/tests/:id  -
+DELETE /oila/azo/:id  requireAuth
 DELETE /olimpiada-announce/:id  requireAuth
 DELETE /olimpiada/events/:id  requireRole
 DELETE /olimpiada/events/:id/unregister/:studentId  requireRole
@@ -134,6 +135,9 @@ GET /monitoring/tests/:id/leaderboard  -
 GET /monitoring/tests/:id/results  -
 GET /monitoring/tests/:id/stats  -
 GET /monitoring/tests/:id/take  -
+GET /oila  requireAuth
+GET /oila/izla  requireAuth
+GET /oila/takliflar  requireAuth
 GET /olimpiada-announce  -
 GET /olimpiada-announce/all  requireAuth
 GET /olimpiada/events  requireAuth
@@ -294,6 +298,10 @@ POST /maktablar/:id/turniket-raqamlar  -
 POST /maktablar/:id/turniketlar  -
 POST /monitoring/tests  -
 POST /monitoring/tests/:id/submit  -
+POST /oila/almash  requireAuth
+POST /oila/azo  requireAuth
+POST /oila/rad  requireAuth
+POST /oila/tasdiq  requireAuth
 POST /olimpiada-announce  requireAuth
 POST /olimpiada/events  requireRole
 POST /olimpiada/events/:id/register  -
