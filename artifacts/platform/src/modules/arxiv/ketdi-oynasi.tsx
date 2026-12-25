@@ -12,7 +12,7 @@ import { api } from "@/lib/face";
 export interface Ketuvchi { tur: "xodim" | "oquvchi"; id: string; ism: string }
 const SABAB = {
   xodim: ["O'z xohishi bilan", "Boshqa maktabga o'tdi", "Nafaqaga chiqdi", "Dekret ta'tili"],
-  oquvchi: ["Boshqa maktabga ko'chdi", "Boshqa tumanga ko'chdi", "Chet elga ketdi", "Xato kiritilgan"],
+  oquvchi: ["Kollej yoki litseyga o'tdi", "Boshqa maktabga ko'chdi", "Boshqa tumanga ko'chdi", "Chet elga ketdi", "Xato kiritilgan"],
 };
 const bugun = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Tashkent" });
 

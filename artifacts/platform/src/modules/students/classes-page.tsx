@@ -20,7 +20,7 @@ import { api } from "@/lib/face";
 import { shiftOf, shiftTime, useSchoolShifts } from "@/lib/use-school-shifts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Camera, Loader2, Plus, Search, UserPlus, BookOpen, X, Users } from "lucide-react";
+import { Camera, Loader2, Plus, Search, UserPlus, BookOpen, X, Users, GraduationCap, ChevronRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ROLE_LABELS } from "@/modules/staff/staff-common";
 import {
@@ -397,7 +397,12 @@ export default function ClassesList() {
         )}
       </div>
 
-      {isAdmin && <><IsmTartibi /><BulkImportSection /></>}
+      {isAdmin && <><IsmTartibi /><BulkImportSection />
+        <Link href="/oquv-yili" className="flex min-h-14 items-center gap-3 rounded-xl border bg-card px-4 py-3">
+          <GraduationCap className="h-5 w-5 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1"><b className="block font-semibold">Yangi o'quv yili</b><span className="block text-sm text-muted-foreground">1-avgustda sinflar o'zi ko'tariladi</span></span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+        </Link></>}
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[180px] max-w-sm">
