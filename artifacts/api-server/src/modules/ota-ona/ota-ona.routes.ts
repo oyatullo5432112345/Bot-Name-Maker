@@ -8,6 +8,7 @@ import { botNomi } from "../../lib/telegram-api.js";
 import { uzDateStr } from "../../lib/tg-shared.js";
 import { addDays } from "../faceid/clock.js";
 import { sinfVazifalari } from "../uy-vazifa/vazifalar.js";
+import { bolaMezoni, chorakOf, mezonDan, mezonli } from "../mezon/hisob.js";
 import { bolaArizalari } from "./ariza.js";
 import { bolaDavomati } from "./davomat.js";
 import { bolaniTop, oilaHavolalari } from "./kalit.js";
@@ -20,7 +21,8 @@ router.get("/ota-ona", async (req, res): Promise<void> => {
   try {
     const bola = await bolaniTop(req);
     const bugun = uzDateStr();
-    const [davomat, baholar, darslar, vazifalar, arizalar, oila] = await Promise.all([
+    const { yil, chorak } = chorakOf(bugun);
+    const [davomat, baholar, darslar, vazifalar, arizalar, oila, mezon] = await Promise.all([
       bolaDavomati(bola, addDays(bugun, -DAVOMAT_KUN), bugun),
       query<{ fan: string; baho: number; izoh: string; ustoz: string; sana: string }>(
         `SELECT subject AS fan, grade AS baho, COALESCE(comment, '') AS izoh, COALESCE(teacher_name, '') AS ustoz,
@@ -34,12 +36,13 @@ router.get("/ota-ona", async (req, res): Promise<void> => {
       sinfVazifalari(bola),
       bolaArizalari(bola.login),
       oilaHavolalari(bola.login),
+      mezonDan(bola.maktab_id).then(async (dan) => (mezonli(dan, bola.class_name) ? { chorak, fanlar: await bolaMezoni(bola.login, yil, chorak) } : null)),
     ]);
     const vaqtlar = darslar.length ? await shiftTimesFor(bola.maktab_id, darslar[0]!.smena) : {};
     res.set("Cache-Control", "no-store").set("X-Robots-Tag", "noindex").json({
       ism: bola.full_name, sinf: bola.class_name, maktab: bola.maktab, bugun,
       davomat: davomat.map((d) => ({ sana: d.date, holat: d.state, keldi: d.arrived, ketdi: d.left })),
-      baholar, arizalar, oila, bot: botNomi(),
+      baholar, mezon, arizalar, oila, bot: botNomi(),
       vazifalar: vazifalar.map(({ id: _, ...v }) => v),
       jadval: darslar.map(({ smena: _, ...d }) => ({ ...d, vaqt: vaqtlar[d.dars] ?? "" })),
     });

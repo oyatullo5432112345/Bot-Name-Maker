@@ -14,11 +14,12 @@ import { addDays, uzToday } from "@/lib/uz-date";
 import { PrintSheet } from "@/modules/auth/print-sheet";
 import { ClassPick } from "@/modules/students/class-pick";
 
-interface Qator { ism: string; fanlar: Record<string, number>; ortacha: number | null; keldi: number; kech: number; sababli: number; sababsiz: number; soat: number }
-interface Hisobot { maktab: string; sinf: string; from: string; to: string; fanlar: string[]; baholar_soni: number; oquvchilar: Qator[] }
+interface Qator { ism: string; fanlar: Record<string, number>; ortacha: number | null; keldi: number; kech: number; sababli: number; sababsiz: number; soat: number; tavsiya?: Record<string, number> }
+interface Hisobot { maktab: string; sinf: string; from: string; to: string; fanlar: string[]; baholar_soni: number; oquvchilar: Qator[]; mezon?: number }
 
 const nuqta = (d: string) => d.split("-").reverse().join(".");
 const son = (n: number | null | undefined) => (n == null ? "" : n.toFixed(1));
+const ball = (h: Hisobot, q: Qator, f: string) => (h.mezon ? `${q.fanlar[f] ?? ""}${q.tavsiya?.[f] ? ` (${q.tavsiya[f]})` : ""}` : son(q.fanlar[f]));
 
 export default function ChorakSahifa() {
   const { user } = useAuth();
@@ -78,11 +79,12 @@ export default function ChorakSahifa() {
             </div>
           </div>
           {!h.baholar_soni && <p className="rounded-xl bg-amber-500/15 p-3">Bu davrda baho qo'yilmagan, hisobotda faqat davomat chiqadi.</p>}
+          {!!h.mezon && h.baholar_soni > 0 && <p className="text-sm text-muted-foreground">{`${h.mezon}-chorak ballari, 100 ballik tizim. Qavsda tavsiya etilgan baho.`}</p>}
           <ul className="space-y-2.5">
             {h.oquvchilar.map((q, i) => (
               <li key={i} className="rounded-2xl border bg-card p-4">
                 <div className="flex items-start justify-between gap-3"><h3 className="min-w-0 break-words font-semibold leading-snug">{q.ism}</h3>{q.ortacha !== null && <span className="shrink-0 text-xl font-bold tabular-nums" aria-label="O'rtacha baho">{son(q.ortacha)}</span>}</div>
-                {q.ortacha !== null && <p className="mt-1 text-sm">{h.fanlar.filter((f) => q.fanlar[f] !== undefined).map((f) => `${f} ${son(q.fanlar[f])}`).join(", ")}</p>}
+                {q.ortacha !== null && <p className="mt-1 text-sm">{h.fanlar.filter((f) => q.fanlar[f] !== undefined).map((f) => `${f} ${ball(h, q, f)}`).join(", ")}</p>}
                 <p className="mt-1 text-sm text-muted-foreground">
                   Keldi {q.keldi} kun{q.kech > 0 && ` (${q.kech} marta kech)`}, sababli {q.sababli}, {q.sababsiz > 0 ? <b className="font-semibold text-rose-700 dark:text-rose-300">sababsiz {q.sababsiz} kun{q.soat > 0 && `, ${q.soat} soat`}</b> : "sababsiz 0"}
                 </p>
@@ -115,14 +117,14 @@ function Varaq({ h }: { h: Hisobot }) {
           {h.oquvchilar.map((q, i) => (
             <tr key={i}>
               <td className={kat}>{i + 1}</td><td className="border border-black/60 px-1 py-0.5">{q.ism}</td>
-              {h.fanlar.map((f) => <td key={f} className={kat}>{son(q.fanlar[f])}</td>)}
+              {h.fanlar.map((f) => <td key={f} className={kat}>{ball(h, q, f)}</td>)}
               {h.fanlar.length > 0 && <td className={`${kat} font-bold`}>{son(q.ortacha)}</td>}
               {[q.keldi, q.kech, q.sababli, q.sababsiz, q.soat].map((n, k) => <td key={k} className={kat}>{n}</td>)}
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-[11px]">Baholar: fan bo'yicha qo'yilgan baholarning o'rtachasi. Chorak bahosini o'qituvchi belgilaydi.</p>
+      <p className="mt-2 text-[11px]">{h.mezon ? `Ballar: ${h.mezon}-chorak, 100 ballik tizim (BSB va CHSB). Qavsda tavsiya etilgan baho. Chorak bahosini o'qituvchi belgilaydi.` : "Baholar: fan bo'yicha qo'yilgan baholarning o'rtachasi. Chorak bahosini o'qituvchi belgilaydi."}</p>
       <p className="mt-8 text-sm">Sinf rahbari: ______________________</p>
     </PrintSheet>
   );
