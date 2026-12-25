@@ -15,8 +15,8 @@ async function shiftTitle(mid: number | null, shift: number): Promise<string> {
   return `🕐 ${shift}-smena: ${start}${end ? ` – ${end}` : " dan"}\n`;
 }
 
-export async function classTimetableText(classId: string, className: string, day: number): Promise<string> {
-  if (day === 0) return `🎉 Bugun <b>Yakshanba</b> — dam olish kuni!`;
+/** Sinfning kunlik darslari; jadval kiritilmagan bo'lsa null */
+export async function sinfDarslari(classId: string, day: number): Promise<{ smena: string; qatorlar: string[] } | null> {
   const rows = await query<{ period: number; subject: string; teacher: string | null; maktab_id: number | null; smena: number }>(
     `SELECT t.period, t.subject, t.maktab_id, s.full_name AS teacher, ${SHIFT_SQL} AS smena
        FROM timetable t LEFT JOIN staff s ON s.id = t.teacher_id
@@ -25,15 +25,20 @@ export async function classTimetableText(classId: string, className: string, day
       ORDER BY t.period`,
     [classId, day]
   );
-  if (rows.length === 0) return `📭 <b>${esc(className)}</b> — ${DAY_NAMES_UZ[day]} kuni dars jadvali kiritilmagan.`;
+  if (rows.length === 0) return null;
   const { maktab_id: mid, smena } = rows[0]!;
   const pt = await shiftTimesFor(mid, smena);
-  const lines = rows.map(
-    (r) =>
-      `<b>${r.period}.</b> ${esc(r.subject)}  <i>${pt[r.period] ?? ""}</i>` +
-      (r.teacher ? `\n     👤 ${esc(r.teacher)}` : "")
-  );
-  return `📅 <b>${esc(className)} — ${DAY_NAMES_UZ[day]}</b>\n${await shiftTitle(mid, smena)}\n${lines.join("\n")}`;
+  return {
+    smena: await shiftTitle(mid, smena),
+    qatorlar: rows.map((r) => `<b>${r.period}. ${esc(r.subject)}</b>${pt[r.period] ? `  <i>${pt[r.period]}</i>` : ""}${r.teacher ? `\n     ${esc(r.teacher)}` : ""}`),
+  };
+}
+
+export async function classTimetableText(classId: string, className: string, day: number): Promise<string> {
+  if (day === 0) return `🎉 Bugun <b>Yakshanba</b> — dam olish kuni!`;
+  const d = await sinfDarslari(classId, day);
+  if (!d) return `📭 <b>${esc(className)}</b> — ${DAY_NAMES_UZ[day]} kuni dars jadvali kiritilmagan.`;
+  return `📅 <b>${esc(className)} — ${DAY_NAMES_UZ[day]}</b>\n${d.smena}\n${d.qatorlar.join("\n")}`;
 }
 
 export async function teacherTimetableText(staffId: string, day: number): Promise<string> {

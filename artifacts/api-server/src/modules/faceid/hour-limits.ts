@@ -45,14 +45,14 @@ export async function notifyHourLimits(mid: number): Promise<{ newly: number }> 
     const cls = await queryOne<{ id: string }>("SELECT id FROM classes WHERE name = $1 AND maktab_id = $2", [o.class_name, mid]);
     for (const chat of cls ? await getClassChats(cls.id) : []) {
       await sendToChat(chat.chat_id,
-        `⚠️ <b>${esc(o.full_name)}</b> (${esc(o.class_name)}) — bu chorakda sababsiz <b>${o.hours} soat</b> dars qoldirdi (chegara: ${limit} soat).\nSinf rahbari e'tiboriga.`);
+        `⚠️ <b>${esc(o.full_name)}</b>\nBu chorakda sababsiz <b>${o.hours} soat</b> dars qoldirdi (chegara ${limit} soat).\n<i>Sinf rahbari e'tiboriga.</i>`);
       await sleep(40);
     }
   }
 
   const name = await schoolName(mid);
   const file = Buffer.from(hourLimitDoc(fresh, name, from, limit), "utf-8");
-  const caption = `🚨 <b>${esc(name)} — ${limit} soat chegarasidan o'tganlar</b> (chorak: ${dotDate(from)} dan)\nYangi: ${fresh.length} ta o'quvchi`;
+  const caption = `🏫 ${esc(name)}\n<b>🚨 ${limit} soat chegarasidan o'tganlar</b>\n🗓 Chorak boshi: ${dotDate(from)}\n\nYangi: <b>${fresh.length}</b> ta o'quvchi`;
   for (const id of [...(await mgmtRecipients(mid)), ...(await dailyAttendanceChats(mid)).map((c) => c.chat_id)]) {
     await sendDocumentToChat(id, file, `${limit}-soat-chegara-${today}.doc`, caption);
     await sleep(120);

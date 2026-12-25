@@ -37,5 +37,5 @@ export function attendanceNotificationText(className: string, status: string, da
     excused: "📝 Sababli",
   };
   const label = statusMap[status] ?? status;
-  return `📋 *Davomat belgilandi*\n\n🏫 Sinf: ${className}\n📅 Sana: ${date}\n${label}`;
+  return `📋 *Davomat*\n🗓 ${date.split("-").reverse().join(".")}, ${className} sinf\n\n*${label}*`;
 }

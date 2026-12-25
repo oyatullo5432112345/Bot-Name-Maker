@@ -10,6 +10,7 @@ import { Refusal } from "../lib/reply-error.js";
 import { logger } from "../lib/logger.js";
 import { boshqaGuruhda, ulanmaganlar } from "../modules/students/guruh-ulash.js";
 import { guruhIdlarTayyor, idlarYubor, yuborildiAyt } from "../modules/students/guruh-idlar.js";
+import { korsatkichlar, maktabNomi, rasmiyXabar, rasmiyYubor } from "../lib/xabar.js";
 import { makeChannelMandatory, takenByOtherSchool } from "./channels.js";
 import { topListText, weeklyTop } from "./rating.js";
 import { classTimetableText } from "./timetable.js";
@@ -472,21 +473,21 @@ async function notifyLinked(ctx: Context, title: string, target: string, classId
 }
 
 async function bindClass(ctx: Context, classId: string, title: string, auth: GroupAuth): Promise<void> {
-  const cls = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [classId]);
+  const cls = await queryOne<{ name: string; maktab_id: number }>("SELECT name, maktab_id FROM classes WHERE id = $1", [classId]);
   if (!cls || !ctx.chat) return;
   if (await boshqaGuruhda(classId, ctx.chat.id)) { await ctx.reply(`⚠️ <b>${esc(cls.name)}</b>: ${BAND_TEXT}`, { parse_mode: "HTML" }); return; }
   const by = ctx.from && !auth.anonymous ? ctx.from.id : null;
   await linkChat({ chatId: ctx.chat.id, chatType: ctx.chat.type, title, purpose: "class", classId, linkedBy: by });
-  await ctx.reply(
-    `✅ Guruh <b>${esc(cls.name)}</b> sinfiga ulandi!\n\n` +
-      `Endi bu yerga avtomatik keladi:\n📅 har kuni 7:05 da dars jadvali\n🎂 tug'ilgan kun tabriklari\n🏆 shanba kuni haftalik reyting\n✉️ o'qituvchilar xabarlari\n\n` +
-      `🎮 <b>/oyin</b> — "Bilimlar jangi" o'yinini boshlash\n` +
-      `⚙️ /sozlamalar — avtomatik xabarlarni yoqish/o'chirish`,
-    {
-      parse_mode: "HTML",
-      reply_markup: new InlineKeyboard().url("🤖 O'quvchilar: botga ulaning", `https://t.me/${ctx.me.username}?start=sinf`),
-    }
-  );
+  await rasmiyYubor(ctx.chat.id, "ulandi", rasmiyXabar({ maktab: await maktabNomi(cls.maktab_id), sinf: cls.name, nom: "✅ Guruh platformaga ulandi" }, [
+    `<b>Bu yerga o'zi keladi:</b>\n${korsatkichlar([
+      "📋 kunlik davomat: kim keldi, kim ketdi",
+      "📅 ertalab dars jadvali",
+      "🏆 shanba kuni hafta reytingi",
+      "🎂 tug'ilgan kun tabriklari",
+      "📢 maktab e'lonlari va o'qituvchi xabarlari",
+    ])}`,
+    "🎮 /oyin: Bilimlar jangi\n⚙️ /sozlamalar: xabarlarni yoqish yoki o'chirish",
+  ]), { reply_markup: new InlineKeyboard().url("🤖 Botga ulanish", `https://t.me/${ctx.me.username}?start=sinf`) });
   // ID — o'quvchining kaliti. Shu sinf bilan ishlaydigan xodim ulagan bo'lsa ro'yxat darhol ketadi, aks holda tasdiq kutadi
   const chatId = ctx.chat.id;
   const ishonchli = auth.staff && !!auth.who && (await canUseClass(auth.who, classId));

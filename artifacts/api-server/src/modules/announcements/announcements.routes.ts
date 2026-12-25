@@ -4,7 +4,7 @@ import { isoUtc } from "../../lib/iso-utc.js";
 import { logger } from "../../lib/logger.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { siteUrl } from "../../lib/site-url.js";
-import { publishAnnouncement } from "../../lib/tg-shared.js";
+import { publishAnnouncement } from "./telegramga.js";
 import { isUuid } from "../../lib/uuid.js";
 import { getAuthUser, requireAuth, schoolOf } from "../auth/session.js";
 import { ANNOUNCEMENT_AUDIENCE as AUDIENCE, ANNOUNCEMENT_MANAGERS as MANAGERS } from "./audience.js";
