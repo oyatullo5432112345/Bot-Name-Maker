@@ -129,9 +129,11 @@ function ProtectedRoute({ component: Component, roles, faceLock, oyin }: { compo
 // To'liq ekran sahifa (menyusiz) — Face ID kiosk uchun
 function KioskRoute({ component: Component, roles, faceLock }: { component: React.ComponentType; roles?: string[]; faceLock?: boolean }) {
   const inner = (
-    <Suspense fallback={<div className="fixed inset-0 bg-[#05070F]" />}>
-      <Component />
-    </Suspense>
+    <SahifaXatosi>
+      <Suspense fallback={<div className="fixed inset-0 bg-[#05070F]" />}>
+        <Component />
+      </Suspense>
+    </SahifaXatosi>
   );
   return (
     <AuthGuard roles={roles}>
@@ -148,6 +150,11 @@ function LoadingSpinner() {
   );
 }
 
+/** Menyusiz sahifa: kirish, ota-ona, sertifikat tekshiruvi */
+function Ochiq({ sahifa: Sahifa }: { sahifa: React.ComponentType }) {
+  return <SahifaXatosi><Suspense fallback={<LoadingSpinner />}><Sahifa /></Suspense></SahifaXatosi>;
+}
+
 function Router() {
   const { user, isLoading } = useAuth();
 
@@ -157,13 +164,13 @@ function Router() {
     <Switch>
       <Route path="/login">
         {user ? <Redirect to="/dashboard" /> : (
-          <Suspense fallback={<LoadingSpinner />}><Login /></Suspense>
+          <Ochiq sahifa={Login} />
         )}
       </Route>
       {/* Sertifikatdagi QR kod shu sahifani ochadi, kirish shart emas */}
-      <Route path="/markaz"><Suspense fallback={<LoadingSpinner />}><MarkazPanel /></Suspense></Route>
-      <Route path="/ota-ona"><Suspense fallback={<LoadingSpinner />}><OtaOnaSahifa /></Suspense></Route>
-      <Route path="/tekshir/:kod"><Suspense fallback={<LoadingSpinner />}><SertifikatTekshir /></Suspense></Route>
+      <Route path="/markaz"><Ochiq sahifa={MarkazPanel} /></Route>
+      <Route path="/ota-ona"><Ochiq sahifa={OtaOnaSahifa} /></Route>
+      <Route path="/tekshir/:kod"><Ochiq sahifa={SertifikatTekshir} /></Route>
       {/* Ro'yxatdan o'tish oynasi kirish sahifasining ichida */}
       <Route path="/register">
         <Redirect to={user ? "/dashboard" : "/login?register=1"} />
@@ -257,7 +264,7 @@ function Router() {
       <Route path="/oyin"><ProtectedRoute oyin="olam" component={MaktabOlami} /></Route>
       <Route path="/games"><Redirect to="/intellektual" /></Route>
 
-      <Route><Suspense fallback={<LoadingSpinner />}><NotFound /></Suspense></Route>
+      <Route><Ochiq sahifa={NotFound} /></Route>
     </Switch>
   );
 }

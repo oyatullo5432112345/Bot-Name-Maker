@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useMemo, useState, type ReactElement } from 
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { useSeason } from "@/lib/season";
+import { BezakHimoyasi } from "@/components/sahifa-xatosi";
 
 const Qorbobo = lazy(() => import("@/components/qorbobo").then((m) => ({ default: m.Qorbobo })));
 
@@ -75,7 +76,7 @@ export function WinterScene() {
           </div>
         ))}
       </div>
-      {path === "/dashboard" && user?.role !== "tuman_rahbari" && <Suspense fallback={null}><Qorbobo /></Suspense>}
+      {path === "/dashboard" && user?.role !== "tuman_rahbari" && <BezakHimoyasi><Suspense fallback={null}><Qorbobo /></Suspense></BezakHimoyasi>}
       <GiftSurprise />
     </>
   );
