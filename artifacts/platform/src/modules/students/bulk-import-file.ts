@@ -1,6 +1,7 @@
 // Ro'yxat faylini o'qish va yozish.
 // Ikki formatni qabul qiladi: asl ro'yxat (rus sarlavhalar) va tayyor shablon (Sinf / F.I.O).
 
+import { faylSaqla, xlsxBlob } from "@/lib/fayl-saqla";
 import * as XLSX from "xlsx";
 
 export interface ImportRow {
@@ -104,7 +105,7 @@ const yukla = (qatorlar: (string | number)[][], fayl: string, kenglik: number[])
   ws["!cols"] = kenglik.map((wch) => ({ wch }));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Ro'yxat");
-  XLSX.writeFile(wb, fayl);
+  void faylSaqla(xlsxBlob(XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer), fayl);
 };
 const kun = (iso: string) => iso.split("-").reverse().join(".");
 

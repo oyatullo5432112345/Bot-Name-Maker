@@ -83,3 +83,7 @@ Avval olingan kitobni tugating, keyin yangisini olasiz => Сначала зак�
 Avval kitobni oling => Сначала возьмите книгу
 Avval botni sinf guruhingizga ulang => Сначала подключите бота к группе класса
 Ariza bir oydan uzoq kunga bo'lmasin => Заявление не больше чем на месяц вперёд
+Telegramingiz ulanmagan. Botga /start yozib, saytga kiring => Ваш Telegram не подключён. Напишите боту /start и войдите на сайт
+Bot sizga yoza olmadi. Botga /start yozib, qayta urinib ko'ring => Бот не смог вам написать. Напишите боту /start и попробуйте снова
+Juda ko'p fayl yuborildi. 5 daqiqadan keyin urinib ko'ring => Отправлено слишком много файлов. Попробуйте через 5 минут
+Bot hozir ishlamayapti => Бот сейчас не работает

@@ -1,4 +1,5 @@
 // Chorak hisoboti: sinfning baho va davomati. Excel yuklanadi yoki varaq chop etiladi (PDF qilib saqlash ham shu oynada).
+import { faylSaqla } from "@/lib/fayl-saqla";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FileSpreadsheet, Loader2, Printer } from "lucide-react";
@@ -46,10 +47,7 @@ export default function ChorakSahifa() {
     try {
       const r = await fetch(`${API_BASE}/chorak-hisoboti?${sorov}&format=xlsx`, { headers: authHeaders() });
       if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? "Yuklab bo'lmadi");
-      const url = URL.createObjectURL(await r.blob());
-      const a = Object.assign(document.createElement("a"), { href: url, download: `chorak_${h!.sinf}_${h!.from}_${h!.to}.xlsx` });
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      await faylSaqla(await r.blob(), `chorak_${h!.sinf}_${h!.from}_${h!.to}.xlsx`);
     } catch (e) { toast({ variant: "destructive", title: (e as Error).message }); } finally { setYuklanyapti(false); }
   }
 

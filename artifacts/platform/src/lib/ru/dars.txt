@@ -403,3 +403,7 @@ Qog'ozdagi ism va raqam shu yerdagi bilan bir xil bo'lishi kerak. => Имя и �
 Bunday sertifikat yo'q => Такого сертификата нет
 Bu raqam platformada topilmadi. Raqamni qaytadan tekshiring. => Этого номера нет на платформе. Проверьте его ещё раз.
 Saytga o'tish => Перейти на сайт
+Ko'rish va yuklab olish => Посмотреть и скачать
+Telegramimga yuborish => Отправить мне в Telegram
+Telegramingizga yuborildi => Отправлено вам в Telegram
+Bot bilan suhbatni oching => Откройте чат с ботом

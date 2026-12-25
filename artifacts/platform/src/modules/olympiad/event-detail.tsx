@@ -1,3 +1,4 @@
+import { csvBlob, faylSaqla } from "@/lib/fayl-saqla";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
 import {
@@ -130,9 +131,7 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
     if (!regs.length) return;
     const rows = [["Ism","Sinf","Ro'yxatdan o'tgan sana"]];
     regs.forEach(r => rows.push([r.student_name, r.sinf, new Date(r.created_at).toLocaleDateString("uz-UZ")]));
-    const csv = rows.map(r => r.join(",")).join("\n");
-    const a = document.createElement("a"); a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
-    a.download = `royhat_${eventId}.csv`; a.click();
+    void faylSaqla(csvBlob(rows.map(r => r.join(",")).join("\n")), `royhat_${eventId}.csv`);
   }
 
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-7 h-7 animate-spin text-primary" /></div>;

@@ -63,7 +63,7 @@ export async function isWaiting(userId: string): Promise<boolean> {
 export const supportReplyText = (reply: string): string => `📬 <b>Yordam xizmati javobi:</b>\n\n${esc(reply)}`;
 export const REPLY_AGAIN = { reply_markup: { inline_keyboard: [[{ text: "✍️ Yana yozish", callback_data: "support_ask" }]] } };
 
-async function telegrami(userId: string): Promise<number | null> {
+export async function telegrami(userId: string): Promise<number | null> {
   const tgId = guestTelegramId(userId) ?? (await queryOne<{ telegram_id: number | null }>(
     `SELECT telegram_id FROM users WHERE id::text = $1
      UNION ALL SELECT telegram_id FROM staff WHERE id::text = $1 LIMIT 1`, [userId]))?.telegram_id;

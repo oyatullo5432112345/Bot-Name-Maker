@@ -111,6 +111,7 @@ GET /kurs/modul-hisobot  -
 GET /kurs/modullar  -
 GET /kurs/modullar/:id  -
 GET /kurs/sertifikat  -
+GET /kurs/sertifikat/:kod  -
 GET /kurs/tatillar  -
 GET /kurs/tatillar/hamma  -
 GET /kurs/tekshir/:kod  -
@@ -383,6 +384,7 @@ POST /tanga/merge/claim  requireAuth
 POST /tanga/merge/save  requireAuth
 POST /tanga/shop/buy  requireRole
 POST /teacher-subjects  requireRole
+POST /telegram/fayl  -
 POST /timetable  requireRole
 POST /timetable/bulk/commit  -
 POST /timetable/bulk/preview  -

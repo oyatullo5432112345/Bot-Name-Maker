@@ -21,7 +21,7 @@ const rasm = (r: string) => bolimRasmi(r);
 
 export function ModullarRoyxat({ tr }: { tr: (s: string) => string }) {
   const { data, isError, refetch } = useModullar();
-  const [ochiq, setOchiq] = useState(false);
+  const [ochiq, setOchiq] = useState(() => new URLSearchParams(window.location.search).has("sertifikat")); // bosh sahifadagi "Sertifikatim" shu yerga olib keladi
   if (isError) return <div className="rounded-2xl border bg-card p-4 text-center"><p className="mb-3">{tr("Modullar yuklanmadi")}</p><Button className="h-11" onClick={() => void refetch()}>{tr("Qayta yuklash")}</Button></div>;
   if (!data) return <div className="flex justify-center py-8"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>;
   const jami = data.modullar.length, tugagan = data.modullar.filter((m) => m.tugadi).length;
