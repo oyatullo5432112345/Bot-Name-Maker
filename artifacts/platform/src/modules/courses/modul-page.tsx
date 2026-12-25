@@ -8,7 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { uzVaqt } from "@/lib/uz-date";
 import { DarsPleer } from "./dars-pleer";
-import { BOSQICHLAR, type ModulToliq } from "./modul-turlari";
+import { GuruhUlash } from "./guruh-ulash";
+import { BOSQICHLAR, bosqichNomi, type ModulToliq } from "./modul-turlari";
 import { SavolKarta } from "./savol-karta";
 import { SertifikatOyna } from "./sertifikat-oyna";
 import { Takrorlash } from "./takrorlash";
@@ -97,7 +98,7 @@ function ModulIchi({ id }: { id: string }) {
                     <span className={`relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold ${h === "tugagan" ? "bg-emerald-600 text-white" : ochiq === n ? "bg-primary text-primary-foreground" : "bg-muted"} ${ochiq === n ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}`}>
                       {h === "tugagan" ? <Check className="h-5 w-5" /> : h === "yopiq" ? <Lock className="h-4 w-4" /> : n}
                     </span>
-                    {tr(nom)}
+                    {tr(bosqichNomi(i, m.amal))}
                   </button>
                 </li>
               );
@@ -124,10 +125,12 @@ function ModulIchi({ id }: { id: string }) {
         <>
           <DarsPleer video={m.dars.video} slaydlar={m.dars.slaydlar} tr={tr} kalit={`talim_dars_${user?.login ?? ""}_${m.id}`} erkin={m.bosqich >= 2}
             korildi={() => setKorildi(true)} yangradi={(ha) => { vaqt.yangraydi.current = ha; }} />
-          {!korildi && m.bosqich < 2 && <p className="text-center text-sm text-muted-foreground">{tr("Hamma qismni eshiting, keyin misol ochiladi.")}</p>}
-          {davom(2, "Misolga o'tish", !korildi && m.bosqich < 2)}
+          {!korildi && m.bosqich < 2 && <p className="text-center text-sm text-muted-foreground">{tr(m.amal ? "Hamma qismni eshiting, keyin ulash ochiladi." : "Hamma qismni eshiting, keyin misol ochiladi.")}</p>}
+          {davom(2, m.amal ? "Guruhni ulashga o'tish" : "Misolga o'tish", !korildi && m.bosqich < 2)}
         </>
       )}
+
+      {ochiq === 3 && m.amal === "guruh" && m.bosqich >= 2 && <GuruhUlash tr={tr} davom={(tayyor) => davom(3, "Savollarga o'tish", !tayyor && m.bosqich < 3)} />}
 
       {ochiq === 3 && m.misol && (
         <Bosqich nom={tr("Hayotdan misol")}>

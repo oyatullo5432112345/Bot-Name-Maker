@@ -1,6 +1,7 @@
 // 5 bosqichli modullar mazmuni: 1 maqsad, 2 ovozli dars, 3 misol, 4 savollar (o'qitish va realistik), 5 yakuniy tekshiruv.
 import { createHash } from "node:crypto";
 import type { CourseRole } from "./course.js";
+import guruh from "./modullar/guruh.json" with { type: "json" };
 import oquvchi from "./modullar/oquvchi.json" with { type: "json" };
 import oqituvchi from "./modullar/oqituvchi.json" with { type: "json" };
 import sinfRahbari from "./modullar/sinf_rahbari.json" with { type: "json" };
@@ -20,15 +21,20 @@ export interface Modul {
   video: string | null;
   maqsad: string[];
   /** ovozlar: slaydning tayyor ovoz fayllari, vaqt: har gap boshlanadigan soniya. scripts/kurs-ovozi/yarat.py yozadi */
-  slaydlar: { sarlavha: string; matn: string; rasm: string; ovozlar?: Record<"ayol" | "erkak", { fayl: string; vaqt: number[] }> }[];
-  misol: { vaziyat: string; qadamlar: string[]; xato: string; togri: string };
+  slaydlar: { sarlavha: string; matn: string; rasm: string; surat?: string; ovozlar?: Record<"ayol" | "erkak", { fayl: string; vaqt: number[] }> }[];
+  /** amal bo'lsa null: 3-bosqichda misol o'rniga ish bajariladi */
+  misol: { vaziyat: string; qadamlar: string[]; xato: string; togri: string } | null;
+  /** guruh: bot sinf guruhiga ulanmaguncha 3-bosqich ochilmaydi va sertifikat berilmaydi */
+  amal?: "guruh";
   oqitish: Savol[];
   keys: { nom: string; holat: string; dalil: string; bosqichlar: Savol[] };
   /** Birinchi javob to'g'ri. U faqat serverda turadi */
   yakuniy: { id: string; savol: string; javoblar: string[]; izoh: string }[];
 }
 
-export const MODULLAR: Record<CourseRole, Modul[]> = { oquvchi, oqituvchi, sinf_rahbari: sinfRahbari, rahbariyat };
+const guruhli = guruh as Modul[];
+/** O'qituvchi va sinf rahbarida guruh ulash moduli birinchi: qolganlari undan keyin ochiladi */
+export const MODULLAR: Record<CourseRole, Modul[]> = { oquvchi, oqituvchi: [...guruhli, ...oqituvchi], sinf_rahbari: [...guruhli, ...sinfRahbari], rahbariyat };
 
 /** Javoblar tartibi: har odamda har xil, lekin sahifa yangilansa o'zgarmaydi */
 export function aralash<T>(xs: T[], matn: (x: T) => string, kalit: string): T[] {
@@ -42,3 +48,6 @@ export const mashqlar = (m: Modul): Savol[] => [...m.oqitish, ...m.keys.bosqichl
 export const yopiq = (s: Savol, kalit: string) => (
   { id: s.id, savol: s.savol, variantlar: aralash(s.variantlar, (v) => v.matn, kalit + s.id).map((v) => v.matn) }
 );
+
+/** Hamma sertifikatdan oldin olinadigan modul (guruh ulash), bo'lmasa undefined */
+export const majburiyModul = (rol: CourseRole): Modul | undefined => MODULLAR[rol].find((m) => m.amal);
