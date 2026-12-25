@@ -31,7 +31,6 @@ import {
   AlertTriangle,
   ScanFace,
   Building2,
-  Eye,
   Lock,
   Activity,
   Palette,
@@ -570,7 +569,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {!isMudir && user.role === "admin" && (
           <NavSection label="Tuman boshqaruvi">
             <NavLink href="/admin/maktablar" icon={Building2} label="Maktablar" active={isActive("/admin/maktablar")} />
-            <NavLink href="/admin/kuzatuv" icon={Eye} label="Jonli kuzatuv" active={isActive("/admin/kuzatuv")} />
             <NavLink href="/admin/reset" icon={AlertTriangle} label="Xavfli zona" active={isActive("/admin/reset")} />
           </NavSection>
         )}

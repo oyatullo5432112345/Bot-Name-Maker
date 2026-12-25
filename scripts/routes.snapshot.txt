@@ -374,7 +374,7 @@ GET /students/public  <  /students/:id
 /kurs/hisobot  <ProtectedRoute component={KursHisobotPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /admin/codes  <Redirect to="/admin/login-ids" />
 /admin/reset  <ProtectedRoute component={AdminResetPage} roles={["admin"]} />
-/admin/kuzatuv  <ProtectedRoute component={WatchPage} roles={["admin"]} />
+/admin/kuzatuv  <Redirect to="/admin/maktablar" />
 /admin/maktablar  <ProtectedRoute component={MaktablarPage} roles={["admin"]} />
 /reyting  <ProtectedRoute component={ReytingPage} />
 /tanga  <ProtectedRoute component={TangaPage} />

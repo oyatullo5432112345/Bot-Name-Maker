@@ -35,7 +35,6 @@ const BoardGameNew = lazy(() => import("@/modules/games/board-new-page"));
 const BoardGamePlay = lazy(() => import("@/modules/games/board-play-page"));
 const WheelList = lazy(() => import("@/modules/games/wheel-list-page"));
 const WheelSpin = lazy(() => import("@/modules/games/wheel-play-page"));
-const WatchPage = lazy(() => import("@/modules/faceid/watch/watch-page"));
 const MaktabOlami = lazy(() => import("@/modules/games/town-page"));
 const MergeGame = lazy(() => import("@/modules/games/merge-page"));
 const BrainPlay = lazy(() => import("@/modules/brain/brain-play-page"));
@@ -189,7 +188,7 @@ function Router() {
       {/* Mahfiy kodlar bekor qilindi — Kirish IDlari sahifasiga yo'naltiramiz */}
       <Route path="/admin/codes"><Redirect to="/admin/login-ids" /></Route>
       <Route path="/admin/reset"><ProtectedRoute component={AdminResetPage} roles={["admin"]} /></Route>
-      <Route path="/admin/kuzatuv"><ProtectedRoute component={WatchPage} roles={["admin"]} /></Route>
+      <Route path="/admin/kuzatuv"><Redirect to="/admin/maktablar" /></Route>
       <Route path="/admin/maktablar"><ProtectedRoute component={MaktablarPage} roles={["admin"]} /></Route>
       <Route path="/reyting"><ProtectedRoute component={ReytingPage} /></Route>
       <Route path="/tanga"><ProtectedRoute component={TangaPage} /></Route>
