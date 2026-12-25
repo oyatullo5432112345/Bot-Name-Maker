@@ -12,7 +12,8 @@ import { selfPasswordReady } from "../auth/self-password.js";
 import { ismTozala } from "../../lib/ism.js";
 import { ensureLoginId, genUniqueLoginId } from "../auth/login-id.js";
 import { classOfStaff, clearStaffClass, setClassTeacher } from "./class-teacher.js";
-import { egasizlarniOchir } from "../rasmlar/ombor.js";
+import { arxivgaOtkaz } from "../arxiv/arxiv.routes.js";
+import { Refusal, replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 router.use("/staff", (_req, _res, next) => { void selfPasswordReady.then(() => next()); });
@@ -253,32 +254,19 @@ router.post("/staff/:id/open-signup", requireManager, async (req, res): Promise<
   res.json({ full_name: s.full_name, login_id: await ensureLoginId("staff", s.id), password: "" });
 });
 
-// DELETE /api/staff/:id
+// DELETE /api/staff/:id — xodim ishdan ketdi: ma'lumoti va hujjatlari arxivda qoladi
 router.delete("/staff/:id", requireManager, async (req, res): Promise<void> => {
   const params = DeleteStaffParams.safeParse(req.params);
-  if (!params.success) {
-    res.status(400).json({ error: params.error.message });
-    return;
-  }
-
-  const mid = schoolOf(getAuthUser(req.headers.authorization));
-  // Boshqa maktab xodimiga tegmaslik: avval shu maktabda borligini tekshiramiz
-  if (mid !== null) {
-    const owned = await queryOne<{ id: string }>("SELECT id FROM staff WHERE id = $1 AND maktab_id = $2", [params.data.id, mid]);
-    if (!owned) { res.status(404).json({ error: "Xodim topilmadi" }); return; }
-  }
+  if (!params.success) { res.status(400).json({ error: params.error.message }); return; }
   try {
-    await Promise.allSettled([
-      query("DELETE FROM teacher_subjects WHERE teacher_id = $1", [params.data.id]),
-      query("UPDATE timetable SET teacher_id = NULL WHERE teacher_id = $1", [params.data.id]),
-      query("UPDATE classes SET teacher_id = NULL WHERE teacher_id = $1", [params.data.id]),
-    ]);
-    await query("DELETE FROM staff WHERE id = $1", [params.data.id]);
-    egasizlarniOchir();
+    const u = getAuthUser(req.headers.authorization), mid = schoolOf(u);
+    const s = await queryOne<{ id: string; role: string }>("SELECT id, role FROM staff WHERE id::text = $1 AND ($2::int IS NULL OR maktab_id = $2)", [params.data.id, mid]);
+    if (!s) throw new Refusal(404, "Xodim topilmadi");
+    if (s.id === u?.["id"]) throw new Refusal(400, "O'zingizni arxivga o'tkaza olmaysiz");
+    if (!mayChangeAccess(req, s.role)) throw new Refusal(403, "Bu xodimni arxivga o'tkazishga ruxsatingiz yo'q");
+    await arxivgaOtkaz("xodim", [s.id], req);
     res.sendStatus(204);
-  } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
-  }
+  } catch (err) { replyError(res, err); }
 });
 
 export default router;

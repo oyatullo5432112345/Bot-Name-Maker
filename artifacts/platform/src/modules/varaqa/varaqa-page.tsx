@@ -18,23 +18,21 @@ import { useRasmlar } from "@/lib/rasmlar";
 import { Yashirin, YashirinId } from "@/modules/students/yashirin-id";
 import { Hujjatlar } from "./hujjatlar";
 import { IdKarta } from "./id-karta";
+import { LAVOZIM } from "./lavozim";
 
 export interface Varaqa {
   egasi: "oquvchi" | "xodim"; id: string; ozi: boolean; login?: string; full_name: string; class_name: string; role: string; phone: string;
   birthday: string | null; jins: string; ish_boshladi: string | null; toifa: string; telegram_id: number | null;
   maktab: string; tuman: string; hujjat_soni: number; usul: "yuz" | "parol" | "yoq"; yuz_qoshadi: boolean; turlar: string[];
+  arxiv?: { holat: string; sana: string; oquv_yili: number; izoh: string };
 }
 
-const LAVOZIM: Record<string, string> = {
-  director: "Direktor", zam_direktor: "Direktor o'rinbosari", zavuch: "O'quv ishlari bo'yicha o'rinbosar", teacher: "O'qituvchi", sinf_rahbari: "Sinf rahbari",
-  boshlangich_oqituvchi: "Boshlang'ich sinf o'qituvchisi", kutubxonachi: "Kutubxonachi", mudir: "Mudir", admin: "Administrator",
-};
 const TOIFALAR = ["Mutaxassis", "Ikkinchi toifa", "Birinchi toifa", "Oliy toifa"];
 const kun = (s: string | null) => (s ? s.slice(0, 10).split("-").reverse().join(".") : "");
 
-/** Ish boshlagandan beri necha yil */
-function staj(s: string): string {
-  const oy = Math.max(0, Math.floor((Date.now() - Date.parse(s)) / 2_629_746_000));
+/** Ish boshlagandan beri (ketgan bo'lsa o'sha kungacha) necha yil */
+function staj(s: string, gacha?: string): string {
+  const oy = Math.max(0, Math.floor(((gacha ? Date.parse(gacha) : Date.now()) - Date.parse(s)) / 2_629_746_000));
   return oy < 1 ? "yangi" : oy < 12 ? `${oy} oy` : `${Math.floor(oy / 12)} yil`;
 }
 
@@ -68,13 +66,13 @@ function IshOynasi({ v, sorov, yop }: { v: Varaqa; sorov: string; yop: () => voi
 
 export default function VaraqaSahifa() {
   const p = new URLSearchParams(useSearch());
-  const o = p.get("o"), x = p.get("x");
-  const sorov = o ? `?o=${encodeURIComponent(o)}` : x ? `?x=${encodeURIComponent(x)}` : "";
+  const o = p.get("o"), x = p.get("x"), a = p.get("a");
+  const sorov = o ? `?o=${encodeURIComponent(o)}` : x ? `?x=${encodeURIComponent(x)}` : a ? `?a=${encodeURIComponent(a)}` : "";
   const rasmlar = useRasmlar();
   const [ish, setIsh] = useState(false);
   const { data: v, isPending, error } = useQuery<Varaqa>({ queryKey: ["varaqa", sorov], queryFn: () => api(`/varaqa${sorov}`), retry: false });
 
-  const orqaga = (o || x) && <Link href={o ? "/students" : "/staff"} className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> {o ? "O'quvchilar" : "Xodimlar"}</Link>;
+  const orqaga = (o || x || a) && <Link href={o ? "/students" : x ? "/staff" : "/arxiv"} className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> {o ? "O'quvchilar" : x ? "Xodimlar" : "Arxiv"}</Link>;
   if (isPending) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>;
   if (error || !v) return <div className="mx-auto max-w-2xl">{orqaga}<p className="rounded-2xl border bg-card p-6 text-center text-muted-foreground">{(error as Error | null)?.message ?? "Varaqa topilmadi"}</p></div>;
 
@@ -85,7 +83,8 @@ export default function VaraqaSahifa() {
     oquvchi ? ["Sinf", v.class_name] : ["Lavozim", LAVOZIM[v.role] ?? v.role],
     ["Tug'ilgan sana", kun(v.birthday)],
     ...(oquvchi ? [["Jinsi", v.jins], ["Telefon", v.phone && <a href={`tel:${v.phone}`} className="text-primary">{v.phone}</a>]] as [string, React.ReactNode][]
-      : [["Ish boshlagan", v.ish_boshladi && `${kun(v.ish_boshladi)} (${staj(v.ish_boshladi)})`], ["Toifa", v.toifa]] as [string, React.ReactNode][]),
+      : [["Ish boshlagan", v.ish_boshladi && `${kun(v.ish_boshladi)} (${staj(v.ish_boshladi, v.arxiv?.sana)})`], ["Toifa", v.toifa]] as [string, React.ReactNode][]),
+    ...(v.arxiv ? [v.arxiv.holat === "bitirgan" ? ["Bitirgan", `${v.arxiv.oquv_yili}–${v.arxiv.oquv_yili + 1} o'quv yili`] : ["Ketgan sana", kun(v.arxiv.sana)], ["Izoh", v.arxiv.izoh]] as [string, React.ReactNode][] : []),
   ];
 
   return (
@@ -94,7 +93,7 @@ export default function VaraqaSahifa() {
       <header className="flex items-center gap-4 rounded-3xl bg-[linear-gradient(120deg,#0f2a66,#2b5fc0)] p-5 text-white shadow-lg shadow-blue-950/20">
         {v.ozi ? <ProfilRasmi className="h-16 w-16 rounded-full border-[3px] border-white/80 bg-[#2b77e0] text-2xl text-white" /> : <Harflar ism={v.full_name} rasm={rasm} />}
         <div className="min-w-0">
-          <p className="text-sm text-blue-100">{v.ozi ? "Shaxsiy varaqam" : "Shaxsiy varaqa"}</p>
+          <p className="text-sm text-blue-100">{v.ozi ? "Shaxsiy varaqam" : "Shaxsiy varaqa"}{v.arxiv && ", arxivda"}</p>
           <h1 className="break-words text-xl font-extrabold leading-tight sm:text-2xl">{v.full_name}</h1>
         </div>
       </header>
@@ -104,17 +103,17 @@ export default function VaraqaSahifa() {
           {qatorlar.map(([nom, q]) => (
             <div key={nom} className="flex min-h-11 items-center justify-between gap-4 py-2"><dt className="shrink-0 text-muted-foreground">{nom}</dt><dd className={`min-w-0 break-words text-right ${q ? "font-medium" : "text-muted-foreground"}`}>{q || "Kiritilmagan"}</dd></div>
           ))}
-          {(v.ozi || oquvchi) && (
+          {(v.ozi || oquvchi) && !v.arxiv && (
             <div className="flex min-h-11 items-center justify-between gap-4 py-2"><dt className="text-muted-foreground">Kirish ID</dt>
               <dd>{v.ozi ? <Yashirin ism={v.full_name} ol={async () => (await api<{ login_id?: string }>("/auth/my-id")).login_id ?? ""} /> : <YashirinId login={v.login ?? ""} sinf={v.class_name} ism={v.full_name} />}</dd></div>
           )}
         </dl>
-        {!oquvchi && <Button variant="outline" className="my-2 h-11 w-full" onClick={() => setIsh(true)}><Pencil className="h-4 w-4" /> Ish boshlagan sana va toifa</Button>}
+        {!oquvchi && !v.arxiv && <Button variant="outline" className="my-2 h-11 w-full" onClick={() => setIsh(true)}><Pencil className="h-4 w-4" /> Ish boshlagan sana va toifa</Button>}
       </section>
 
       <Hujjatlar key={sorov} v={v} sorov={sorov} />
 
-      {oquvchi && (
+      {oquvchi && !v.arxiv && (
         <Fold icon={<IdCard className="h-5 w-5" />} title="ID karta" hint="Chop etish uchun">
           <IdKarta full_name={v.full_name} class_name={v.class_name} id={String(v.telegram_id ?? "")} maktab={v.maktab} tuman={v.tuman || "Toshloq"} rasm={rasm} />
         </Fold>

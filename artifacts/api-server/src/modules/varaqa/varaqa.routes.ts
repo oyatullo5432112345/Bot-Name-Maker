@@ -58,6 +58,7 @@ router.get("/varaqa", requireAuth, amal(async (req, k) => {
 router.put("/varaqa/ish", requireAuth, amal(async (req, k) => {
   const e = await egaTop(k, req.query);
   if (e.egasi !== "xodim") throw new Refusal(400, "Bu faqat xodimlar uchun");
+  if (e.arxiv) throw new Refusal(400, "Arxivdagi ma'lumot o'zgarmaydi");
   const toifa = String((req.body as { toifa?: unknown }).toifa ?? "");
   if (!TOIFALAR.includes(toifa)) throw new Refusal(400, "Toifa noto'g'ri");
   await query("UPDATE staff SET ish_boshladi = $2, toifa = $3 WHERE id = $1", [e.id, sanaOqi((req.body as { ish_boshladi?: unknown }).ish_boshladi), toifa]);

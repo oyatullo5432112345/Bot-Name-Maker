@@ -1,5 +1,6 @@
 import { useRasmlar } from "@/lib/rasmlar";
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
+import { KetdiOynasi, type Ketuvchi } from "@/modules/arxiv/ketdi-oynasi";
 import { AmalMenyu, Harflar, Karta, Royxat, Yorliq } from "@/components/royxat";
 import { useState } from "react";
 import { Link } from "wouter";
@@ -9,14 +10,13 @@ import {
   useListClasses,
   getListClassesQueryKey,
   getListStaffQueryKey,
-  useDeleteStaff,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, GraduationCap, Search, Pencil, BookOpen, Filter, Users, X, KeyRound, IdCard, UserPlus, ImageOff } from "lucide-react";
+import { Loader2, Plus, GraduationCap, Search, Pencil, BookOpen, Filter, Users, X, KeyRound, IdCard, UserPlus, ImageOff, LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { COMMON_SUBJECTS, ROLE_LABELS, SELF_SIGNUP_ROLES, TEACHING_ROLES } from "./staff-common";
@@ -329,22 +329,7 @@ export default function StaffList() {
       toast({ title: "Surat olib tashlandi", description: m.full_name });
     } catch (e) { toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message }); }
   };
-  const deleteMutation = useDeleteStaff();
-
-  const handleDelete = (id: string) => {
-    deleteMutation.mutate(
-      { id },
-      {
-        onSuccess: () => {
-          toast({ title: "Muvaffaqiyatli", description: "Xodim o'chirildi" });
-          refresh();
-        },
-        onError: () => {
-          toast({ variant: "destructive", title: "Xatolik", description: "O'chirishda xatolik yuz berdi" });
-        },
-      }
-    );
-  };
+  const [ketdi, setKetdi] = useState<Ketuvchi | null>(null);
 
   const handleNewPassword = async (member: StaffMember) => {
     if (!(await tasdiqla({ savol: "Yangi parol berilsinmi?", matn: `${member.full_name}ning eski paroli ishlamay qoladi.`, tugma: "Yangi parol berish", xavfsiz: true }))) return;
@@ -498,8 +483,8 @@ export default function StaffList() {
                     { nom: "Yangi parol berish", icon: KeyRound, bajar: () => void handleNewPassword(member) },
                     ...(ozi ? [{ nom: "Parolni o'zi yaratsin", icon: UserPlus, bajar: () => void handleOpenSignup(member) }] : []),
                     ...(rasmlar.xodim(member.id) ? [{ nom: "Profil suratini olib tashlash", icon: ImageOff, bajar: () => void suratniOlish(member) }] : []),
-                  ]}
-                  ochirish={{ matn: `${member.full_name} tizimdan o'chiriladi.`, bajar: () => handleDelete(member.id) }} />
+                    ...(member.id !== user?.id ? [{ nom: "Ishdan ketdi", icon: LogOut, bajar: () => setKetdi({ tur: "xodim", id: member.id, ism: member.full_name }) }] : []),
+                  ]} />
               )}>
               <p className="break-words font-semibold leading-snug">{member.full_name}</p>
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
@@ -527,6 +512,8 @@ export default function StaffList() {
           </DialogContent>
         </Dialog>
       )}
+
+      {ketdi && <KetdiOynasi kim={ketdi} yop={() => setKetdi(null)} />}
 
       {editMember && (
         <EditStaffDialog

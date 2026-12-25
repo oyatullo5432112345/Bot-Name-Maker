@@ -32,6 +32,8 @@ export interface Kim { rol: string; id: string; login: string; ism: string; makt
 export interface Ega {
   egasi: "oquvchi" | "xodim"; id: string; login: string; full_name: string; maktab_id: number | null; telegram_id: number | null;
   class_name: string; role: string; phone: string; birthday: string | null; jins: string; ish_boshladi: string | null; toifa: string;
+  /** Arxivda bo'lsa: qachon va nima sabab */
+  arxiv?: { holat: string; sana: string; oquv_yili: number; izoh: string };
 }
 
 export function kim(req: Request): Kim {
@@ -45,9 +47,22 @@ const OQUVCHI = `SELECT 'oquvchi' AS egasi, id::text AS id, login, full_name, ma
 const XODIM = `SELECT 'xodim' AS egasi, id::text AS id, login, full_name, maktab_id, telegram_id::float8 AS telegram_id, '' AS class_name, role,
   '' AS phone, birthday, '' AS jins, ish_boshladi, toifa FROM staff`;
 
-/** So'ralgan varaqa egasi. `o` o'quvchi, `x` xodim, ikkalasi yo'q bo'lsa o'ziniki. Ruxsat bo'lmasa topilmadi deyiladi. */
-export async function egaTop(k: Kim, q: { o?: unknown; x?: unknown }): Promise<Ega & { ozi: boolean }> {
+/** So'ralgan varaqa egasi. `o` o'quvchi, `x` xodim, `a` arxivdagi odam, hech biri yo'q bo'lsa o'ziniki. Ruxsat bo'lmasa topilmadi deyiladi. */
+export async function egaTop(k: Kim, q: { o?: unknown; x?: unknown; a?: unknown }): Promise<Ega & { ozi: boolean }> {
   await tayyor;
+  if (typeof q.a === "string" && q.a) {
+    if (!rahbar(k)) throw new Refusal(404, "Varaqa topilmadi");
+    const r = await queryOne<{ tur: Ega["egasi"]; id: string; maktab_id: number; full_name: string; sinf: string; holat: string; sana: string; oquv_yili: number; izoh: string; q: Record<string, string | null> }>(
+      `SELECT tur, id::text AS id, maktab_id, full_name, sinf, holat, sana, oquv_yili, izoh, qator - 'password' AS q FROM arxiv
+        WHERE id::text = $1 AND tiklandi IS NULL AND ($2::int IS NULL OR maktab_id = $2)`, [q.a, k.maktab]);
+    if (!r) throw new Refusal(404, "Varaqa topilmadi");
+    const m = (nom: string) => r.q[nom] ?? "";
+    return {
+      egasi: r.tur, id: r.id, login: m("login"), full_name: r.full_name, maktab_id: r.maktab_id, telegram_id: null, class_name: r.sinf, role: m("role"),
+      phone: m("phone_number"), birthday: m("birthday") || null, jins: m("jins"), ish_boshladi: m("ish_boshladi") || null, toifa: m("toifa"), ozi: false,
+      arxiv: { holat: r.holat, sana: r.sana, oquv_yili: r.oquv_yili, izoh: r.izoh },
+    };
+  }
   const o = typeof q.o === "string" ? q.o : "", x = typeof q.x === "string" ? q.x : "";
   const e = o ? await queryOne<Ega>(`${OQUVCHI} WHERE telegram_id::text = $1`, [o])
     : x ? await queryOne<Ega>(`${XODIM} WHERE id::text = $1`, [x])
