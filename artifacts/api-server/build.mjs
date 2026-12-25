@@ -33,6 +33,7 @@ async function buildAll() {
       "grammy",
       "@grammyjs/*",
       "sharp",
+      "zxing-wasm/reader",
       "better-sqlite3",
       "sqlite3",
       "canvas",

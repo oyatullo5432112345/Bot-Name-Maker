@@ -179,7 +179,7 @@ export default function Dashboard() {
       </div>
 
       <BolimTugmalar role={user.role} />
-      {isClassTeacher && <ArizalarKartasi />}
+      {canUseFaceId && <ArizalarKartasi />}
       {canUseFaceId && <EtiborKartasi />}
 
       <BirthdayBanner />
