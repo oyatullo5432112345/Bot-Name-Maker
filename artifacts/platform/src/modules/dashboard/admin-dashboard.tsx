@@ -24,7 +24,7 @@ function Stat({ href, rasm, label, value, note, share, className = "" }: {
       <Card className="h-full hover-lift">
         <CardContent className="flex h-full flex-col p-4">
           <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-            {label}<img src={`${import.meta.env.BASE_URL}imagine/${rasm}.webp`} alt="" className="-my-1 h-10 w-10 shrink-0 object-contain" />
+            {label}<img src={`${import.meta.env.BASE_URL}imagine/foto/k/${rasm}.webp`} alt="" className="-my-1 h-10 w-10 shrink-0 rounded-lg object-cover" />
           </div>
           <div className="mt-1 text-3xl font-bold">{value.toLocaleString("ru-RU")}</div>
           {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
@@ -79,12 +79,12 @@ export function AdminDashboard() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Stat className="col-span-2 sm:col-span-1" href="/classes" rasm="kirish/sumka" label="O'quvchilar" value={stats.total_students}
+        <Stat className="col-span-2 sm:col-span-1" href="/classes" rasm="oquvchi" label="O'quvchilar" value={stats.total_students}
           note={more && `${more.with_face} tasining yuzi olingan`}
           share={more && (more.students ? Math.round((more.with_face / more.students) * 100) : 0)} />
-        <Stat href="/classes" rasm="bolim/sinflar" label="Sinflar" value={stats.total_classes}
+        <Stat href="/classes" rasm="sinflar" label="Sinflar" value={stats.total_classes}
           note={stats.total_classes ? `O'rtacha ${Math.round(stats.total_students / stats.total_classes)} o'quvchi` : undefined} />
-        <Stat href="/staff" rasm="bolim/xodim" label="Xodimlar" value={stats.total_staff}
+        <Stat href="/staff" rasm="xodim" label="Xodimlar" value={stats.total_staff}
           note={more && `${more.registered} tasi parolini yaratgan`} />
       </div>
 
