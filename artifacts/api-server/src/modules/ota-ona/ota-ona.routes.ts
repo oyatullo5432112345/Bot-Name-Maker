@@ -4,11 +4,12 @@ import { Router, type IRouter } from "express";
 import { query } from "../../lib/db.js";
 import { SHIFT_SQL, shiftTimesFor } from "../../lib/period-times.js";
 import { replyError } from "../../lib/reply-error.js";
+import { botNomi } from "../../lib/telegram-api.js";
 import { uzDateStr } from "../../lib/tg-shared.js";
 import { addDays } from "../faceid/clock.js";
 import { periodLines } from "../faceid/own-attendance.routes.js";
 import { sinfVazifalari } from "../uy-vazifa/vazifalar.js";
-import { bolaArizalari } from "./ariza.routes.js";
+import { bolaArizalari } from "./ariza.js";
 import { bolaniTop } from "./kalit.js";
 
 const router: IRouter = Router();
@@ -37,7 +38,7 @@ router.get("/ota-ona", async (req, res): Promise<void> => {
     res.set("Cache-Control", "no-store").set("X-Robots-Tag", "noindex").json({
       ism: bola.full_name, sinf: bola.class_name, maktab: bola.maktab, bugun,
       davomat: davomat.map((d) => ({ sana: d.date, holat: d.state, keldi: d.arrived, ketdi: d.left })),
-      baholar, arizalar,
+      baholar, arizalar, bot: botNomi(),
       vazifalar: vazifalar.map(({ id: _, ...v }) => v),
       jadval: darslar.map(({ smena: _, ...d }) => ({ ...d, vaqt: vaqtlar[d.dars] ?? "" })),
     });

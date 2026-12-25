@@ -15,7 +15,7 @@ import { useBolalar } from "./bolalar";
 interface Kun { sana: string; holat: string; keldi: string | null; ketdi: string | null }
 interface Baho { fan: string; baho: number; izoh: string; ustoz: string; sana: string }
 interface Dars { kun: number; dars: number; fan: string; ustoz: string; vaqt: string }
-interface Malumot { ism: string; sinf: string; maktab: string; bugun: string; davomat: Kun[]; baholar: Baho[]; vazifalar: Omit<OquvchiVazifa, "id">[]; arizalar: Ariza[]; jadval: Dars[] }
+interface Malumot { ism: string; sinf: string; maktab: string; bugun: string; davomat: Kun[]; baholar: Baho[]; vazifalar: Omit<OquvchiVazifa, "id">[]; arizalar: Ariza[]; bot: string | null; jadval: Dars[] }
 
 const KUNLAR = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
 const birinchiIsm = (ism: string) => ism.trim().split(/\s+/)[1] ?? ism.trim();
@@ -63,7 +63,7 @@ export default function OtaOnaSahifa() {
         {bolalar.length > 1 && <Tanlov nom="Farzandlaringiz" qiymat={tanlangan ?? ""} tanla={tanla} variantlar={bolalar.map((b) => [b.kalit, b.ism ? birinchiIsm(b.ism) : "Yangi"] as const)} />}
         {!tanlangan ? <Kirish />
           : isLoading ? <div className="flex justify-center py-32"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
-            : data ? <Bola d={data} eskirgan={!!error}><OtaOnaAriza key={tanlangan} kalit={tanlangan} ism={data.ism} arizalar={data.arizalar} yangila={refetch} /></Bola>
+            : data ? <Bola d={data} eskirgan={!!error}><OtaOnaAriza key={tanlangan} kalit={tanlangan} ism={data.ism} arizalar={data.arizalar} bot={data.bot} yangila={refetch} /></Bola>
               : error instanceof Yaroqsiz ? (
                 <Xabar Belgi={SearchX} nom="Havola ishlamaydi" matn={error.message || "Sinf rahbaridan yangi havola so'rang."}>
                   <Button className="h-12 w-full" onClick={() => olibTashla(tanlangan)}>Bu havolani olib tashlash</Button>

@@ -11,7 +11,7 @@ const imzo = (id: string) => sohaImzosi("ota-ona", id).slice(0, 22);
 
 export const kalitYasa = (id: string): string => Buffer.from(id.replaceAll("-", ""), "hex").toString("base64url") + imzo(id);
 
-function kalitdanId(kalit: string): string | null {
+export function kalitdanId(kalit: string): string | null {
   if (!/^[\w-]{44}$/.test(kalit)) return null;
   const hex = Buffer.from(kalit.slice(0, 22), "base64url").toString("hex");
   const id = hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");

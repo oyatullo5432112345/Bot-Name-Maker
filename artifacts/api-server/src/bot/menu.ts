@@ -3,6 +3,7 @@ import { InlineKeyboard, Keyboard, type Context } from "grammy";
 import { query } from "../lib/db.js";
 import { siteUrl } from "../lib/site-url.js";
 import { esc } from "../lib/tg-shared.js";
+import { farzandlar } from "../modules/ota-ona/telegram.js";
 import { isRootAdmin, menuRole, staffName, whoIs, type MenuRole, type Who } from "./who.js";
 
 export const WEBSITE_URL = siteUrl();
@@ -32,6 +33,7 @@ export const B = {
   mStaff: "👥 Xodimlar",
   inbox: "📨 Murojaatlar",
   settings: "⚙️ Sozlamalar",
+  ariza: "✍️ Ariza yuborish",
   register: "📝 Ro'yxatdan o'tish",
 } as const;
 export const MENU_BUTTONS = new Set<string>(Object.values(B));
@@ -57,8 +59,9 @@ const MENUS: Record<MenuRole, string[][]> = {
   admin: [[B.mToday, B.mPost], [B.inbox, B.mChats], [B.app]],
 };
 
-function menuFor(role: MenuRole, root: boolean): Keyboard {
+function menuFor(role: MenuRole, root: boolean, otaOna: boolean): Keyboard {
   const kb = new Keyboard();
+  if (otaOna) kb.text(B.ariza).row();
   const rows = root ? [...MENUS[role].slice(0, -1), [B.settings, ...MENUS[role].at(-1)!]] : MENUS[role];
   for (const row of rows) {
     for (const label of row) {
@@ -73,14 +76,15 @@ function menuFor(role: MenuRole, root: boolean): Keyboard {
 /** Asosiy menyu. text berilmasa — odamning ismi va qisqa taklif */
 export async function sendMainMenu(ctx: Context, tgId: number, text?: string): Promise<void> {
   const who = await whoIs(tgId);
+  const otaOna = (await farzandlar(tgId)).length > 0;
   const title = !who
-    ? "Boshlash uchun ro'yxatdan o'ting."
+    ? otaOna ? "👨‍👩‍👧 <b>Ota-ona</b>" : "Boshlash uchun ro'yxatdan o'ting."
     : who.kind === "student"
       ? `👨‍🎓 <b>${esc(who.full_name)}</b> · ${esc(who.class_name)} sinf`
       : `👨‍🏫 <b>${esc(staffName(who))}</b>`;
   await ctx.reply(text ?? `${title}\n\nKerakli bo'limni tanlang 👇`, {
     parse_mode: "HTML",
-    reply_markup: menuFor(menuRole(who), isRootAdmin(tgId)),
+    reply_markup: menuFor(menuRole(who), isRootAdmin(tgId), otaOna),
   });
 }
 

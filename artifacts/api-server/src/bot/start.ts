@@ -12,6 +12,7 @@ import { createMagicToken, createTgBindToken } from "../modules/auth/session.js"
 import { B, sendMainMenu, siteButton } from "./menu.js";
 import { channelNames, missingChannels, subscribeKeyboard } from "./membership.js";
 import { noteNewUser } from "./new-users.js";
+import { otaOnaBoshi, otaOnaUla } from "./ota-ona.js";
 import { loadSettings } from "./settings.js";
 
 const asset = (name: string) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/bot", name); // dist/ ichidan
@@ -52,6 +53,7 @@ const loginButton = (ctx: Context): InlineKeyboard => {
 async function sendLogin(ctx: Context, o: Options): Promise<void> {
   const from = ctx.from!;
   const account = await payloadByTelegram(from.id, o.adminId);
+  if (!account && await otaOnaBoshi(ctx)) return;
   await sendSticker(ctx, account ? "again" : "welcome");
   if (account) {
     await ctx.reply(
@@ -76,7 +78,12 @@ export function registerStart(bot: Bot, o: Options): void {
 
   bot.command("start", async (ctx) => {
     if (!ctx.from) return;
-    await start(ctx);
+    // Ota-ona sahifasidagi "Telegram botga ulash": /start ota_<havola kaliti>
+    const kalit = /^ota_([\w-]+)$/.exec(ctx.match.trim())?.[1];
+    if (kalit && !(await otaOnaUla(ctx, kalit))) return;
+    const missing = kalit && ctx.from.id !== o.adminId ? await missingChannels(ctx, ctx.from.id) : [];
+    if (kalit && missing.length === 0) await otaOnaBoshi(ctx);
+    else await start(ctx);
   });
   // Hisobi allaqachon ulangan odamga — odatdagi kirish havolasi va yangi menyu
   bot.hears(B.register, async (ctx) => {

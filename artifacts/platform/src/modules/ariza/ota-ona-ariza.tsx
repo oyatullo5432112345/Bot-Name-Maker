@@ -1,6 +1,6 @@
 // Ota-ona sahifasidagi ariza: farzand kelolmaydigan kunlar va sababi
 import { useState } from "react";
-import { Loader2, Send } from "lucide-react";
+import { Loader2, MessageCircle, Send } from "lucide-react";
 import { Tanlov } from "@/components/forma";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -20,7 +20,7 @@ async function yubor(kalit: string, yol: string, body: object = {}): Promise<voi
   if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? "Internetni tekshirib, qayta urinib ko'ring");
 }
 
-export function OtaOnaAriza({ kalit, ism, arizalar, yangila }: { kalit: string; ism: string; arizalar: Ariza[]; yangila: () => Promise<unknown> }) {
+export function OtaOnaAriza({ kalit, ism, arizalar, bot, yangila }: { kalit: string; ism: string; arizalar: Ariza[]; bot: string | null; yangila: () => Promise<unknown> }) {
   const { toast } = useToast();
   const [ochiq, setOchiq] = useState(false);
   const [bekor, setBekor] = useState("");
@@ -35,6 +35,12 @@ export function OtaOnaAriza({ kalit, ism, arizalar, yangila }: { kalit: string; 
       <h2 className="text-lg font-bold">Maktabga kelolmaydimi?</h2>
       <p className="mt-1 text-muted-foreground">Sababini sinf rahbariga yozing. U tasdiqlasa, davomatda "sababli" bo'ladi.</p>
       <Button className="mt-3 h-12 w-full text-base" onClick={() => setOchiq(true)}><Send className="h-4 w-4" /> Ariza yuborish</Button>
+      {bot && (
+        <>
+          <Button asChild variant="outline" className="mt-2 h-12 w-full text-base"><a href={`https://t.me/${bot}?start=ota_${kalit}`} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" /> Telegram botga ulash</a></Button>
+          <p className="mt-2 text-sm text-muted-foreground">Bir marta ulasangiz, arizani botdan ham yuborasiz va javobi Telegramga keladi.</p>
+        </>
+      )}
       {arizalar.length > 0 && (
         <ul className="mt-3 divide-y border-t">
           {arizalar.map((a) => (

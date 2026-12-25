@@ -47,9 +47,9 @@ const ROOT_COMMANDS: Command[] = ["majburiy_yubor", "admin"];
 const HIDDEN: Partial<Record<MenuRole, string[]>> = {
   student: ["oyin"], teacher: ["profil", "liga"], head: ["profil", "liga"], boss: ["profil", "liga"], admin: ["profil", "liga", "sertifikat"],
 };
-const FOR_ALL = new Set(["start", "yordam", "menu", "id"]);
+const FOR_ALL = new Set(["start", "yordam", "menu", "id", "ariza"]);
 
-const EVERYONE: string[] = [B.register, B.help, B.app];
+const EVERYONE: string[] = [B.register, B.help, B.app, B.ariza];
 const WORK: string[] = [B.tSchedule, B.tAttendance, B.tMessage, B.tClass, B.game, B.news];
 /**
  * Ruxsat berilgan tugmalar. Menyudan kengroq: eski klaviatura odamlarning ekranida qolgan,
