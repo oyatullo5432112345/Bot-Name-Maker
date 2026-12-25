@@ -1,21 +1,22 @@
-// /yordam: odam yozadi, bot tayyor javob beradi yoki bosh admin javob yozadi.
+// /yordam: odam yozadi, savolga platformaning o'zi javob beradi, "Admin bilan bog'lanish" bosilsa, bosh admin javob yozadi.
 // Hamma yozishma saytdagi "Qo'llab-quvvatlash" bo'limida: har odamga bitta suhbat, hisobi ulanmaganga ham.
 import { InlineKeyboard, type Bot, type Context } from "grammy";
 import { logger } from "../lib/logger.js";
 import { esc, isRealTelegramId, sendToChat } from "../lib/tg-shared.js";
 import {
-  addSupportMessage, AUTO_MARK, chatName, GUEST_ROLE, guestId, isWaiting, REPLY_AGAIN, supportReplyText, unansweredChats, unansweredCount,
+  addSupportMessage, chatName, GUEST_ROLE, guestId, isWaiting, REPLY_AGAIN, supportReplyText, unansweredChats, unansweredCount,
 } from "../modules/announcements/support.js";
 import { payloadByTelegram } from "../modules/auth/account.js";
+import { oquvchiTili } from "../lib/til.js";
+import { adminBilanmi, oxirgiSavol, yordamchiJavob } from "../modules/yordamchi/suhbat.js";
 import { B, WEBSITE_URL } from "./menu.js";
 import { createSessionStore } from "./session-store.js";
 import { setF } from "./state.js";
-import { findFaq } from "./support-faq.js";
 import { menuRole, whoIs } from "./who.js";
 
 // ask: menyu tugmasi yoki buyruq bosilmaguncha yozilgan hamma narsa shu suhbatga tushadi.
-// at — boshlangan vaqt, sent — savoli yetib borgan, faq — bot bergan tayyor javoblar
-type Ask = { type: "ask"; at?: number; sent?: boolean; faq?: string[] };
+// at — boshlangan vaqt, sent — savoli adminga yetib borgan
+type Ask = { type: "ask"; at?: number; sent?: boolean };
 type State = { type: "idle" } | Ask | { type: "reply"; to: number; name: string };
 
 const states = createSessionStore<State>("bot_support", { type: "idle" });
@@ -34,7 +35,7 @@ export function registerSupport(bot: Bot, adminId: number): void {
     if (!ctx.from) return;
     setF(ctx.from.id, { type: "idle" }); // boshlab qo'yilgan ariza yoki xabar savolni o'ziga olib ketmasin
     states.set(ctx.from.id, { type: "ask", at: Date.now() });
-    await ctx.reply("📩 <b>Qo'llab-quvvatlash</b>\n\nSavolingiz yoki muammongizni yozing. Javob shu yerga keladi.", {
+    await ctx.reply("📩 <b>Qo'llab-quvvatlash</b>\n\nSavolingiz yoki muammongizni yozing, platforma darrov javob beradi. Javob yetarli bo'lmasa, admin bilan bog'lanasiz.", {
       parse_mode: "HTML", reply_markup: cancelButton(),
     });
   };
@@ -51,13 +52,14 @@ export function registerSupport(bot: Bot, adminId: number): void {
     await ctx.answerCallbackQuery();
     await inbox(ctx);
   });
-  // Tayyor javob yordam bermadi — savol odamga o'tadi
+  // Platforma javobi yetarli bo'lmadi: oxirgi savoli adminga o'tadi
   bot.callbackQuery("support_human", async (ctx) => {
     await ctx.answerCallbackQuery();
     await ctx.editMessageReplyMarkup().catch(() => {});
-    if (await deliver(ctx, "Avtomatik javob yordam bermadi, odam javob bersin.", adminId)) {
-      states.set(ctx.from.id, { type: "ask", at: Date.now(), sent: true, faq: ["*"] });
-      await ctx.reply("✅ Savolingiz yuborildi. Qo'shimcha yozsangiz, shu suhbatga qo'shiladi.");
+    const { id } = await personOf(ctx, adminId), oldin = await adminBilanmi(id).catch(() => false);
+    if (oldin || await deliver(ctx, (await oxirgiSavol(id).catch(() => null)) ?? "Admin bilan bog'lanmoqchi.", adminId, "adminga")) {
+      states.set(ctx.from.id, { type: "ask", at: Date.now(), sent: true });
+      await ctx.reply("✅ Savolingiz adminga yuborildi. Qo'shimcha yozsangiz, shu suhbatga qo'shiladi.");
     } else await ctx.reply(FAILED);
   });
 
@@ -106,8 +108,8 @@ async function personOf(ctx: Context, adminId: number) {
   const from = ctx.from!;
   const account = await payloadByTelegram(from.id, adminId);
   return account
-    ? { id: String(account.id), name: account.full_name, role: account.role, linked: true }
-    : { id: guestId(from.id), name: [from.first_name, from.last_name].filter(Boolean).join(" ") || "Ismsiz", role: GUEST_ROLE, linked: false };
+    ? { id: String(account.id), name: account.full_name, role: account.role, login: account.login, linked: true }
+    : { id: guestId(from.id), name: [from.first_name, from.last_name].filter(Boolean).join(" ") || "Ismsiz", role: GUEST_ROLE, login: "", linked: false };
 }
 
 /** Rasm, ovoz yoki fayl saytda ko'rinmaydi — nima yuborilgani yozib qo'yiladi, o'zi adminning Telegramiga boradi */
@@ -119,12 +121,12 @@ function messageText(ctx: Context): string {
 }
 
 /** Suhbatga yozadi va adminning Telegramiga yuboradi. Birontasiga yetsa — true */
-async function deliver(ctx: Context, text: string, adminId: number): Promise<boolean> {
+async function deliver(ctx: Context, text: string, adminId: number, mavzu = ""): Promise<boolean> {
   const from = ctx.from!;
   const person = await personOf(ctx, adminId);
   // Javob kutib turib yozilgan davomi ovozsiz boradi: bir savolga adminning telefoni bir marta jiringlaydi
   const silent = await isWaiting(person.id).catch(() => false);
-  const saved = await addSupportMessage(person.id, person.name, person.role, text, false).then(() => true)
+  const saved = await addSupportMessage(person.id, person.name, person.role, text, false, mavzu).then(() => true)
     .catch((err) => { logger.error({ err }, "Yordam xabari saqlanmadi"); return false; });
   if (!(adminId > 0)) return saved;
   try {
@@ -142,21 +144,28 @@ async function deliver(ctx: Context, text: string, adminId: number): Promise<boo
   }
 }
 
-/** Tez-tez so'raladigan savol bo'lsa bot javob beradi; ikkalasi ham suhbatda saqlanadi */
+/** Savolga platforma javob beradi. false — suhbat admin bilan, xabar unga boradi (rasm va ovozli xabar ham: ularni o'qib bo'lmaydi) */
 async function autoAnswer(ctx: Context, state: Ask, text: string, adminId: number): Promise<boolean> {
-  const faq = ctx.message!.text && !state.sent ? findFaq(text) : null;
-  if (!faq || state.faq?.includes(faq.id)) return false;
+  if (!ctx.message!.text || state.sent) return false;
   const person = await personOf(ctx, adminId);
   try {
-    await addSupportMessage(person.id, person.name, person.role, text, false);
-    await addSupportMessage(person.id, person.name, person.role, `${AUTO_MARK}\n${faq.answer}`, true);
+    if (await adminBilanmi(person.id)) return false;
+    const j = await yordamchiJavob(person, text, person.role === "student" ? await oquvchiTili(person.login) : "uz");
+    if (j.xavfli) {
+      await ctx.api.sendMessage(adminId, `❗ <b>Muhim xabar</b>\n\n👤 <b>${esc(person.name)}</b>\n\n💬 ${esc(text.slice(0, 3000))}`,
+        { parse_mode: "HTML", reply_markup: new InlineKeyboard().text("💬 Javob berish", `reply_support:${ctx.from!.id}`) }).catch((err) => logger.warn({ err }, "Murojaat adminning Telegramiga yetmadi"));
+      states.set(ctx.from!.id, { ...state, at: Date.now(), sent: true });
+      await ctx.reply(j.matn);
+      return true;
+    }
+    states.set(ctx.from!.id, { ...state, at: Date.now() });
+    const tugma = !["salom", "rahmat"].includes(j.mavzu) && { reply_markup: new InlineKeyboard().text(j.til === "ru" ? "Связаться с админом" : "Admin bilan bog'lanish", "support_human") };
+    await ctx.reply(j.matn, tugma || {});
+    return true;
   } catch (err) {
-    logger.error({ err }, "Avtomatik javob saqlanmadi");
+    logger.error({ err }, "Platforma javobi yuborilmadi");
     return false;
   }
-  states.set(ctx.from!.id, { ...state, faq: [...(state.faq ?? []), faq.id] });
-  await ctx.reply(`${AUTO_MARK}\n\n${faq.answer}`, { reply_markup: new InlineKeyboard().text("Yordam bermadi, odam javob bersin", "support_human") });
-  return true;
 }
 
 async function receiveQuestion(ctx: Context, state: Ask, adminId: number): Promise<void> {

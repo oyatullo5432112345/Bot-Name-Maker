@@ -184,6 +184,7 @@ GET /staff/:id  requireAuth
 GET /students  requireAuth
 GET /students/:id  requireAuth
 GET /students/public  -
+GET /support/avto  -
 GET /support/chats  -
 GET /support/chats/:userId  -
 GET /support/messages  -
@@ -358,6 +359,7 @@ POST /staff/:id/open-signup  requireRole
 POST /staff/bulk  requireRole
 POST /students  requireRole
 POST /students/bulk  requireRole
+POST /support/admin  -
 POST /support/chats/:userId/reply  -
 POST /support/messages  -
 POST /tanga/daily-login  requireRole
