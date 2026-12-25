@@ -17,7 +17,7 @@ import { api } from "@/lib/face";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Users, CreditCard, Crown, ImageOff, Phone, ScanFace } from "lucide-react";
+import { Plus, Search, Users, IdCard, Crown, ImageOff, Phone, ScanFace } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { YashirinId } from "./yashirin-id";
 import { tasdiqla } from "@/lib/tasdiq";
@@ -265,7 +265,7 @@ export default function StudentsList() {
             menyu={
               <AmalMenyu kim={student.full_name}
                 amallar={[
-                  { nom: "ID karta", icon: CreditCard, href: `/students/id-card?id=${student.telegram_id}` },
+                  { nom: "Shaxsiy varaqa", icon: IdCard, href: `/varaqa?o=${student.telegram_id}` },
                   ...(isAdmin ? [{ nom: "Pro berish (1 yil)", icon: Crown, bajar: () => void handleGrantPro(student.login), band: grantingLogin === student.login }] : []),
                   ...(canDelete ? [{ nom: "Face ID yuzini o'chirish", icon: ScanFace, bajar: () => void handleDeleteFaceId(student.login, student.full_name), band: fidBusy === student.login }] : []),
                   ...((canDelete || user?.role === "boshlangich_oqituvchi") && rasmlar.oquvchi(student.login) ? [{ nom: "Profil suratini olib tashlash", icon: ImageOff, bajar: () => void suratniOlish(student.login, student.full_name) }] : []),

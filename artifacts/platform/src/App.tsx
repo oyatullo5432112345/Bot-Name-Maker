@@ -67,7 +67,7 @@ const UyVazifaSahifa = lazy(() => import("@/modules/uy-vazifa/uy-vazifa-page"));
 const OtaOnaSahifa = lazy(() => import("@/modules/ota-ona/ota-ona-page"));
 const AnnouncementsPage = lazy(() => import("@/modules/announcements/announcements-page"));
 const ChatPage = lazy(() => import("@/modules/announcements/support-chat-page"));
-const StudentIdCard = lazy(() => import("@/modules/students/id-card-page"));
+const VaraqaSahifa = lazy(() => import("@/modules/varaqa/varaqa-page"));
 const TangaPage = lazy(() => import("@/modules/games/coins-page"));
 const MonitoringIndex = lazy(() => import("@/modules/monitoring/student-home-page"));
 const MonitoringAdmin = lazy(() => import("@/modules/monitoring/manage-page"));
@@ -169,7 +169,8 @@ function Router() {
       </Route>
 
       <Route path="/students"><ProtectedRoute component={StudentsList} roles={["admin","director","mudir","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
-      <Route path="/students/id-card"><ProtectedRoute component={StudentIdCard} /></Route>
+      <Route path="/varaqa"><ProtectedRoute component={VaraqaSahifa} /></Route>
+      <Route path="/students/id-card"><Redirect to="/varaqa" /></Route>
       <Route path="/students/new"><ProtectedRoute component={NewStudent} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
       <Route path="/students/bulk-new"><ProtectedRoute component={BulkNewStudents} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
 
