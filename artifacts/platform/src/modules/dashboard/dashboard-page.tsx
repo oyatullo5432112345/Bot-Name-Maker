@@ -1,7 +1,7 @@
 import { useAuth } from "@/lib/use-auth";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Megaphone, Pin, ChevronRight, ScanFace, Trophy } from "lucide-react";
+import { Megaphone, Pin, ChevronRight, Trophy } from "lucide-react";
 import { Link } from "wouter";
 import { ConfirmCard } from "@/modules/activity/confirm-card";
 import { ArizalarKartasi } from "@/modules/ariza/arizalar";
@@ -17,6 +17,7 @@ import { API_BASE } from "./dashboard-shared";
 import { GiftSpot } from "./gift-spot";
 import { StudentDashboard } from "./student-dashboard";
 import { TeacherDashboard } from "./teacher-dashboard";
+import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { Yolak } from "./yolak";
 
 function getMorningGreeting(name: string): string {
@@ -146,7 +147,7 @@ export default function Dashboard() {
   const canUseFaceId = ["admin", "director", "zam_direktor", "zavuch", "sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6 md:space-y-4">
       {isStudent && <GiftSpot place="top" />}
       <DashboardHero
         greeting={getMorningGreeting((user.full_name ?? "").split(/\s+/).slice(0, 2).join(" "))}
@@ -154,12 +155,12 @@ export default function Dashboard() {
         burchak={user.role === "admin" && <SuratTugma />}
       />
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-4 md:gap-3">
         {isStudent && <CoinCard login={user.login} />}
-        {winter && <Sovgalarim className="hidden grow basis-[42%] md:block" />}
+        {winter && <Sovgalarim className={`grow basis-full ${isStudent ? "md:basis-[42%]" : "lg:basis-[42%]"}`} />}
         {canUseFaceId && (
           <Yolak href={isClassTeacher ? "/faceid/enroll" : "/faceid"} rang="kok" nom="Face ID" izoh={isClassTeacher ? "O'quvchilar yuzini olish" : "Davomat va hisobotlar"}
-            rasm={<ScanFace className="h-14 w-14 drop-shadow-lg" strokeWidth={1.6} />} />
+            rasm={<img src={bolimRasmi("faceid")} alt="" className="h-full w-full object-contain" />} />
         )}
         <SertifikatBanner />
         {isStudent && <GiftSpot place="below" />}

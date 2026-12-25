@@ -32,7 +32,7 @@ async function lavhaOl(): Promise<Lavha[]> {
             (SELECT r.versiya FROM maktab_rasmlari r WHERE r.maktab_id = m.id) AS rasm,
             COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM face_checkins_arxiv f WHERE f.student_login = u.login AND f.date = $1::date AND f.checked_at IS NOT NULL)
                                 OR EXISTS (SELECT 1 FROM attendance a WHERE a.student_login = u.login AND a.date = $1::date AND a.status IN ('present', 'late')))::int AS keldi
-       FROM maktablar m LEFT JOIN users u ON u.maktab_id = m.id
+       FROM maktablar m LEFT JOIN users u ON u.maktab_id = m.id AND substring(u.class_name from '^[0-9]+')::int BETWEEN 5 AND 11
       WHERE m.deleted_at IS NULL AND m.is_active GROUP BY m.id, m.nom, m.direktor ORDER BY m.id`, [uzToday()]);
   return Promise.all(rows.map(async (r) => {
     const tatil = await isHoliday(r.id);
@@ -40,7 +40,7 @@ async function lavhaOl(): Promise<Lavha[]> {
   }));
 }
 
-// GET /api/maktablar/lavha — kirish sahifasidagi maktab lavhalari: nomi, direktori, o'quvchilar soni va bugun nechtasi kelgani (o'quvchi ismlarisiz)
+// GET /api/maktablar/lavha — kirish sahifasidagi maktab lavhalari: nomi, direktori, 5–11-sinf o'quvchilari soni va bugun nechtasi kelgani (ismlarsiz)
 router.get("/maktablar/lavha", async (_req, res): Promise<void> => {
   try {
     // Sahifa hammaga ochiq: baza har kirishda emas, daqiqada bir marta so'raladi

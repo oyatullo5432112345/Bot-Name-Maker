@@ -11,6 +11,6 @@ export function SertifikatBanner() {
   return (
     <Yolak href="/kurs" rang="siyoh" nom="Sertifikat oling"
       izoh={olingan ? `${data.modullar.length} moduldan ${olingan} tasi tugadi` : "Qisqa dars va 5 bosqich"}
-      rasm={<img src={bolimRasmi("kurs")} alt="" className="h-16 w-16 object-contain drop-shadow-lg" />} />
+      rasm={<img src={bolimRasmi("sertifikat")} alt="" className="h-full w-full object-contain" />} />
   );
 }
