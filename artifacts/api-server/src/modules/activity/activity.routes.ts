@@ -7,6 +7,7 @@
 
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { query } from "../../lib/db.js";
+import { korishda } from "../admin/korish.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
 import { uzDateStr } from "../../lib/tg-shared.js";
 import { logger } from "../../lib/logger.js";
@@ -54,7 +55,7 @@ export function activityMiddleware(req: Request, _res: Response, next: NextFunct
   try {
     const u = getAuthUser(req.headers.authorization);
     const login = u?.["login"];
-    if (typeof login === "string" && login && u?.["role"] !== "tuman_rahbari") {
+    if (typeof login === "string" && login && u?.["role"] !== "tuman_rahbari" && !korishda(u)) {
       const now = Date.now();
       const prev = lastWrite.get(login) ?? 0;
       if (now - prev > THROTTLE_MS) {

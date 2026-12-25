@@ -6,6 +6,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { query } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 import { isRealTelegramId, sendToChat } from "../../lib/tg-shared.js";
+import { korishda } from "../admin/korish.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
 import { rahbarFaol, TUMAN_ROL } from "../tuman/rahbarlar.js";
 import { MANAGE, nameOf, type AuthUser } from "./access.js";
@@ -45,7 +46,8 @@ function iceServers() {
 }
 
 function userOf(msg: Msg): AuthUser | null {
-  return getAuthUser(`Bearer ${String(msg["token"] ?? "")}`) as AuthUser | null;
+  const u = getAuthUser(`Bearer ${String(msg["token"] ?? "")}`);
+  return korishda(u) ? null : u as AuthUser | null; // birovning nomidan kiosk ham, kuzatuv ham ochilmaydi
 }
 
 // ── Kiosk ────────────────────────────────────────────────────────────────────

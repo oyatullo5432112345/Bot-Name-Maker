@@ -1,3 +1,5 @@
+import { KorishQatori } from "@/components/korish-qatori";
+import { korishda } from "@/lib/korish";
 import { createContext, useContext, useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { hisobgaOt, useOila } from "@/modules/oila/oila-bolimi";
@@ -31,7 +33,7 @@ import {
   Search,
   Archive,
   HeartHandshake,
-  UsersRound,
+  UserSearch, UsersRound,
   IdCard,
   ChevronRight,
   AlertTriangle,
@@ -428,9 +430,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [qidiruv, setQidiruv] = useState("");
   const [quickSheetOpen, setQuickSheetOpen] = useState(false);
   const isStudent = user?.role === "student";
+  const korish = korishda(); // admin birovning sahifasini ko'ryapti
   const { data: oila } = useOila("", !!user && !isTuman && user.role !== "admin");
   const tanga = useTangaInfo(isStudent ?? false);
-  useDailyRewards(isStudent ? user?.login : null);
+  useDailyRewards(isStudent && !korish ? user?.login : null);
   const maktabHolati = useMaktabHolati(user?.login);
 
   useEffect(() => { setDrawerOpen(false); setQuickSheetOpen(false); setQidiruv(""); }, [location]);
@@ -555,6 +558,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {!isMudir && user.role === "admin" && (
           <NavSection label="Tuman boshqaruvi">
             <NavLink href="/admin/maktablar" icon={Building2} label="Maktablar" active={isActive("/admin/maktablar")} />
+            <NavLink href="/admin/foydalanuvchilar" icon={UserSearch} label="Foydalanuvchilar" kalit="qidirish sahifasini ochish korish oquvchi xodim" active={isActive("/admin/foydalanuvchilar")} />
             <NavLink href="/admin/tuman-rahbari" icon={Landmark} label="Tuman rahbari" kalit="xalq talimi bolimi mudir telegram" active={isActive("/admin/tuman-rahbari")} />
             <NavLink href="/admin/tolov" icon={CreditCard} label={adminInSchool ? "To'lov sozlamasi" : "To'lov"} kalit="narx payme boshlash tushum obuna" active={isActive("/admin/tolov")} />
             <NavLink href="/admin/reset" icon={AlertTriangle} label="Xavfli zona" active={isActive("/admin/reset")} />
@@ -667,8 +671,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
+        <KorishQatori ism={user.full_name} />
         {/* Mobile header */}
-        <header className="h-16 flex items-center gap-2 px-3 border-b bg-background shadow-[0_4px_16px_-10px_rgba(0,0,0,0.6)] lg:hidden sticky top-0 z-30">
+        <header className={`h-16 flex items-center gap-2 px-3 border-b bg-background shadow-[0_4px_16px_-10px_rgba(0,0,0,0.6)] lg:hidden sticky ${korish ? "top-12" : "top-0"} z-30`}>
           <MenuButton onClick={() => setQuickSheetOpen(true)} unread={unreadCount} />
           <div className="min-w-0 flex-1"><Brand compact /></div>
           {/* Bosh sahifada — "shu yerdasiz" belgisi, boshqa sahifalarda — qaytish tugmasi */}

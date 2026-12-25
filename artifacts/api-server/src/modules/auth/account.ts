@@ -26,6 +26,8 @@ export const studentByLogin = (login: string) =>
   queryOne<StudentAccount>(`${STUDENT} WHERE LOWER(login) = LOWER($1)`, [login]);
 export const staffByLogin = (login: string) =>
   queryOne<StaffAccount>(`${STAFF} WHERE LOWER(login) = LOWER($1)`, [login]);
+export const studentById = (id: string) => queryOne<StudentAccount>(`${STUDENT} WHERE id::text = $1`, [id]);
+export const staffById = (id: string) => queryOne<StaffAccount>(`${STAFF} WHERE id::text = $1`, [id]);
 export const staffByLoginId = (loginId: string) =>
   queryOne<StaffAccount>(`${STAFF} WHERE login_id = $1`, [loginId]);
 

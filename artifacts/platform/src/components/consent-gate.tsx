@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, ScrollText } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { korishda } from "@/lib/korish";
 import { useAuth } from "@/lib/use-auth";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
@@ -82,7 +83,7 @@ export function ConsentGate() {
       const r = await fetch(`${API_BASE}/consent/status`, { headers: authJson() });
       return r.json();
     },
-    enabled: !!user,
+    enabled: !!user && !korishda(), // birovning o'rniga imzolanmaydi
     staleTime: 60_000,
   });
 

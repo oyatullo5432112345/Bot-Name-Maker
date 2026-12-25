@@ -129,9 +129,9 @@ export function parseTgBindToken(token: string): number | null {
   return d.tg;
 }
 
-export function createToken(payload: object): string {
+export function createToken(payload: object, ttl = SESSION_TTL_MS): string {
   // Har bir sessiya tokeniga yaratilgan vaqt + amal qilish muddatini qo'shamiz.
-  const withExpiry = { ...payload, _issuedAt: Date.now(), _expiresAt: Date.now() + SESSION_TTL_MS };
+  const withExpiry = { ...payload, _issuedAt: Date.now(), _expiresAt: Date.now() + ttl };
   return createSignedToken(withExpiry);
 }
 

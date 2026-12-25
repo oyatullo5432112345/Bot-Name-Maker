@@ -4,6 +4,7 @@ import { query, queryOne } from "../../lib/db.js";
 import { isoUtc } from "../../lib/iso-utc.js";
 import { logger } from "../../lib/logger.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
+import { korishda } from "../admin/korish.js";
 import { getAuthUser } from "../auth/session.js";
 import { isRateLimited } from "../../lib/rate-limit.js";
 import { oquvchiTili } from "../../lib/til.js";
@@ -18,7 +19,7 @@ const MESSAGE_COLUMNS = `id, user_id, user_name, user_role, message, is_from_adm
 function currentUser(req: Request) {
   const u = getAuthUser(req.headers.authorization);
   if (!u) throw new Refusal(401, "Ruxsat yo'q");
-  return { id: String(u["id"]), name: String(u["full_name"] ?? "Foydalanuvchi"), role: String(u["role"] ?? "student"), login: String(u["login"] ?? "") };
+  return { id: String(u["id"]), name: String(u["full_name"] ?? "Foydalanuvchi"), role: String(u["role"] ?? "student"), login: String(u["login"] ?? ""), korish: korishda(u) };
 }
 
 function requireAdmin(req: Request): void {
@@ -39,10 +40,10 @@ async function adminga(u: { id: string; name: string; role: string }, matn: stri
 }
 
 /** Suhbatni qaytaradi va qarshi tomon xabarlarini o'qilgan deb belgilaydi. */
-async function readChat(userId: string, reader: "admin" | "user") {
+async function readChat(userId: string, reader: "admin" | "user" | null) {
   await supportTayyor;
   const rows = await query<{ mavzu: string; yordamchi: boolean }>(`SELECT ${MESSAGE_COLUMNS} FROM support_messages WHERE user_id = $1 ORDER BY support_messages.created_at`, [userId]);
-  await query(
+  if (reader) await query(
     "UPDATE support_messages SET is_read = TRUE WHERE user_id = $1 AND is_from_admin = $2 AND is_read = FALSE",
     [userId, reader === "user"]
   );
@@ -52,7 +53,7 @@ async function readChat(userId: string, reader: "admin" | "user") {
 // ─── Foydalanuvchi ───────────────────────────────────────────────────────────
 router.get("/support/messages", async (req, res): Promise<void> => {
   try {
-    const { id } = currentUser(req), xabarlar = (await readChat(id, "user")).map((x) => ({ ...x, yol: x.yordamchi ? mavzuYoli(x.mavzu) : undefined }));
+    const { id, korish } = currentUser(req), xabarlar = (await readChat(id, korish ? null : "user")).map((x) => ({ ...x, yol: x.yordamchi ? mavzuYoli(x.mavzu) : undefined }));
     // Eski ilova faqat ro'yxatni kutadi
     res.json(req.query["v"] === "2" ? { xabarlar, admin: await adminBilanmi(id) } : xabarlar);
   } catch (err) {

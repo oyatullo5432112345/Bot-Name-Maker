@@ -5,11 +5,12 @@ import { ROLE_LABELS, formatTime, tezSavollar } from "./support-umumiy";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
 import { Link } from "wouter";
-import { Send, MessageSquare, ArrowLeft, User, Headset, Loader2 } from "lucide-react";
+import { Eye, Send, MessageSquare, ArrowLeft, User, Headset, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
+import { sahifasiniOch } from "@/lib/korish";
 import { ruscha } from "@/lib/til";
 import { cn } from "@/lib/utils";
 
@@ -303,10 +304,11 @@ function AdminChat() {
               <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary">
                 {selectedUser.user_name[0]?.toUpperCase() ?? "?"}
               </div>
-              <div>
-                <p className="font-semibold text-sm">{selectedUser.user_name}</p>
+              <div className="min-w-0 flex-1">
+                <p className="break-words font-semibold text-sm leading-snug">{selectedUser.user_name}</p>
                 <p className="text-xs text-muted-foreground">{ROLE_LABELS[selectedUser.user_role] ?? selectedUser.user_role}</p>
               </div>
+              {selectedUser.user_role !== "guest" && <Button variant="outline" className="h-11 shrink-0 px-3" onClick={() => void sahifasiniOch({ id: selectedUser.user_id })}><Eye className="h-4 w-4" /> Sahifasi</Button>}
             </div>
 
             {/* Messages */}
