@@ -7,9 +7,9 @@ import { replyError } from "../../lib/reply-error.js";
 import { botNomi } from "../../lib/telegram-api.js";
 import { uzDateStr } from "../../lib/tg-shared.js";
 import { addDays } from "../faceid/clock.js";
-import { periodLines } from "../faceid/own-attendance.routes.js";
 import { sinfVazifalari } from "../uy-vazifa/vazifalar.js";
 import { bolaArizalari } from "./ariza.js";
+import { bolaDavomati } from "./davomat.js";
 import { bolaniTop, oilaHavolalari } from "./kalit.js";
 
 const router: IRouter = Router();
@@ -21,7 +21,7 @@ router.get("/ota-ona", async (req, res): Promise<void> => {
     const bola = await bolaniTop(req);
     const bugun = uzDateStr();
     const [davomat, baholar, darslar, vazifalar, arizalar, oila] = await Promise.all([
-      periodLines(bola.maktab_id, [bola], addDays(bugun, -DAVOMAT_KUN), bugun),
+      bolaDavomati(bola, addDays(bugun, -DAVOMAT_KUN), bugun),
       query<{ fan: string; baho: number; izoh: string; ustoz: string; sana: string }>(
         `SELECT subject AS fan, grade AS baho, COALESCE(comment, '') AS izoh, COALESCE(teacher_name, '') AS ustoz,
                 to_char(created_at AT TIME ZONE 'Asia/Tashkent', 'YYYY-MM-DD') AS sana

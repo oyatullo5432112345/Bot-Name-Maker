@@ -191,6 +191,7 @@ function Davomat({ kunlar }: { kunlar: Kun[] }) {
           ) : <p className="mt-3 flex items-center gap-2 border-t pt-3 text-emerald-700 dark:text-emerald-300"><CalendarCheck className="h-5 w-5" /> Dars qoldirmagan va kechikmagan</p>}
           {dars.length > korinadi.length && <Hammasi bos={() => setHammasi(true)}>Hamma kunlar ({dars.length})</Hammasi>}
           {hammasi && <Hammasi bos={() => setHammasi(false)}>Yig'ish</Hammasi>}
+          <p className="mt-3 text-sm text-muted-foreground">Farzandingiz maktabdagi Face ID'dan o'tganda yoziladi. Xato bo'lsa, sinf rahbariga ayting.</p>
         </>
       )}
     </Bolim>
