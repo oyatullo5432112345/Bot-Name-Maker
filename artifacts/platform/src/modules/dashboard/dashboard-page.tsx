@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Megaphone, Pin, ChevronRight, Trophy } from "lucide-react";
 import { Link } from "wouter";
+import { EtiborKartasi } from "@/modules/etibor/etibor";
 import { ArizalarKartasi } from "@/modules/ariza/arizalar";
 import { BirthdayBanner } from "@/modules/announcements/birthday-banner";
 import { SertifikatBanner } from "@/modules/courses/sertifikat-banner";
@@ -179,7 +180,7 @@ export default function Dashboard() {
 
       <BolimTugmalar role={user.role} />
       {isClassTeacher && <ArizalarKartasi />}
-
+      {canUseFaceId && <EtiborKartasi />}
 
       <BirthdayBanner />
       <OlimpiyadaBanner />

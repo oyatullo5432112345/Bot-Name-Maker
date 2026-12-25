@@ -15,6 +15,7 @@ import {
   checkHourLimits, faceidArchiveToTelegram, faceidArrivedCount, faceidChronicNotify, faceidDepartureSummary,
   faceidGroupSummary, faceidUnexcusedNotify,
 } from "../modules/faceid/jobs.js";
+import { etiborXabari } from "../modules/etibor/xabar.js";
 import { avtoOtkaz } from "../modules/oquv-yili/otish.js";
 import { shiftRuns, type ShiftRun } from "../modules/timetable/shifts.js";
 import { WEBSITE_URL } from "./menu.js";
@@ -127,6 +128,9 @@ export function startScheduler(): void {
       }
       if (inWindow(hour, min, 20, 0) && (await claimJob(`bot-digest:${date}`))) {
         await sendNewUsersDigest(ADMIN_ID, `bot-digest:${date}`);
+      }
+      if (day === 1 && inWindow(hour, min, 10, 0) && (await claimJob(`etibor:${date}`))) {
+        await etiborXabari(WEBSITE_URL);
       }
       // #4: har kuni 03:10 da — 15 kundan oshган arxiv maktablarni butunlay o'chirish
       if (inWindow(hour, min, 3, 10) && (await claimJob(`purge-schools:${date}`))) {
