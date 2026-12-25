@@ -1,12 +1,9 @@
 // Davomat xabarlarini kim oladi: sinf rahbari va fan o'qituvchilari, rahbariyat, tuman yoki maktab guruhi.
-import { query, queryOne } from "../../lib/db.js";
+import { query } from "../../lib/db.js";
 import { IS_HEAD } from "../staff/class-teacher.js";
 import { getChatsByPurpose, isRealTelegramId } from "../../lib/tg-shared.js";
 
-export async function schoolName(mid: number): Promise<string> {
-  const r = await queryOne<{ nom: string }>("SELECT nom FROM maktablar WHERE id = $1", [mid]).catch(() => null);
-  return (r?.nom && r.nom.trim()) || `${mid}-maktab`;
-}
+export { maktabNomi as schoolName } from "../../lib/xabar.js";
 
 /** Barcha maktablarning xulosasi bitta tuman guruhiga tushadi; u ulanmagan bo'lsa — maktab guruhiga */
 export async function dailyAttendanceChats(mid: number) {

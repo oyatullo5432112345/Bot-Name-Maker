@@ -1,7 +1,8 @@
 // Kunlik davomat hisoboti (butun maktab, bitta sana) — Word, Excel va Telegram hujjati shundan yasaladi.
 import { query, queryOne } from "../../lib/db.js";
+import { foiz, sanaMatni } from "../../lib/xabar.js";
 import { esc, sendDocumentToChat, sleep } from "../../lib/tg-shared.js";
-import { autoQuarterStart, dotDate } from "./clock.js";
+import { autoQuarterStart } from "./clock.js";
 import { exitApprovedSql } from "./excuses.js";
 import { unexcusedHours } from "./hours.js";
 import { dailyAttendanceChats, mgmtRecipients, schoolName } from "./recipients.js";
@@ -63,9 +64,9 @@ export async function sendDailyReport(mid: number, date: string): Promise<{ sent
   const { counts } = report;
   const file = Buffer.from(dailyReportDoc(report), "utf-8");
   const caption =
-    `🗂 <b>${esc(await schoolName(mid))} — kunlik davomat hisoboti</b> (${dotDate(date)})\n` +
-    `✅ Keldi: ${counts.arrived}/${counts.total} · ` +
-    `📝 sababli: ${counts.excusedAbsent} · ⛔️ sababsiz: ${counts.unexcusedAbsent}`;
+    `🏫 ${esc(await schoolName(mid))}\n<b>🗂 Kunlik davomat hisoboti</b>\n🗓 ${sanaMatni(date)}\n\n` +
+    `✅ Keldi: <b>${counts.arrived}</b> / ${counts.total}${foiz(counts.arrived, counts.total)}\n` +
+    `📝 Sababli: <b>${counts.excusedAbsent}</b>, ⛔️ sababsiz: <b>${counts.unexcusedAbsent}</b>`;
   const chats = [...(await dailyAttendanceChats(mid)).map((c) => c.chat_id), ...(await mgmtRecipients(mid))];
   let sent = 0;
   for (const id of chats) {

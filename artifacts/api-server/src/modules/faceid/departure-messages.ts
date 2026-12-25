@@ -1,8 +1,8 @@
 // Kun yakuni: ruxsatsiz ketganlarni belgilash va ketganlar xulosasi.
 import { query } from "../../lib/db.js";
 import { notifyUser } from "../../lib/notify.js";
-import { esc, getClassChats, isRealTelegramId, sendToChat, sleep, uzDateStr } from "../../lib/tg-shared.js";
-import { dotDate } from "./clock.js";
+import { esc, getClassChats, isRealTelegramId, sleep, uzDateStr } from "../../lib/tg-shared.js";
+import { korsatkichlar, rasmiyXabar, rasmiyYubor } from "../../lib/xabar.js";
 import { exitApprovedSql } from "./excuses.js";
 import { dailyAttendanceChats, schoolName } from "./recipients.js";
 import { WHOLE_SCHOOL, type ShiftRun } from "../timetable/shifts.js";
@@ -23,14 +23,16 @@ export async function markTruants(mid: number, run: ShiftRun = WHOLE_SCHOOL): Pr
   );
 }
 
+const vaqtli = (r: { full_name: string; t: string }) => `${esc(r.full_name)}, <b>${r.t}</b>`;
+
 /** Smena yakunida (14:30) — kun yakuni: ketganlar, erta/ruxsatsiz ketganlar, javob so'raganlar va to'garakda qolganlar */
 export async function sendDepartureSummary(mid: number, truants: { telegram_id: number | null }[], run: ShiftRun = WHOLE_SCHOOL): Promise<{ classes: number; sent: number }> {
   const today = uzDateStr();
-  const dateStr = dotDate(today);
+  const maktab = await schoolName(mid);
   const classes = await query<{ id: string; name: string }>("SELECT id, name FROM classes WHERE name <> '' AND maktab_id = $1 AND ($2::text[] IS NULL OR name = ANY($2)) ORDER BY name", [mid, run.classes]);
   let sent = 0, done = 0;
-  const schoolTruant: string[] = [];   // "7-A — Ism F. (chiqishi belgilanmagan)"
-  const schoolExcusedOut: string[] = []; // "7-A — Ism F. — 12:30"
+  const schoolTruant: string[] = [];   // "7-A Ism F., chiqishi belgilanmagan"
+  const schoolExcusedOut: string[] = []; // "7-A Ism F., 12:30"
 
   for (const c of classes) {
     const chats = await getClassChats(c.id);
@@ -48,8 +50,8 @@ export async function sendDepartureSummary(mid: number, truants: { telegram_id: 
     const normal = left.filter((r) => !r.excused && !r.early);
     const runaway = left.filter((r) => !r.excused && r.early);       // erta yoki qochib ketgan
     const excusedOut = left.filter((r) => r.excused);                 // javob so'ragan (ruxsat bilan)
-    for (const r of runaway) schoolTruant.push(`${c.name} — ${r.full_name}${r.truant ? " (chiqishi belgilanmagan)" : ` (${r.t})`}`);
-    for (const r of excusedOut) schoolExcusedOut.push(`${c.name} — ${r.full_name} — ${r.t}`);
+    for (const r of runaway) schoolTruant.push(`<b>${esc(c.name)}</b> ${esc(r.full_name)}, ${r.truant ? "chiqishi belgilanmagan" : `<b>${r.t}</b>`}`);
+    for (const r of excusedOut) schoolExcusedOut.push(`<b>${esc(c.name)}</b> ${vaqtli(r)}`);
 
     // Bugun maktab to'garig'ida qolganlar (qochgan deb belgilanmaydi).
     const clubRows = await query<{ full_name: string }>(
@@ -61,25 +63,19 @@ export async function sendDepartureSummary(mid: number, truants: { telegram_id: 
     ).catch(() => [] as { full_name: string }[]);
 
     if (chats.length === 0 || (left.length === 0 && clubRows.length === 0)) continue;
-    const lines: string[] = [`🏁 <b>${esc(c.name)} — kun yakuni (Face ID, ${run.departAt})${run.label}</b> (${dateStr})`];
-    if (normal.length) {
-      lines.push(``, `🏠 <b>Ketganlar (${normal.length}):</b>`);
-      normal.slice(0, 80).forEach((r, i) => lines.push(`${i + 1}. ${esc(r.full_name)} — ${r.t}`));
-    }
-    if (runaway.length) {
-      lines.push(``, `🏃 <b>Erta / ruxsatsiz ketganlar (${runaway.length}):</b>`);
-      runaway.slice(0, 80).forEach((r, i) => lines.push(`${i + 1}. ${esc(r.full_name)}${r.truant ? " — chiqishi belgilanmagan" : ` — ${r.t} (erta)`}`));
-    }
-    if (excusedOut.length) {
-      lines.push(``, `📝 <b>Javob so'raganlar (ruxsat bilan, ${excusedOut.length}):</b>`);
-      excusedOut.slice(0, 80).forEach((r, i) => lines.push(`${i + 1}. ${esc(r.full_name)} — ${r.t}`));
-    }
-    if (clubRows.length) {
-      lines.push(``, `🎨 <b>Maktab to'garig'ida qolganlar (${clubRows.length}):</b>`);
-      clubRows.slice(0, 80).forEach((r, i) => lines.push(`${i + 1}. ${esc(r.full_name)}`));
-    }
-    const text = lines.join("\n");
-    for (const ch of chats) { if (await sendToChat(ch.chat_id, text)) sent++; done++; await sleep(80); }
+    const text = rasmiyXabar({ maktab, sinf: c.name, nom: "🏁 Kun yakuni", vaqt: run.departAt, smena: run.label }, [
+      korsatkichlar([
+        `🏠 Uyga ketdi: <b>${normal.length}</b>`,
+        ...(runaway.length ? [`🏃 Erta yoki ruxsatsiz ketdi: <b>${runaway.length}</b>`] : []),
+        ...(excusedOut.length ? [`📝 Ruxsat bilan ketdi: <b>${excusedOut.length}</b>`] : []),
+        ...(clubRows.length ? [`🎨 To'garakda qoldi: <b>${clubRows.length}</b>`] : []),
+      ]),
+      { nom: "🏃 Erta yoki ruxsatsiz ketganlar", qatorlar: runaway.map((r) => `${esc(r.full_name)}, ${r.truant ? "chiqishi belgilanmagan" : `<b>${r.t}</b>`}`) },
+      { nom: "📝 Ruxsat bilan ketganlar", qatorlar: excusedOut.map(vaqtli) },
+      { nom: "🎨 To'garakda qolganlar", qatorlar: clubRows.map((r) => esc(r.full_name)) },
+      { nom: "🏠 Uyga ketganlar", qatorlar: normal.map(vaqtli) },
+    ]);
+    for (const ch of chats) { if (await rasmiyYubor(ch.chat_id, "kun-yakuni", text)) sent++; done++; await sleep(80); }
   }
 
   // Qochib ketganlarga shaxsiy eslatma (ota-onasiga)
@@ -93,24 +89,15 @@ export async function sendDepartureSummary(mid: number, truants: { telegram_id: 
   // Tuman/maktab guruhiga umumiy yakun
   const schoolChats = await dailyAttendanceChats(mid);
   if (schoolChats.length) {
-    const sName = await schoolName(mid);
-    const lines: string[] = [
-      `🏫 <b>${esc(sName)} — kun yakuni (Face ID, ${run.departAt})${run.label}</b> (${dateStr})`,
-      ``,
-      `🏃 Erta / ruxsatsiz ketganlar: <b>${schoolTruant.length}</b>`,
-      `📝 Javob so'raganlar (ruxsat bilan): <b>${schoolExcusedOut.length}</b>`,
-    ];
-    if (schoolTruant.length) {
-      lines.push(``, `🏃 <b>Erta / ruxsatsiz ketganlar:</b>`);
-      schoolTruant.slice(0, 120).forEach((s, i) => lines.push(`${i + 1}. ${esc(s)}`));
-    }
-    if (schoolExcusedOut.length) {
-      lines.push(``, `📝 <b>Javob so'raganlar:</b>`);
-      schoolExcusedOut.slice(0, 120).forEach((s, i) => lines.push(`${i + 1}. ${esc(s)}`));
-    }
-    if (run.last) lines.push(``, `🔒 <i>Kunlik Face ID yopildi. Ertaga 06:00 dan qayta ochiladi.</i>`);
-    const text = lines.join("\n");
-    for (const ch of schoolChats) { if (await sendToChat(ch.chat_id, text)) sent++; done++; await sleep(80); }
+    const text = rasmiyXabar({ maktab, nom: "🏁 Kun yakuni", vaqt: run.departAt, smena: run.label }, [
+      korsatkichlar([
+        `🏃 Erta yoki ruxsatsiz ketdi: <b>${schoolTruant.length}</b>`,
+        `📝 Ruxsat bilan ketdi: <b>${schoolExcusedOut.length}</b>`,
+      ]),
+      { nom: "🏃 Erta yoki ruxsatsiz ketganlar", qatorlar: schoolTruant },
+      { nom: "📝 Ruxsat bilan ketganlar", qatorlar: schoolExcusedOut },
+    ], run.last ? "Kunlik Face ID yopildi, ertaga 06:00 da ochiladi." : undefined);
+    for (const ch of schoolChats) { if (await rasmiyYubor(ch.chat_id, "kun-yakuni", text)) sent++; done++; await sleep(80); }
   }
 
   return { classes: done, sent };

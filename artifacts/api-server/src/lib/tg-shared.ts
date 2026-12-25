@@ -309,46 +309,6 @@ export async function claimJob(jobKey: string): Promise<boolean> {
   }
 }
 
-// ─── E'lonni Telegramga chiqarish (routes/announcements.ts dan) ─────────────
-
-const STAFF_FILTERS = new Set(["teacher", "sinf_rahbari", "director", "zam_direktor", "zavuch", "kutubxonachi", "staff"]);
-
-export async function publishAnnouncement(a: {
-  title: string;
-  content: string;
-  authorName: string;
-  roleFilter: string | null;
-  websiteUrl?: string;
-  /** Faqat shu maktabning chatlariga yuboriladi */
-  maktabId: number;
-}): Promise<number> {
-  if (!tgApi) return 0;
-  const filter = a.roleFilter && a.roleFilter !== "all" ? a.roleFilter : null;
-
-  const targets: LinkedChat[] = [];
-  if (!filter || filter === "student") targets.push(...(await getChatsByPurpose("school", a.maktabId)));
-  if (!filter || STAFF_FILTERS.has(filter)) targets.push(...(await getChatsByPurpose("teachers", a.maktabId)));
-  if (filter === "student") targets.push(...(await getChatsByPurpose("class", a.maktabId)));
-
-  const text =
-    `📢 <b>${esc(a.title)}</b>\n\n` +
-    `${esc(a.content)}\n\n` +
-    `— <i>${esc(a.authorName)}</i>`;
-  const extra = a.websiteUrl
-    ? { reply_markup: { inline_keyboard: [[{ text: "🌐 Platformada ochish", url: `${a.websiteUrl}/announcements` }]] } }
-    : {};
-
-  let sent = 0;
-  const seen = new Set<number>();
-  for (const chat of targets) {
-    if (seen.has(chat.chat_id)) continue;
-    seen.add(chat.chat_id);
-    if (await sendToChat(chat.chat_id, text, extra)) sent++;
-    await sleep(60);
-  }
-  return sent;
-}
-
 // ─── Sxema (server ishga tushganda) ─────────────────────────────────────────
 // Render free tarifida preDeployCommand ishlamaydi, shuning uchun
 // migrations/011_telegram_integration.sql ning nusxasi bu yerda ham bor —

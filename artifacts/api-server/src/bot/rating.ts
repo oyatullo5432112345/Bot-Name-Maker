@@ -42,7 +42,7 @@ export function topListText(rows: TopRow[], withClass: boolean): string {
   return rows
     .map(
       (r, i) =>
-        `${rankIcon(i)} ${esc(r.student_name)}${withClass ? ` <i>(${esc(r.class_name)})</i>` : ""} — <b>${r.points}</b> ball · ⭐${r.avg}`
+        `${rankIcon(i)} ${esc(r.student_name)}${withClass ? `, ${esc(r.class_name)}` : ""}: <b>${r.points}</b> ball (${r.avg})`
     )
     .join("\n");
 }

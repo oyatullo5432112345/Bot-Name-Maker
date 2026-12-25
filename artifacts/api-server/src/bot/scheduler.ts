@@ -9,6 +9,7 @@ import {
   claimJob, esc, getChatsByPurpose, isRealTelegramId, nextSchoolDay, sendToChat, sleep, uzDateStr, uzDay,
   uzHourMin,
 } from "../lib/tg-shared.js";
+import { korsatkichlar, maktabNomi, rasmiyXabar, rasmiyYubor } from "../lib/xabar.js";
 import { purgeExpiredSchools } from "../modules/admin/archive.js";
 import {
   checkHourLimits, faceidArchiveToTelegram, faceidArrivedCount, faceidChronicNotify, faceidDepartureSummary,
@@ -20,7 +21,7 @@ import { sendNewUsersDigest } from "./new-users.js";
 import { alertAdmin } from "../lib/admin-alert.js";
 import { rankIcon, topListText, weeklyTop } from "./rating.js";
 import { remindUnanswered } from "./support.js";
-import { classTimetableText, teacherTimetableText } from "./timetable.js";
+import { sinfDarslari, teacherTimetableText } from "./timetable.js";
 import { ADMIN_ID } from "./who.js";
 
 function inWindow(hour: number, min: number, h: number, m: number, width = 15): boolean {
@@ -174,10 +175,12 @@ async function jobMorningSchedules(day: number): Promise<void> {
     const cls = await queryOne<{ name: string }>("SELECT name FROM classes WHERE id = $1", [chat.class_id]);
     if (!cls) continue;
     // Bu kunga jadval kiritilmagan bo'lsa, guruhni bezovta qilmaymiz
-    if (!(await queryOne("SELECT 1 FROM timetable WHERE class_id = $1 AND day_of_week = $2 LIMIT 1", [chat.class_id, day]))) continue;
-    const text = await classTimetableText(chat.class_id, cls.name, day);
+    const d = await sinfDarslari(chat.class_id, day);
+    if (!d) continue;
     sent++;
-    await sendToChat(chat.chat_id, `☀️ <b>Xayrli tong!</b>\n\n${text}\n\nBugun ham omad! 💪`);
+    await rasmiyYubor(chat.chat_id, "jadval", rasmiyXabar(
+      { maktab: await maktabNomi(chat.maktab_id), sinf: cls.name, nom: "📅 Bugungi dars jadvali" },
+      [d.smena.trim(), korsatkichlar(d.qatorlar)], "Xayrli tong! Bugungi darslarda omad."));
     await sleep(80);
   }
   logger.info({ count: sent }, "Sinf guruhlariga ertalabki jadval yuborildi");
@@ -185,8 +188,8 @@ async function jobMorningSchedules(day: number): Promise<void> {
 
 async function jobBirthdays(): Promise<void> {
   const md = uzDateStr().slice(5); // MM-DD
-  const students = await query<{ full_name: string; class_id: string | null; telegram_id: number }>(
-    `SELECT u.full_name, c.id AS class_id, u.telegram_id
+  const students = await query<{ full_name: string; class_id: string | null; class_name: string; telegram_id: number }>(
+    `SELECT u.full_name, u.class_name, c.id AS class_id, u.telegram_id
        FROM users u LEFT JOIN classes c ON c.name = u.class_name AND c.maktab_id = u.maktab_id
       WHERE u.birthday IS NOT NULL AND to_char(u.birthday, 'MM-DD') = $1`,
     [md]
@@ -199,8 +202,9 @@ async function jobBirthdays(): Promise<void> {
 
   // O'quvchilar → sinf guruhi + shaxsiy tabrik
   const byClass = new Map<string, string[]>();
+  const sinfNomi = new Map<string, string>();
   for (const s of students) {
-    if (s.class_id) byClass.set(s.class_id, [...(byClass.get(s.class_id) ?? []), s.full_name]);
+    if (s.class_id) { byClass.set(s.class_id, [...(byClass.get(s.class_id) ?? []), s.full_name]); sinfNomi.set(s.class_id, s.class_name); }
     if (isRealTelegramId(s.telegram_id)) {
       await sendToChat(s.telegram_id, `🎂 <b>Tug'ilgan kuningiz bilan, ${esc(s.full_name.split(" ")[1] ?? s.full_name)}!</b>\n\nMaktabingiz sizni chin dildan tabriklaydi. Bilim, omad va quvonch tilaymiz! 🎉`);
     }
@@ -210,10 +214,9 @@ async function jobBirthdays(): Promise<void> {
     if (!chat.class_id || chat.settings?.birthdays === false) continue;
     const names = byClass.get(chat.class_id);
     if (!names?.length) continue;
-    await sendToChat(
-      chat.chat_id,
-      `🎉 <b>Bugun tug'ilgan kun!</b>\n\n${names.map((n) => `🎂 ${esc(n)}`).join("\n")}\n\nSinfdoshlar, tabriklashni unutmang! 🥳`
-    );
+    await rasmiyYubor(chat.chat_id, "tabrik", rasmiyXabar(
+      { maktab: await maktabNomi(chat.maktab_id), sinf: sinfNomi.get(chat.class_id), nom: "🎂 Tug'ilgan kun muborak!" },
+      [names.map((n) => `🎉 <b>${esc(n)}</b>`).join("\n"), "Sizga sog'lik, bilim va katta yutuqlar tilaymiz!"], "Sinfdoshlar, tabriklashni unutmang."));
     await sleep(80);
   }
 
@@ -222,7 +225,9 @@ async function jobBirthdays(): Promise<void> {
     for (const chat of await getChatsByPurpose("teachers")) {
       const colleagues = staff.filter((s) => s.maktab_id === chat.maktab_id);
       if (colleagues.length === 0) continue;
-      await sendToChat(chat.chat_id, `🎉 <b>Bugun hamkasbimizning tug'ilgan kuni!</b>\n\n${colleagues.map((s) => `💐 ${esc(s.full_name)}`).join("\n")}`);
+      await rasmiyYubor(chat.chat_id, "tabrik", rasmiyXabar(
+        { maktab: await maktabNomi(chat.maktab_id), nom: "💐 Hamkasbimizning tug'ilgan kuni!" },
+        [colleagues.map((s) => `🎉 <b>${esc(s.full_name)}</b>`).join("\n"), "Jamoamiz nomidan chin dildan tabriklaymiz!"]));
     }
     for (const s of staff) {
       if (s.telegram_id) await sendToChat(s.telegram_id, `💐 <b>Tug'ilgan kuningiz muborak, ${esc(s.full_name)}!</b>\n\nJamoamiz sizga sog'lik va zafarlar tilaydi.`);
@@ -259,12 +264,10 @@ async function jobWeeklyTop(): Promise<void> {
         GROUP BY u.class_name HAVING COUNT(*) >= 10
         ORDER BY AVG(g.grade) DESC LIMIT 3`, [chat.maktab_id]
     );
-    await sendToChat(chat.chat_id,
-      `🏆 <b>Haftaning eng yaxshi o'quvchilari</b>\n\n${topListText(top, true)}` +
-      (bestClasses.length
-        ? `\n\n🏫 <b>Eng kuchli sinflar</b> (o'rtacha baho)\n` + bestClasses.map((c, i) => `${rankIcon(i)} ${esc(c.class_name)} — ⭐${c.avg}`).join("\n")
-        : "") +
-      `\n\n<i>Ball: 5 → 3, 4 → 2, 3 → 1. Yangi hafta — yangi imkoniyat!</i>`);
+    await rasmiyYubor(chat.chat_id, "reyting", rasmiyXabar({ maktab: await maktabNomi(chat.maktab_id), nom: "🏆 Haftaning eng yaxshi o'quvchilari" }, [
+      korsatkichlar([topListText(top, true)]),
+      bestClasses.length ? `<b>Eng kuchli sinflar</b>\n${korsatkichlar(bestClasses.map((c, i) => `${rankIcon(i)} <b>${esc(c.class_name)}</b>, o'rtacha ${c.avg}`))}` : "",
+    ], "5 baho 3 ball, 4 baho 2 ball, 3 baho 1 ball. Qavsda o'rtacha baho."));
     await sleep(80);
   }
   for (const chat of await getChatsByPurpose("class")) {
@@ -273,7 +276,8 @@ async function jobWeeklyTop(): Promise<void> {
     if (!cls) continue;
     const rows = await weeklyTop(chat.maktab_id, cls.name, 5);
     if (rows.length === 0) continue;
-    await sendToChat(chat.chat_id, `🏆 <b>${esc(cls.name)} — haftaning TOP-5</b>\n\n${topListText(rows, false)}\n\nTabriklaymiz! 👏`);
+    await rasmiyYubor(chat.chat_id, "reyting", rasmiyXabar({ maktab: await maktabNomi(chat.maktab_id), sinf: cls.name, nom: "🏆 Haftaning eng yaxshi 5 o'quvchisi" },
+      [korsatkichlar([topListText(rows, false)])], "Tabriklaymiz! 👏"));
     await sleep(80);
   }
 }

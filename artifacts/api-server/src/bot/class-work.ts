@@ -3,6 +3,7 @@ import { InlineKeyboard, type Composer, type Context } from "grammy";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
 import { esc, getClassChats, isRealTelegramId, sleep, uzDateStr } from "../lib/tg-shared.js";
+import { maktabNomi, rasmiyXabar } from "../lib/xabar.js";
 import { attKeyboard, attText } from "./attendance.js";
 import { ulanmaganlar, ulashHavola } from "../modules/students/guruh-ulash.js";
 import { B, MENU_BUTTONS, schoolsKeyboard } from "./menu.js";
@@ -172,7 +173,8 @@ export function registerClassMessage(priv: Composer<Context>): void {
     await ctx.answerCallbackQuery("Yuborilmoqda...");
     await ctx.editMessageText("⏳ Yuborilmoqda...").catch(() => {});
 
-    const header = `✉️ <b>${esc(s.className)} sinfi uchun xabar</b>\n👤 ${esc(staffName(who))}`;
+    const mid = (await queryOne<{ maktab_id: number }>("SELECT maktab_id FROM classes WHERE id::text = $1", [s.classId]))?.maktab_id;
+    const header = rasmiyXabar({ maktab: mid ? await maktabNomi(mid) : "Maktab", sinf: s.className, nom: "✉️ O'qituvchidan xabar" }, [`👤 ${esc(staffName(who))}`])[0]!;
     let groupsSent = 0;
     let dmSent = 0;
     let dmTotal = 0;
