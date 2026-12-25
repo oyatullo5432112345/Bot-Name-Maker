@@ -56,6 +56,6 @@ Asl surat: `https://images.unsplash.com/photo-<raqam>`
 - oyin/m-shokolad: 1511381939415-e44015466834
 - oyin/m-qorodam: 1553318243-cfb9629edf40
 - oyin/m-yulduz: 1565427167526-c9d39f300959
-- kim-oquvchi: 1503676382389-4809596d5290
-- kim-ustoz: 1636466497217-26a8cbeaf0aa
 - oyin/karta-jamoa: olimpiada bilan bir xil
+
+Kirish sahifasidagi `kim-oquvchi`, `kim-ustoz` stikerlari: Microsoft Fluent Emoji 3D (MIT).
