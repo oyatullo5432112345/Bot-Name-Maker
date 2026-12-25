@@ -2,14 +2,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "wouter";
-import { Loader2, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { kuzatishniBoshla, useYangiVersiya, yangila } from "@/lib/yangilanish";
 
 export function YangilashOynasi() {
   const yangi = useYangiVersiya();
   const [yol] = useLocation();
-  const [band, setBand] = useState(false);
+  const [foiz, setFoiz] = useState<number | null>(null);
   const tugma = useRef<HTMLButtonElement>(null);
   // Eshikdagi planshet oldida tugma bosadigan odam yo'q: kiosk o'zi yangilanadi, davomat to'xtab qolmaydi
   const kiosk = yol === "/faceid/kiosk";
@@ -36,9 +36,14 @@ export function YangilashOynasi() {
       <img src={`${import.meta.env.BASE_URL}imagine/belgi.webp`} alt="" width={112} height={112} className="h-28 w-28 rounded-[1.75rem] bg-white object-cover shadow-[0_18px_40px_-12px_rgba(0,0,0,.6)]" />
       <h1 id="yangilash-nom" className="mt-8 text-3xl font-extrabold leading-tight tracking-tight">Yangi versiya chiqdi</h1>
       <p id="yangilash-matn" className="mt-3 max-w-sm text-lg leading-snug text-white/90">Platformadan foydalanish uchun yangilang. Bir necha soniya ketadi.</p>
-      <Button ref={tugma} disabled={band} onClick={() => { setBand(true); void yangila(); }}
-        className="mt-9 h-16 w-full max-w-sm rounded-2xl bg-white text-xl font-bold text-blue-900 hover:bg-blue-50 disabled:opacity-90 [&_svg]:size-6">
-        {band ? <><Loader2 className="animate-spin" /> Yangilanyapti…</> : <><RefreshCw /> Yangilash</>}
+      <Button ref={tugma} disabled={foiz !== null} onClick={() => { setFoiz(0); void yangila(setFoiz); }}
+        className={`relative mt-9 h-16 w-full max-w-sm overflow-hidden rounded-2xl text-xl font-bold transition-colors disabled:opacity-100 [&_svg]:size-6 ${foiz === null ? "bg-white text-blue-900 hover:bg-blue-50" : "bg-[#0b3d24] text-white ring-2 ring-inset ring-white/25"}`}>
+        {foiz === null ? <><RefreshCw /> Yangilash</> : (
+          <>
+            <span aria-hidden className="absolute inset-y-0 left-0 bg-[linear-gradient(#22a052,#12803c)]" style={{ width: `${foiz}%` }} />
+            <span role="progressbar" aria-label="Yangilanyapti" aria-valuenow={foiz} aria-valuemin={0} aria-valuemax={100} className="relative tabular-nums">{foiz < 100 ? `Yangilanyapti ${foiz}%` : "Tayyor 100%"}</span>
+          </>
+        )}
       </Button>
     </div>,
     document.body,
