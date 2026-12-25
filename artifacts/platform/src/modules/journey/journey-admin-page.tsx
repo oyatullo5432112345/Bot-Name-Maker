@@ -30,6 +30,9 @@ export default function SayohatAdmin() {
   const { toast } = useToast();
   const allowed = !!user && MGMT_ROLES.includes(user.role);
 
+  // Viloyat va savollar hamma maktab uchun bitta: rahbariyat faqat natijani ko'radi
+  const admin = user?.role === "admin";
+
   const [regions, setRegions] = useState<AdminRegion[]>([]);
   const [stats, setStats] = useState<SayohatStats | null>(null);
   const [vals, setVals] = useState<Record<string, string>>({});
@@ -60,11 +63,11 @@ export default function SayohatAdmin() {
   if (!allowed) return <p className="py-16 text-center text-muted-foreground">Bu sahifa faqat rahbariyat uchun.</p>;
 
   return (
-    <FormaSahifa rasm="faollik" nom="Sayohat boshqaruvi" izoh={stats && `${stats.players} o'yinchi, ${stats.questions} savol`} orqaga={{ href: "/sayohat", nom: "Xarita" }}>
-      <Link href="/sayohat/admin/savollar" className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card px-4 font-semibold hover:bg-muted">
+    <FormaSahifa rasm="faollik" nom={admin ? "Sayohat boshqaruvi" : "Sayohat natijalari"} izoh={stats && `${stats.players} o'yinchi, ${stats.questions} savol`} orqaga={{ href: "/sayohat", nom: "Xarita" }}>
+      {admin && <Link href="/sayohat/admin/savollar" className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card px-4 font-semibold hover:bg-muted">
         <ListChecks className="h-5 w-5 text-primary" /> <span className="flex-1">Savollarni boshqarish</span> <ChevronRight className="h-5 w-5 text-muted-foreground" />
-      </Link>
-      <Eslatma>Viloyat odatda oldingisi tugagach ochiladi. Sana qo'yilsa, o'sha kundan hammaga ochiladi. O'chirib qo'yilgan viloyat o'quvchiga ko'rinmaydi.</Eslatma>
+      </Link>}
+      {admin && <Eslatma>Viloyat odatda oldingisi tugagach ochiladi. Sana qo'yilsa, o'sha kundan hammaga ochiladi. O'chirib qo'yilgan viloyat o'quvchiga ko'rinmaydi.</Eslatma>}
 
       {loading ? <Loader2 className="mx-auto my-12 h-7 w-7 animate-spin text-primary" /> : (
         <ul className="divide-y rounded-2xl border bg-card px-4">
@@ -74,15 +77,15 @@ export default function SayohatAdmin() {
             return (
               <li key={r.id} className="py-2">
                 <div className="flex items-center gap-3">
-                  <button type="button" aria-expanded={ochiq === r.id} onClick={() => setOchiq(ochiq === r.id ? null : r.id)} className="flex min-h-12 min-w-0 flex-1 items-center gap-2 text-left">
-                    <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${ochiq === r.id ? "rotate-180" : ""}`} />
+                  <button type="button" disabled={!admin} aria-expanded={admin ? ochiq === r.id : undefined} onClick={() => setOchiq(ochiq === r.id ? null : r.id)} className="flex min-h-12 min-w-0 flex-1 items-center gap-2 text-left">
+                    {admin && <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${ochiq === r.id ? "rotate-180" : ""}`} />}
                     <span className="min-w-0">
                       <span className={`block font-semibold ${r.is_active ? "" : "text-muted-foreground"}`}>{r.order_index + 1}. {r.title}</span>
                       <span className="block text-sm text-muted-foreground">{r.questions} savol, {fin} kishi tugatgan</span>
                       {r.unlock_at && <span className="block text-sm font-medium text-amber-700 dark:text-amber-300">{fmt(r.unlock_at)} da ochiladi</span>}
                     </span>
                   </button>
-                  <Switch checked={r.is_active} disabled={isSaving} aria-label={`${r.title}: o'quvchiga ko'rinsin`} onCheckedChange={(on) => void change(r.id, { is_active: on })} />
+                  {admin && <Switch checked={r.is_active} disabled={isSaving} aria-label={`${r.title}: o'quvchiga ko'rinsin`} onCheckedChange={(on) => void change(r.id, { is_active: on })} />}
                 </div>
                 {ochiq === r.id && (
                   <div className="space-y-2 pb-3 pt-1">

@@ -17,7 +17,7 @@ import {
 import { useAuth } from "@/lib/use-auth";
 import { toast } from "@/hooks/use-toast";
 
-const MGMT_ROLES = ["admin", "director", "zam_direktor", "zavuch"];
+const MGMT_ROLES = ["admin"];
 const SORTED = [...REGIONS].sort((a, b) => a.order - b.order);
 
 function emptyForm(regionId: string): QuestionInput {
@@ -96,7 +96,7 @@ export default function SayohatAdminQuestions() {
     else toast({ variant: "destructive", title: "O'chirib bo'lmadi" });
   }
 
-  if (!allowed) return <p className="py-16 text-center text-muted-foreground">Bu sahifa faqat rahbariyat uchun.</p>;
+  if (!allowed) return <p className="py-16 text-center text-muted-foreground">Bu sahifa faqat admin uchun.</p>;
 
   return (
     <FormaSahifa rasm="baho" nom="Sayohat savollari" izoh={`${list.length} ta savol`} orqaga={{ href: "/sayohat/admin", nom: "Sayohat boshqaruvi" }}>
