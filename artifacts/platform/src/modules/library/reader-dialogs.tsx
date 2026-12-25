@@ -28,21 +28,34 @@ export function MyHistoryDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-interface LbRow { rank: number; name: string; class_name: string; books: number; me: boolean }
+interface Bel { oquvchilar: { name: string; class_name: string; sahifa: number; me: boolean }[]; sinflar: { class_name: string; maktab: string; sahifa: number; oquvchi: number; me: boolean }[] }
+type Qator = { nom: string; izoh: string; son: number; birlik: string; me: boolean };
+/** Shu oydagi bellashuv: o'qilgan sahifalar bo'yicha sinflar va o'quvchilar, yoniga testdan o'tilgan kitoblar */
 export function LeaderboardDialog({ onClose }: { onClose: () => void }) {
-  const { data: rows, error } = useLoad<LbRow[]>("/elib/leaderboard");
+  const bel = useLoad<Bel>("/elib/bellashuv"), test = useLoad<LbRow[]>("/elib/leaderboard");
+  const [tur, setTur] = useState<"sinf" | "oquvchi" | "test">("sinf");
+  const rows: Qator[] | undefined = tur === "test"
+    ? test.data?.map((r) => ({ nom: r.name || "O'quvchi", izoh: r.class_name, son: r.books, birlik: "kitob", me: r.me }))
+    : tur === "sinf" ? bel.data?.sinflar.map((s) => ({ nom: s.class_name, izoh: [s.maktab, `${s.oquvchi} o'quvchi o'qigan`].filter(Boolean).join(", "), son: s.sahifa, birlik: "sahifa", me: s.me }))
+    : bel.data?.oquvchilar.map((o) => ({ nom: o.name, izoh: o.class_name, son: o.sahifa, birlik: "sahifa", me: o.me }));
   return (
-    <Shell title="Eng yaxshi kitobxonlar" onClose={onClose}>
-      {!rows ? <Pending error={error} /> : rows.length === 0 ? <Bosh>Hali hech kim testdan o'tmagan.</Bosh> : (
+    <Shell title="Kitobxonlar bellashuvi" onClose={onClose}>
+      <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
+        {([["sinf", "Sinflar"], ["oquvchi", "O'quvchilar"], ["test", "Testlar"]] as const).map(([k, nom]) => (
+          <button key={k} onClick={() => setTur(k)} aria-pressed={tur === k} className={`min-h-10 rounded-lg text-sm font-medium ${tur === k ? "bg-background shadow-sm" : "text-muted-foreground"}`}>{nom}</button>
+        ))}
+      </div>
+      <p className="text-center text-sm text-muted-foreground">{tur === "test" ? "Testdan o'tilgan kitoblar" : "Shu oyda o'qilgan sahifalar"}</p>
+      {!rows ? <Pending error={tur === "test" ? test.error : bel.error} /> : rows.length === 0 ? <Bosh>{tur === "test" ? "Hali hech kim testdan o'tmagan." : "Bu oy hali hech kim o'qimagan. Birinchi bo'ling!"}</Bosh> : (
         <div className="space-y-2">
-          {rows.map((r) => (
-            <div key={r.rank} className={`${QATOR} flex items-center gap-3 ${r.me ? "border-primary bg-primary/10" : ""}`}>
-              <span className={`w-7 shrink-0 text-center font-bold tabular-nums ${r.rank <= 3 ? "text-xl" : "text-sm text-muted-foreground"}`}>{["🥇", "🥈", "🥉"][r.rank - 1] ?? r.rank}</span>
+          {rows.map((r, i) => (
+            <div key={i} className={`${QATOR} flex items-center gap-3 ${r.me ? "border-primary bg-primary/10" : ""}`}>
+              <span className={`w-7 shrink-0 text-center font-bold tabular-nums ${i < 3 ? "text-xl" : "text-sm text-muted-foreground"}`}>{["🥇", "🥈", "🥉"][i] ?? i + 1}</span>
               <div className="min-w-0 flex-1">
-                <p className="break-words text-sm font-semibold leading-snug">{r.name || "O'quvchi"}{r.me && " (siz)"}</p>
-                <p className="text-sm text-muted-foreground">{r.class_name}</p>
+                <p className="break-words text-sm font-semibold leading-snug">{r.nom}{r.me && tur !== "sinf" && " (siz)"}</p>
+                <p className="text-sm text-muted-foreground">{r.izoh}</p>
               </div>
-              <span className="shrink-0 text-sm"><b className="text-base text-primary">{r.books}</b> kitob</span>
+              <span className="shrink-0 text-sm"><b className="text-base text-primary">{r.son}</b> {r.birlik}</span>
             </div>
           ))}
         </div>
@@ -51,6 +64,7 @@ export function LeaderboardDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+interface LbRow { rank: number; name: string; class_name: string; books: number; me: boolean }
 export function MessageDialog({ onClose }: { onClose: () => void }) {
   const { toast } = useToast();
   const [body, setBody] = useState("");

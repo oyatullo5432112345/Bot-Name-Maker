@@ -31,7 +31,7 @@ export function OverviewDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-interface MgRow { student_login: string; student_name: string; class_name: string; title: string; author: string; borrowed_at: string; returned_at: string | null; quiz_passed: boolean; quiz_score: number; question_count: number }
+interface MgRow { student_login: string; student_name: string; class_name: string; title: string; author: string; borrowed_at: string; returned_at: string | null; quiz_passed: boolean; quiz_score: number; question_count: number; oqilgan: number | null; sahifalar: number | null; soniya: number | null }
 export function ReadersDialog({ onClose }: { onClose: () => void }) {
   const { data: rows, error } = useLoad<MgRow[]>("/elib/history");
   const m = new Map<string, { name: string; cls: string; items: MgRow[] }>();

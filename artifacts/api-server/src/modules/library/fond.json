@@ -1,0 +1,1514 @@
+[
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000001",
+  "fayl": "xalq-ertaklari",
+  "nom": "O‘zbek xalq ertaklari",
+  "muallif": "O‘zbek xalq og‘zaki ijodi",
+  "janr": "Ertak",
+  "sinf": "5-6-sinf",
+  "tavsif": "Yetti sevimli ertak: Zumrad va Qimmat, Susambil, Egri va To‘g‘ri, Ur to‘qmoq, Oltin tarvuz, Tulki bilan turna, Dono chol.",
+  "parcha": "Zumrad «Otam hali ishlayapti», deb gul teraveribdi. Qorong‘i tushganda borib qarasa, na ota bor, na arava.",
+  "manba": "O‘zbek xalq ertaklari asosida",
+  "litsenziya": "Platforma uchun qayta hikoya qilingan",
+  "savollar": [
+   {
+    "q": "Sehrgar kampir Zumradga qaysi sandiqni berdi?",
+    "options": [
+     "Qizil sandiqni",
+     "Qora sandiqni",
+     "Oq sandiqni",
+     "Yashil sandiqni"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "Bo‘rilar kelayotganini birinchi bo‘lib kim ko‘rdi?",
+    "options": [
+     "Xo‘roz",
+     "Kalamush",
+     "Eshak",
+     "Ho‘kiz"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "To‘g‘riboy qayerda yashirinib, hayvonlarning gapini eshitdi?",
+    "options": [
+     "Quduqda",
+     "Aravada",
+     "Chinor kavagida",
+     "G‘or ichida"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "Laylak cholga uchinchi marta nima berdi?",
+    "options": [
+     "Tarvuz urug‘i",
+     "Qaynar xumcha",
+     "Ochil dasturxon",
+     "To‘qmoq"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "Boyning tarvuzidan nima chiqdi?",
+    "options": [
+     "Qum",
+     "Tilla",
+     "Qovog‘ari",
+     "Ilon"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "Turna sho‘rvani qanday idishda berdi?",
+    "options": [
+     "Qozonda",
+     "Og‘zi tor, bo‘yni uzun ko‘zada",
+     "Yassi likopchada",
+     "Katta tovoqda"
+    ],
+    "correct": 1
+   },
+   {
+    "q": "Tilla ko‘zalar aslida qayerda ekan?",
+    "options": [
+     "Daraxtda",
+     "Sandiqda",
+     "Podshoning saroyida",
+     "Ko‘l tubida"
+    ],
+    "correct": 0
+   }
+  ],
+  "sahifa": 27,
+  "v": "1613895f"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000002",
+  "fayl": "afandi-latifalari",
+  "nom": "Afandi latifalari",
+  "muallif": "O‘zbek xalq og‘zaki ijodi",
+  "janr": "Hikmat",
+  "sinf": "5-7-sinf",
+  "tavsif": "Nasriddin Afandi haqida yigirma bitta qisqa, kulgili va o‘ylantiradigan latifa.",
+  "parcha": "— Eshitdingmi? — Eshitdim. — Bo‘ldi. Oshning hidini yegan odam pulning ovozi bilan to‘laydi.",
+  "manba": "O‘zbek xalq latifalari asosida",
+  "litsenziya": "Platforma uchun qayta hikoya qilingan",
+  "savollar": [
+   {
+    "q": "Afandi osh yegizgan narsa nima edi?",
+    "options": [
+     "Etigi",
+     "To‘nining yengi",
+     "Eshagi",
+     "Sallasi"
+    ],
+    "correct": 1
+   },
+   {
+    "q": "Afandi oshning hidi uchun nima bilan to‘ladi?",
+    "options": [
+     "Pulning ovozi bilan",
+     "Non bilan",
+     "Eshagi bilan",
+     "Bitta tanga bilan"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "Afandi eshagi yo‘qolganda nega shukur qildi?",
+    "options": [
+     "Ustida o‘zi bo‘lmagani uchun",
+     "Eshagi qari bo‘lgani uchun",
+     "Yangisini olgani uchun",
+     "Yuki yo‘q bo‘lgani uchun"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "Afandi quduqdan nimani qutqarmoqchi bo‘ldi?",
+    "options": [
+     "Oyni",
+     "Qo‘shnisini",
+     "Qozonni",
+     "Eshagini"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "Afandi keksa bo‘lsa ham qanday ko‘chat o‘tqazdi?",
+    "options": [
+     "Tut",
+     "Yong‘oq",
+     "Olma",
+     "Gilos"
+    ],
+    "correct": 1
+   },
+   {
+    "q": "Afandi eng yaxshi va eng yomon narsa deb nimani aytdi?",
+    "options": [
+     "Uyquni",
+     "Do‘stni",
+     "Pulni",
+     "Tilni"
+    ],
+    "correct": 3
+   }
+  ],
+  "sahifa": 18,
+  "v": "b1ed4ecc"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000003",
+  "fayl": "bolalar-sherlari",
+  "nom": "Bolalar uchun she’rlar",
+  "muallif": "Zafar Diyor, Sulton Jo‘ra, Elbek, Hamza va boshqalar",
+  "janr": "She'r",
+  "sinf": "5-7-sinf",
+  "tavsif": "Tinish belgilari, kapalak, kitob, ona va tabiat haqida yigirma ikkita she’r. Tagor she’rlari Cho‘lpon tarjimasida.",
+  "parcha": "Besh-oltita tinish belgi kelib bugun, o‘tkazmoqqa qaror qildi jiddiy yig‘in.",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Tinish belgilarining majlisi»da rais kim bo‘ldi?",
+    "options": [
+     "Vergul",
+     "So‘roq belgisi",
+     "Undov belgisi",
+     "Nuqta"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "Majlisda birinchi so‘z kimga berildi?",
+    "options": [
+     "Ikki nuqtaga",
+     "Vergulga",
+     "Nuqtaga",
+     "Qavsga"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "Hamzaning she’rida chiyon kimga xiyonat qildi?",
+    "options": [
+     "Bulbulga",
+     "Baliqqa",
+     "Kiyikka",
+     "Toshbaqaga"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Yo‘lda chiyon toshbaqadek do‘stiga» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Urdi bir-ikki nishini po‘stiga…",
+     "To‘xta, so‘zlayin andak!",
+     "Ilmsiz qolsak, asoratga nishon o‘lmaliyuz.",
+     "Qo‘y ularni, ular yo‘ldan ozsunlar,"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Bir mahalda kulib chiqdi xushdimog‘lar» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Yoz istamas go‘zal qanotlarini.",
+     "Ilmsizlik bizi, Hijron, yashatur kun o‘tdi,",
+     "— Korxonalar, xo‘jaliklar, gazeta, jurnal —",
+     "Kim ul seni ko‘zni yumib, mundan qo‘ymay haydagan?"
+    ],
+    "correct": 2
+   }
+  ],
+  "sahifa": 45,
+  "v": "07d330b3"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000004",
+  "fayl": "qodiriy-hikoyalar",
+  "nom": "Uloqda. Jinlar bazmi",
+  "muallif": "Abdulla Qodiriy",
+  "janr": "Hikoya",
+  "sinf": "5-8-sinf",
+  "tavsif": "Toychasini minib uloqqa borgan bolaning hikoyasi va kechasi «jinlar bazmi»ni ko‘rgan otaning qiziq voqeasi.",
+  "parcha": "Kecha dadamdan so‘rab qo‘yganim uchun bugun akam ham «kerak emas, borma» degan jekirishini qilmadi. Choyni naridan-beri ichib, otxonaga yugurdim.",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Uloqda» hikoyasini kim so‘zlab beradi?",
+    "options": [
+     "Toychasi bor bola",
+     "Orif sarkor",
+     "Chavandoz",
+     "Ro‘zi qassob"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "Uloqda kimni ot bosdi?",
+    "options": [
+     "Mahkamni",
+     "Esonboyni",
+     "Murodni",
+     "Salimni"
+    ],
+    "correct": 1
+   },
+   {
+    "q": "Bola uloqqa nimada boradi?",
+    "options": [
+     "Toychasida",
+     "Aravada",
+     "Eshakda",
+     "Piyoda"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Jinlar bazmi»da voqeani kim aytib beradi?",
+    "options": [
+     "Akasi",
+     "Onasi",
+     "Xolasi",
+     "Otasi"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "Hikoya oxirida bu voqea nima deb tushuntiriladi?",
+    "options": [
+     "Haqiqiy ziyofat",
+     "O‘yinchilar hazili",
+     "Tush",
+     "Vahima, xayolot"
+    ],
+    "correct": 3
+   }
+  ],
+  "sahifa": 41,
+  "v": "daf75d9a"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000005",
+  "fayl": "chexov-hikoyalar",
+  "nom": "Vanka va boshqa hikoyalar",
+  "muallif": "Anton Chexov",
+  "janr": "Hikoya",
+  "sinf": "6-9-sinf",
+  "tavsif": "Uch hikoya: «Vanka» va «Buqalamun» — Abdulla Qodiriy tarjimasi, «G‘am» — Cho‘lpon tarjimasi.",
+  "parcha": "“Jonim bobom Konstantin Makarich! – deb yozdi ul – mana senga xat yozayotibman…”",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "Vanka kimga xat yozadi?",
+    "options": [
+     "Onasiga",
+     "Bobosiga",
+     "Otasiga",
+     "Do‘stiga"
+    ],
+    "correct": 1
+   },
+   {
+    "q": "Vanka kimning qo‘lida shogird?",
+    "options": [
+     "Polis Yeldirinning",
+     "Etikdo‘z Alyaxinning",
+     "Qirmachi Grigoriyning",
+     "Oshpaz Proxorning"
+    ],
+    "correct": 1
+   },
+   {
+    "q": "Vanka xatga manzil o‘rniga nima deb yozdi?",
+    "options": [
+     "Alyaxinga",
+     "Qishloqda turguvchi bobomga",
+     "Generalnikiga",
+     "Moskvaga"
+    ],
+    "correct": 1
+   },
+   {
+    "q": "«Buqalamun»da Ochumelovning fikri nimaga qarab o‘zgaradi?",
+    "options": [
+     "It kimniki ekaniga",
+     "Itning rangiga",
+     "Xrokinning yoshiga",
+     "Ob-havoga"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "It aslida kimniki bo‘lib chiqdi?",
+    "options": [
+     "Proxorniki",
+     "Generalning ukasiniki",
+     "Hech kimniki",
+     "Generalning o‘ziniki"
+    ],
+    "correct": 1
+   },
+   {
+    "q": "«G‘am»da Grigoriy kimni kasalxonaga olib boradi?",
+    "options": [
+     "O‘g‘lini",
+     "Kampirini",
+     "Otasini",
+     "Qo‘shnisini"
+    ],
+    "correct": 1
+   }
+  ],
+  "sahifa": 41,
+  "v": "ee0bccc2"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000006",
+  "fayl": "cholpon-hikoyalar",
+  "nom": "Do‘xtur Muhammadiyor. Qor qo‘ynida lola",
+  "muallif": "Cho‘lpon",
+  "janr": "Hikoya",
+  "sinf": "9-11-sinf",
+  "tavsif": "Ilm izlab yo‘lga chiqqan yetim yigit va taqdiri kattalar tomonidan hal qilingan Sharofatxon haqida ikki hikoya.",
+  "parcha": "To‘p suvga sho‘ng‘ib ketib hovuzning o‘rtasidan chiqdi va qizlarning havasli, o‘ynoqi ko‘zlari oldida gerdayib, sekingina suza boshladi.",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "Muhammadiyorning otasi unga nimani vasiyat qildi?",
+    "options": [
+     "Do‘konni sotishni",
+     "Uylanishni",
+     "O‘qishni",
+     "Shahardan ketishni"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "Muhammadiyor qaysi shaharga yo‘l oldi?",
+    "options": [
+     "Buxoroga",
+     "Istanbulga",
+     "Moskvaga",
+     "Bokuga"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "Muhammadiyor vatanga qaytib nima ochdi?",
+    "options": [
+     "Zavod",
+     "Bank",
+     "Choyxona",
+     "Shifoxona"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "Sharofatxonning otasi kim?",
+    "options": [
+     "Rustam aka",
+     "Hoji Ahmad",
+     "Eshmat qorovul",
+     "Samandar aka"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "Sharofatxonni kimga uzatishadi?",
+    "options": [
+     "Bokuli muharrirga",
+     "Yo‘ldosh boyvachchaga",
+     "Yosh muallimga",
+     "Keksa eshonga"
+    ],
+    "correct": 3
+   }
+  ],
+  "sahifa": 55,
+  "v": "a10eec17"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000007",
+  "fayl": "cholpon-sherlar",
+  "nom": "Cho‘lpon she’rlari",
+  "muallif": "Cho‘lpon",
+  "janr": "She'r",
+  "sinf": "8-11-sinf",
+  "tavsif": "«Go‘zal», «Xalq», «Ko‘ngil», «Buzilgan o‘lkaga» va tabiat haqidagi o‘n to‘qqizta she’r.",
+  "parcha": "Ey, tog‘lari ko‘klarga salom beran zo‘r o‘lka, nega sening boshingda quyuq bulut ko‘lanka?",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Erk ertaklarini eshitgan boshqa» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Nimaga uzoqroq kulmaysan?",
+     "Ko‘k ko‘ylakning bitishiga uncha ko‘p ham qolmagan!",
+     "Qullik qo‘shig‘ini tinglagan menman...",
+     "Nariga o‘tmasdan to‘xtab qoladir,"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "«Rassomdek xayolga chiza olmagach» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Haqir borlig‘imga ko‘p afsus yeyman...",
+     "Uning-chun yonibmen, yonib-kuyubmen.",
+     "Kuyini har yerda elga sayraydir.",
+     "Bir intilur, bir hovliqar, bir o‘ynar,"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Qop-qora dev kabi bulut yig‘ini» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Nega sening boshingda quyuq bulut ko‘lanka?",
+     "Bu dunyo deb, u dunyoni bahosiz pulga sotdim-ku.",
+     "Nimaga uzoqroq kulmaysan?",
+     "Qoplab oldi yana quyosh yuzini."
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Haqorat dilni og‘ritmas» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Har qorong‘i, qo‘rqinch tunning betida",
+     "To‘ngdirguvchi zahar sovuq tunda",
+     "Aytadir: „Men uni tushda ko‘ramen.",
+     "Tubanlik mangu ketmasmi?"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Tomni teshib chiqmoq uchun shiplarga ham ko‘p ilinar» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Quchoq ochib xalq ichiga boraylik!",
+     "Unday qilib bir intilar, munday qilib bir intilar.",
+     "Oydan-da go‘zaldir, kundan-da go‘zal!..“",
+     "Qora yer ham ko‘ksidagi oltinlarni beradir."
+    ],
+    "correct": 1
+   }
+  ],
+  "sahifa": 37,
+  "v": "368656ee"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000008",
+  "fayl": "usmon-nosir",
+  "nom": "Yurak",
+  "muallif": "Usmon Nosir",
+  "janr": "She'r",
+  "sinf": "8-11-sinf",
+  "tavsif": "«Yurak», «Yoshlik», «Monolog», «Nil va Rim» va boshqa she’rlar.",
+  "parcha": "",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Yulduz sanab, yildan uzun kechalarda» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Hamon tilla qadahda qon ichar Sezar!",
+     "Bo‘ronni sevmasa, dil nechun tepur?",
+     "Hisobiga sira, azal yetolmagan.",
+     "Xarsang bilan yotqizilgan necha ming dillar."
+    ],
+    "correct": 2
+   },
+   {
+    "q": "«Sochimni o‘ynaydi muzdek sho‘x shamol» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Kuyib tushgan har qanotdan bir jon topaman.",
+     "O‘tmish, hozir va kelajak ko‘rinur — har on.",
+     "Yurak, sensan ishqibozim.",
+     "Men unga dardimni qanday aytaman?"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Ey,makkora qiz, Leonora» satridan keyin qaysi satr keladi?",
+    "options": [
+     "O, bechora, qon! U seni tirik qo‘ymaydi!",
+     "Lojuvard ufqning tubiga yaqin.",
+     "Nomi qora bilan yozilgur!..",
+     "Ey, barglari ko‘m-ko‘k palagim?"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "«Ko‘zimga oyni berkitding» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Kuyib tushgan har qanotdan bir jon topaman.",
+     "Boqqa kirsang, gullar sharmanda.",
+     "Sevinchim ko‘p... shodligim zo‘r... tilim biyron,",
+     "Yurak, sensan ishqibozim."
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«O‘tiraman - ko‘nglim osuda» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Boshqa biri, kani kim? Kim mard? Kim guvoh?",
+     "Boshim uzra barglar shitraydi.",
+     "Xudolarga u manzurdir, hayoti tayin.",
+     "Necha yurakni aylab xarob,"
+    ],
+    "correct": 1
+   }
+  ],
+  "sahifa": 27,
+  "v": "d0e29fe9"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000009",
+  "fayl": "hamid-olimjon",
+  "nom": "O‘rik gullaganda",
+  "muallif": "Hamid Olimjon",
+  "janr": "She'r",
+  "sinf": "7-11-sinf",
+  "tavsif": "Bahor, baxt va xayol haqidagi yettita she’r.",
+  "parcha": "Derazamning oldida bir tup o‘rik oppoq bo‘lib gulladi…",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Shag‘irlaydi betinim daryo» satridan keyin qaysi satr keladi?",
+    "options": [
+     "O‘qilur sevgingga qora janoza.",
+     "Har bahorni yig‘lab qarshilab",
+     "Shag‘irlaydi vahm to‘lgan jar,",
+     "Bunchalik go‘zalni nechun yaratding?!"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "«Tamom qilay shu gul suratni» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Zilol suvga oy edi sirdosh,",
+     "O‘pib g‘unchangni ochmoqliqqa tong chog‘i shamol bo‘lsam.",
+     "Qancha yolvorsang-u qancha to‘ksang bosh,",
+     "Qo‘ygil meni, yurakning qoni"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Shundayin latofat, shu oq ko‘krakka» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Hokim edi mening ruhimda",
+     "Novdalarni bezab g‘unchalar,",
+     "Nahot munosibdir shu g‘amgin libos.",
+     "Bir intilish, bir orzu bu dam."
+    ],
+    "correct": 2
+   },
+   {
+    "q": "«Na bo‘lg‘ay bir nafas men ham yonog‘ing uzra xol bo‘lsam» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Mana, hozir chirqirab turgan",
+     "Qo‘yningda bir quchoq oq va nafis gul,",
+     "Labing yaprog‘idan tomganki go‘yo qatra bol bo‘lsam.",
+     "Shu yoniq yulduzni ko‘zga yashirmoq?"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "«Bunda tole har narsadan mo‘l» satridan keyin qaysi satr keladi?",
+    "options": [
+     "To o‘lguncha shu o‘lkada qol.",
+     "Qancha yolvorsang-u qancha to‘ksang bosh,",
+     "Fido jonimni qildim yo‘lingga, mayli, uvol bo‘lsam.",
+     "Tarqalar bir ma’yus va g‘amgin sazo."
+    ],
+    "correct": 0
+   }
+  ],
+  "sahifa": 19,
+  "v": "24c415c8"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000010",
+  "fayl": "navoiy",
+  "nom": "Navoiy g‘azallari",
+  "muallif": "Alisher Navoiy",
+  "janr": "She'r",
+  "sinf": "8-11-sinf",
+  "tavsif": "Hazrat Navoiyning o‘ttizta g‘azali: «Qoshi yosinmu deyin», «Ne navo soz aylagay», «Lolagun to‘n ichra» va boshqalar.",
+  "parcha": "Qoshi yosinmu deyin, ko‘zi qarosinmu deyin…",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«O‘ksudi el mayli mendin, bir yo‘li, ey dard-u g‘am» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Vahki, menmen gung-u lol, ul sarvi gulruxsorsiz.",
+     "Gah-gahe siz bore boshimdin qadam o‘ksutmangiz.",
+     "Toshdin angla tanimni gar ko‘k o‘lmish, gar qora.",
+     "Infiolidan guli ra’no qizarib, sarg‘ayib."
+    ],
+    "correct": 1
+   },
+   {
+    "q": "«G‘ayr zikrin oshkora qilsa lol o‘lsun tilim» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Ey sinuq ko‘nglum, agar xud shisha, gar po‘lod bo‘l.",
+     "Qaysi bir til hamki zikring oshkoro aylasa.",
+     "Kim, birovkim soldi ko‘z, uzmak ko‘ngil dushvor emish.",
+     "Hush eltkuvchi doru jomig‘a aning chayqat."
+    ],
+    "correct": 1
+   },
+   {
+    "q": "«Ochmag‘ay erding jamoli olamoro koshki» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Siym naqdi tushsa, lekin umr naqdi siyg‘olur.",
+     "Solmag‘ay erding bori olamda g‘avg‘o koshki.",
+     "Aylamas to‘ti takallum shakkaristondin judo.",
+     "Olloh-Olloh, ishq aro bundoq balolar bor emish."
+    ],
+    "correct": 1
+   },
+   {
+    "q": "«Kerakmas oy ila kun shaklikim, husn-u malohatdin» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Ichim ul chok-chok etmas, tanim bu band-band etmas.",
+     "Har ko‘ngul hamkim sening vasling tamanno aylasa.",
+     "Vahki, menmen gung-u lol, ul sarvi gulruxsorsiz.",
+     "Mulk ko‘rkim, teng emas tufrog‘ ila qiymat anga."
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Oraz quyoshin ochib, ashki qurug‘an ko‘zni» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Aylagil jondin judo, qilg‘uncha jonondin judo.",
+     "Ko‘p hajrda yig‘latding, bir vaslda ham yig‘lat.",
+     "Saltanat zarbaftidin hojat emas xil’at anga.",
+     "Kim, bashar jinsini ul majnun sari yovutmangiz."
+    ],
+    "correct": 1
+   }
+  ],
+  "sahifa": 62,
+  "v": "dc487473"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000011",
+  "fayl": "bobur",
+  "nom": "Bobur: g‘azal va ruboiylar",
+  "muallif": "Zahiriddin Muhammad Bobur",
+  "janr": "She'r",
+  "sinf": "8-11-sinf",
+  "tavsif": "Vatan sog‘inchi, vafo va yaxshilik haqida o‘ttizta g‘azal va ruboiy.",
+  "parcha": "Bori elga yaxshilig‘ qilg‘ilki, mundin yaxshi yo‘q…",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Usruk ko‘ziga toki ko‘ngul bo‘ldi mubtalo» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Kо’rub rahm aylagil, ey lola rux, bu chehrayi zardim.",
+     "Hijron bila g‘urbat manga ta’sir qilibtur.",
+     "Shikasta ko‘ngluma ermish qaro balo soching.",
+     "Hargiz bu telbani yana hushyor topmadim."
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Ey yor, sening vaslingga yetmak mushkil» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Jismimda mening ruhi ravonim sensen.",
+     "Ki olam bog‘ida topmoq guli bexor mushkuldur.",
+     "Farxunda hadisingni eshitmak mushkil.",
+     "Bir lahza-u bir nafas qarorim yo‘qtur."
+    ],
+    "correct": 2
+   },
+   {
+    "q": "«Gah shod-u, gahi g‘amgin esam, ayb etma» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Kim boisi shodmonlig‘-u g‘am — sensen.",
+     "Farxunda hadisingni eshitmak mushkil.",
+     "Xasta ko‘nglum chekmagan dard-u balosi qoldimu?!",
+     "Ki, bir dam g‘am yemakka arzimas dunyoyi farsuda."
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Ey gul, meni zor etmaki husnung chamanida» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Kelmadi jonimg‘a hech oromi jondin yaxshilig‘.",
+     "Ko‘zni yumub ochquncha, bu gulzor topilmas.",
+     "Xasta ko‘nglum chekmagan dard-u balosi qoldimu?!",
+     "Bizni unutqonni unutmoq kerak."
+    ],
+    "correct": 1
+   },
+   {
+    "q": "«O‘qi zaxmini ko‘rub har yon tanimda el degay» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Olamda kishiga yo‘q esa, yor topilmas.",
+     "Kim, bu ko‘hi dardning ul lolayi No‘monidur.",
+     "Oxir yana yer kibi oni past qilur.",
+     "Nisori ashkni emdi bu kun mango soching."
+    ],
+    "correct": 1
+   }
+  ],
+  "sahifa": 38,
+  "v": "c7c46cd7"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000012",
+  "fayl": "mashrab",
+  "nom": "Mashrab she’rlari",
+  "muallif": "Boborahim Mashrab",
+  "janr": "She'r",
+  "sinf": "9-11-sinf",
+  "tavsif": "Xalq sevib kuylagan yigirma sakkizta she’r: «Mehribon onam», «Yaxshi xalqlarni birodar tut» va boshqalar.",
+  "parcha": "Jamoling ko‘rgali keldim, ayo ey mehribon onam…",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Hamdu sanolar aytay xudoga» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Nozu karashmalar qilib, layliyi ishvagar o‘zum.",
+     "Yorga yetar kun bormu, yoronlar?",
+     "Tasbehu sano, zuhdu ibodat chidayolmas.",
+     "Yetmadi aqli aning sirdoshima."
+    ],
+    "correct": 1
+   },
+   {
+    "q": "«Tarozuyi amalni qo‘lga ol, so‘ngra barobar tut» satridan keyin qaysi satr keladi?",
+    "options": [
+     "G‘avg‘oyi qiyomatni huvaydo qilayin deb.",
+     "Yetti falakni kuyduray, ore, manam, manam, manam.",
+     "Xatarlik yo‘ldasan, to justijo‘ qil, yaxshi rahbar tut.",
+     "Hayratda qolib, qad ila qomat chidayolmas."
+    ],
+    "correct": 2
+   },
+   {
+    "q": "«Ishqing o‘tig‘a kuygoli keldim» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Qondur jigarim, xohi inon, xohi inonma.",
+     "Nozu karashmalar qilib, ahdi vafosini ko‘rung.",
+     "Ibrohimdin qolg‘an ul eski do‘konni na qilay?!",
+     "Oydek yuzungni ko‘rgoli keldim."
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Bir xudodin o‘zgasi barcha g‘alatdur, Mashrabo» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Gul agar bo‘lsa qo‘lumda, ul tikanni na qilay?!",
+     "Bu gulning ishqidin bulbul chamandin ayrilib bo‘lmas.",
+     "Yuz dardu alam birlaki, mehnatzada kettim.",
+     "Jonim qushi sayd o‘ldi chu sayyod eshigingda."
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Oshiq uldur to diliga saqlasa asrorini» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Barham ursa yo‘lig‘a olamda yo‘qu borni.",
+     "Qo‘lungni ikki dunyodin uzub, dilni qalandar tut.",
+     "Jonim qushi sayd o‘ldi chu sayyod eshigingda.",
+     "Ishq mazhabida obi tahorat chidayolmas."
+    ],
+    "correct": 0
+   }
+  ],
+  "sahifa": 51,
+  "v": "b5b3b6b8"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000013",
+  "fayl": "ogahiy",
+  "nom": "Ogahiy g‘azallari",
+  "muallif": "Ogahiy",
+  "janr": "She'r",
+  "sinf": "9-11-sinf",
+  "tavsif": "Xorazmlik shoir va tarixchi Ogahiyning to‘qqizta g‘azali: «Ustina», «Sallamno» va boshqalar.",
+  "parcha": "",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Emas gardunda ra’d ovozikim hijron tuni ichra» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Chehrayi zard-u, qaddi xam keldi iki guvohimiz.",
+     "Tokay qiladur, bulbuli nolonima rahm et.",
+     "Musalsal halqayi zulfi parishoningg‘a sallamno.",
+     "Erur ul Ogahiy chekkan fig‘on ohista-ohista."
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Urib dam g‘ayb sirridin ham etkung da’voyi imon» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Chunki Ogahiy yanglig‘ ishq ichra xoringman.",
+     "Bulbuldek aylar yuz navo ming nav faryod ustina.",
+     "Bu yanglig‘ kufr birla turgan imoningg‘a sallamno.",
+     "Jam’ et oniyu halo parishonima rahm et."
+    ],
+    "correct": 2
+   },
+   {
+    "q": "«Bir uchqundur quyosh ul mahliqo ruxsori o‘tidin» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Go‘shayi ajz-u maskanat tufrog‘i taxt-u johimiz.",
+     "Qutulg‘oyman ichib man notavon ohista-ohista.",
+     "Shafaq ermas, falak domonig‘a ul o‘t tutoshibdur.",
+     "Sayr et Sulaymondek agar taxting qurub bod ustina."
+    ],
+    "correct": 2
+   },
+   {
+    "q": "«Ne jur’at ila Ogahiy ochg‘ay og‘iz so‘z dergakim» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Ikov bir-birga qatlingda egib boshi kengoshibdur.",
+     "Musalsal halqayi zulfi parishoningg‘a sallamno.",
+     "Yuz xayli g‘am qilmish hujum ul zori noshod ustina.",
+     "Ko‘bdur onda ishrat ummidi bila tutg‘on makon,"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "«Holimni parishon yuz uza ayladi zulfing» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Gardun agar ming Besutun yog‘dursa Farhod ustina.",
+     "Jam’ et oniyu halo parishonima rahm et.",
+     "Chekib tig‘ini aylar qasdi jon ohista-ohista.",
+     "Bu zinatlar onga, vah, ne balo usru yaroshibdur."
+    ],
+    "correct": 1
+   }
+  ],
+  "sahifa": 21,
+  "v": "67a153fd"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000014",
+  "fayl": "lutfiy-atoiy-sakkokiy",
+  "nom": "Navoiygacha bo‘lgan shoirlar",
+  "muallif": "Lutfiy, Atoiy, Sakkokiy",
+  "janr": "She'r",
+  "sinf": "9-11-sinf",
+  "tavsif": "XV asr turkiy she’riyatining uch ustozidan yigirma oltita g‘azal.",
+  "parcha": "",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Hamdardtur aytay anga holimkim, inong‘ay» satridan keyin qaysi satr keladi?",
+    "options": [
+     "To bu mahaldin, sanamo, bizni unutma.",
+     "Gulshandin o‘shul bulbuli miskin, ki judodur.",
+     "Lof ursa, yuzunda yo‘q safosi.",
+     "Gar o‘lsam anda ham hamroh, sen-sen."
+    ],
+    "correct": 1
+   },
+   {
+    "q": "«Qoshlari yosin quloqqa yetkura tortar ko‘zi» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Agar ko‘ngul bila ul yor yor bo‘lsa edi.",
+     "Ikki yoni masti lo‘yaqil ne oson tortadur?",
+     "Sarvi sahining ustida zog‘u abiri tarmudur?",
+     "Bu kun Ya’qubtek bayt ul-hazanda."
+    ],
+    "correct": 1
+   },
+   {
+    "q": "«Qon yoshim erur yux uza yulduz kabi sonsiz» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Ul ko‘zlari cho‘lpon, mahi tobonima ayting.",
+     "Muhabbat bobida tarki adabtur.",
+     "Bo‘ldilar jonu ko‘ngul bir-birisi ovorae.",
+     "Kim, alarning ko‘rkidin osonlagay bechorae."
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Bu oq evda qaro ko‘zlar base bor» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Asar qilmas nasihatgo‘y pandi,",
+     "So‘rarlar jumla olam mu’tabarni.",
+     "Va lekin fitnayi xirgoh, sen-sen.",
+     "Chiqsun bu mening diydalarim, netti, ne bo‘ldi?"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "«E Sakokiy, bu shah qobqin g‘animat tut, chu zulfig‘a» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Agar ko‘ngul bila ul yor yor bo‘lsa edi.",
+     "Ayoqin bog‘lag‘on qushsen, ucharg‘a hech havo qilma.",
+     "Tikon bag‘rinda rangi koh, sen-sen.",
+     "Yo meni tuproq, yo rizqi parishon tortadur."
+    ],
+    "correct": 1
+   }
+  ],
+  "sahifa": 38,
+  "v": "1571b22a"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000015",
+  "fayl": "avaz",
+  "nom": "Avaz O‘tar she’rlari",
+  "muallif": "Avaz O‘tar",
+  "janr": "She'r",
+  "sinf": "8-11-sinf",
+  "tavsif": "Ilm, til va xalq haqida o‘n ikkita she’r: «Maktab», «Har tilni biluv», «Fidoyi xalqim».",
+  "parcha": "Har tilni biluv emdi bani odama jondur…",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Dil ishqinga mubtalo bo‘lubdur» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Ham rasmi vafo ongo bo‘lubdur,",
+     "Dardu alamu zulming chekmakda edim tanho,",
+     "Yo‘q menga bir g‘amgusoru munisu hamrohkim,",
+     "Ketmagay behuda olomingiz, ey jon ko‘ngul,"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Aytgil hijroning aro dardima nedur chora» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Ishq ichra oning fidosi yuz jon,",
+     "Anga, albatta, mustahkamlik ijod etgusi maktab.",
+     "Qahr ila boqib ul dam noz ila itob etding.",
+     "Rahm etib holima, ey qosh ila ko‘zi qora,"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Nechuk zor o‘lmayin man benavokim» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Ul o‘lsa xo‘blar ichra yagona.",
+     "Har yong‘a ravonlig‘ qadi zebosidadur, a?",
+     "Tushganidin hajr aro boshimg‘a ming oshubu shar,",
+     "Ul vaqti ochib zulfing, bu vaqtga tob etding."
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Qayu millatga bizdek gar nasimi inqiroz yetsa» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Anga, albatta, mustahkamlik ijod etgusi maktab.",
+     "Xanjari hasratni har dam ko‘ksima ursam netong,",
+     "Kelib o‘lturdiyu ilgim tutub yonida yer berdi,",
+     "Hijron aro cheksa ko‘b jafoni,"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Ruxsori guling uzra xaydin chu gulob etding» satridan keyin qaysi satr keladi?",
+    "options": [
+     "G‘ayri sori bormoqg‘a shab-ro‘z shitob etding,",
+     "Vasl aro ul yor ag‘yori bila ayshu tarab,",
+     "Budur maqsudi qalbi notavonim.",
+     "Dedi la’li labin xandon etib ul sho‘xi siymin tan,"
+    ],
+    "correct": 0
+   }
+  ],
+  "sahifa": 28,
+  "v": "f9d1ee32"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000016",
+  "fayl": "muqimiy",
+  "nom": "Sayohatnoma",
+  "muallif": "Muqimiy",
+  "janr": "She'r",
+  "sinf": "7-11-sinf",
+  "tavsif": "Qo‘qondan qishloqlarga qilingan safar manzaralari, «Tanobchilar» hajviyasi va «Navbahor».",
+  "parcha": "Faryodkim, garduni dun aylar yurak bag‘rimni xun…",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Sayohatnoma»da sayohat qaysi shahardan boshlanadi?",
+    "options": [
+     "Qo‘qondan",
+     "Toshkentdan",
+     "Samarqanddan",
+     "Buxorodan"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Sayohatnoma» bandlarining oxirgi satri qaysi so‘z bilan tugaydi?",
+    "options": [
+     "ekan",
+     "edi",
+     "bo‘ldi",
+     "kerak"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Boqsamki, besh yuzcha xotun» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Xizmatimi yaxshi qilinglar bilib.",
+     "Voiz so‘zin tinglor ekan.",
+     "Hokiming-u o‘lduradurg‘on o‘zim.",
+     "El tamizidin hazar et, al’amon."
+    ],
+    "correct": 1
+   },
+   {
+    "q": "«Bir-birisiga solishurlar o‘run» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Ham mufti, ham qozi dedi,",
+     "Ho‘qand tang-u tor uchun,",
+     "Yurt barcha norozi, dedi,",
+     "Erta-yu kech o‘pushib og‘iz-burun."
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Yuz tarafdin yetkurub gardi kudurat, zangi g‘am» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Bir podajoyi gov-u xar,",
+     "Aylagay oinayi tab’im mukaddar toleim.",
+     "O‘ynashib, gahe tabiatni qilaylik chog‘lar.",
+     "Ko‘rpacha tagda hama vaqt uch qavat."
+    ],
+    "correct": 1
+   }
+  ],
+  "sahifa": 25,
+  "v": "6722607d"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000017",
+  "fayl": "furqat-zavqiy",
+  "nom": "Furqat va Zavqiy she’rlari",
+  "muallif": "Furqat va Zavqiy",
+  "janr": "She'r",
+  "sinf": "8-11-sinf",
+  "tavsif": "«Sayding qo‘yaber, sayyod», «Fasli navbahor o‘ldi», «Hajvi ahli rasta» va boshqa she’rlar.",
+  "parcha": "Sayding qo‘yaber, sayyod, sayyora ekan mendek…",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Kes rishtanikim, qilsun chappaklar otib jasta» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Tog‘lar chekib larza, titradi biyobonlar.",
+     "Gar xazondin gardi hodis anda paydo bo‘lmasa.",
+     "Chohi Bobil ichra qolmishlar bo‘lak tadbirda.",
+     "Hajrida alam tortib, bo‘ldi jigari xasta."
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Ul parivash ishqidinki, telbadurmen, goh sog‘» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Chohi Bobil ichra qolmishlar bo‘lak tadbirda.",
+     "Nadinkim og‘zini to ochdi gul, bargi xazon bo‘ldi.",
+     "Ustoz bo‘libdi kurkurakka.",
+     "Chunki bordur oramizda goh sulh-u gohi jang."
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Qoribacha sinchalakka o‘xshar» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Farzinbacha misli voyvayakka.",
+     "Hijron o‘qidin jismi ko‘p yora ekan mendek,",
+     "Ko‘ksini jafo birla lola kabi dog‘labsan,",
+     "Tog‘larg‘a chiqib bo‘lsun yori bila payvasta,"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Berib taskin ko‘ngulg‘a: vasliga bir kun yetarman deb» satridan keyin qaysi satr keladi?",
+    "options": [
+     "O‘zimni o‘rgatay hajringga, yor, ohista-ohista.",
+     "Surai Nun o‘qudim payvasta har tafsirda.",
+     "Dardi yo‘q ag‘yor o‘shal majlisda aslo bo‘lmasa.",
+     "O‘xshaydi har ikkisi pufakka..."
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Fasli navbahor o‘ldi, ketibon zimistonlar» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Odamizod ichra ham mundog‘ bo‘lurmu sho‘x-shang?",
+     "Gar xazondin gardi hodis anda paydo bo‘lmasa.",
+     "Dardi yo‘q ag‘yor o‘shal majlisda aslo bo‘lmasa.",
+     "Do‘stlar, g‘animatdur, sayr eting gulistonlar."
+    ],
+    "correct": 3
+   }
+  ],
+  "sahifa": 27,
+  "v": "ad62f1d2"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000018",
+  "fayl": "uvaysiy",
+  "nom": "Chiston va g‘azallar",
+  "muallif": "Jahon otin Uvaysiy",
+  "janr": "She'r",
+  "sinf": "6-11-sinf",
+  "tavsif": "Mashhur chistonlar («Anor», «Yong‘oq», «Kun va tun») va beshta g‘azal.",
+  "parcha": "Ul na gumbazdur, eshig-u tuynugidin yo‘q nishon…",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Ul na gumbazdur, eshig-u tuynugidin yo‘q nishon» chistonining javobi nima?",
+    "options": [
+     "Yong‘oq",
+     "Anor",
+     "Tarvuz",
+     "Tuxum"
+    ],
+    "correct": 1
+   },
+   {
+    "q": "Qaysi «qush»ning suyagi tashida bo‘ladi?",
+    "options": [
+     "Bodom guli",
+     "Kapalak",
+     "Yong‘oq",
+     "Anor"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "Bir-birini hech ko‘rmagan «ikki mahbub» nima?",
+    "options": [
+     "Yer va osmon",
+     "Bahor va yoz",
+     "Oy va yulduz",
+     "Kun va tun"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Bosh suqarg‘a joy topolmay yurgan erkan bamakon» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Yaxshilik qildim, uyimga, etmadim dod-u fig‘on,",
+     "Takallum birla shod ayla, ko‘ngul dog‘ o‘ldi, dog‘ o‘ldi.",
+     "Qayda dard eli bo‘lsa, oshno Uvaysiyman.",
+     "Din ila payvast ul zunnordurman ishqida."
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Mehnat-u alamlarga mubtalo Uvaysiyman» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Ko‘z-u ko‘nglum ziyosi mohi tobonimni sog‘indim.",
+     "Dardsizlar zaxmidin bemordurman ishqida.",
+     "Qayda dard eli bo‘lsa, oshno Uvaysiyman.",
+     "Vujudim dardg‘a to‘ldi, emdi darmonimni sog‘indim."
+    ],
+    "correct": 2
+   }
+  ],
+  "sahifa": 15,
+  "v": "b76a270b"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000019",
+  "fayl": "padarkush",
+  "nom": "Padarkush",
+  "muallif": "Mahmudxo‘ja Behbudiy",
+  "janr": "Drama",
+  "sinf": "9-11-sinf",
+  "tavsif": "Birinchi o‘zbek dramasi: o‘g‘lini o‘qitmagan boyning fojiali taqdiri.",
+  "parcha": "DOMULLA. Ajoyib, sabab nedurki, o‘qutmaysuz?",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "Boyning o‘g‘lining ismi nima?",
+    "options": [
+     "Davlat",
+     "Xayrullo",
+     "Toshmurod",
+     "Nor"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "Domulla va ziyoli boyga nimani maslahat beradi?",
+    "options": [
+     "Yer sotib olishni",
+     "Hajga borishni",
+     "O‘g‘lini o‘qitishni",
+     "Do‘kon ochishni"
+    ],
+    "correct": 2
+   },
+   {
+    "q": "Boyni kim o‘ldiradi?",
+    "options": [
+     "Tangriqul",
+     "Xayrullo",
+     "Artun",
+     "Pristuf"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "Ziyoli gapirayotganda boy nima qiladi?",
+    "options": [
+     "Yozib oladi",
+     "Yig‘laydi",
+     "Chiqib ketadi",
+     "Uxlab qoladi"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "Domulla bu musibatga nimani sabab deb biladi?",
+    "options": [
+     "Kasallikni",
+     "Qo‘shnilarni",
+     "Kambag‘allikni",
+     "Jaholat va nodonlikni"
+    ],
+    "correct": 3
+   }
+  ],
+  "sahifa": 36,
+  "v": "bf4f7f64"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000020",
+  "fayl": "turkiy-guliston",
+  "nom": "Turkiy Guliston yoxud axloq",
+  "muallif": "Abdulla Avloniy",
+  "janr": "Hikmat",
+  "sinf": "7-11-sinf",
+  "tavsif": "Tarbiya, ilm, sabr, vijdon va Vatan haqida ibratli darslar. Kitobdan tanlangan boblar.",
+  "parcha": "Vatan. Har bir kishining tug‘ulub o‘skan shahar va mamlakatini shul kishining vatani deyilur.",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "Avloniy axloqni nima deb ta’riflaydi?",
+    "options": [
+     "Yaxshilikka chaqiruvchi, yomonlikdan qaytaruvchi ilm",
+     "Kiyinish san’ati",
+     "Tarix fani",
+     "Savdo qoidalari"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "Avloniy fikricha, inson qaysi ikki narsadan iborat?",
+    "options": [
+     "Jasad va nafsdan",
+     "Ko‘z va quloqdan",
+     "Kuch va boylikdan",
+     "Suv va havodan"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Pedagogiya» so‘zi nimani bildiradi?",
+    "options": [
+     "Hisob fanini",
+     "Tabobat fanini",
+     "Yulduzlar fanini",
+     "Bola tarbiyasi fanini"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Hilm» nima?",
+    "options": [
+     "Tez yugurish",
+     "Bo‘lar-bo‘lmasga achchiqlanmaslik",
+     "Boylik yig‘ish",
+     "Ko‘p gapirish"
+    ],
+    "correct": 1
+   },
+   {
+    "q": "«Sabr» nima?",
+    "options": [
+     "Balo va qazolarga chidamli bo‘lish",
+     "Ko‘p uxlash",
+     "Tez qaror qilish",
+     "Ishni tashlab qo‘yish"
+    ],
+    "correct": 0
+   }
+  ],
+  "sahifa": 78,
+  "v": "0e3ec367"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000021",
+  "fayl": "otkan-kunlar",
+  "nom": "O‘tkan kunlar",
+  "muallif": "Abdulla Qodiriy",
+  "janr": "Roman",
+  "sinf": "8-11-sinf",
+  "tavsif": "Birinchi o‘zbek romani: Otabek va Kumushning muhabbati, Toshkent va Marg‘ilonning o‘tmishi. 57 bobning hammasi.",
+  "parcha": "Moziyg‘a qaytib ish ko‘rish xayrlik, deydilar.",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "Roman qaysi hijriy yil voqealari bilan boshlanadi?",
+    "options": [
+     "1264",
+     "1200",
+     "1277",
+     "1300"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "Otabek kimning o‘g‘li?",
+    "options": [
+     "Ziyo shohichining",
+     "Akram hojining",
+     "Mirzakarim qutidorning",
+     "Yusufbek hojining"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "Otabek dastlab qaysi shaharga kelib, saroyga tushadi?",
+    "options": [
+     "Marg‘ilonga",
+     "Samarqandga",
+     "Qo‘qonga",
+     "Buxoroga"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "Otabekka otadek mehribon xizmatkor kim?",
+    "options": [
+     "Homid",
+     "Hasanali",
+     "Rahmat",
+     "Jannat"
+    ],
+    "correct": 1
+   },
+   {
+    "q": "Usta Alimning kasbi nima?",
+    "options": [
+     "To‘quvchi",
+     "Oshpaz",
+     "Temirchi",
+     "Etikdo‘z"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "Otabekning o‘g‘lining ismi nima?",
+    "options": [
+     "Yodgorbek",
+     "Qanoatsho",
+     "Azizbek",
+     "Rahmat"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "Zaynab Kumushga zaharni nimaga qo‘shib beradi?",
+    "options": [
+     "Choyga",
+     "Oshga",
+     "Sharbatga",
+     "Atalaga"
+    ],
+    "correct": 3
+   }
+  ],
+  "sahifa": 1052,
+  "v": "244c75f6"
+ },
+ {
+  "id": "5f0a1c00-0000-4000-8000-000000000022",
+  "fayl": "pushkin-lermontov",
+  "nom": "Bog‘chasaroy fontani. Demon",
+  "muallif": "Aleksandr Pushkin, Mixail Lermontov",
+  "janr": "She'r",
+  "sinf": "9-11-sinf",
+  "tavsif": "Rus she’riyatining ikki mashhur dostoni Usmon Nosir tarjimasida.",
+  "parcha": "Qovoq solib o‘tirar Garoy. Lablarida kahrabo chilim.",
+  "manba": "Vikimanba (uz.wikisource.org)",
+  "litsenziya": "CC BY-SA 4.0",
+  "savollar": [
+   {
+    "q": "«Bog‘chasaroy fontani»da xonning nomi nima?",
+    "options": [
+     "Garoy",
+     "Ermak",
+     "Shomil",
+     "Temur"
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Demon» dostonining qizi kim?",
+    "options": [
+     "Mariya",
+     "Kleopatra",
+     "Zarema",
+     "Tamara"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "Ikki dostonni o‘zbekchaga kim tarjima qilgan?",
+    "options": [
+     "Oybek",
+     "Hamza",
+     "Cho‘lpon",
+     "Usmon Nosir"
+    ],
+    "correct": 3
+   },
+   {
+    "q": "«Shuning uchun har yerda, hamon» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Zavq olmasdan, sochar sharorat.",
+     "Ipak gilam uzra o‘ynashib,",
+     "Tiniq, ko‘m-ko‘k suvning pastida",
+     "So‘ramaydi asti tobimni."
+    ],
+    "correct": 0
+   },
+   {
+    "q": "«Ayaydi u baxtsizni xon» satridan keyin qaysi satr keladi?",
+    "options": [
+     "Uning munggi, u chekkan fig‘on",
+     "Kezdi devor ostida sokin.",
+     "Gul g‘unchalar ochgan bog‘lardan",
+     "G‘arazdagi kabi ishqda ham"
+    ],
+    "correct": 0
+   }
+  ],
+  "sahifa": 115,
+  "v": "f09f4800"
+ }
+]

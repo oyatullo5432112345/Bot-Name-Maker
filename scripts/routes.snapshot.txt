@@ -74,12 +74,14 @@ GET /consent/summary  -
 GET /dashboard/my-class  -
 GET /dashboard/overview  requireRole
 GET /dashboard/stats  requireAuth
+GET /elib/bellashuv  requireAuth
 GET /elib/books  requireAuth
 GET /elib/file/:bookId/:kind  -
 GET /elib/history  requireRole
 GET /elib/leaderboard  requireAuth
 GET /elib/messages  requireRole
 GET /elib/my-history  requireAuth
+GET /elib/oqishim  requireAuth
 GET /elib/overview  requireRole
 GET /elib/quiz/:book_id  requireAuth
 GET /etibor  requireAuth
@@ -413,6 +415,7 @@ POST /wheel-games/:id/session/finish  requireRole
 POST /wheel-games/:id/session/start  requireRole
 POST /wheel-games/:id/spin  requireRole
 PUT /admin/oquv-markazlar/:id  -
+PUT /elib/oqish/:id  requireAuth
 PUT /grades/:id  -
 PUT /kuzatuv/navbatchi  -
 PUT /maktab-periods  -
@@ -466,6 +469,7 @@ GET /students/public  <  /students/:id
 /dars-jadvali  <ProtectedRoute component={DarsJadvaliPage} />
 /rozilik  <ProtectedRoute component={RozilikPage} />
 /analytics  <ProtectedRoute component={AnalyticsPage} roles={["admin","director","zam_direktor","zavuch"]} />
+/kutubxona/oqish/:id  <ProtectedRoute component={KitobOqish} />
 /kutubxona  <ProtectedRoute component={Kutubxona} />
 /olimpiada  <ProtectedRoute component={OlimpiyadaPage} />
 /kurs  <ProtectedRoute component={KursPage} />

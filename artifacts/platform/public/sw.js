@@ -4,9 +4,10 @@
 const SAHIFA = "talim-sahifa"; // nomi src/lib/yangilanish.ts va index.html da ham bor
 const FAYLLAR = "talim-fayllar"; // nomida xeshi bor: mazmuni hech qachon o'zgarmaydi
 const RASMLAR = "talim-rasmlar";
+const KITOBLAR = "talim-kitoblar"; // o'qilgan kitob internetsiz ham ochiladi
 const YUZ = "faceid-models"; // ~12 MB, planshet bir marta yuklaydi
 const KUTISH = 6000; // server shuncha javob bermasa, saqlangani ochiladi
-const CHEGARA = { [FAYLLAR]: 400, [RASMLAR]: 150 };
+const CHEGARA = { [FAYLLAR]: 400, [RASMLAR]: 150, [KITOBLAR]: 15 };
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
@@ -75,6 +76,7 @@ self.addEventListener("fetch", (e) => {
   if (yol.startsWith("/api/") || yol.startsWith("/download/")) return;
   if (q.mode === "navigate") e.respondWith(sahifa(e));
   else if (yol.startsWith("/models/") || yol.startsWith("/assets/face-api-")) e.respondWith(keshdan(e, YUZ));
+  else if (yol.startsWith("/kitoblar/") && yol.endsWith(".pdf")) e.respondWith(keshdan(e, KITOBLAR));
   else if (yol.startsWith("/assets/")) e.respondWith(keshdan(e, FAYLLAR));
   else if (q.destination === "image") e.respondWith(rasm(e));
 });

@@ -6,6 +6,7 @@ import { inTransaction, query, queryOne } from "../../lib/db.js";
 import { isoUtc } from "../../lib/iso-utc.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { getAuthUser, requireAuth } from "../auth/session.js";
+import { FOND, fonddan, type FondBook } from "./fond.js";
 import {
   BORROW_DAYS, QUIZ_TOTAL, cleanQuestions, currentReader, findBook, hasUnfinishedBook, passScore, readerOf,
   requireLibrarian, type Book,
@@ -44,11 +45,13 @@ interface MyBorrow {
   quiz_passed: boolean; quiz_score: number;
 }
 
+interface Oqish { sahifa: number; sahifalar: number; oqilgan: number; xatchoplar: number[]; tugatdi: boolean }
+
 router.get("/elib/books", requireAuth, async (req, res): Promise<void> => {
   const { login, school, canManage } = currentReader(req);
   try {
-    const [books, borrows, files, locked] = await Promise.all([
-      query<Book>("SELECT * FROM elib_books WHERE $1::int IS NULL OR maktab_id = $1 ORDER BY created_at DESC", [school]),
+    const [baza, borrows, files, locked, oqish] = await Promise.all([
+      query<Book>("SELECT * FROM elib_books WHERE $1::int IS NULL OR maktab_id IS NULL OR maktab_id = $1 ORDER BY created_at DESC", [school]),
       // Har kitobning bitta holati: testdan o'tgani, bo'lmasa eng so'nggi olingani
       query<MyBorrow>(
         `SELECT DISTINCT ON (book_id) id, book_id, ${isoUtc("borrowed_at")} AS borrowed_at, ${isoUtc("due_at")} AS due_at,
@@ -57,8 +60,12 @@ router.get("/elib/books", requireAuth, async (req, res): Promise<void> => {
           ORDER BY book_id, quiz_passed DESC, b.borrowed_at DESC`, [login]),
       query<{ book_id: string; kind: string }>("SELECT book_id, kind FROM elib_files"),
       hasUnfinishedBook(login),
+      query<Oqish & { kitob_id: string }>(
+        "SELECT kitob_id, sahifa, sahifalar, cardinality(oqilgan) AS oqilgan, xatchoplar, belgilar, soniya, tugatdi IS NOT NULL AS tugatdi FROM elib_oqish WHERE login = $1", [login]),
     ]);
     const mine = new Map(borrows.map(({ book_id, ...borrow }) => [book_id, borrow]));
+    const joyi = new Map(oqish.map(({ kitob_id, ...o }) => [kitob_id, o]));
+    const books: (Book & Partial<FondBook>)[] = [...baza, ...FOND];
     const uploaded = new Set(files.map((f) => `${f.book_id}:${f.kind}`));
     res.setHeader("Cache-Control", "no-store");
     res.json({
@@ -70,9 +77,12 @@ router.get("/elib/books", requireAuth, async (req, res): Promise<void> => {
           excerpt: b.excerpt, description: b.description,
           question_count: questionCount, pass_score: passScore(questionCount),
           my_borrow: mine.get(b.id) ?? null,
+          // Hammaga ochiq kitob olinmasdan, darhol o'qiladi
+          ochiq: b.maktab_id === null, fond: !!fonddan(b.id), oqish: joyi.get(b.id) ?? null,
+          sahifa: b.sahifa ?? null, janr: b.janr ?? "", sinf: b.sinf ?? "", manba: b.manba ?? "", litsenziya: b.litsenziya ?? "",
         };
       }),
-      locked, borrow_days: BORROW_DAYS, quiz_total: QUIZ_TOTAL, can_manage: canManage,
+      locked, borrow_days: BORROW_DAYS, quiz_total: QUIZ_TOTAL, can_manage: canManage, hammaga: canManage && school === null,
     });
   } catch (err) { replyError(res, err); }
 });
@@ -92,7 +102,7 @@ router.post("/elib/books", requireLibrarian, async (req, res): Promise<void> => 
         `INSERT INTO elib_books (title, author, cover_url, pdf_url, audio_url, excerpt, description, questions, added_by, maktab_id)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10) RETURNING id`,
         [d.title, d.author, d.cover_url, d.pdf_url, d.audio_url, d.excerpt, d.description,
-          JSON.stringify(cleanQuestions(d.questions)), login, school ?? 3]
+          JSON.stringify(cleanQuestions(d.questions)), login, school] // maktab tanlamagan admin kitobni hamma maktabga qo'shadi
       );
       for (const [kind, upload] of [["pdf", d.pdf_data], ["audio", d.audio_data]] as const) {
         if (!upload) continue;
@@ -109,8 +119,11 @@ router.delete("/elib/books/:id", requireLibrarian, async (req, res): Promise<voi
   try {
     const book = await findBook(req.params["id"], currentReader(req).school);
     if (!book) throw new Refusal(404, "Kitob topilmadi");
+    if (fonddan(book.id)) throw new Refusal(400, "Umumiy fonddagi kitob o'chirilmaydi");
+    if (book.maktab_id === null && currentReader(req).school !== null) throw new Refusal(403, "Bu kitob hamma maktab uchun, uni faqat admin o'chiradi");
     await inTransaction(async (db) => {
       await db("DELETE FROM elib_borrows WHERE book_id = $1", [book.id]);
+      await db("DELETE FROM elib_oqish WHERE kitob_id = $1", [book.id]);
       await db("DELETE FROM elib_files WHERE book_id = $1", [book.id]);
       await db("DELETE FROM elib_books WHERE id = $1", [book.id]);
     });

@@ -49,6 +49,7 @@ const BaholashPage = lazy(() => import("@/modules/grades/grades-page"));
 const DarsJadvaliPage = lazy(() => import("@/modules/timetable/timetable-page"));
 const AnalyticsPage = lazy(() => import("@/modules/activity/activity-page"));
 const RozilikPage = lazy(() => import("@/modules/faceid/consent-form-page"));
+const KitobOqish = lazy(() => import("@/modules/library/oqish/oqish-page"));
 const Kutubxona = lazy(() => import("@/modules/library/library-page"));
 
 const AdminResetPage = lazy(() => import("@/modules/admin/reset-page"));
@@ -208,6 +209,7 @@ function Router() {
       <Route path="/dars-jadvali"><ProtectedRoute component={DarsJadvaliPage} /></Route>
       <Route path="/rozilik"><ProtectedRoute component={RozilikPage} /></Route>
       <Route path="/analytics"><ProtectedRoute component={AnalyticsPage} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
+      <Route path="/kutubxona/oqish/:id"><ProtectedRoute component={KitobOqish} /></Route>
       <Route path="/kutubxona"><ProtectedRoute component={Kutubxona} /></Route>
       <Route path="/olimpiada"><ProtectedRoute component={OlimpiyadaPage} /></Route>
       <Route path="/kurs"><ProtectedRoute component={KursPage} /></Route>

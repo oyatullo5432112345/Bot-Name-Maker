@@ -15,8 +15,20 @@ export interface Book {
   id: string; title: string; author: string; cover_url: string; pdf_url: string; audio_url: string;
   pdf_uploaded: boolean; audio_uploaded: boolean;
   excerpt: string; description: string; question_count: number; pass_score: number; my_borrow: Borrow | null;
+  /** Hamma maktabga ochiq: olinmaydi, darhol o'qiladi */
+  ochiq: boolean; fond: boolean; oqish: Oqish | null;
+  sahifa: number | null; janr: string; sinf: string; manba: string; litsenziya: string;
 }
-export interface BooksResp { books: Book[]; locked: boolean; borrow_days: number; quiz_total: number; can_manage: boolean }
+export interface Oqish { sahifa: number; sahifalar: number; oqilgan: number; xatchoplar: number[]; belgilar: Belgi[]; soniya: number; tugatdi: boolean }
+/** Rangli marker izi: t va p sahifaning tepasi va pasti (0..1), r rang raqami, m belgilangan matn boshi */
+export interface Belgi { s: number; t: number; p: number; r: number; m: string }
+
+/** O'qilgan vaqt: "1 soat 5 daq" */
+export function vaqti(soniya: number): string {
+  const d = Math.floor(soniya / 60), s = Math.floor(d / 60);
+  return s ? `${s} soat ${d % 60} daq` : `${d} daq`;
+}
+export interface BooksResp { books: Book[]; locked: boolean; borrow_days: number; quiz_total: number; can_manage: boolean; hammaga: boolean }
 
 export const localTime = (iso: string, dateOnly = false) =>
   new Date(iso).toLocaleString("sv-SE", { timeZone: "Asia/Tashkent" }).slice(0, dateOnly ? 10 : 16);
@@ -27,6 +39,9 @@ export const audioOf = (b: Book) => b.audio_url || (b.audio_uploaded ? fileUrl(b
 
 /** Kitobni (qayta) olish mumkinmi: testi yo'q kitob topshirilgach yana olinadi */
 export const canBorrow = (b: Book) => !b.my_borrow || (!!b.my_borrow.returned_at && !b.my_borrow.quiz_passed && b.question_count === 0);
+
+/** O'qilgan sahifalar foizi */
+export const foizi = (b: Book) => (b.oqish ? Math.min(100, Math.round((b.oqish.oqilgan / b.oqish.sahifalar) * 100)) : 0);
 
 export function useLoad<T>(path: string) {
   const [data, setData] = useState<T | null>(null);
@@ -46,8 +61,9 @@ export function Pending({ error }: { error: string }) {
 export const Bosh = ({ children }: { children: ReactNode }) => <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>;
 
 /** Holat yorlig'i: test natijasi, topshirilgan yoki o'qilmoqda */
-export function StatusChip({ h }: { h: { quiz_passed: boolean; quiz_score: number; question_count: number; returned_at: string | null } }) {
+export function StatusChip({ h }: { h: { quiz_passed: boolean; quiz_score: number; question_count: number; returned_at: string | null; oqilgan?: number | null; sahifalar?: number | null; soniya?: number | null } }) {
   const [matn, rang] = h.quiz_passed ? [`Testdan o'tgan, ${h.quiz_score}/${h.question_count}`, "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"]
+    : h.sahifalar ? [`${h.oqilgan} / ${h.sahifalar} sahifa${h.soniya && h.soniya >= 60 ? `, ${vaqti(h.soniya)}` : ""}`, "bg-blue-500/15 text-blue-700 dark:text-blue-300"]
     : h.returned_at ? ["Topshirilgan", "bg-muted text-muted-foreground"]
     : ["O'qilmoqda", "bg-amber-500/15 text-amber-700 dark:text-amber-300"];
   return <span className={`inline-block shrink-0 rounded-lg px-2 py-0.5 text-xs font-semibold ${rang}`}>{matn}</span>;
@@ -60,7 +76,7 @@ export function Muqova({ nom, url, kichik }: { nom: string; url: string; kichik?
   const [xato, setXato] = useState(false);
   const rang = YUZLAR[[...nom].reduce((a, h) => a + h.charCodeAt(0), 0) % YUZLAR.length];
   return (
-    <span aria-hidden className={`relative block overflow-hidden bg-gradient-to-br shadow-md ${kichik ? "h-16 w-11 shrink-0 rounded-md" : "aspect-[3/4] w-full rounded-xl"} ${rang}`}>
+    <span aria-hidden className={`relative block overflow-hidden bg-gradient-to-br shadow-md ${kichik ? "h-16 w-11 shrink-0 rounded-md" : "aspect-[2/3] w-full rounded-xl"} ${rang}`}>
       {url && !xato
         ? <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" onError={() => setXato(true)} />
         : <span className={`flex h-full items-center justify-center text-center font-bold text-white ${kichik ? "text-lg" : "break-words p-3 pl-5 text-lg leading-snug"}`}>{kichik ? nom[0] : nom}</span>}
