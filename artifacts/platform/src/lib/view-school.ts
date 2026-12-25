@@ -1,11 +1,22 @@
-// Joriy tokendan "ko'rilayotgan maktab" (_viewMaktab) ni o'qiydi — har doim haqiqiy holat.
-export function currentViewMaktab(): string {
+// Joriy tokenni o'qiydi: har doim haqiqiy holat.
+function token(): { _viewMaktab?: unknown; maktab_id?: unknown } {
   try {
     const t = localStorage.getItem("talim_auth_token");
-    if (!t) return "";
+    if (!t) return {};
     let b = t.split(".")[0]!.replace(/-/g, "+").replace(/_/g, "/");
     while (b.length % 4) b += "=";
-    const json = JSON.parse(decodeURIComponent(escape(atob(b)))) as { _viewMaktab?: unknown };
-    return typeof json._viewMaktab === "number" ? String(json._viewMaktab) : "";
-  } catch { return ""; }
+    return JSON.parse(decodeURIComponent(escape(atob(b))));
+  } catch { return {}; }
+}
+
+/** Bosh admin "ko'rayotgan" maktab (_viewMaktab) */
+export function currentViewMaktab(): string {
+  const v = token()._viewMaktab;
+  return typeof v === "number" ? String(v) : "";
+}
+
+/** Kirgan odamning maktabi; adminda ko'rilayotgan maktab; ma'lum bo'lmasa null */
+export function tokendagiMaktab(): number | null {
+  const t = token(), v = t._viewMaktab ?? t.maktab_id;
+  return typeof v === "number" ? v : null;
 }
