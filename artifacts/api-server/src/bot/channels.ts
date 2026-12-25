@@ -1,4 +1,6 @@
 // Maktab guruh va kanallari: ro'yxat, uzish, majburiy a'zolik.
+import { Refusal } from "../lib/reply-error.js";
+import { idlarYubor, yuborildiAyt } from "../modules/students/guruh-idlar.js";
 import type { Composer, Context } from "grammy";
 import { esc, getLinkedChat, linkChat, sendToChat, unlinkChat, type ChatPurpose } from "../lib/tg-shared.js";
 import { showChatsGrouped } from "./chats-list.js";
@@ -37,6 +39,24 @@ export function registerChannels(priv: Composer<Context>): void {
     const who = await whoIs(ctx.from!.id);
     if (!isManagement(who)) { await ctx.reply("Bu bo'lim faqat maktab rahbariyati uchun."); return; }
     await showChatsGrouped(ctx, who.maktab_id);
+  });
+
+  // Notanish odam ulagan guruhga ID ro'yxatini yuborishni tasdiqlash
+  priv.callbackQuery(/^f:idl:(-?\d+)$/, async (ctx) => {
+    const who = await whoIs(ctx.from.id);
+    const chatId = Number(ctx.match[1]);
+    const linked = await getLinkedChat(chatId);
+    if (!linked?.class_id) { await ctx.answerCallbackQuery("Bu guruh uzilgan"); return; }
+    const allowed = isManagement(who) ? sameSchool(who, linked.maktab_id) : !!who && (await canUseClass(who, linked.class_id));
+    if (!allowed) { await ctx.answerCallbackQuery("⛔"); return; }
+    await ctx.answerCallbackQuery("Yuborilmoqda...");
+    try {
+      await yuborildiAyt(chatId, await idlarYubor(chatId), [ctx.from.id]);
+      await ctx.editMessageReplyMarkup().catch(() => {});
+    } catch (err) {
+      if (!(err instanceof Refusal)) throw err;
+      await ctx.reply(`❌ ${err.message}`);
+    }
   });
 
   priv.callbackQuery(/^f:unl:(-?\d+)$/, async (ctx) => {

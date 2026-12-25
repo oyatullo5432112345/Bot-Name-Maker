@@ -3,9 +3,12 @@ import { IS_HEAD } from "../modules/staff/class-teacher.js";
 import { InlineKeyboard, type Composer, type Context } from "grammy";
 import { query, queryOne } from "../lib/db.js";
 import {
-  DAY_NAMES_UZ, esc, getLinkedChat, linkChat, nextSchoolDay, sendToChat, unlinkChat, updateChatSettings, uzDay,
+  DAY_NAMES_UZ, chatKochdi, esc, getLinkedChat, linkChat, nextSchoolDay, sendToChat, unlinkChat, updateChatSettings, uzDay,
   type ChatPurpose, type LinkedChat,
 } from "../lib/tg-shared.js";
+import { Refusal } from "../lib/reply-error.js";
+import { logger } from "../lib/logger.js";
+import { guruhIdlarTayyor, idlarYubor, yuborildiAyt } from "../modules/students/guruh-idlar.js";
 import { makeChannelMandatory, takenByOtherSchool } from "./channels.js";
 import { topListText, weeklyTop } from "./rating.js";
 import { classTimetableText } from "./timetable.js";
@@ -171,7 +174,7 @@ export function registerGroup(group: Composer<Context>): void {
   // Supergroup'ga aylanganda chat ID o'zgaradi
   group.on("message:migrate_to_chat_id", async (ctx) => {
     const newId = ctx.message.migrate_to_chat_id;
-    await query("UPDATE tg_chats SET chat_id = $2, chat_type = 'supergroup' WHERE chat_id = $1", [ctx.chat.id, newId]).catch(() => {});
+    await chatKochdi(ctx.chat.id, newId);
   });
 
   // Guruhga yangi a'zo qo'shildi — botga ulanish havolasi
@@ -405,12 +408,13 @@ async function mayBindClass(auth: GroupAuth, classId: string): Promise<boolean> 
 }
 
 /** Maktab adminiga va sinf rahbariga: "guruh ulandi" + ✖️ Uzish tugmasi (nazorat uchun) */
-async function notifyLinked(ctx: Context, title: string, target: string, classId: string | null, auth: GroupAuth): Promise<void> {
+async function notifyLinked(ctx: Context, title: string, target: string, classId: string | null, auth: GroupAuth, idKutmoqda = false): Promise<void> {
   if (!ctx.chat) return;
   const chatId = ctx.chat.id;
   const byWho = auth.staff ? `${esc(auth.name)} (o'qituvchi)` : auth.anonymous ? "anonim guruh admini" : `${esc(auth.name)} (guruh admini)`;
-  const text = `🔗 <b>Guruh ulandi</b>\n\n👥 «${esc(title)}» → <b>${esc(target)}</b>\n👤 Ulagan: ${byWho}\n\nNotanish guruh bo'lsa — uzib qo'ying.`;
-  const kb = { inline_keyboard: [[{ text: "✖️ Uzish", callback_data: `f:unl:${chatId}` }]] };
+  const text = `🔗 <b>Guruh ulandi</b>\n\n👥 «${esc(title)}» → <b>${esc(target)}</b>\n👤 Ulagan: ${byWho}\n\nNotanish guruh bo'lsa — uzib qo'ying.` +
+    (idKutmoqda ? `\n\n🔑 Bu haqiqatan ham shu sinfning guruhi bo'lsa, o'quvchilar ID ro'yxatini yuboring.` : "");
+  const kb = { inline_keyboard: [...(idKutmoqda ? [[{ text: "🔑 ID'larni guruhga yuborish", callback_data: `f:idl:${chatId}` }]] : []), [{ text: "✖️ Uzish", callback_data: `f:unl:${chatId}` }]] };
   const targets = new Set<number>();
   if (ADMIN_ID > 0) targets.add(ADMIN_ID);
   if (classId) {
@@ -439,5 +443,17 @@ async function bindClass(ctx: Context, classId: string, title: string, auth: Gro
       reply_markup: new InlineKeyboard().url("🤖 O'quvchilar: botga ulaning", `https://t.me/${ctx.me.username}?start=sinf`),
     }
   );
-  await notifyLinked(ctx, title, `${cls.name} sinfi`, classId, auth);
+  // ID — o'quvchining kaliti. Shu sinf bilan ishlaydigan xodim ulagan bo'lsa ro'yxat darhol ketadi, aks holda tasdiq kutadi
+  const chatId = ctx.chat.id;
+  const ishonchli = auth.staff && !!auth.who && (await canUseClass(auth.who, classId));
+  await guruhIdlarTayyor;
+  const bor = await queryOne("SELECT 1 FROM guruh_idlar WHERE chat_id = $1 AND class_id = $2 AND yuborildi IS NOT NULL", [chatId, classId]);
+  await notifyLinked(ctx, title, `${cls.name} sinfi`, classId, auth, !ishonchli && !bor);
+  if (!ishonchli || bor) return;
+  try {
+    await yuborildiAyt(chatId, await idlarYubor(chatId), [by]);
+  } catch (err) {
+    if (!(err instanceof Refusal)) logger.error({ err }, "ID ro'yxati yangi guruhga yuborilmadi");
+    if (by) await sendToChat(by, `🔑 ${esc(cls.name)}: ID'lar guruhga yuborilmadi. ${err instanceof Refusal ? esc(err.message) : "Saytda Sinflar bo'limidan qayta yuboring."}`);
+  }
 }

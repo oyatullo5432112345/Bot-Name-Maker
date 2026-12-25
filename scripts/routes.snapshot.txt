@@ -43,6 +43,7 @@ GET /board-games  requireRole
 GET /board-games/:id  requireRole
 GET /chorak-hisoboti  requireRole
 GET /classes  -
+GET /classes/guruhlar  requireRole
 GET /classes/public  -
 GET /classes/smenalar  requireAuth
 GET /confirm/status  -
@@ -206,6 +207,7 @@ POST /bulk/commit  -
 POST /bulk/preview  -
 POST /classes  requireRole
 POST /classes/bulk  requireRole
+POST /classes/guruhlar/:id/idlar  requireRole
 POST /confirm  -
 POST /consent/accept  -
 POST /consent/face  -
