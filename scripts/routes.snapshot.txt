@@ -144,7 +144,6 @@ GET /sayohat/questions  -
 GET /sayohat/regions  -
 GET /settings/role-videos  -
 GET /staff  requireAuth
-GET /staff-signup/names  -
 GET /staff/:id  requireAuth
 GET /students  requireAuth
 GET /students/:id  requireAuth
@@ -284,6 +283,7 @@ POST /sayohat/progress  -
 POST /sayohat/submit  -
 POST /staff  requireRole
 POST /staff-signup  -
+POST /staff-signup/check  -
 POST /staff/:id/new-password  requireRole
 POST /staff/:id/open-signup  requireRole
 POST /staff/bulk  requireRole

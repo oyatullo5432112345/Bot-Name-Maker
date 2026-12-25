@@ -249,7 +249,7 @@ export default function Login() {
                 )}
 
                 {sheet === "teacher-signup" && (
-                  <StaffSignup schools={schools} onSuccess={done} onLogin={() => openSheet("teacher")} />
+                  <StaffSignup onSuccess={done} onLogin={() => openSheet("teacher")} />
                 )}
 
                 {studentFlow && stStep === "school" && (
@@ -350,7 +350,7 @@ function Qator({ onClick, label, izoh, Belgi }: { onClick: () => void; label: st
   );
 }
 
-export function List({ items, empty, loading, qidirish }: {
+function List({ items, empty, loading, qidirish }: {
   items: { key: string; label: string; onClick: () => void }[]; empty: string; loading: boolean;
   /** Ro'yxat uzun bo'lsa ism bo'yicha qidiruv chiqadi */
   qidirish?: boolean;

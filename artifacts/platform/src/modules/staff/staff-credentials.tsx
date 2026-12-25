@@ -9,7 +9,7 @@ import { PrintSheet } from "@/modules/auth/print-sheet";
 
 export interface Credentials { full_name: string; login_id: string; password: string }
 
-const SIGNUP = "Ro'yxatdan o'tish → O'qituvchiman: maktab va ismingizni tanlang, shu ID ni yozing va parol yarating";
+const SIGNUP = "Ro'yxatdan o'tish → O'qituvchiman: shu ID ni yozing va parol yarating";
 const line = (c: Credentials) => `${c.full_name} | Kirish ID: ${c.login_id} | ${c.password ? `Parol: ${c.password}` : SIGNUP}`;
 
 export function StaffCredentials({ items }: { items: Credentials[] }) {
