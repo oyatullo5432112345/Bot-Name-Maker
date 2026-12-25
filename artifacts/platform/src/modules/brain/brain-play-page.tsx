@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Lock, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/use-auth";
 import { playSound } from "@/modules/games/game-sounds";
+import { OyinDarvozasi } from "@/modules/games/oyin-qulfi";
 import { Stars, rasm } from "@/modules/games/rasm";
 import { GAMES, LEVELS, type GameId, type GameInfo, type PlayProps, type Result } from "./games";
 import { loadProgress, saveResult, summary } from "./progress";
@@ -49,7 +50,7 @@ function ResultView({ game, level, result, record, best, onAgain, onNext, onLeve
 export default function BrainPlayPage() {
   const { game: id } = useParams<{ game: string }>();
   const game = GAMES.find((g) => g.id === id);
-  return game ? <BrainGame key={game.id} game={game} /> : <Redirect to="/intellektual" />;
+  return game ? <OyinDarvozasi key={game.id} id={game.id}><BrainGame game={game} /></OyinDarvozasi> : <Redirect to="/intellektual" />;
 }
 
 function BrainGame({ game }: { game: GameInfo }) {

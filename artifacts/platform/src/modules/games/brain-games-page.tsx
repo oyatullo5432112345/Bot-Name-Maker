@@ -1,10 +1,12 @@
 // Intellektual o'yinlar — o'yinlarning yagona sahifasi. Aql va tanga o'yinlari hammaga, jamoa o'yinlari o'qituvchi va rahbariyatga.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ChevronRight, Gift, Trophy } from "lucide-react";
 import { useAuth } from "@/lib/use-auth";
 import { GAMES, LEVELS } from "@/modules/brain/games";
 import { loadProgress, summary } from "@/modules/brain/progress";
+import { QulfOynasi, useOyinQulfi, type OyinId } from "./oyin-qulfi";
+import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { rasm } from "./rasm";
 
 const STAFF_ROLES = ["admin", "director", "zam_direktor", "zavuch", "teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
@@ -19,10 +21,30 @@ function Section({ title, note, children }: { title: string; note: string; child
   );
 }
 
-function GameCard({ href, title, desc, art, foot }: { href: string; title: string; desc: string; art: string; foot?: ReactNode }) {
+function GameCard({ href, title, desc, art, foot, qulf, bosildi }: {
+  href: string; title: string; desc: string; art: string; foot?: ReactNode;
+  /** Yopiq o'yin ochiladigan sana */ qulf: string | null; bosildi: (oyin: { nom: string; sana: string }) => void;
+}) {
+  const korinish = "flex min-h-28 w-full items-stretch overflow-hidden rounded-2xl border bg-card text-left transition active:scale-[0.98] hover:border-primary/50";
+  const surat = art.includes("/") ? art : rasm(art);
+  if (qulf) {
+    return (
+      <button type="button" onClick={() => bosildi({ nom: title, sana: qulf })} className={korinish}>
+        <span className="relative min-h-32 w-28 shrink-0 self-stretch bg-[#12183a]">
+          <img src={surat} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover brightness-[.45] saturate-50" />
+          <img src={bolimRasmi("qulf")} alt="" className="absolute inset-0 m-auto h-16 w-16 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,.6)]" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col justify-center p-3.5">
+          <span className="font-bold leading-tight">{title}</span>
+          <span className="mt-1 text-sm leading-snug text-muted-foreground">{desc}</span>
+          <span className="mt-2 text-sm font-bold text-amber-700 dark:text-amber-400">{qulf.replace(/^\d+-yil /, "")}da ochiladi</span>
+        </span>
+      </button>
+    );
+  }
   return (
-    <Link href={href} className="flex min-h-28 items-stretch overflow-hidden rounded-2xl border bg-card transition active:scale-[0.98] hover:border-primary/50">
-      <img src={art.includes("/") ? art : rasm(art)} alt="" loading="lazy" className="min-h-32 w-28 shrink-0 self-stretch bg-[#12183a] object-cover" />
+    <Link href={href} className={korinish}>
+      <img src={surat} alt="" loading="lazy" className="min-h-32 w-28 shrink-0 self-stretch bg-[#12183a] object-cover" />
       <div className="flex min-w-0 flex-1 items-center gap-2 p-3.5">
         <div className="min-w-0 flex-1">
           <h3 className="font-bold leading-tight">{title}</h3>
@@ -46,6 +68,9 @@ function QuickLink({ href, icon, label }: { href: string; icon: ReactNode; label
 export default function BrainGamesPage() {
   const { user } = useAuth();
   const saved = loadProgress(user?.login ?? "");
+  const { qulf } = useOyinQulfi();
+  const [yopiq, setYopiq] = useState<{ nom: string; sana: string } | null>(null);
+  const holat = (id: OyinId) => ({ qulf: qulf(id), bosildi: setYopiq });
   const isStaff = !!user && STAFF_ROLES.includes(user.role);
 
   return (
@@ -62,7 +87,7 @@ export default function BrainGamesPage() {
         {GAMES.map((g) => {
           const { passed, stars } = summary(saved, g.id);
           return (
-            <GameCard key={g.id} href={`/intellektual/${g.id}`} title={g.title} desc={g.desc}
+            <GameCard key={g.id} {...holat(g.id)} href={`/intellektual/${g.id}`} title={g.title} desc={g.desc}
               art={`karta-${g.id}`}
               foot={(
                 <div className="mt-2 flex items-center gap-2 text-xs font-bold tabular-nums">
@@ -76,20 +101,21 @@ export default function BrainGamesPage() {
       </Section>
 
       <Section title="Tanga o'yinlari" note="Yig'gan tangangizni sarflab o'ynaysiz">
-        <GameCard href="/oyin" title="Maktab olami" desc="Binolar quring, ular har soatda tanga keltiradi"
+        <GameCard {...holat("olam")} href="/oyin" title="Maktab olami" desc="Binolar quring, ular har soatda tanga keltiradi"
           art={`${import.meta.env.BASE_URL}imagine/maktab-olami-bola.webp`} />
-        <GameCard href="/oyin/merge" title="Milliy hunar" desc="Bir xil buyumlarni birlashtirib, milliy xazinani to'ldiring"
+        <GameCard {...holat("hunar")} href="/oyin/merge" title="Milliy hunar" desc="Bir xil buyumlarni birlashtirib, milliy xazinani to'ldiring"
           art="karta-hunar" />
       </Section>
 
       {isStaff && (
         <Section title="Jamoa o'yinlari" note="O'qituvchi darsda sinf bilan o'tkazadi">
-          <GameCard href="/games/board" title="Zukko jamoalar" desc="2 yoki 3 jamoa savolli kataklarni ochib, ball yig'adi"
+          <GameCard {...holat("jamoa")} href="/games/board" title="Zukko jamoalar" desc="2 yoki 3 jamoa savolli kataklarni ochib, ball yig'adi"
             art="karta-jamoa" />
-          <GameCard href="/games/wheel" title="Omadli charxpalak" desc="Charxpalak savol yoki o'quvchini tasodifan tanlaydi"
+          <GameCard {...holat("charx")} href="/games/wheel" title="Omadli charxpalak" desc="Charxpalak savol yoki o'quvchini tasodifan tanlaydi"
             art="karta-charx" />
         </Section>
       )}
+      <QulfOynasi oyin={yopiq} yop={() => setYopiq(null)} />
     </div>
   );
 }

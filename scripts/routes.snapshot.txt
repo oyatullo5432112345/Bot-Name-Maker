@@ -392,11 +392,11 @@ GET /students/public  <  /students/:id
 /faceid  <ProtectedRoute component={FaceIdPage} roles={["admin","director","zam_direktor","zavuch"]} faceLock />
 /admin/login-ids  <ProtectedRoute component={LoginIdsPage} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
 /chat  <ProtectedRoute component={ChatPage} />
-/games/board/new  <ProtectedRoute component={BoardGameNew} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
-/games/board/:id  <ProtectedRoute component={BoardGamePlay} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
-/games/board  <ProtectedRoute component={BoardGameList} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
-/games/wheel/:id  <ProtectedRoute component={WheelSpin} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
-/games/wheel  <ProtectedRoute component={WheelList} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
+/games/board/new  <ProtectedRoute oyin="jamoa" component={BoardGameNew} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
+/games/board/:id  <ProtectedRoute oyin="jamoa" component={BoardGamePlay} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
+/games/board  <ProtectedRoute oyin="jamoa" component={BoardGameList} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
+/games/wheel/:id  <ProtectedRoute oyin="charx" component={WheelSpin} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
+/games/wheel  <ProtectedRoute oyin="charx" component={WheelList} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
 /sayohat/admin/savollar  <ProtectedRoute component={SayohatAdminQuestions} roles={["admin","director","zam_direktor","zavuch"]} />
 /sayohat/admin  <ProtectedRoute component={SayohatAdmin} roles={["admin","director","zam_direktor","zavuch"]} />
 /sayohat/:region  <ProtectedRoute component={SayohatPlay} />
@@ -404,6 +404,6 @@ GET /students/public  <  /students/:id
 /pro  <ProtectedRoute component={ProPage} />
 /intellektual/:game  <ProtectedRoute component={BrainPlay} />
 /intellektual  <ProtectedRoute component={Intellektual} />
-/oyin/merge  <ProtectedRoute component={MergeGame} />
-/oyin  <ProtectedRoute component={MaktabOlami} />
+/oyin/merge  <ProtectedRoute oyin="hunar" component={MergeGame} />
+/oyin  <ProtectedRoute oyin="olam" component={MaktabOlami} />
 /games  <Redirect to="/intellektual" />
