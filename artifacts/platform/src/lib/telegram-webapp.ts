@@ -36,6 +36,12 @@ export function isInTelegram(): boolean {
   }
 }
 
+// Belgi faqat birinchi manzilda bo'ladi va bosh sahifaga o'tganda yo'qoladi: ilova ochilishi bilan eslab qolinadi
+isInTelegram();
+
+/** Telegram ichidagi oyna: Mini App yoki xabardagi havoladan ochilgan ichki brauzer. Ular faylni telefonga saqlay olmaydi */
+export const telegramOynasi = (): boolean => isInTelegram() || /Telegram-Android/i.test(navigator.userAgent);
+
 let sdkPromise: Promise<TgWebApp | null> | null = null;
 
 /** Telegram SDK ni faqat Telegram ichida yuklaymiz (oddiy brauzerda ortiqcha so'rov bo'lmasin). */

@@ -1,4 +1,5 @@
 // Sababli kunlar va ularning rasmiy varaqasi (PDF). O'quvchi va ota-ona faqat o'zinikini, sinf rahbari sinfinikini, rahbariyat hammanikini ko'radi.
+import { lotin } from "../../lib/ism.js";
 import { Router, type IRouter, type Request, type RequestHandler } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { rasmdanPdf, varaqRasmi, type VaraqMalumoti } from "../../lib/hujjat-varaq.js";
@@ -69,7 +70,7 @@ function varaq(d: Davr, m: { nom: string; tuman: string }, asl: boolean): VaraqM
   const dmed = /^https:\/\/docs\.dmed\.uz\//.test(d.havola) || /DMED/.test(d.kim);
   const izoh = d.sabab.replace(/^(Kasal|To'y yoki marosim|O'lim, dafn)\s*(:\s*)?/i, "").trim().replace(/^\((.*)\)$/, "$1");
   const yakka = d.boshi === d.oxiri;
-  const tuman = m.tuman && !m.nom.toLowerCase().includes(m.tuman.toLowerCase()) ? `${m.tuman} tumani, ` : "";
+  const tuman = m.tuman && !m.nom.toLowerCase().includes(m.tuman.toLowerCase()) ? `${lotin(m.tuman)} tumani, ` : "";
   return {
     tashkilot: `${tuman}${m.nom}`,
     sarlavha: "Sababli kelmaganlik varaqasi",

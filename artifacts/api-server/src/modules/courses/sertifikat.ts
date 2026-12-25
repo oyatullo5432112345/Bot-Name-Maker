@@ -1,4 +1,5 @@
 // Sertifikat: faqat o'z roli bo'yicha hamma modulni tugatgan odamga bitta beriladi.
+import { lotin } from "../../lib/ism.js";
 import { randomBytes } from "node:crypto";
 import { inTransaction, query, queryOne, type Db } from "../../lib/db.js";
 import { sertifikatRasmi } from "../../lib/certificate-generator.js";
@@ -47,7 +48,7 @@ export async function sertifikatFayli(u: Oluvchi): Promise<{ kod: string; rasm: 
        FROM kurs_sertifikatlar c LEFT JOIN maktablar m ON m.id = c.maktab_id WHERE c.login = $1 AND c.kurs_rol = $2`, [u.login, u.course]);
   if (!s) return null;
   const rasm = await sertifikatRasmi({
-    ism: s.ism, rol: u.course, sana: s.sana, maktab: s.maktab ?? "Ta'lim platformasi", tuman: s.tuman,
+    ism: s.ism, rol: u.course, sana: s.sana, maktab: s.maktab ?? "Ta'lim platformasi", tuman: s.tuman && lotin(s.tuman),
     modullar: MODULLAR[u.course].map((m) => m.nom), kod: s.kod, tekshir: tekshirManzili(s.kod),
   });
   return { kod: s.kod, rasm };

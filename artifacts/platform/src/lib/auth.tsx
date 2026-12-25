@@ -96,7 +96,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (adminga()) return; // birovning sahifasidan chiqdi, o'zinikidan emas
     localStorage.removeItem(TOKEN_KEY);
     setLocalUser(null);
-    setInitialized(false);
+    tgTried.current = true; // o'zi chiqqan odam Telegram orqali darrov qayta kirib qolmasin
+    setInitialized(true);
     setSlow(false);
   };
 

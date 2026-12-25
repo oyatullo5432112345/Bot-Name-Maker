@@ -1,6 +1,7 @@
 // Sertifikat haqiqiyligini tekshirish: QR koddagi havola shu yerga olib keladi. Kirish talab qilinmaydi.
 import { Router, type IRouter } from "express";
 import { queryOne } from "../../lib/db.js";
+import { lotin } from "../../lib/ism.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { siteUrl } from "../../lib/site-url.js";
 import { COURSE_NAMES, type CourseRole } from "./course.js";
@@ -28,7 +29,7 @@ router.get("/kurs/tekshir/:kod", async (req, res): Promise<void> => {
       : await queryOne<Topildi>(`SELECT ${USTUNLAR}, c.kurs_rol AS nom, NULL AS ball, NULL AS jami FROM kurs_sertifikatlar c LEFT JOIN maktablar m ON m.id = c.maktab_id WHERE c.kod = $1`, [kod]);
     if (!s) throw new Refusal(404, "Bunday sertifikat yo'q");
     res.set("Cache-Control", "no-store").set("X-Robots-Tag", "noindex");
-    res.json({ kod, ...s, nom: COURSE_NAMES[s.nom as CourseRole] ?? s.nom });
+    res.json({ kod, ...s, tuman: s.tuman && lotin(s.tuman), nom: COURSE_NAMES[s.nom as CourseRole] ?? s.nom });
   } catch (err) {
     replyError(res, err);
   }

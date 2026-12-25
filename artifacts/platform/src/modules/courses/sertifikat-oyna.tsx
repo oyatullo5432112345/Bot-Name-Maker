@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { API_BASE, authHeaders } from "@/lib/face";
 import { faylSaqla } from "@/lib/fayl-saqla";
-import { isInTelegram } from "@/lib/telegram-webapp";
+import { telegramOynasi } from "@/lib/telegram-webapp";
 
 function chopEt(url: string) {
   const f = document.createElement("iframe");
@@ -19,7 +19,7 @@ interface Props { kod: string; nom: string; tr: (s: string) => string; yop: () =
 
 export function SertifikatOyna({ kod, nom, tr, yop, egasi }: Props) {
   const [fayl, setFayl] = useState<Blob>();
-  const telegramda = isInTelegram();
+  const telegramda = telegramOynasi();
   const [url, setUrl] = useState("");
   const [xato, setXato] = useState(false);
   const [ketyapti, setKetyapti] = useState(false);

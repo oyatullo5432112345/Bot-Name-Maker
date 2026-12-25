@@ -1,11 +1,12 @@
 // Faylni saqlash. Telegram ichida brauzer yuklab ololmaydi, shuning uchun fayl odamning o'z Telegramiga boradi.
 import { toast } from "@/hooks/use-toast";
 import { API_BASE } from "@/lib/face";
-import { isInTelegram } from "@/lib/telegram-webapp";
+import { ozTokenim } from "@/lib/korish";
+import { telegramOynasi } from "@/lib/telegram-webapp";
 
 export async function faylSaqla(fayl: Blob, nom: string): Promise<void> {
-  const token = localStorage.getItem("talim_auth_token");
-  if (isInTelegram() && token) {
+  const token = ozTokenim();
+  if (telegramOynasi() && token) {
     try {
       const r = await fetch(`${API_BASE}/telegram/fayl?nom=${encodeURIComponent(nom)}`, {
         method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/octet-stream" }, body: fayl,
