@@ -1,6 +1,7 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ChevronRight, ScanFace } from "lucide-react";
+import { Sovgalarim } from "@/components/sovgalarim";
 import { useSeason } from "@/lib/season";
 import { maktabimSurati } from "@/lib/maktab-surati";
 import { uzDayText } from "@/lib/uz-date";
@@ -74,12 +75,12 @@ export function DashboardHero({
         {winter && <img src={A + "qish/archa.webp"} alt="" className="-mr-5 h-20 w-auto shrink-0 self-end min-[400px]:-mr-7 min-[400px]:h-24 sm:h-36" />}
       </div>
       {/* Kartalar ro'yxati */}
-      <div className="relative z-[2] grid grid-cols-1 gap-3 lg:auto-cols-fr lg:grid-cols-none lg:grid-flow-col">
+      <div className="relative z-[2] grid grid-cols-1 gap-3 md:grid-cols-2 lg:auto-cols-fr lg:grid-cols-none lg:grid-flow-col max-lg:md:[&>*:last-child:nth-child(odd)]:col-span-2">
         {aside}
         {/* Yangi yilgacha qolgan vaqt va qishki bezakni yoqish-o'chirish */}
         <section className="relative isolate flex min-h-40 flex-col justify-between overflow-hidden rounded-2xl bg-[linear-gradient(160deg,#132a63,#24509c_60%,#5d8fd0)] p-4 text-white">
           <div aria-hidden className="absolute -right-6 -top-8 -z-10 h-44 w-44 rounded-full bg-[radial-gradient(closest-side,#fffbe8_0_44%,rgba(255,246,214,.35)_46%,transparent)] sm:right-4" />
-          <div aria-hidden className="absolute -bottom-12 -left-[40%] -z-10 h-[6.5rem] w-[180%] rounded-[50%] bg-[linear-gradient(#fff,#dbe9fb)]" />
+          <div aria-hidden className="absolute -bottom-12 -left-[40%] -z-10 h-[11rem] w-[180%] md:h-[6.5rem] rounded-[50%] bg-[linear-gradient(#fff,#dbe9fb)]" />
           <div className="min-w-0 pr-32">
             <h2 className="whitespace-nowrap text-sm font-semibold text-blue-100">Yangi yilgacha</h2>
             <p className="mt-0.5 whitespace-nowrap font-extrabold leading-none tabular-nums"><span className="text-4xl">{days}</span> <span className="text-xl">kun</span></p>
@@ -91,10 +92,12 @@ export function DashboardHero({
               <img src={A + "qorbobo.webp"} alt="" className="w-full drop-shadow-[0_6px_8px_rgba(8,20,60,.45)]" />
             </button>
           )}
-          <button type="button" onClick={() => setWinter(!winter)} className="-mb-3.5 mt-3 min-h-11 self-start text-sm font-semibold text-[#173a7a]">
+          {winter && <div className="mt-7 md:hidden"><Sovgalarim /></div>}
+          <button type="button" onClick={() => setWinter(!winter)} className="-mb-3.5 mt-1 min-h-11 md:mt-3 self-start text-sm font-semibold text-[#173a7a]">
             {winter ? "Qishki bezakni o‘chirish" : "Qishki bezakni yoqish"}
           </button>
         </section>
+        {winter && <Sovgalarim karta />}
 
         {canUseFaceId && (
           <Link href={faceIdHref} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.06] p-4 text-white transition-colors hover:border-sky-400/60">

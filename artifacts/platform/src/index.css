@@ -625,3 +625,8 @@ html.dark[data-skin="orange"] { --primary: 24 92% 58%; }
 }
 .logo-aylan { animation: logo-aylan 11s infinite; }
 @media (prefers-reduced-motion: reduce) { .lavha-harf, .logo-aylan { animation: none; } .lavha-karta { transition: none; } }
+
+/* Ochilmagan sovg'a qutisi ahyon-ahyonda qimirlab qo'yadi */
+@keyframes sovga-qimir { 0%, 78%, 100% { transform: none; } 82%, 90% { transform: rotate(-9deg) translateY(-3px); } 86%, 94% { transform: rotate(9deg) translateY(-3px); } }
+.sovga-qimir { animation: sovga-qimir 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sovga-qimir { animation: none; } }
