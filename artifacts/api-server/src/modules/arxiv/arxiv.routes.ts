@@ -16,7 +16,16 @@ export async function arxivgaOtkaz(tur: Tur, ids: string[], req: Request): Promi
   const sana = typeof b.sana === "string" && b.sana ? b.sana : bugun;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(sana) || Number.isNaN(Date.parse(sana)) || !new Date(sana).toISOString().startsWith(sana) || sana > bugun || sana < "1990") throw new Refusal(400, "Sana noto'g'ri");
   const kim = String(getAuthUser(req.headers.authorization)?.["full_name"] ?? "");
-  bekorQil(await inTransaction((db) => arxivla(db, tur, ids, { holat: "ketgan", sana, izoh: String(b.izoh ?? "").trim().slice(0, 200), kim })));
+  const izoh = String(b.izoh ?? "").trim().slice(0, 200), oy = Number(sana.slice(5, 7));
+  bekorQil(await inTransaction(async (db) => {
+    const r = await arxivla(db, tur, ids, { holat: "ketgan", sana, izoh, kim });
+    // 9-sinfni bitirib yozda yoki kuzda kollejga ketgan: 1-avgustdan keyin u 10-sinfda turgan bo'ladi, lekin 9-sinf bitiruvchisi
+    if (tur === "oquvchi" && izoh === "Kollej yoki litseyga o'tdi" && oy >= 6) {
+      await db(`UPDATE arxiv SET holat = 'bitirgan', oquv_yili = $2, izoh = '9-sinf bitiruvchisi, kollej yoki litseyga chiqdi', sinf = regexp_replace(sinf, '^\\s*10', '9')
+                 WHERE id::text = ANY($1) AND sinf ~ '^\\s*(9|10)(\\D|$)'`, [ids, Number(sana.slice(0, 4)) - 1]);
+    }
+    return r;
+  }));
 }
 
 router.get("/arxiv", requireManager, async (req, res): Promise<void> => {

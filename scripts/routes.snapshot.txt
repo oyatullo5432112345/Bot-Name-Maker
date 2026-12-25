@@ -147,6 +147,8 @@ GET /olimpiada/maktablar  requireAuth
 GET /olimpiada/stats  requireRole
 GET /olimpiada/zakovat  requireAuth
 GET /olimpiada/zakovat/:id  requireAuth
+GET /oquv-yili  requireRole
+GET /oquv-yili/kollej  requireAuth
 GET /orinbosar  -
 GET /orinbosar/:ustoz  -
 GET /orinbosar/mening  -
@@ -302,6 +304,8 @@ POST /olimpiada/maktablar  requireRole
 POST /olimpiada/zakovat  requireRole
 POST /olimpiada/zakovat/:id/score  requireRole
 POST /olimpiada/zakovat/:id/teams  requireRole
+POST /oquv-yili/otkaz  requireRole
+POST /oquv-yili/qaytar  requireRole
 POST /orinbosar  -
 POST /ota-ona/ariza  -
 POST /ota-ona/ariza/:id/bekor  -
@@ -353,6 +357,7 @@ PUT /maktab-smena  -
 PUT /maktablar/:id  -
 PUT /maktablar/:id/rasm  -
 PUT /monitoring/tests/:id  -
+PUT /oquv-yili/kollej  requireAuth
 PUT /rasmlar/men  requireAuth
 PUT /rasmlar/sinf/:id  requireAuth
 PUT /sayohat/admin/questions/:id  -
@@ -373,6 +378,7 @@ GET /students/public  <  /students/:id
 /  {user ? (user.role === "mudir" ? <Redirect to="/olimpiada" /> : <Redirect to="/dashboard" />) : <Redirect to="/login" />}
 /dashboard  {user?.role === "mudir" ? <Redirect to="/olimpiada" /> : <ProtectedRoute component={Dashboard} />}
 /students  <ProtectedRoute component={StudentsList} roles={["admin","director","mudir","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
+/oquv-yili  <ProtectedRoute component={OquvYiliSahifa} roles={["admin", "mudir", "director", "zam_direktor", "zavuch"]} />
 /arxiv  <ProtectedRoute component={ArxivSahifa} roles={["admin", "mudir", "director", "zam_direktor", "zavuch"]} />
 /varaqa  <ProtectedRoute component={VaraqaSahifa} />
 /students/id-card  <Redirect to="/varaqa" />

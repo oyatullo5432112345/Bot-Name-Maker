@@ -157,10 +157,16 @@ const bekor = new Set<string>();
 export const bekorQil = (ids: string[]): void => ids.forEach((id) => bekor.add(id));
 export const qaytaOch = (id: string): void => { bekor.delete(id); };
 
+// Yangi o'quv yiliga o'tgan maktab: undan oldingi tokenda eski sinf nomi yozilgan, shuning uchun qayta kiriladi (rahbariyatga tegmaydi)
+const maktabVaqti = new Map<number, number>();
+export const eskiTokenlarniYop = (mid: number, ms: number): void => { maktabVaqti.set(mid, ms); };
+const eskirgan = (u: Record<string, unknown>): boolean =>
+  !MANAGE_ROLES.includes(String(u["role"])) && Number(u["_issuedAt"] ?? 0) < (maktabVaqti.get(Number(u["maktab_id"] ?? 3)) ?? 0);
+
 export function getAuthUser(authHeader: string | undefined): Record<string, unknown> | null {
   if (!authHeader?.startsWith("Bearer ")) return null;
   const user = parseToken(authHeader.slice(7));
-  return user && bekor.has(String(user["id"])) ? null : user;
+  return user && (bekor.has(String(user["id"])) || eskirgan(user)) ? null : user;
 }
 
 // ─── KO'P MAKTABLI IZOLYATSIYA ───────────────────────────────────────────────

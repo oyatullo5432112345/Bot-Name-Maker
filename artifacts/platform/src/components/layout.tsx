@@ -595,6 +595,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {canUseFaceId && <NavLink faqatQidiruvda href="/faceid/enroll" icon={ScanFace} label="Yuz qo'shish" kalit="face id royxat" active={false} />}
           {canUseFaceId && <NavLink faqatQidiruvda href="/faceid/hisobot" icon={ScanFace} label="Davomat hisoboti" kalit="face id excel kelmagan kechikkan" active={false} />}
           {(canViewStaff || isAdminRole || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role)) && <NavLink faqatQidiruvda href="/kurs/hisobot" icon={BookOpen} label="Kurs hisoboti" kalit="sertifikat olgan olmagan" active={false} />}
+          {canViewStaff && <NavLink faqatQidiruvda href="/oquv-yili" icon={GraduationCap} label="Yangi o'quv yili" kalit="sinf kotarish bitiruvchi 11-sinf kollej litsey" active={false} />}
           {canViewStaff && <NavLink faqatQidiruvda href="/students/new" icon={GraduationCap} label="O'quvchi qo'shish" active={false} />}
           {canViewStaff && <NavLink faqatQidiruvda href="/staff/new" icon={Users} label="Xodim qo'shish" kalit="oqituvchi" active={false} />}
         </NavSection>

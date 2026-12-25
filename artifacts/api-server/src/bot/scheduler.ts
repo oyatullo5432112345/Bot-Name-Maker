@@ -15,6 +15,7 @@ import {
   checkHourLimits, faceidArchiveToTelegram, faceidArrivedCount, faceidChronicNotify, faceidDepartureSummary,
   faceidGroupSummary, faceidUnexcusedNotify,
 } from "../modules/faceid/jobs.js";
+import { avtoOtkaz } from "../modules/oquv-yili/otish.js";
 import { shiftRuns, type ShiftRun } from "../modules/timetable/shifts.js";
 import { WEBSITE_URL } from "./menu.js";
 import { sendNewUsersDigest } from "./new-users.js";
@@ -130,6 +131,11 @@ export function startScheduler(): void {
       // #4: har kuni 03:10 da — 15 kundan oshган arxiv maktablarni butunlay o'chirish
       if (inWindow(hour, min, 3, 10) && (await claimJob(`purge-schools:${date}`))) {
         await purgeExpiredSchools().catch((err) => logger.warn({ err }, "arxiv maktablarni tozalash"));
+      }
+      // Yangi o'quv yili: 1-avgustda hamma maktab bir sinf yuqoriga o'tadi
+      if (inWindow(hour, min, 3, 25) && (await claimJob(`oquv-yili:${date}`))) {
+        const xabar = await avtoOtkaz();
+        if (xabar.length && ADMIN_ID) await sendToChat(ADMIN_ID, `<b>Yangi o'quv yiliga o'tildi</b>\n\n${xabar.map(esc).join("\n")}\n\nXato bo'lsa: saytda Sinflar, Yangi o'quv yili, Ortga qaytarish.`);
       }
       failed = 0;
     } catch (err) {
