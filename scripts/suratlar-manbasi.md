@@ -41,6 +41,7 @@ Asl surat: `https://images.unsplash.com/photo-<raqam>`
 - oyin/m-qorodam: 1553318243-cfb9629edf40
 - oyin/m-yulduz: 1565427167526-c9d39f300959
 
-`bolim/oquvchi`, `bolim/xodim`, `bolim/maktablar`, `bolim/qulf`, `stiker-oquvchi`, `stiker-ustoz`, `stiker-maktab`: Microsoft Fluent Emoji 3D (MIT).
+`stiker-oquvchi`, `stiker-ustoz`: Microsoft Fluent Emoji 3D (MIT).
 `foto/maktab-3`, `foto/maktab-3-lavha`: 3-maktab binosi, platforma egasi bergan surat.
-Qolgan `bolim/*` stikerlari va `oyin/karta-*` 3D rasmlari o'zimizniki (Blender).
+`bolim/*`, `stiker-maktab`: platforma uchun Figma AI bilan yasalgan, foni BiRefNet (MIT) bilan olingan.
+`oyin/karta-*` 3D rasmlari o'zimizniki (Blender).

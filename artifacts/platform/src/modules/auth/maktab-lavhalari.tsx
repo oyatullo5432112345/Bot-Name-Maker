@@ -1,5 +1,5 @@
 // Kirish sahifasida tuman maktablari: devordagi lavhadek bitta karta, navbat bilan aylanib keyingi maktabni ko'rsatadi.
-// Chapda maktab surati (yo'q bo'lsa stiker), o'ngda nomi, o'quvchilar soni va direktori.
+// Chapda maktab surati (yo'q bo'lsa namuna bino), o'ngda nomi, o'quvchilar soni va direktori.
 import { useEffect, useState } from "react";
 import { maktabSurati, useLavhalar, type Lavha } from "@/lib/maktab-surati";
 
@@ -24,10 +24,10 @@ export function MaktabLavhalari() {
         <span aria-hidden>{[...SARLAVHA].map((h, i) => <span key={i} className="lavha-harf" style={{ animationDelay: `${600 + i * 85}ms` }}>{h}</span>)}</span>
       </h2>
       {/* Joyi oldindan band: maktablar yuklanganda sahifa sakramaydi */}
-      <div className="mt-3 h-36 lg:mt-5 lg:h-48" aria-hidden>
+      <div className="mt-3 h-44 lg:mt-5 lg:h-48" aria-hidden>
         {data.length > 0 && <Aylanuvchi data={data} n={n} />}
       </div>
-      <ul className="sr-only">{data.map((m) => <li key={m.id}>{[m.nom, m.jami > 0 && `${m.jami} o'quvchi`, m.direktor && `direktor ${m.direktor}`, m.keldi > 0 && `bugun ${m.keldi} tasi keldi`].filter(Boolean).join(", ")}</li>)}</ul>
+      <ul className="sr-only">{data.map((m) => <li key={m.id}>{[m.nom, m.jami > 0 && `5–11-sinfgacha ${m.jami} o'quvchi`, m.direktor && `direktor ${m.direktor}`, m.keldi > 0 && `bugun ${m.keldi} tasi keldi`].filter(Boolean).join(", ")}</li>)}</ul>
     </div>
   );
 }
@@ -54,10 +54,10 @@ function Yuz({ m, orqa }: { m: Lavha; orqa?: boolean }) {
   return (
     <div className={`lavha-yuz absolute inset-0 grid grid-cols-[46%_1fr] overflow-hidden rounded-xl text-white ${orqa ? "[transform:rotateY(180deg)]" : ""}`}>
       {surat ? <img src={surat} alt="" className="h-full w-full object-cover object-top" />
-        : <span className="grid place-items-center overflow-hidden bg-[radial-gradient(circle_at_50%_60%,#e6f1ff,#9cc3f5)]"><img src={`${import.meta.env.BASE_URL}imagine/stiker-maktab.webp`} alt="" className="h-24 w-auto drop-shadow-[0_6px_6px_rgba(15,42,95,.35)] lg:h-32" /></span>}
+        : <span className="grid place-items-center overflow-hidden bg-[radial-gradient(circle_at_50%_60%,#e6f1ff,#9cc3f5)]"><img src={`${import.meta.env.BASE_URL}imagine/stiker-maktab.webp`} alt="" className="w-[88%] drop-shadow-[0_6px_6px_rgba(15,42,95,.35)]" /></span>}
       <div className="flex min-w-0 flex-col justify-center gap-1 py-2 pl-3.5 pr-4 text-left lg:gap-2 lg:pl-5">
         <b className="break-words text-xl font-extrabold leading-tight lg:text-3xl">{m.nom}</b>
-        {m.jami > 0 && <span className="text-sm font-semibold tabular-nums text-blue-50 lg:text-lg">{m.jami} o'quvchi{m.keldi > 0 && <span className="block text-emerald-300">Bugun {m.keldi} tasi keldi</span>}</span>}
+        {m.jami > 0 && <span className="text-sm font-semibold tabular-nums text-blue-50 lg:text-lg"><span className="block">5–11-sinfgacha</span>{m.jami} o'quvchi{m.keldi > 0 && <span className="block text-emerald-300">Bugun keldi: {m.keldi}</span>}</span>}
         {m.direktor && <span className="text-sm font-semibold leading-snug lg:text-base"><span className="block text-xs font-medium text-blue-200 lg:text-sm">Direktor</span><span className="line-clamp-2 break-words">{m.direktor}</span></span>}
       </div>
     </div>

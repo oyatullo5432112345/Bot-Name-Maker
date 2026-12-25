@@ -1,4 +1,4 @@
-// Bosh sahifadan Qorbobo sovg'alariga kirish. Telefonda manzaradagi qor ustida turadi, planshet va kompyuterda alohida karta.
+// Bosh sahifadan Qorbobo sovg'alariga kirish. Alohida karta, chanadagi Qorboboni bosish ham mumkin.
 import { ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 import { ICHIDA, ochsaBoladi, useSovgalar } from "@/lib/qorbobo-sovga";
@@ -17,9 +17,9 @@ export function Sovgalarim({ className = "" }: { className?: string }) {
     : "Qorboboni ushlab qoling!";
   return (
     <div className={`relative ${className}`}>
-      <Link href="/reyting?tab=sovgalar" className="flex h-full min-h-24 flex-col justify-center rounded-2xl bg-[radial-gradient(circle_at_85%_0%,#f0475d,transparent_60%),linear-gradient(135deg,#c3192f,#8d0f24)] py-3 pl-4 pr-32 text-white shadow-lg shadow-red-950/30 transition hover:brightness-110 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 min-[350px]:pr-36 min-[400px]:pr-44 md:pl-5 md:pr-52">
-        <span className="flex items-center gap-0.5 whitespace-nowrap text-lg font-extrabold leading-tight md:text-2xl">Sovg'alarim <ChevronRight className="hidden h-5 w-5 shrink-0 min-[350px]:block" /></span>
-        <span className="mt-0.5 text-sm leading-snug text-red-50">{izoh}</span>
+      <Link href="/reyting?tab=sovgalar" className="flex h-full min-h-32 flex-col justify-center rounded-2xl bg-[radial-gradient(circle_at_85%_0%,#f0475d,transparent_60%),linear-gradient(135deg,#c3192f,#8d0f24)] py-3 pl-4 pr-32 text-white shadow-lg shadow-red-950/30 transition hover:brightness-110 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 min-[350px]:pr-36 min-[400px]:pr-44 md:pl-5 md:pr-52">
+        <span className="flex items-center gap-0.5 whitespace-nowrap text-xl font-extrabold leading-tight md:text-2xl">Sovg'alarim <ChevronRight className="hidden h-5 w-5 shrink-0 min-[350px]:block" /></span>
+        <span className="mt-1 max-w-32 text-sm leading-snug text-red-50 md:max-w-none">{izoh}</span>
       </Link>
       <button type="button" onClick={() => window.dispatchEvent(new Event("talim:qorbobo"))} aria-label="Qorboboni chaqirish"
         className={`absolute bottom-1.5 right-1.5 w-[7.75rem] transition-transform active:scale-95 min-[350px]:w-36 min-[400px]:w-44 md:right-3 md:w-48 ${tayyor ? "sovga-qimir" : ""}`}>

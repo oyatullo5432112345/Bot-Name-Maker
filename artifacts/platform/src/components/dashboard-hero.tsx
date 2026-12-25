@@ -1,8 +1,7 @@
-// Bosh sahifaning yuqorisi: bitta yaxlit manzara. Salomlashuv, maktab, qishda archazor, Yangi yilgacha vaqt va telefonda sovg'alar tugmasi.
+// Bosh sahifaning yuqorisi: bitta yaxlit manzara. Salomlashuv, maktab, qishda archazor, Yangi yilgacha vaqt. Telefonda ekranning chetidan chetigacha turadi.
 import { useEffect, useState, type ReactNode } from "react";
 import { Snowflake } from "lucide-react";
 import { ProfilRasmi } from "@/components/profil-rasmi";
-import { Sovgalarim } from "@/components/sovgalarim";
 import { useMaktabimSurati } from "@/lib/maktab-surati";
 import { useSeason } from "@/lib/season";
 import { uzDayText } from "@/lib/uz-date";
@@ -31,9 +30,9 @@ function OrqaSanoq() {
   }, []);
   if (vaqt[0] > 61) return null; // Bayramgacha uzoq bo'lsa sanalmaydi
   return (
-    <div className="mt-3 max-w-xs sm:max-w-sm">
+    <div className="mt-6 sm:max-w-sm md:mt-3">
       <h2 className="text-sm font-semibold text-blue-100">Yangi yilgacha</h2>
-      <div className="grid grid-cols-4 gap-2 border-t border-white/25 sm:gap-3">
+      <div className="grid mt-1 grid-cols-4 gap-4 border-t border-white/25 sm:gap-3">
         {SHARLAR.map(([nom, rang, ip, yozuv], i) => (
           <div key={nom} className="flex flex-col items-center">
             <i aria-hidden className={`w-px bg-white/45 ${ip}`} />
@@ -64,20 +63,20 @@ export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) 
   const foto = surat && !surat.stiker;
 
   return (
-    <section className="relative isolate overflow-hidden rounded-3xl bg-[linear-gradient(175deg,#0a1a47,#173a86_55%,#4d80cf)] text-white shadow-xl shadow-blue-950/30">
+    <section className="relative isolate -mx-4 -mt-4 overflow-hidden rounded-b-[2rem] bg-[linear-gradient(175deg,#0a1a47,#173a86_55%,#4d80cf)] text-white shadow-xl shadow-blue-950/30 md:mx-0 md:mt-0 md:rounded-3xl">
       {foto && <img src={surat.src} alt="" className="absolute right-0 top-0 -z-20 h-48 w-full object-cover object-top [mask-image:linear-gradient(#000_60%,transparent)] md:h-full md:w-3/5 md:[mask-image:linear-gradient(90deg,transparent,#000_35%)]" />}
       {foto && <div aria-hidden className="absolute inset-0 -z-20 hidden md:block md:bg-[linear-gradient(90deg,#0f2966_40%,rgba(15,41,102,.35)_60%,transparent_80%)]" />}
       {!foto && winter && <div aria-hidden className="absolute -z-20 hidden rounded-full md:block bg-[radial-gradient(closest-side,#fffbe8_0_40%,rgba(255,246,214,.3)_43%,transparent)] right-16 top-0 h-56 w-56" />}
 
-      <div className={`flex flex-col p-4 sm:p-6 md:min-h-72 md:max-w-[56%] md:pb-10 md:pt-6 ${foto ? "pt-36" : ""} ${winter ? "" : "min-h-52"}`}>
-        <div className="flex items-center gap-3">
+      <div className={`flex flex-col px-5 pb-4 pt-5 sm:p-6 md:min-h-72 md:max-w-[56%] md:pb-10 md:pt-6 ${foto ? "pt-36" : ""} ${winter ? "" : "min-h-52"}`}>
+        <div className="flex items-center gap-4">
         <ProfilRasmi className="h-16 w-16 rounded-full border-[3px] border-white/80 bg-[#2b77e0] text-2xl text-white shadow-lg sm:h-20 sm:w-20" />
         <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-blue-100 [text-shadow:0_1px_6px_#0a1a47]">{uzDayText()}</p>
         <h1 className="mt-1 break-words pr-9 text-xl font-extrabold leading-[1.15] [text-shadow:0_2px_10px_#0a1a47] min-[360px]:text-[1.4rem] min-[400px]:text-2xl md:pr-0 md:text-3xl">{greeting}</h1>
         </div>
         </div>
-        {badge && <span className="mt-2 self-start rounded-full bg-white/20 px-3 py-1 text-sm font-semibold backdrop-blur-sm">{badge}</span>}
+        {badge && <span className="mt-4 self-start md:mt-2 rounded-full bg-white/20 px-3 py-1 text-sm font-semibold backdrop-blur-sm">{badge}</span>}
         {winter && <OrqaSanoq />}
       </div>
 
@@ -93,12 +92,11 @@ export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) 
       {winter ? (
         <>
           <div aria-hidden className="absolute -bottom-12 -left-[10%] -z-10 hidden h-20 w-[120%] rounded-[50%] bg-[#d5dfe9] md:block" />
-          <div aria-hidden className="relative -z-10 -mt-3 md:absolute md:bottom-0 md:right-0 md:mt-0 md:w-[54%] md:[mask-image:linear-gradient(90deg,transparent,#000_16%)]">
+          <div aria-hidden className="relative -z-10 md:absolute md:bottom-0 md:right-0 md:mt-0 md:w-[54%] md:[mask-image:linear-gradient(90deg,transparent,#000_16%)]">
             <div className="absolute left-[4%] top-0 -z-10 h-24 w-24 rounded-full bg-[radial-gradient(closest-side,#fffbe8_0_40%,rgba(255,246,214,.3)_43%,transparent)] md:hidden" />
             <img src={`${A}qish/manzara.webp`} alt="" width={1100} height={514} className="block w-full" />
-            {surat?.stiker && <img src={surat.src} alt="" className="absolute bottom-[14%] right-[7%] h-[52%] w-auto" />}
+            {surat?.stiker && <img src={surat.src} alt="" className="absolute bottom-[13%] right-[3%] h-[46%] w-auto" />}
           </div>
-          <div className="-mt-px bg-[linear-gradient(#d3dadf,#bfd3ee)] px-3 pb-3 md:hidden"><Sovgalarim /></div>
         </>
       ) : surat?.stiker && <img src={surat.src} alt="" className="absolute bottom-3 right-4 -z-10 h-28 w-auto md:right-12 md:h-52" />}
     </section>

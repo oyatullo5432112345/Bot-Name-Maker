@@ -29,7 +29,7 @@ export function SinfSurati({ sinf, sarlavha, izoh, bosh }: { sinf: { id: string;
           <img src={surat} alt={`${sinf.nom} sinf surati`} className="absolute inset-0 -z-10 h-full w-full object-cover" />
           <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-[#06172f]/90 to-transparent" />
         </>
-      ) : <img src={bolimRasmi("sinflar")} alt="" className="absolute bottom-2 right-3 -z-10 h-24 w-24 object-contain drop-shadow-xl sm:right-8 sm:h-28 sm:w-28" />}
+      ) : <img src={bolimRasmi("sinflar")} alt="" className="absolute bottom-2 right-3 -z-10 h-28 w-28 object-contain drop-shadow-xl sm:right-8 sm:h-28 sm:w-28" />}
       <H className={`break-words text-2xl font-extrabold leading-tight [text-shadow:0_1px_8px_rgba(6,23,47,.7)] sm:text-3xl ${surat ? "" : "pr-28"}`}>{sarlavha}</H>
       {izoh && <p className={`mt-1 text-sm font-medium text-white/95 [text-shadow:0_1px_6px_rgba(6,23,47,.8)] ${surat ? "" : "pr-28"}`}>{izoh}</p>}
       {qoyaOladi && (

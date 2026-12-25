@@ -1,13 +1,13 @@
-// Bosh sahifadagi bo'limlar: stikerli tugmalar. Har rol faqat o'zi ocha oladigan bo'limlarni ko'radi.
+// Bosh sahifadagi bo'limlar: rasmli katta kartalar. Har rol faqat o'zi ocha oladigan bo'limlarni ko'radi.
 import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { Link } from "wouter";
 
 /** Har bo'limning o'z rangi bor: ko'z bilan tez topiladi */
 const RANG: Record<string, string> = {
-  jadval: "from-[#ffd9d2] to-[#ff9d8f]", baho: "from-[#d3e6ff] to-[#86b9ff]", oyinlar: "from-[#e6dbff] to-[#b79bff]", olimpiada: "from-[#ffeeb5] to-[#ffc94a]",
-  kurs: "from-[#c9f2f5] to-[#6fd0dc]", kutubxona: "from-[#d4f3d8] to-[#86d393]", monitoring: "from-[#ffe3c4] to-[#ffb56e]", tanga: "from-[#fff0bd] to-[#f7c948]",
-  elon: "from-[#ffd6e2] to-[#ff94b4]", oquvchi: "from-[#d3e6ff] to-[#86b9ff]", sinflar: "from-[#d4f3d8] to-[#86d393]", xodim: "from-[#ffe0d0] to-[#f5a582]",
-  faollik: "from-[#e6dbff] to-[#b79bff]", maktablar: "from-[#c9f2f5] to-[#6fd0dc]",
+  jadval: "from-[#e4574a] to-[#8f1f2b]", baho: "from-[#2f86ea] to-[#164a9e]", oyinlar: "from-[#8a63f2] to-[#4a2aa8]", olimpiada: "from-[#e39a1b] to-[#8d5207]",
+  kurs: "from-[#17a2b8] to-[#0b5c74]", kutubxona: "from-[#2ba36a] to-[#0f5c3c]", monitoring: "from-[#ee7f35] to-[#9b410f]", tanga: "from-[#c98a12] to-[#6f4604]",
+  elon: "from-[#e0487c] to-[#8c1c4b]", oquvchi: "from-[#2f86ea] to-[#164a9e]", sinflar: "from-[#2ba36a] to-[#0f5c3c]", xodim: "from-[#ee7f35] to-[#9b410f]",
+  faollik: "from-[#8a63f2] to-[#4a2aa8]", maktablar: "from-[#17a2b8] to-[#0b5c74]",
 };
 
 type Bolim = [href: string, rasm: string, nom: string];
@@ -51,13 +51,12 @@ export function BolimTugmalar({ role }: { role: string }) {
   const list = bolimlar(role);
   if (!list.length) return null;
   return (
-    <nav aria-label="Bo'limlar" className="grid grid-cols-4 gap-x-2 gap-y-4 rounded-2xl border bg-card px-2.5 py-4 shadow-sm sm:px-4 lg:grid-cols-8">
+    <nav aria-label="Bo'limlar" className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-3">
       {list.map(([href, rasm, nom]) => (
-        <Link key={href} href={href} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-2xl transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className={`grid aspect-square w-full max-w-[4.5rem] place-items-center rounded-[1.25rem] bg-gradient-to-b shadow-[inset_0_2px_2px_rgba(255,255,255,.7),0_4px_10px_rgba(0,0,0,.2)] transition group-hover:-translate-y-0.5 ${RANG[rasm] ?? ""}`}>
-            <img src={bolimRasmi(rasm)} alt="" width={56} height={56} className="h-[78%] w-[78%] object-contain drop-shadow-[0_3px_3px_rgba(0,0,0,.25)]" />
-          </span>
-          <span className="max-w-full truncate text-[11px] font-semibold min-[350px]:text-xs sm:text-sm">{nom}</span>
+        <Link key={href} href={href} className={`relative flex h-[10.5rem] min-w-0 overflow-hidden rounded-3xl bg-gradient-to-br p-4 text-white shadow-lg shadow-black/15 transition hover:brightness-110 active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${RANG[rasm] ?? ""}`}>
+          <span aria-hidden className="absolute -bottom-10 -right-10 h-44 w-44 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,.4),transparent)]" />
+          <span className="relative z-10 truncate text-base font-bold leading-tight min-[360px]:text-lg">{nom}</span>
+          <img src={bolimRasmi(rasm)} alt="" width={104} height={104} className="absolute bottom-3 right-3 h-[6.75rem] w-[6.75rem] object-contain drop-shadow-[0_8px_8px_rgba(0,0,0,.35)]" />
         </Link>
       ))}
     </nav>
