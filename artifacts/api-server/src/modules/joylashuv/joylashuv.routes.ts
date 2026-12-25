@@ -32,6 +32,16 @@ function nuqtaOl(body: unknown): Nuqta {
   return { lat: r.data.lat, lng: r.data.lng };
 }
 
+const GPS_ANIQLIK_M = 100, GPS_YAQIN_M = 300;
+/** Direktor joyni o'sha yerda turib belgilaydi: telefon joylashuvi yoqilgan, aniq va belgiga yaqin bo'lsin. Admin xaritadan ham belgilaydi */
+function gpsTekshir(u: AuthUser, body: unknown, p: Nuqta): void {
+  if (u.role === "admin") return;
+  const g = (body as { gps?: Partial<Nuqta & { aniqlik: number }> } | null)?.gps;
+  if (typeof g?.lat !== "number" || typeof g.lng !== "number" || typeof g.aniqlik !== "number" || !Number.isFinite(g.aniqlik)) throw new Refusal(400, "Telefonda joylashuvni yoqib, qayta urining");
+  if (g.aniqlik > GPS_ANIQLIK_M) throw new Refusal(400, "Joylashuv aniq emas. Telefonda, ochiq joyda qayta urining");
+  if (masofa({ lat: g.lat, lng: g.lng }, p) > GPS_YAQIN_M) throw new Refusal(400, "Belgi siz turgan joydan uzoqda. Joyni o'sha yerda turib belgilang");
+}
+
 interface Maktab { id: number; nom: string; lat: number | null; lng: number | null; radius: number; kim: string; vaqt: string | null }
 async function maktabOl(id: number): Promise<Maktab> {
   await joyTayyor;
@@ -67,6 +77,7 @@ router.get("/maktablar/:id/joy", allow(MANAGE, async (u, req) => {
 // PUT /maktablar/:id/joy { lat, lng, radius }
 router.put("/maktablar/:id/joy", allow(BELGILAYDI, async (u, req) => {
   const id = ozMaktabi(u, schoolId(req)), p = nuqtaOl(req.body), radius = Number(req.body?.radius ?? 200);
+  gpsTekshir(u, req.body, p);
   if (![100, 200, 500].includes(radius)) throw new Refusal(400, "Masofani tanlang");
   await joyTayyor;
   const [m] = await query("UPDATE maktablar SET lat = $2, lng = $3, joy_radius = $4, joy_kim = $5, joy_vaqt = NOW(), updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL RETURNING id",
@@ -91,6 +102,7 @@ router.put("/turniketlar/:id/joy", allow(BELGILAYDI, async (u, req) => {
   const t = isUuid(id) ? await queryOne<{ maktab_id: number }>("SELECT maktab_id FROM turniket_qurilmalar WHERE id = $1", [id]) : null;
   if (!t) throw new Refusal(404, "Turniket topilmadi");
   const joy = joyi(await maktabOl(ozMaktabi(u, t.maktab_id))), p = nuqtaOl(req.body);
+  gpsTekshir(u, req.body, p);
   if (!joy) throw new Refusal(409, "Avval maktab joyini belgilang");
   if (masofa(joy, p) > TURNIKET_M) throw new Refusal(400, "Turniket maktabdan 1 km dan uzoqda bo'lolmaydi");
   await query("UPDATE turniket_qurilmalar SET lat = $2, lng = $3 WHERE id = $1", [id, p.lat, p.lng]);

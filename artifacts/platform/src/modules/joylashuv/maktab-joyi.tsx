@@ -7,7 +7,8 @@ import { Tanlov } from "@/components/forma";
 import { uzunlikMatni, Xarita, XaritadaOchish, type Belgi, type Nuqta } from "@/components/xarita";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
-import { JoyTanlash } from "./joy-tanlash";
+import { useAuth } from "@/lib/use-auth";
+import { JoyTanlash, type Gps } from "./joy-tanlash";
 
 interface Planshet { id: string; nom: string; lat: number | null; lng: number | null; vaqt: string; holat: "joyida" | "uzoq" | "noaniq"; masofa: number | null }
 interface Turniket { id: string; nom: string; lat: number | null; lng: number | null; masofa: number | null }
@@ -25,19 +26,21 @@ export function MaktabJoyi({ id }: { id: number }) {
   const { data: m, error } = useMaktabJoyi(id);
   const [tahrir, setTahrir] = useState<Tahrir | null>(null);
   const [yangi, setYangi] = useState<Nuqta | null>(null);
+  const [gps, setGps] = useState<Gps | null>(null);
+  const gpsShart = useAuth().user?.role !== "admin";
   const [radius, setRadius] = useState("200");
   const [band, setBand] = useState(false);
 
   if (error) return <p role="alert" className="py-6 text-center text-muted-foreground">{error.message}</p>;
   if (!m) return <Loader2 className="mx-auto my-12 h-7 w-7 animate-spin text-primary" />;
   const joy = joyi(m);
-  const boshla = (t: Tahrir) => { setTahrir(t); setRadius(String(m.radius)); setYangi(t.tur === "maktab" ? joy : joyi(t.t) ?? joy); };
+  const boshla = (t: Tahrir) => { setTahrir(t); setRadius(String(m.radius)); setGps(null); setYangi(gpsShart ? null : t.tur === "maktab" ? joy : joyi(t.t) ?? joy); };
 
   async function saqla() {
     if (!tahrir || !yangi) return;
     setBand(true);
     try {
-      await api(tahrir.tur === "maktab" ? `/maktablar/${id}/joy` : `/turniketlar/${tahrir.t.id}/joy`, { method: "PUT", body: JSON.stringify({ ...yangi, radius: Number(radius) }) });
+      await api(tahrir.tur === "maktab" ? `/maktablar/${id}/joy` : `/turniketlar/${tahrir.t.id}/joy`, { method: "PUT", body: JSON.stringify({ ...yangi, gps, radius: Number(radius) }) });
       toast({ title: "Joy saqlandi" });
       for (const k of ["maktab-joyi", "tuman-umumiy", "tuman-maktab"]) void qc.invalidateQueries({ queryKey: [k] });
       setTahrir(null);
@@ -48,7 +51,8 @@ export function MaktabJoyi({ id }: { id: number }) {
   if (tahrir) return (
     <div className="space-y-4">
       {tahrir.tur === "turniket" && <h3 className="font-semibold">{tahrir.t.nom}</h3>}
-      <JoyTanlash nom="Joyni belgilash" boshi={yangi} ozgardi={setYangi} />
+      <JoyTanlash nom="Joyni belgilash" gpsShart={gpsShart} boshi={yangi} ozgardi={(p, g) => { setYangi(p); setGps(g); }} />
+      {gpsShart && <p className="text-sm text-muted-foreground">Joyni shu yerning o'zida turib belgilang.</p>}
       {tahrir.tur === "maktab" && (
         <div className="space-y-2"><p className="text-sm font-medium">Planshet maktabdan qancha uzoqda turishi mumkin</p><Tanlov nom="Ruxsat etilgan masofa" qiymat={radius} tanla={(v: string) => setRadius(v)} variantlar={RADIUS} /></div>
       )}
