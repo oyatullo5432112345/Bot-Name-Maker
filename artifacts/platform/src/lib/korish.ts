@@ -12,6 +12,12 @@ export function korishGacha(): number | null {
 }
 export const korishda = () => korishGacha() !== null;
 
+/** Odamning o'z tokeni: birovning sahifasini ko'rayotgan admin uchun ham adminniki */
+export function ozTokenim(): string | null {
+  const xom = korishda() ? localStorage.getItem(ADMIN) : null;
+  return xom ? (JSON.parse(xom) as { token: string }).token : localStorage.getItem(TOKEN);
+}
+
 export async function sahifasiniOch(kim: { id: string } | { oquvchi: string }): Promise<void> {
   try {
     const r = await api<{ token: string }>("/admin/nomidan", { method: "POST", body: JSON.stringify(kim) });
