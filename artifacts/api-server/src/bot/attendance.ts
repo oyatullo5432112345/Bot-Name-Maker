@@ -1,13 +1,14 @@
 // O'qituvchi davomatni bot orqali belgilaydi.
 import { IS_HEAD } from "../modules/staff/class-teacher.js";
 import { InlineKeyboard, type Composer, type Context } from "grammy";
+import { excusedSql } from "../modules/faceid/excuses.js";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
 import { attendanceNotificationText, notifyUser } from "../lib/notify.js";
 import { esc, isRealTelegramId, sendToChat, sleep } from "../lib/tg-shared.js";
 import { shortName } from "./rating.js";
 import { getF, setF, type FState } from "./state.js";
-import { canUseClass, isStaffLike, staffLogin, staffName, whoIs } from "./who.js";
+import { canUseClass, isManagement, isStaffLike, staffLogin, staffName, whoIs } from "./who.js";
 
 const MARK_ICON: Record<string, string> = { p: "✅", a: "❌", l: "⏰", e: "📝" };
 const MARK_STATUS: Record<string, string> = { p: "present", a: "absent", l: "late", e: "excused" };
@@ -20,7 +21,7 @@ export function attText(s: Extract<FState, { type: "att" }>): string {
   const excused = marks.filter((m) => m === "e").length;
   return (
     `✅ <b>${esc(s.className)} — davomat</b> (${s.date})\n\n` +
-    `Ismni bosib holatni almashtiring:\n✅ keldi → ❌ kelmadi → ⏰ kechikdi → 📝 sababli\n\n` +
+    `Ismni bosib holatni almashtiring:\n✅ keldi → ❌ kelmadi → ⏰ kechikdi${s.sababli ? " → 📝 sababli" : ""}\n${s.sababli ? "" : "📝 Sababli rahbariyat tasdiqlagach o'zi qo'yiladi.\n"}\n` +
     `👥 Jami: <b>${total}</b> · ✅ ${total - absent - late - excused} · ❌ ${absent} · ⏰ ${late} · 📝 ${excused}`
   );
 }
@@ -44,7 +45,7 @@ export function registerAttendance(priv: Composer<Context>): void {
     if (s.type !== "att") { await ctx.answerCallbackQuery("Sessiya tugagan, qaytadan boshlang."); return; }
     const i = ctx.match[1]!;
     const cur = (s.marks[i] ?? "p") as "p" | "a" | "l" | "e";
-    const next = cur === "p" ? "a" : cur === "a" ? "l" : cur === "l" ? "e" : "p";
+    const next = cur === "p" ? "a" : cur === "a" ? "l" : cur === "l" && s.sababli ? "e" : "p";
     const marks = { ...s.marks };
     if (next === "p") delete marks[i];
     else marks[i] = next;
@@ -72,21 +73,29 @@ export function registerAttendance(priv: Composer<Context>): void {
     await ctx.answerCallbackQuery("Saqlanmoqda...");
     setF(ctx.from.id, { type: "idle" });
 
-    // Sinf ro'yxati ochilgandan keyin boshqa sinf yoki maktabga o'tgan o'quvchi yozilmaydi
-    await query(
+    // Sinf ro'yxati ochilgandan keyin boshqa sinf yoki maktabga o'tgan o'quvchi yozilmaydi.
+    // Rahbariyat ruxsat bergan bola "kelmadi" deb belgilansa ham sababli yoziladi; ruxsatsiz "sababli"ni o'qituvchi qo'ya olmaydi
+    const yozildi = await query<{ login: string; status: string }>(
       `INSERT INTO attendance (class_id, class_name, student_login, student_name, date, status, note, teacher_login, maktab_id)
-       SELECT c.id, c.name, u.login, u.full_name, $2::date, x.status, '', $3, c.maktab_id
+       SELECT c.id, c.name, u.login, u.full_name, $2::date,
+              CASE WHEN x.status IN ('absent', 'excused') AND (${excusedSql("u.login", "$2::date")} OR (old.status = 'excused' AND NOT $6)) THEN 'excused'
+                   WHEN x.status = 'excused' AND NOT $6 THEN 'absent' ELSE x.status END, '', $3, c.maktab_id
          FROM unnest($4::text[], $5::text[]) AS x(login, status)
          JOIN users u ON u.login = x.login
          JOIN classes c ON c.id::text = $1 AND c.name = u.class_name AND c.maktab_id = u.maktab_id
+         LEFT JOIN face_checkins fc ON fc.student_login = u.login AND fc.date = $2::date
+         LEFT JOIN attendance old ON old.student_login = u.login AND old.date = $2::date
        ON CONFLICT (student_login, date) DO UPDATE
          SET status = EXCLUDED.status, teacher_login = EXCLUDED.teacher_login,
-             class_id = EXCLUDED.class_id, class_name = EXCLUDED.class_name, maktab_id = EXCLUDED.maktab_id`,
-      [s.classId, s.date, staffLogin(who), s.logins, s.logins.map((_, i) => MARK_STATUS[s.marks[String(i)] ?? "p"]!)]
+             class_id = EXCLUDED.class_id, class_name = EXCLUDED.class_name, maktab_id = EXCLUDED.maktab_id
+       RETURNING student_login AS login, status`,
+      [s.classId, s.date, staffLogin(who), s.logins, s.logins.map((_, i) => MARK_STATUS[s.marks[String(i)] ?? "p"]!), isManagement(who)]
     );
+    const BELGI: Record<string, "a" | "l" | "e"> = { absent: "a", late: "l", excused: "e" };
+    const natija = new Map(yozildi.map((y) => [y.login, BELGI[y.status]]));
 
     const missing = s.names
-      .map((n, i) => ({ n, m: s.marks[String(i)] }))
+      .map((n, i) => ({ n, m: natija.get(s.logins[i]!) }))
       .filter((x) => x.m);
     const present = s.logins.length - missing.filter((x) => x.m === "a").length;
     const lbl: Record<string, string> = { a: "❌", l: "⏰", e: "📝" };
@@ -101,7 +110,7 @@ export function registerAttendance(priv: Composer<Context>): void {
     // O'quvchilarga xabar (kelmagan/kechikkan/sababli)
     void (async () => {
       for (let i = 0; i < s.logins.length; i++) {
-        const m = s.marks[String(i)];
+        const m = natija.get(s.logins[i]!);
         if (!m) continue;
         const u = await queryOne<{ telegram_id: number }>("SELECT telegram_id FROM users WHERE login = $1", [s.logins[i]]);
         if (u && isRealTelegramId(u.telegram_id)) {

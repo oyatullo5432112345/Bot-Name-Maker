@@ -1,7 +1,7 @@
 // Bugungi davomatni qo'lda to'g'rilash.
 import { oquvchiTili, tilda } from "../../lib/til.js";
 import { Router, type IRouter } from "express";
-import { inTransaction, query } from "../../lib/db.js";
+import { inTransaction, query, queryOne } from "../../lib/db.js";
 import { notifyUser } from "../../lib/notify.js";
 import { Refusal } from "../../lib/reply-error.js";
 import { clearTrackedMessages, isRealTelegramId, uzDateStr } from "../../lib/tg-shared.js";
@@ -9,22 +9,16 @@ import { schoolOf } from "../auth/session.js";
 import { CLASS_AND_MANAGE, ENROLL, allow, assertClass, isManager, nameOf, type AuthUser } from "./access.js";
 import { markIn, markOut, settingsFor } from "./checkins.js";
 import { postClassGroupClub, postClassGroupExcused } from "./class-posts.js";
-import { TIME_RE, plusMin, schoolYearEnd, uzTime } from "./clock.js";
+import { TIME_RE, schoolYearEnd } from "./clock.js";
 import { excusedSql } from "./excuses.js";
 import { STAFF_GROUP, personFor, type FacePerson } from "./people.js";
 import { STAFF_LOG, clearStaffDay, staffExcused } from "./staff-checkins.js";
 import { normalizeReason } from "./reasons.js";
-import { classSmena, messagingAllowed } from "./settings.js";
-import { schoolShifts } from "../timetable/shifts.js";
+import { messagingAllowed } from "./settings.js";
+import { arizaTayyor } from "../ota-ona/ariza-schema.js";
+import { xodimSorovi } from "../ota-ona/ariza.js";
 
 const router: IRouter = Router();
-
-/** Sinf rahbari "sababli"ni shu vaqtgacha qo'ya oladi, keyin faqat rahbariyat. 2-smenada — dars boshlanganidan bir soat keyin */
-const EXCUSE_UNTIL = "09:00";
-async function excuseUntil(p: FacePerson): Promise<string> {
-  const second = (await schoolShifts(p.maktab_id)).second;
-  return second && (await classSmena(p.class_name, p.maktab_id)) === 2 ? plusMin(second.start, 60) : EXCUSE_UNTIL;
-}
 
 // GET /faceid/today-list?class_name= — sinf (yoki "Xodimlar") bo'yicha bugungi holat.
 // archived — "Arxiv" bo'limida: Face ID aniqlagan yoki qo'lda ishlov berilganlar.
@@ -33,6 +27,7 @@ const todayList = allow(CLASS_AND_MANAGE, async (u, req) => {
   if (!className) throw new Refusal(400, "class_name kerak");
   assertClass(u, className);
   const staff = className === STAFF_GROUP;
+  if (!staff) await arizaTayyor;
   const key = staff ? "login" : "student_login";
   return query(
     `SELECT p.login, p.full_name,
@@ -43,7 +38,8 @@ const todayList = allow(CLASS_AND_MANAGE, async (u, req) => {
             ${excusedSql("p.login", "$1::date")} AS excused,
             (fc.${key} IS NOT NULL AND fc.device <> 'manual') AS face_seen,
             COALESCE(fta.archived, fc.${key} IS NOT NULL AND fc.device <> 'manual') AS archived,
-            (ch.student_login IS NOT NULL) AS chronic
+            (ch.student_login IS NOT NULL) AS chronic,
+            ${staff ? "FALSE" : `EXISTS (SELECT 1 FROM kelmaslik_arizalari a WHERE a.login = p.login AND a.holat = 'kutilmoqda' AND $1::date BETWEEN a.boshi AND a.oxiri)`} AS kutadi
        FROM ${staff ? "staff" : "users"} p
        LEFT JOIN ${staff ? STAFF_LOG : "face_checkins"} fc ON fc.${key} = p.login AND fc.date = $1::date
        LEFT JOIN face_today_archive fta ON fta.student_login = p.login AND fta.date = $1::date
@@ -81,7 +77,7 @@ interface Mark { person: FacePerson; user: AuthUser; time: string | null; reason
 
 const managersOnly = (u: AuthUser) => {
   if (!isManager(u)) {
-    throw new Refusal(403, "Keldi/ketdi va ruxsat bilan ketishni faqat maktab rahbariyati belgilaydi. Sinf rahbari faqat 'sababli' qila oladi.");
+    throw new Refusal(403, "Keldi/ketdi va ruxsat bilan ketishni faqat maktab rahbariyati belgilaydi. Sinf rahbari 'sababli' uchun so'rov yuboradi.");
   }
 };
 
@@ -136,11 +132,17 @@ const ACTIONS: Record<string, (m: Mark) => Promise<Record<string, unknown>>> = {
   },
 
   async absent_excused({ person, user, reason }) {
-    const until = isManager(user) ? null : await excuseUntil(person);
-    if (until && uzTime() > until) {
-      throw new Refusal(403, `Sababli belgilashni sinf rahbari soat ${until} gacha qila oladi. Undan keyin faqat maktab rahbariyati belgilaydi.`);
-    }
     const by = nameOf(user);
+    // Sababli deb faqat rahbariyat belgilaydi: sinf rahbarining so'rovi uning tasdig'iga boradi
+    if (!isManager(user)) {
+      if (person.kind === "staff") throw new Refusal(403, "Xodimni faqat maktab rahbariyati belgilaydi");
+      if (reason.length < 3) throw new Refusal(400, "Sababini yozing");
+      if (await queryOne("SELECT 1 FROM face_checkins WHERE student_login = $1 AND date = $2::date AND checked_at IS NOT NULL", [person.login, uzDateStr()])) {
+        throw new Refusal(409, "Bu o'quvchi bugun kelgan deb yozilgan. Xato bo'lsa, rahbariyatga ayting.");
+      }
+      await xodimSorovi(person, uzDateStr(), reason, by);
+      return { kutadi: true };
+    }
     if (person.kind === "staff") {
       if (!(await staffExcused(person, reason, by))) throw new Refusal(409, "Bu xodim bugun kelgan deb yozilgan. Xato bo'lsa, avval belgini tozalang.");
       return { excused: true, reason, by };

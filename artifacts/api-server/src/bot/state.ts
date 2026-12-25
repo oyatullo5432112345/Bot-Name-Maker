@@ -13,6 +13,8 @@ export type FState =
       names: string[];
       marks: Record<string, "a" | "l" | "e">;
       messageId?: number;
+      /** Rahbariyat: "sababli" qo'ya oladi. Boshqalar uchun u arizani tasdiqlash orqali qo'yiladi */
+      sababli?: boolean;
     }
   | { type: "cmsg"; classId: string; className: string }
   | { type: "cmsg_confirm"; classId: string; className: string; messageId: number }

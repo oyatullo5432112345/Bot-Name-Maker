@@ -704,8 +704,8 @@
      "savol": "Lola bo'yicha nima qilasiz?",
      "variantlar": [
       {
-       "matn": "Sababli deb belgilab, sababini yozaman",
-       "izoh": "To'g'ri. Hisobotda sababli bo'lib chiqadi.",
+       "matn": "Sababini yozib, rahbariyatga so'rov yuboraman",
+       "izoh": "To'g'ri. Rahbariyat tasdiqlasa, hisobotda sababli bo'ladi.",
        "togri": true
       },
       {
