@@ -814,7 +814,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         localStorage.setItem("announcements_last_seen", String(Date.now()));
                       }
                     }}
-                    className="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl transition-all duration-150 active:scale-90"
+                    className="flex flex-col items-center gap-0.5 px-1 min-[360px]:px-2.5 py-1 rounded-xl transition-all duration-150 active:scale-90"
                   >
                     <div
                       className={`relative flex items-center justify-center w-10 h-8 rounded-xl transition-all duration-200 ${

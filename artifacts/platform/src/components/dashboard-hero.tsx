@@ -1,11 +1,12 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { Link } from "wouter";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ScanFace } from "lucide-react";
 import { useSeason } from "@/lib/season";
 import { maktabimSurati } from "@/lib/maktab-surati";
 import { uzDayText } from "@/lib/uz-date";
 
 const A = "/imagine/";
+const ikki = (n: number) => String(n).padStart(2, "0");
 
 // Yangi yilgacha jonli orqama-sanoq (Kun, Soat, Daqiqa, Soniya)
 function useNewYearCountdown() {
@@ -31,38 +32,6 @@ function useNewYearCountdown() {
   return time;
 }
 
-// Neon chegara + muzli shaffof effekt
-function Neon({
-  children,
-  from,
-  to,
-  className = "",
-}: {
-  children: ReactNode;
-  from: string;
-  to: string;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`relative rounded-[20px] p-[1.5px] transition-transform active:scale-[0.99] ${className}`}
-      style={{
-        background: `linear-gradient(125deg, ${from}, ${to}, ${from})`,
-        boxShadow: `0 8px 22px -8px ${from}`,
-      }}
-    >
-      <div
-        className="relative h-full overflow-hidden rounded-[18.5px] bg-[#0b1530]/92 backdrop-blur-md"
-        style={{
-          boxShadow: "inset 0 0 18px rgba(186, 230, 253, 0.14)",
-        }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
-
 export interface DashboardHeroProps {
   greeting: string;
   canUseFaceId: boolean;
@@ -86,13 +55,6 @@ export function DashboardHero({
   const surat = maktabimSurati();
   const { days, hours, minutes, seconds } = useNewYearCountdown();
 
-  const countdownUnits = [
-    { val: days, label: "kun" },
-    { val: hours, label: "soat" },
-    { val: minutes, label: "daq" },
-    { val: seconds, label: "son" },
-  ];
-
   return (
     <div className="relative space-y-3.5 overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-[#0f1f42] via-[#091226] to-[#070d1d] p-3.5 sm:p-4 shadow-xl">
       {/* Salomlashuv va maktab rasmi */}
@@ -114,111 +76,34 @@ export function DashboardHero({
       {/* Kartalar ro'yxati */}
       <div className="relative z-[2] grid grid-cols-1 gap-3 lg:auto-cols-fr lg:grid-cols-none lg:grid-flow-col">
         {aside}
-        {/* 1. Qishki mavsum (Chapda Qorbobo, O'ngda muzli orqama-sanoq) */}
-        {winter !== undefined && (
-          <Neon
-            from={winter ? "#38bdf8" : "#334155"}
-            to={winter ? "#e879f9" : "#475569"}
-          >
-            <div className="relative p-3.5 sm:p-4">
-              <div className="flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new Event("talim:qorbobo"))}
-                  disabled={!winter}
-                  className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-sky-300/20 bg-sky-500/10 p-1 transition-transform active:scale-95 sm:h-24 sm:w-24"
-                >
-                  <img
-                    src={A + "qorbobo.webp"}
-                    alt="Qorboboni chaqirish"
-                    className="h-full w-full object-contain"
-                  />
-                </button>
+        {/* Yangi yilgacha qolgan vaqt va qishki bezakni yoqish-o'chirish */}
+        <section className="relative isolate flex min-h-40 flex-col justify-between overflow-hidden rounded-2xl bg-[linear-gradient(160deg,#132a63,#24509c_60%,#5d8fd0)] p-4 text-white">
+          <div aria-hidden className="absolute -right-6 -top-8 -z-10 h-44 w-44 rounded-full bg-[radial-gradient(closest-side,#fffbe8_0_44%,rgba(255,246,214,.35)_46%,transparent)] sm:right-4" />
+          <div aria-hidden className="absolute -bottom-12 -left-[40%] -z-10 h-[6.5rem] w-[180%] rounded-[50%] bg-[linear-gradient(#fff,#dbe9fb)]" />
+          <div className="min-w-0 pr-32">
+            <h2 className="whitespace-nowrap text-sm font-semibold text-blue-100">Yangi yilgacha</h2>
+            <p className="mt-0.5 whitespace-nowrap font-extrabold leading-none tabular-nums"><span className="text-4xl">{days}</span> <span className="text-xl">kun</span></p>
+            <p className="mt-1.5 whitespace-nowrap text-sm font-semibold tabular-nums text-blue-50">{hours} soat {ikki(minutes)}:{ikki(seconds)}</p>
+          </div>
+          {winter && (
+            <button type="button" onClick={() => window.dispatchEvent(new Event("talim:qorbobo"))} aria-label="Qorboboni chaqirish"
+              className="absolute right-2 top-5 w-36 transition-transform active:scale-95 min-[400px]:w-40 sm:right-6">
+              <img src={A + "qorbobo.webp"} alt="" className="w-full drop-shadow-[0_6px_8px_rgba(8,20,60,.45)]" />
+            </button>
+          )}
+          <button type="button" onClick={() => setWinter(!winter)} className="-mb-3.5 mt-3 min-h-11 self-start text-sm font-semibold text-[#173a7a]">
+            {winter ? "Qishki bezakni o‘chirish" : "Qishki bezakni yoqish"}
+          </button>
+        </section>
 
-                <div className="min-w-0 flex-1">
-                  <div className="mb-2 flex items-center justify-between gap-1">
-                    <span
-                      className="text-xs font-extrabold uppercase tracking-wider sm:text-xs"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, #ffffff 15%, #bae6fd 55%, #38bdf8 100%)",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                        filter: "drop-shadow(0 0 8px rgba(56,189,248,0.45))",
-                      }}
-                    >
-                      ❄️ Yangi yilgacha qoldi:
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {countdownUnits.map(({ val, label }) => (
-                      <div
-                        key={label}
-                        className="flex flex-col items-center justify-center rounded-lg border border-sky-200/35 bg-gradient-to-b from-sky-200/20 via-sky-400/10 to-slate-900/60 py-2 backdrop-blur-md"
-                        style={{
-                          boxShadow:
-                            "inset 0 1px 4px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.25)",
-                        }}
-                      >
-                        <span
-                          className="text-lg font-black leading-none tabular-nums sm:text-xl"
-                          style={{
-                            background:
-                              "linear-gradient(180deg, #ffffff 20%, #bae6fd 65%, #7dd3fc 100%)",
-                            WebkitBackgroundClip: "text",
-                            WebkitTextFillColor: "transparent",
-                            filter:
-                              "drop-shadow(0 2px 6px rgba(56,189,248,0.6))",
-                          }}
-                        >
-                          {String(val).padStart(2, "0")}
-                        </span>
-                        <span className="mt-0.5 text-[11px] font-bold uppercase tracking-tight text-sky-200/90 sm:text-[10px]">
-                          {label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2">
-                <span className="text-xs font-semibold text-sky-200/85">
-                  🎄 Qishki mavsum
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setWinter(!winter)}
-                  className="-my-2 min-h-11 text-sm font-medium text-sky-300 transition-colors hover:text-sky-200"
-                >
-                  {winter ? "Qishki bezakni o‘chirish" : "Qishki bezakni yoqish"}
-                </button>
-              </div>
-            </div>
-          </Neon>
-        )}
-
-        {/* 2. Face ID (Ixchamroq) */}
         {canUseFaceId && (
-          <Link href={faceIdHref} className="block">
-            <Neon from="#22d3ee" to="#6366f1" className="h-full cursor-pointer">
-              <div className="relative flex h-full items-center gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3">
-                <img
-                  src={A + "face-id.png"}
-                  alt=""
-                  aria-hidden
-                  className="h-12 w-12 shrink-0 rounded-xl object-contain mix-blend-lighten sm:h-14 sm:w-14"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="text-base font-bold text-white sm:text-lg">Face ID</div>
-                  <p className="mt-0.5 line-clamp-1 text-xs leading-snug text-slate-300 sm:text-sm">
-                    {faceIdSub}
-                  </p>
-                </div>
-                <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" />
-              </div>
-            </Neon>
+          <Link href={faceIdHref} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.06] p-4 text-white transition-colors hover:border-sky-400/60">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(145deg,#38bdf8,#2563eb)] shadow-lg shadow-blue-950/40"><ScanFace className="h-8 w-8" strokeWidth={1.8} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg font-bold leading-tight">Face ID</span>
+              <span className="mt-0.5 block text-sm leading-snug text-slate-300">{faceIdSub}</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" />
           </Link>
         )}
       </div>

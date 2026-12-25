@@ -24,7 +24,7 @@ function Stat({ href, rasm, label, value, note, share, className = "" }: {
       <Card className="h-full hover-lift">
         <CardContent className="flex h-full flex-col p-4">
           <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-            {label}<img src={`${import.meta.env.BASE_URL}imagine/foto/k/${rasm}.webp`} alt="" className="-my-1 h-10 w-10 shrink-0 rounded-lg object-cover" />
+            {label}<img src={`${import.meta.env.BASE_URL}imagine/bolim/${rasm}.webp`} alt="" className="-my-1 h-10 w-10 shrink-0 object-contain" />
           </div>
           <div className="mt-1 text-3xl font-bold">{value.toLocaleString("ru-RU")}</div>
           {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}

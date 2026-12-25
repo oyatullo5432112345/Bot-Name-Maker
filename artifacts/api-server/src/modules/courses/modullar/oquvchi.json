@@ -2,7 +2,7 @@
  {
   "id": "oquvchi-kirish",
   "nom": "Xavfsiz kirish",
-  "rasm": "xodim",
+  "rasm": "qulf",
   "daqiqa": 8,
   "video": null,
   "maqsad": [
@@ -14,7 +14,7 @@
    {
     "sarlavha": "Sizning kalitingiz",
     "matn": "Platformaga to'rt xonali ID raqam bilan kirasiz. Bu raqam uy kalitiga o'xshaydi. U faqat sizniki.",
-    "rasm": "xodim",
+    "rasm": "qulf",
     "audio": "/audio/kurs/oquvchi-kirish-1-d6466585.mp3",
     "vaqt": [
      0.0,

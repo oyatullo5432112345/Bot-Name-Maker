@@ -2,7 +2,7 @@
  {
   "id": "rahbar-id",
   "nom": "ID raqamlarni xavfsiz tarqatish",
-  "rasm": "oquvchi",
+  "rasm": "qulf",
   "daqiqa": 8,
   "video": null,
   "maqsad": [
@@ -42,7 +42,7 @@
    {
     "sarlavha": "Raqam bilinib qolsa",
     "matn": "O'sha o'quvchiga yangi raqam bering. Eskisi ishlamay qoladi.",
-    "rasm": "xodim",
+    "rasm": "qulf",
     "audio": "/audio/kurs/rahbar-id-4-c77ff576.mp3",
     "vaqt": [
      0.0,

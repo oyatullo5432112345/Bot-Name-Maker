@@ -27,7 +27,7 @@ export function ModullarRoyxat({ tr }: { tr: (s: string) => string }) {
           return (
             <li key={m.id}>
               <Link href={`/kurs/modul/${m.id}`} className="flex items-center gap-3 rounded-3xl border bg-card p-4 shadow-sm transition-colors hover:border-primary">
-                <img src={rasm(m.rasm)} alt="" width={72} height={72} className="h-[72px] w-[72px] shrink-0 rounded-2xl object-cover" />
+                <img src={rasm(m.rasm)} alt="" width={72} height={72} className="h-[72px] w-[72px] shrink-0 object-contain" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-lg font-bold leading-tight">{tr(m.nom)}</span>
                   <span className="mt-0.5 block text-sm text-muted-foreground">{tr(tugadi ? "Tugatilgan, sertifikat olingan" : m.bosqich ? `Keyingisi: ${BOSQICHLAR[m.bosqich]!.toLowerCase()}` : `${m.daqiqa} daqiqa, 5 bosqich`)}</span>
