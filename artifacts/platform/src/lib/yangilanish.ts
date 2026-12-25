@@ -1,20 +1,23 @@
-// Saytning yangi versiyasi chiqqanini bilish va unga o'tish.
+// Saytning yangi versiyasi chiqqanini bilish va unga o'tish. Sahifani public/sw.js doim serverdan oladi,
+// shuning uchun sayt qayta ochilsa bas. Bu yer ochiq turgan va xotiradan ochilgan eski sahifalarga qaraydi.
 import { useEffect, useSyncExternalStore } from "react";
 
-declare const __VERSIYA__: string;
-
 const TEKSHIRISH = 3 * 60_000;
+const OCHILISH = 15_000; // shu orada odam hali hech narsa bosmagan bo'lsa, so'ramay yangilanadi
+const SAHIFA = "talim-sahifa"; // public/sw.js dagi kesh
+const URINISH = "talim_yangilash";
 const asos = import.meta.env.BASE_URL;
+const versiyam = (html: Document = document) => html.querySelector<HTMLMetaElement>('meta[name="versiya"]')?.content ?? "";
 
-let yangi = false;
+let yangi = ""; // serverdagi yangi versiya
 let band = 0;
+let jimgacha = 0; // shu vaqtgacha so'ramay yangilash mumkin
 const tinglovchilar = new Set<() => void>();
 const xabar = () => tinglovchilar.forEach((f) => f());
 const tingla = (f: () => void) => { tinglovchilar.add(f); return () => { tinglovchilar.delete(f); }; };
-const topildi = () => { if (!yangi) { yangi = true; xabar(); } };
 
 /** Yangi versiya bor va odam test topshirayotgan emas */
-export const useYangiVersiya = () => useSyncExternalStore(tingla, () => yangi && band === 0);
+export const useYangiVersiya = () => useSyncExternalStore(tingla, () => yangi !== "" && band === 0);
 
 /** Test yoki saqlanmagan ish ketayotganda yangilash oynasi kutib turadi, aks holda javoblar yo'qoladi */
 export function useBandlik(aktiv: boolean) {
@@ -25,74 +28,88 @@ export function useBandlik(aktiv: boolean) {
   }, [aktiv]);
 }
 
+/** Shu versiyaga o'tishga oldin necha marta urinilgan. 10 daqiqadan eskisi hisobga olinmaydi */
+function urinishlar(v: string): number {
+  try {
+    const u = JSON.parse(localStorage.getItem(URINISH) ?? "null") as { v: string; n: number; at: number } | null;
+    return u && u.v === v && Date.now() - u.at < 10 * 60_000 ? u.n : 0;
+  } catch { return 0; }
+}
+function urinishYoz(v: string, n: number) {
+  try { localStorage.setItem(URINISH, JSON.stringify({ v, n, at: Date.now() })); } catch { /* xotira yopiq */ }
+}
+
 async function tekshir() {
   if (yangi || !navigator.onLine) return;
   try {
     const r = await fetch(`${asos}version.json?t=${Date.now()}`, { cache: "no-store" });
     if (!r.ok || !r.headers.get("content-type")?.includes("json")) return;
     const { versiya } = (await r.json()) as { versiya?: string };
-    if (versiya && versiya !== __VERSIYA__) topildi();
+    if (!versiya || versiya === versiyam() || yangi) return;
+    // Endi ochilgan sahifa: odam ish boshlamasdan o'zi yangilanadi. Bir marta, aks holda sahifa aylanib qoladi
+    if (Date.now() < jimgacha && band === 0 && urinishlar(versiya) === 0) { yangi = versiya; await yangila(); return; }
+    yangi = versiya;
+    xabar();
   } catch { /* internet yo'q: keyingi safar */ }
 }
 
 /** Serverda yangi versiya bormi. Bo'lsa yangilash oynasi ham chiqadi */
 export async function yangiVersiyami(): Promise<boolean> {
   await tekshir();
-  return yangi;
+  return yangi !== "";
 }
 
 /** Bir marta, ilova ochilganda chaqiriladi */
 export function kuzatishniBoshla(): () => void {
   if (!import.meta.env.PROD) return () => {};
   const sw = navigator.serviceWorker as ServiceWorkerContainer | undefined;
-  // Birinchi tashrifda Service Worker endi o'rnatiladi, bu yangilanish emas
-  let oldin = !!sw?.controller;
-  const almashdi = () => { if (oldin) topildi(); oldin = true; };
-  sw?.addEventListener("controllerchange", almashdi);
-  const ishchi = sw?.register(`${asos}sw.js`, { scope: asos }).catch(() => undefined);
-  const hammasi = () => { void tekshir(); void ishchi?.then((r) => r?.update()).catch(() => {}); };
-  const qaytdi = () => { if (document.visibilityState === "visible") hammasi(); };
+  void sw?.register(`${asos}sw.js`, { scope: asos, updateViaCache: "none" }).catch(() => {});
+  jimgacha = Date.now() + OCHILISH;
+  const tegdi = () => { jimgacha = 0; };
+  const qaytdi = () => { if (document.visibilityState === "visible") void tekshir(); };
+  const hodisalar = ["pointerdown", "keydown"] as const;
+  hodisalar.forEach((h) => addEventListener(h, tegdi, { once: true, capture: true }));
   void tekshir();
-  const taymer = window.setInterval(hammasi, TEKSHIRISH);
+  const taymer = window.setInterval(() => void tekshir(), TEKSHIRISH);
   document.addEventListener("visibilitychange", qaytdi);
-  return () => { clearInterval(taymer); document.removeEventListener("visibilitychange", qaytdi); sw?.removeEventListener("controllerchange", almashdi); };
+  addEventListener("online", qaytdi);
+  addEventListener("pageshow", qaytdi); // telefon orqaga qaytganda sahifani xotiradan ochadi
+  return () => {
+    clearInterval(taymer);
+    hodisalar.forEach((h) => removeEventListener(h, tegdi, { capture: true }));
+    document.removeEventListener("visibilitychange", qaytdi);
+    removeEventListener("online", qaytdi);
+    removeEventListener("pageshow", qaytdi);
+  };
 }
 
-const kut = (ms: number) => new Promise<false>((r) => { setTimeout(() => r(false), ms); });
+const kut = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
 
-/** Yangi versiyaning Service Worker saqlaydigan fayllari: kesh kaliti ko'rinishida */
-async function yangiFayllar(): Promise<string[]> {
-  const matn = await (await fetch(`${asos}sw.js?t=${Date.now()}`, { cache: "no-store" })).text();
-  return [...matn.matchAll(/"?url"?:\s*"([^"]+)",\s*"?revision"?:\s*(?:null|"([^"]*)")/g)].map(([, url, rev]) => {
-    const u = new URL(url!, new URL(asos, location.origin));
-    if (rev) u.searchParams.set("__WB_REVISION__", rev);
-    return u.href;
-  });
-}
-
-/** Shu fayllarning necha foizi telefonga tushgani */
-async function tushgani(fayllar: string[]): Promise<number> {
-  const nom = (await caches.keys()).find((k) => k.includes("precache"));
-  if (!nom || !fayllar.length) return 0;
-  const bor = new Set((await (await caches.open(nom)).keys()).map((r) => r.url));
-  return (fayllar.filter((f) => bor.has(f)).length / fayllar.length) * 100;
-}
-
-/** Service Worker yo'q bo'lsa: yangi sahifaning asosiy fayllarini oldindan yuklaydi */
-async function oldindanYukla(foiz: (n: number) => void) {
-  const html = await (await fetch(asos, { cache: "reload" })).text();
+/** Yangi sahifani va asosiy fayllarini serverdan oladi, sahifani xotiradagi eskisining o'rniga qo'yadi */
+async function yukla(foiz: (n: number) => void): Promise<void> {
+  const r = await fetch(`${asos}?t=${Date.now()}`, { cache: "no-store" });
+  if (!r.ok) return;
+  const html = await r.text();
+  if (versiyam(new DOMParser().parseFromString(html, "text/html")) === versiyam()) return; // server hali eskisini beryapti
   const fayllar = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((m) => m[1]!);
   let n = 0;
-  await Promise.all(fayllar.map(async (f) => { await fetch(f).then((r) => r.blob()).catch(() => {}); foiz((++n / fayllar.length) * 100); }));
+  await Promise.all(fayllar.map(async (f) => { await (await fetch(f)).blob(); foiz((++n / fayllar.length) * 100); }));
+  if ("caches" in window) await (await caches.open(SAHIFA)).put(asos, new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+}
+
+/** Birinchi urinish yordam bermagan: saqlangan sahifa ham, Service Worker ham olib tashlanadi. Sahifa serverdan ochiladi */
+async function tozala(): Promise<void> {
+  const regs = (await navigator.serviceWorker?.getRegistrations()) ?? [];
+  await Promise.all(regs.map((r) => r.unregister()));
+  if ("caches" in window) await Promise.all((await caches.keys()).filter((k) => k !== "faceid-models").map((k) => caches.delete(k)));
 }
 
 const TOLISH = 1500; // 0 dan 100 gacha kamida shuncha: foiz sakramay, ko'zga ko'rinib to'ladi
 
-/** Yangi versiya fayllari tayyor bo'lishini kutadi va sahifani qayta ochadi. onFoiz: yuklanish foizi, 0–100 */
+/** Yangi versiyani yuklaydi va sahifani qayta ochadi. onFoiz: yuklanish foizi, 0–100 */
 export async function yangila(onFoiz?: (foiz: number) => void): Promise<void> {
-  const sw = navigator.serviceWorker as ServiceWorkerContainer | undefined;
   let maqsad = 0, tayyor = false;
-  // Hammasi joylashmaguncha 99 da turadi
+  // Hammasi yuklanmaguncha 99 da turadi
   const yetdi = (n: number) => { maqsad = Math.max(maqsad, Math.min(99, n)); };
   const korsatildi = onFoiz && new Promise<void>((tugadi) => {
     let hozir = 0, oxirgi = performance.now();
@@ -105,24 +122,10 @@ export async function yangila(onFoiz?: (foiz: number) => void): Promise<void> {
     }, 40);
   });
 
-  if (sw?.controller) {
-    let sana = !!onFoiz;
-    if (sana) void (async () => {
-      const fayllar = await yangiFayllar();
-      while (sana) { yetdi(await tushgani(fayllar)); await kut(150); }
-    })().catch(() => {});
-    const reg = await sw.getRegistration().catch(() => undefined);
-    const almashdi = new Promise<true>((r) => { sw.addEventListener("controllerchange", () => r(true), { once: true }); });
-    await Promise.race([reg?.update().catch(() => {}), kut(8000)]);
-    const keladi = reg?.installing || reg?.waiting;
-    if (keladi && !(await Promise.race([almashdi, kut(20_000)]))) {
-      // Yangi fayllar o'rnashmadi: eski keshni chetlab, to'g'ridan-to'g'ri serverdan ochiladi
-      await reg.unregister().catch(() => {});
-    }
-    sana = false;
-  } else if (onFoiz) {
-    await Promise.race([oldindanYukla(yetdi).catch(() => {}), kut(20_000)]);
-  }
+  const oldin = urinishlar(yangi);
+  urinishYoz(yangi, oldin + 1);
+  if (oldin > 0) await Promise.race([tozala().catch(() => {}), kut(5000)]);
+  await Promise.race([yukla(yetdi).catch(() => {}), kut(20_000)]);
   tayyor = true;
   await korsatildi;
   window.location.reload();

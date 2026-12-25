@@ -24,6 +24,21 @@
     <meta name="twitter:title" content="Talim Platform" />
     <meta name="twitter:description" content="Toshloq tumani maktablari uchun ta'lim boshqaruvi platformasi" />
 
+    <!-- Xotirada qolgan eski sahifaning fayllari serverda bo'lmasa ekran oq qoladi: bir marta tozalab, qayta ochiladi -->
+    <script>
+      addEventListener("error", function (e) {
+        var f = e.target, k = "talim_oq_ekran";
+        if (!f || !/^(SCRIPT|LINK)$/.test(f.tagName) || !/\/assets\//.test(f.src || f.href || "") || !navigator.onLine || document.querySelector("#root > *")) return;
+        try { if (Date.now() - Number(sessionStorage.getItem(k) || 0) < 60000) return; sessionStorage.setItem(k, String(Date.now())); } catch (x) { return; }
+        var och = function () { location.reload(); };
+        setTimeout(och, 4000);
+        Promise.all([
+          navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }) : 0,
+          window.caches ? caches.delete("talim-sahifa") : 0
+        ]).then(och, och);
+      }, true);
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" as="image" href="/globe-bg.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
