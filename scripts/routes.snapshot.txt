@@ -12,6 +12,7 @@ DELETE /kurs/tatillar/hamma  -
 DELETE /lab/computers/:id  -
 DELETE /lab/rooms/:id  -
 DELETE /maktablar/:id  -
+DELETE /maktablar/:id/rasm  -
 DELETE /monitoring/tests/:id  -
 DELETE /olimpiada-announce/:id  requireAuth
 DELETE /olimpiada/events/:id  requireRole
@@ -105,6 +106,7 @@ GET /maktab-periods  -
 GET /maktab-smena  -
 GET /maktablar  -
 GET /maktablar/:id/director  -
+GET /maktablar/:id/rasm  -
 GET /maktablar/:id/turniketlar  -
 GET /maktablar/archive  -
 GET /maktablar/lavha  -
@@ -322,6 +324,7 @@ PUT /kuzatuv/navbatchi  -
 PUT /maktab-periods  -
 PUT /maktab-smena  -
 PUT /maktablar/:id  -
+PUT /maktablar/:id/rasm  -
 PUT /monitoring/tests/:id  -
 PUT /sayohat/admin/questions/:id  -
 PUT /timetable/:id  requireRole

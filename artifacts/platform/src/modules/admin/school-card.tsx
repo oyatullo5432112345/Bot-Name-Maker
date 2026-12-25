@@ -1,6 +1,6 @@
 // Bitta maktab kartasi: holati, sonlari, ichiga kirish tugmalari va "Boshqarish" menyusi.
 import {
-  CalendarDays, CalendarOff, ChevronRight, CreditCard, DoorOpen, Loader2, Lock, Pencil, ScanFace, School as SchoolIcon,
+  CalendarDays, CalendarOff, Camera, ChevronRight, CreditCard, DoorOpen, Loader2, Lock, Pencil, ScanFace, School as SchoolIcon,
   SlidersHorizontal, Tablet, TabletSmartphone, Trash2, UserRound, Users, type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -12,7 +12,7 @@ import { son, type School } from "./school-types";
 
 export interface SchoolActions {
   enter: (path: string) => void;
-  edit: () => void; director: () => void; subscription: () => void;
+  edit: () => void; surat: () => void; director: () => void; subscription: () => void;
   toggleActive: () => void; toggleSmena: () => void; turniket: () => void; remove: () => void;
 }
 
@@ -57,6 +57,7 @@ export function SchoolCard({ s, busy, on }: { s: School; busy: boolean; on: Scho
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60 [&>*]:min-h-11">
             <DropdownMenuItem onSelect={on.edit}><Pencil /> Ma'lumotini tahrirlash</DropdownMenuItem>
+            <DropdownMenuItem onSelect={on.surat}><Camera /> Maktab surati</DropdownMenuItem>
             <DropdownMenuItem onSelect={on.director}><UserRound /> Direktor</DropdownMenuItem>
             <DropdownMenuItem onSelect={on.subscription}><CreditCard /> Obuna</DropdownMenuItem>
             <DropdownMenuItem onSelect={on.turniket}><TabletSmartphone /> Qurilmalar</DropdownMenuItem>
