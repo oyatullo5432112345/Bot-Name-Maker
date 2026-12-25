@@ -62,6 +62,8 @@ export async function sababliQil(tx: Db, a: { login: string; boshi: string; oxir
     await tx(
       `INSERT INTO absence_notices (student_login, date, reason, created_by, maktab_id) VALUES ($1, $2::date, $3, $4, $5)
        ON CONFLICT (student_login, date) DO UPDATE SET reason = EXCLUDED.reason, created_by = EXCLUDED.created_by WHERE $4 <> $6`, [a.login, d, a.sabab, kim, a.maktab_id, AVTO]); // rahbariyat yozib qo'ygan kunni avtomatik yozuv almashtirmaydi
+    // Jurnalda "kelmadi" turgan bo'lsa, tasdiqdan keyin u ham sababli bo'ladi
+    await tx("UPDATE attendance SET status = 'excused' WHERE student_login = $1 AND date = $2::date AND status = 'absent'", [a.login, d]);
   }
 }
 

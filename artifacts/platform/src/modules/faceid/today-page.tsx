@@ -32,6 +32,7 @@ interface TodayRow {
   chronic: boolean;
   face_seen: boolean;   // Face ID bilan aniqlangan
   archived: boolean;    // arxivda
+  kutadi?: boolean;     // bugungi kun uchun javob kutayotgan ariza bor
 }
 
 type Action = "in" | "out" | "out_excused" | "clear" | "absent_excused" | "club";
@@ -110,16 +111,17 @@ export default function FaceTodayPage() {
   const act = (login: string, action: Action, name: string) => async () => {
     let reason: string | undefined;
     if (action === "absent_excused") {
-      const r = await matnSora({ savol: `${name}: bugun sababli`, matn: "Sababini yozing. Shu matn guruhga chiqadi.", tugma: "Belgilash" });
+      const r = await matnSora({ savol: `${name}: bugun sababli`, matn: isManager ? "Sababini yozing. Shu matn guruhga chiqadi." : "Sababini yozing. So'rov rahbariyatga boradi, tasdiqlansa sababli bo'ladi.", tugma: isManager ? "Belgilash" : "Yuborish" });
       if (r === null) return;
       reason = r.trim() || undefined;
     }
     setBusy(`${login}:${action}`);
     try {
-      await api("/faceid/manual", {
+      const j = await api<{ kutadi?: boolean }>("/faceid/manual", {
         method: "POST",
         body: JSON.stringify({ student_login: login, action, time: time || undefined, reason }),
       });
+      if (j.kutadi) { toast({ title: "Rahbariyatga yuborildi", description: "Tasdiqlansa, davomatda sababli bo'ladi" }); void refresh(); return; }
       // Qo'lda ishlov berilgan o'quvchi faol ro'yxatdan chiqadi (arxivga);
       // "tozalash" bo'lsa standart holatiga qaytadi.
       await setArchive(login, action === "clear" ? null : true).catch(() => {});
@@ -425,8 +427,8 @@ export default function FaceTodayPage() {
                     </Button>
                   </>
                 )}
-                <Button size="sm" variant="outline" className="text-amber-600" disabled={b} onClick={act(r.login, "absent_excused", r.full_name)}>
-                  <Stethoscope className="w-3.5 h-3.5 mr-1" /> Sababli (kelmadi)
+                <Button size="sm" variant="outline" className="text-amber-600" disabled={b || (!isManager && (!!r.kutadi || r.excused || !!r.arrived))} onClick={act(r.login, "absent_excused", r.full_name)}>
+                  <Stethoscope className="w-3.5 h-3.5 mr-1" /> {isManager ? "Sababli (kelmadi)" : r.kutadi ? "Ariza ko'rilmoqda" : "Sababli: so'rov"}
                 </Button>
                 <Button size="sm" variant="outline" className="text-fuchsia-600" disabled={b} onClick={act(r.login, "club", r.full_name)}>
                   <Palette className="w-3.5 h-3.5 mr-1" /> To'garak qoldi

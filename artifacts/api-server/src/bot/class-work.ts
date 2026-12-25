@@ -42,6 +42,7 @@ async function runClassAction(ctx: Context, who: StaffWho, action: "att" | "msg"
       logins: students.map((s) => s.login),
       names: students.map((s) => s.full_name),
       marks,
+      sababli: isManagement(who),
     };
     setF(tgId, state);
     await ctx.reply(attText(state) + (existing.length ? "\n\n<i>ℹ️ Bugungi davomat avval kiritilgan — tahrirlayapsiz.</i>" : ""), {
