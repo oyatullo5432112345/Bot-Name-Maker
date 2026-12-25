@@ -17,6 +17,7 @@ import { eskiGuruhlarga } from "../modules/students/guruh-idlar.js";
 import { GUEST_COMMANDS } from "./access.js";
 import { B, helpText, MENU_BUTTONS, sendMainMenu, siteButton, WEBSITE_URL } from "./menu.js";
 import { registerOtaOna } from "./ota-ona.js";
+import { registerUlash } from "./ota-ona-ulash.js";
 import { registerPupil } from "./pupil.js";
 import { registerRating } from "./rating.js";
 import { startScheduler } from "./scheduler.js";
@@ -50,6 +51,7 @@ export function registerTelegramFeatures(bot: Bot, opts: { adminId: number }): v
   bot.use(priv);
   registerBasics(priv);
   registerOtaOna(priv);
+  registerUlash(priv);
   registerTimetable(priv);
   registerPupil(priv);
   registerRating(priv);

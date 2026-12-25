@@ -51,7 +51,7 @@ const HIDDEN: Partial<Record<MenuRole, string[]>> = {
 };
 const FOR_ALL = new Set(["start", "yordam", "menu", "id", "ariza"]);
 
-const EVERYONE: string[] = [B.register, B.help, B.app, B.ariza];
+const EVERYONE: string[] = [B.register, B.help, B.app, B.ariza, B.ota];
 const WORK: string[] = [B.tSchedule, B.tAttendance, B.tMessage, B.tClass, B.ulash, B.game, B.news];
 /**
  * Ruxsat berilgan tugmalar. Menyudan kengroq: eski klaviatura odamlarning ekranida qolgan,

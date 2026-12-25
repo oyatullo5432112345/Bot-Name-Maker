@@ -12,9 +12,10 @@ import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { uzVaqt } from "@/lib/uz-date";
 import { PrintSheet } from "@/modules/auth/print-sheet";
+import { BotgaUlash, UlanishSorovlari } from "./botga-ulash";
 import { ClassPick } from "@/modules/students/class-pick";
 
-interface Qator { login: string; full_name: string; kalit: string | null; oxirgi_kirish: string | null }
+interface Qator { login: string; full_name: string; kalit: string | null; botda: number; oxirgi_kirish: string | null }
 interface Javob { class_name: string; sayt: string; oquvchilar: Qator[] }
 
 export function HavolalarSection({ pickClass }: { pickClass: boolean }) {
@@ -57,17 +58,19 @@ export function HavolalarSection({ pickClass }: { pickClass: boolean }) {
 
   return (
     <div className="space-y-4">
+      <UlanishSorovlari />
       {pickClass ? <ClassPick value={picked} onChange={setPicked} /> : <h2 className="text-lg font-bold">{data ? `${data.class_name} sinf` : "Mening sinfim"}</h2>}
+      <BotgaUlash sinf={sinf} tanla={pickClass ? setPicked : undefined} />
       {isLoading && <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>}
       {error && <p role="alert" className="text-sm text-destructive">{error.message}</p>}
-      {pickClass && !picked && <div className="rounded-2xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground"><BoshRasm rasm="sinflar" />Sinfni tanlang, ota-ona havolalari chiqadi</div>}
       {data && !bolalar.length && <div className="rounded-2xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground"><BoshRasm rasm="oquvchi" />Bu sinfda o'quvchi yo'q</div>}
 
       {bolalar.length > 0 && (
         <>
+          <h3 className="pt-2 font-bold">Har o'quvchining shaxsiy havolasi</h3>
           {yoq > 0
             ? <Button className="h-12 w-full" disabled={band} onClick={() => void bajar("/ota-ona/havolalar", {}, "Havolalar tayyor")}>{band ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />} {yoq} ta o'quvchiga havola yaratish</Button>
-            : <Button className="h-12 w-full" onClick={() => window.print()}><Printer className="h-4 w-4" /> QR varaqalarni chop etish</Button>}
+            : <Button variant="outline" className="h-11 w-full" onClick={() => window.print()}><Printer className="h-4 w-4" /> Shaxsiy QR kodlarni chop etish</Button>}
           <Eslatma>Ota-ona bu havola bilan farzandining davomati, baholari, uy vazifasi va dars jadvalini ko'radi, kelmaslik arizasini yuboradi. Har kimga faqat o'z farzandinikini bering, sinf guruhiga tashlamang.</Eslatma>
           {yoq < bolalar.length && <p className="text-sm text-muted-foreground">{bolalar.length} o'quvchidan {ochgan} tasining ota-onasi ochgan</p>}
           <ul className="divide-y rounded-2xl border bg-card pl-4 pr-2">
@@ -75,6 +78,7 @@ export function HavolalarSection({ pickClass }: { pickClass: boolean }) {
               <li key={b.login} className="flex items-center gap-1 py-2">
                 <span className="min-w-0 flex-1">
                   <span className="block break-words font-medium leading-snug">{b.full_name}</span>
+                  {b.botda > 0 && <span className="flex items-center gap-1 text-sm text-emerald-700 dark:text-emerald-400"><Send className="h-4 w-4 shrink-0" /> <span>Botga ulangan</span>{b.botda > 1 && `: ${b.botda}`}</span>}
                   <span className={`flex items-center gap-1 text-sm ${b.oxirgi_kirish ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
                     {b.oxirgi_kirish ? <><Eye className="h-4 w-4 shrink-0" /> {uzVaqt(b.oxirgi_kirish)}</> : b.kalit ? "Hali ochmagan" : "Havola yo'q"}</span>
                 </span>
@@ -99,7 +103,7 @@ export function HavolalarSection({ pickClass }: { pickClass: boolean }) {
           {qr && <Button className="h-12" onClick={() => void yubor(qr)}><Send className="h-4 w-4" /> Havolani yuborish</Button>}
         </DialogContent>
       </Dialog>
-      <Sorov savol={almash && `${almash.full_name}: havola almashtirilsinmi?`} matn="Eski havola va QR kod darhol ishlamay qoladi. Ota-onaga yangisini berasiz." tugma="Almashtirish"
+      <Sorov savol={almash && `${almash.full_name}: havola almashtirilsinmi?`} matn="Eski havola va QR kod darhol ishlamay qoladi, botga ulangan ota-onalar ham uziladi. Ota-onaga yangisini berasiz." tugma="Almashtirish"
         yop={() => setAlmash(null)} bajar={() => { if (almash) void bajar("/ota-ona/havolalar/almashtir", { login: almash.login }, "Yangi havola tayyor"); }} />
 
       <PrintSheet>

@@ -252,7 +252,8 @@ void query(`CREATE TABLE IF NOT EXISTS fc_messages (
 export async function sendTrackedMessage(
   chatId: number,
   html: string,
-  track: { login: string; date: string; kind: string }
+  track: { login: string; date: string; kind: string },
+  extra: Record<string, unknown> = {}
 ): Promise<boolean> {
   if (!tgApi) return false;
   // 1) Oldingi xabar bo'lsa — o'chiramiz (bo'lmasa tahrir qilamiz)
@@ -267,7 +268,7 @@ export async function sendTrackedMessage(
       const deleted = await tgApi.deleteMessage(chatId, mid).then(() => true).catch(() => false);
       if (!deleted) {
         editedInPlace = await tgApi.editMessageText(chatId, mid, html, {
-          parse_mode: "HTML", link_preview_options: { is_disabled: true },
+          parse_mode: "HTML", link_preview_options: { is_disabled: true }, ...extra,
         }).then(() => true).catch(() => false);
       }
     }
@@ -278,7 +279,7 @@ export async function sendTrackedMessage(
   // 2) Yangi xabar yuboramiz va id ni saqlaymiz
   try {
     const msg = await tgApi.sendMessage(chatId, html, {
-      parse_mode: "HTML", link_preview_options: { is_disabled: true },
+      parse_mode: "HTML", link_preview_options: { is_disabled: true }, ...extra,
     });
     await query(
       `INSERT INTO fc_messages (student_login, date, chat_id, kind, message_id)

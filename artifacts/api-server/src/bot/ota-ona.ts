@@ -10,7 +10,7 @@ import { RASM_ENG } from "../modules/ota-ona/hujjat.js";
 import { dmedHujjatYoz, dmedTartib, hujjatdanOqi } from "../modules/ota-ona/dmed-hujjat.js";
 import { farzandUla, farzandlar, type Farzand } from "../modules/ota-ona/telegram.js";
 import { haftalikXulosa } from "../modules/ota-ona/haftalik.js";
-import { B, WEBSITE_URL, sendMainMenu, siteButton } from "./menu.js";
+import { B, WEBSITE_URL, sendMainMenu } from "./menu.js";
 import { getF, setF, type FState } from "./state.js";
 
 type Qoralama = Extract<FState, { type: "ariza" }>;
@@ -27,9 +27,9 @@ const HAFTA = ["Yak", "Du", "Se", "Chor", "Pay", "Ju", "Shan"];
 const ESKIRGAN = "Bu tugma eskirgan. /ariza yuboring.";
 const ULANMAGAN =
   "Ariza yuborish uchun avval farzandingizga ulaning:\n\n" +
-  "1. Sinf rahbari bergan ota-ona havolasini oching.\n" +
-  "2. \"Telegram botga ulash\" tugmasini bosing.\n\n" +
-  "Havola yo'qmi? Sinf rahbaringizdan so'rang.";
+  "1. Pastdagi tugmani bosing, maktab va sinfni tanlang.\n" +
+  "2. Farzandingizning familiyasi va ismini yozing.\n" +
+  "3. Sinf rahbari tasdiqlaydi.";
 
 const kunNomi = (d: string) => `${HAFTA[new Date(d).getUTCDay()]} ${d.slice(8)}.${d.slice(5, 7)}`;
 const bekorTugma = (kb: InlineKeyboard) => kb.row().text("❌ Bekor qilish", "oa:yop");
@@ -45,7 +45,7 @@ async function chiqar(ctx: Context, matn: string, reply_markup: InlineKeyboard):
 export async function otaOnaUla(ctx: Context, kalit: string): Promise<boolean> {
   const bola = await farzandUla(ctx.from!.id, kalit);
   await ctx.reply(bola
-    ? `✅ Ulandingiz: <b>${esc(bola.full_name)}</b>, ${esc(bola.class_name)} sinf.\n\nHar shanba kechqurun haftalik xulosa keladi: davomat, baholar va uy vazifasi. Farzandingiz maktabga kelolmasa, shu yerdan ariza yuborasiz.`
+    ? `✅ Ulandingiz: <b>${esc(bola.full_name)}</b>, ${esc(bola.class_name)} sinf.\n\nMaktabga kelgani va ketgani shu yerga keladi. Har shanba kechqurun haftalik xulosa keladi: davomat, baholar va uy vazifasi. Farzandingiz maktabga kelolmasa, shu yerdan ariza yuborasiz.`
     : "Bu havola ishlamaydi. Sinf rahbaridan yangisini so'rang.", HTML);
   return Boolean(bola);
 }
@@ -69,6 +69,7 @@ async function arizalarim(ctx: Context, bolalar: Farzand[]): Promise<void> {
     for (const a of arizalar) if (a.holat === "kutilmoqda" && a.tur === "kasal" && !a.tekshiruv) kb.text(`📷 Hujjat qo'shish: ${oraliq(a.boshi, a.oxiri)}`, `oa:h:${a.id}`).row();
     for (const a of arizalar) if (a.holat === "kutilmoqda") kb.text(`↩️ Qaytarib olish: ${oraliq(a.boshi, a.oxiri)}`, `oa:q:${a.id}`).row();
   }
+  kb.text("➕ Yana farzand qo'shish", "ul:yana");
   await chiqar(ctx, `<b>Arizalarim</b>\n\n${qismlar.join("\n\n")}`.slice(0, 4000), kb);
 }
 
@@ -82,7 +83,7 @@ async function kunSora(ctx: Context, b: Farzand): Promise<void> {
 
 async function boshla(ctx: Context): Promise<void> {
   const bolalar = await farzandlar(ctx.from!.id);
-  if (bolalar.length === 0) { await ctx.reply(ULANMAGAN, { reply_markup: siteButton("🌐 Ota-ona sahifasi", "/ota-ona") }); return; }
+  if (bolalar.length === 0) { await ctx.reply(ULANMAGAN, { reply_markup: new InlineKeyboard().text(B.ota, "ul:yana") }); return; }
   if (bolalar.length === 1) { await kunSora(ctx, bolalar[0]!); return; }
   const kb = new InlineKeyboard();
   for (const b of bolalar) kb.text(`${b.full_name}, ${b.class_name}`, `oa:b:${b.havola}`).row();
