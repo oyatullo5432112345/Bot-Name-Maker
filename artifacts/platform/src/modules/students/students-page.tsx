@@ -19,7 +19,7 @@ import { api } from "@/lib/face";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Users, IdCard, Crown, ImageOff, LogOut, School, Phone, ScanFace } from "lucide-react";
+import { Plus, Search, Users, IdCard, ImageOff, LogOut, School, Phone, ScanFace } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { YashirinId } from "./yashirin-id";
 import { tasdiqla } from "@/lib/tasdiq";
@@ -102,30 +102,8 @@ export default function StudentsList() {
     return true;
   });
 
-  const [grantingLogin, setGrantingLogin] = useState<string | null>(null);
-  const getToken = () => localStorage.getItem("talim_auth_token");
-  const handleGrantPro = async (login: string) => {
-    setGrantingLogin(login);
-    try {
-      const t = getToken();
-      const r = await fetch(`${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/admin/grant-pro`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
-        body: JSON.stringify({ login, is_student: true, months: 12 }),
-      });
-      if (!r.ok) {
-        const j = await r.json().catch(() => ({}));
-        toast({ variant: "destructive", title: "Xatolik", description: j.error ?? "Pro berishda xatolik" });
-        return;
-      }
-      toast({ title: "Pro versiya berildi", description: "1 yillik Pro faollashtirildi" });
-      queryClient.invalidateQueries({ queryKey: getListStudentsQueryKey({}) });
-    } finally {
-      setGrantingLogin(null);
-    }
-  };
-
   // O'quvchi Face ID (yuz ma'lumoti) ni o'chirish — direktor/rahbariyat uchun
+  const getToken = () => localStorage.getItem("talim_auth_token");
   const [fidBusy, setFidBusy] = useState<string | null>(null);
   const handleDeleteFaceId = async (login: string, name: string) => {
     if (!(await tasdiqla({ savol: "Yuz ma'lumoti o'chirilsinmi?", matn: `${name} keyin qayta ro'yxatdan o'tishi mumkin.`, tugma: "O'chirish" }))) return;
@@ -250,7 +228,6 @@ export default function StudentsList() {
               <AmalMenyu kim={student.full_name}
                 amallar={[
                   { nom: "Shaxsiy varaqa", icon: IdCard, href: `/varaqa?o=${student.telegram_id}` },
-                  ...(isAdmin ? [{ nom: "Pro berish (1 yil)", icon: Crown, bajar: () => void handleGrantPro(student.login), band: grantingLogin === student.login }] : []),
                   ...(canDelete ? [{ nom: "Face ID yuzini o'chirish", icon: ScanFace, bajar: () => void handleDeleteFaceId(student.login, student.full_name), band: fidBusy === student.login }] : []),
                   ...((canDelete || user?.role === "boshlangich_oqituvchi") && rasmlar.oquvchi(student.login) ? [{ nom: "Profil suratini olib tashlash", icon: ImageOff, bajar: () => void suratniOlish(student.login, student.full_name) }] : []),
                   ...((canDelete || user?.role === "boshlangich_oqituvchi") && toqqizmi(student.class_name) ? [{ nom: kollej.chiqadi(student.login) ? "10-sinfda qoladi" : "Kollej yoki litseyga chiqadi", icon: School, bajar: () => void kollej.belgila(student.login, !kollej.chiqadi(student.login)) }] : []),

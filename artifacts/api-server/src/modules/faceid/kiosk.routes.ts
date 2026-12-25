@@ -5,7 +5,7 @@ import { query } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 import { Refusal } from "../../lib/reply-error.js";
 import { uzDateStr } from "../../lib/tg-shared.js";
-import { schoolActive } from "../admin/subscription.js";
+import { schoolActive } from "../admin/maktab-ochiq.js";
 import { schoolOf } from "../auth/session.js";
 import { MANAGE, allow, type AuthUser } from "./access.js";
 import { scan, type ScanMode, type ScanResult } from "./checkins.js";
@@ -96,7 +96,7 @@ function markedTime(at: unknown): string | null {
 
 async function scanRequest(u: AuthUser, body: unknown, forced?: ScanMode): Promise<ScanResult> {
   if (!(await schoolActive(schoolOf(u)))) {
-    throw new Refusal(402, "Maktab obunasi tugagan. Face ID vaqtincha yopiq — to'lovni amalga oshiring.");
+    throw new Refusal(409, "Bu maktab arxivda, Face ID yopiq.");
   }
   const b = (body ?? {}) as { student_login?: string; mode?: string; distance?: number; device?: string; at?: number };
   const person = await personFor(u, b.student_login);

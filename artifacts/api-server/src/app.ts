@@ -39,7 +39,7 @@ app.use(
 );
 // Turniket xabari o'z joyida, kaliti tekshirilgandan keyin o'qiladi (routes/turniket.ts)
 const tanaOqi = (oqi: express.RequestHandler): express.RequestHandler =>
-  (req, res, next) => (/^\/api\/turniket\/hodisa(\/|$)/i.test(req.path) ? next() : oqi(req, res, next));
+  (req, res, next) => (/^\/api\/(turniket\/hodisa|tolov\/payme)(\/|$)/i.test(req.path) ? next() : oqi(req, res, next));
 app.use(tanaOqi(express.json({ limit: "50mb" })));          // kutubxona: fayl (PDF/audio) base64 yuklash uchun
 app.use(tanaOqi(express.urlencoded({ extended: true, limit: "50mb" })));
 

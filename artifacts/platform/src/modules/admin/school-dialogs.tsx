@@ -1,6 +1,6 @@
-// Maktablar sahifasining oynalari: ma'lumot, obuna, direktor.
+// Maktablar sahifasining oynalari: ma'lumot va direktor.
 import { useEffect, useState } from "react";
-import { Check, Copy, Infinity as InfinityIcon, Loader2, Lock } from "lucide-react";
+import { Check, Copy, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { post, showError, type School } from "./school-types";
-import { tasdiqla } from "@/lib/tasdiq";
 
 const warn = (title: string) => { toast({ variant: "destructive", title }); };
 
@@ -57,45 +56,6 @@ export function SchoolForm({ school, onClose, onSaved }: { school?: School; onCl
           ))}
           <Button type="submit" disabled={saving} className="h-11 w-full">{saving && <Loader2 className="h-4 w-4 animate-spin" />} Saqlash</Button>
         </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/** Obunani uzaytirish, cheksiz qilish yoki qulflash */
-export function SubscriptionDialog({ school, onClose, onPick }: {
-  school: School; onClose: () => void; onPick: (body: { months: number } | { unlimited: true }) => void;
-}) {
-  const [oy, setOy] = useState("");
-  const sub = school.sub;
-  const pick = (body: { months: number } | { unlimited: true }) => { onClose(); onPick(body); };
-  const custom = () => {
-    if (!/^\d{1,3}$/.test(oy) || Number(oy) < 1) return warn("Oy sonini to'g'ri kiriting");
-    pick({ months: Number(oy) });
-  };
-  const lock = async () => {
-    if (await tasdiqla({ savol: `${school.nom} hoziroq qulflansinmi?`, matn: "O'quvchi, o'qituvchi va direktor kira olmay qoladi.", tugma: "Qulflash" })) pick({ months: 0 });
-  };
-  return (
-    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{school.nom}: obuna</DialogTitle>
-          <DialogDescription>
-            Hozir: {!sub || sub.pro_until === null ? "cheksiz" : sub.active ? `${sub.days_left} kun qoldi` : "tugagan, maktab qulflangan"}. Necha oyga uzaytirasiz?
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid grid-cols-4 gap-2">
-          {[1, 3, 6, 12].map((m) => <Button key={m} variant="outline" className="h-12" onClick={() => pick({ months: m })}>{m} oy</Button>)}
-        </div>
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); custom(); }}>
-          <Input type="number" inputMode="numeric" min={1} max={999} placeholder="Boshqa oy soni" aria-label="Boshqa oy soni" value={oy} onChange={(e) => setOy(e.target.value)} />
-          <Button type="submit" variant="outline">Uzaytirish</Button>
-        </form>
-        <div className="grid gap-2 border-t pt-4">
-          <Button variant="outline" className="h-11" onClick={() => pick({ unlimited: true })}><InfinityIcon className="h-4 w-4" /> Cheksiz qilish</Button>
-          <Button variant="outline" className="h-11 text-destructive hover:text-destructive" onClick={lock}><Lock className="h-4 w-4" /> Hoziroq qulflash</Button>
-        </div>
       </DialogContent>
     </Dialog>
   );

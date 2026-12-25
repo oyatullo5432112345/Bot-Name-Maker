@@ -7,6 +7,8 @@ import { useAuth } from "@/lib/use-auth";
 import { useTheme } from "@/lib/theme";
 import { useLogout } from "@workspace/api-client-react";
 import { useQuery } from "@tanstack/react-query";
+import { addDays, uzToday } from "@/lib/uz-date";
+import { MuddatYaqin, TolovKerak } from "@/modules/tolov/tolov-kerak";
 import {
   LayoutDashboard,
   Users,
@@ -40,6 +42,7 @@ import {
   Palette,
   Menu,
   Landmark,
+  CreditCard,
 } from "lucide-react";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { MenyuTili } from "@/components/til-tanlash";
@@ -367,81 +370,50 @@ function MenuButton({ onClick, unread }: { onClick: () => void; unread: number }
   );
 }
 
-// #5: maktab obunasi holati (PRO). /maktablar/mine dan.
-interface SubState {
-  locked?: boolean; is_mgmt?: boolean; is_admin?: boolean; nom?: string; deleted?: boolean;
-  sub?: { active?: boolean; days_left?: number | null; warn?: boolean };
-}
-function useSubscription(): SubState | null {
-  const [s, setS] = useState<SubState | null>(null);
-  useEffect(() => {
-    let alive = true;
-    fetch(`${API_BASE}/maktablar/mine`, { headers: { Authorization: `Bearer ${getToken() ?? ""}` } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: SubState | null) => { if (alive) setS(d); })
-      .catch(() => { /* jim */ });
-    return () => { alive = false; };
-  }, []);
-  return s;
-}
+// Maktab arxivda emasmi va to'lov boshlanganmi (/maktablar/mine)
+interface MaktabHolati { nom?: string; deleted?: boolean; tolov?: { ishlayapti: boolean; yopiq: boolean; gacha: string | null } }
+const useMaktabHolati = (login?: string) => useQuery<MaktabHolati | null>({
+  queryKey: ["maktab-holati", login], enabled: !!login, staleTime: 60_000, refetchInterval: 10 * 60_000, retry: 1,
+  queryFn: () => fetch(`${API_BASE}/maktablar/mine`, { headers: { Authorization: `Bearer ${getToken() ?? ""}` } }).then((r) => (r.ok ? r.json() : null)),
+}).data ?? null;
 
-// To'liq qulf ekrani: obuna tugagan (to'lov) yoki maktab o'chirilgan (arxiv)
-function LockedScreen({ nom, onLogout, deleted }: { nom?: string; onLogout: () => void; deleted?: boolean }) {
+/** Maktab arxivga o'tkazilgan: admindan boshqa hech kim kira olmaydi */
+function ArxivEkrani({ nom, onLogout }: { nom?: string; onLogout: () => void }) {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-background">
       <div className="max-w-md w-full text-center space-y-5">
         <div className="w-16 h-16 mx-auto rounded-2xl bg-rose-500/15 flex items-center justify-center">
           <Lock className="w-8 h-8 text-rose-500" />
         </div>
-        {deleted ? (
-          <>
-            <h1 className="text-xl font-extrabold">Maktab o'chirilgan</h1>
-            <p className="text-sm text-muted-foreground">
-              {nom ? `${nom} — ` : ""}bu maktab tuman administratori tomonidan o'chirilgan va arxivga olingan. Savollar bo'lsa rahbariyatga murojaat qiling.
-            </p>
-          </>
-        ) : (
-          <>
-            <h1 className="text-xl font-extrabold">1 oylik bepul versiya tugadi</h1>
-            <p className="text-sm text-muted-foreground">
-              {nom ? `${nom} — ` : ""}platformadan foydalanishni davom ettirish uchun to'lovni amalga oshiring.
-            </p>
-            <div className="rounded-2xl border border-border bg-card p-4 text-left text-sm space-y-1">
-              <p className="font-bold flex items-center gap-1.5"><IdCard className="w-4 h-4" /> To'lov</p>
-              <p className="text-muted-foreground">To'lov ma'lumotlari (YaTT hisob raqami) tez kunda shu yerda ko'rsatiladi. Maktab rahbariyatiga murojaat qiling.</p>
-            </div>
-          </>
-        )}
-        <button onClick={onLogout} className="text-xs text-muted-foreground underline">Chiqish</button>
+        <h1 className="text-xl font-extrabold">Maktab o'chirilgan</h1>
+        <p className="text-sm text-muted-foreground">
+          {nom ? `${nom} — ` : ""}bu maktab tuman administratori tomonidan o'chirilgan va arxivga olingan. Savollar bo'lsa rahbariyatga murojaat qiling.
+        </p>
+        <button onClick={onLogout} className="min-h-11 text-sm text-muted-foreground underline">Chiqish</button>
       </div>
     </div>
   );
 }
 
-// Face ID qulfi: obuna tugagan (yoki maktab arxivga olingan) bo'lsa — rahbariyat uchun
-// Face ID (va kiosk) butunlay yopiladi. Super-admin (admin) hech qachon qulflanmaydi.
+/** Arxivdagi maktabda Face ID ham yopiq */
 export function FaceLockGuard({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
-  const sub = useSubscription();
-  if (!user || user.role === "admin") return <>{children}</>;
-  const locked = !!sub?.deleted || !!sub?.locked;
-  if (!locked) return <>{children}</>;
+  const holat = useMaktabHolati(user?.login);
+  if (!user || user.role === "admin" || !holat?.deleted) return <>{children}</>;
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-6 bg-background">
       <div className="max-w-md w-full text-center space-y-5">
-        <div className="w-16 h-16 mx-auto rounded-2xl bg-rose-500/15 flex items-center justify-center">
-          <Lock className="w-8 h-8 text-rose-500" />
-        </div>
+        <Lock className="mx-auto h-10 w-10 text-rose-500" />
         <h1 className="text-xl font-extrabold">Face ID yopiq</h1>
-        <p className="text-sm text-muted-foreground">
-          {sub?.deleted ? "Maktab o'chirilgan (arxivda)." : "1 oylik bepul versiya tugadi."}{" "}
-          Face ID va davomat vaqtincha ishlamaydi. To'lovdan so'ng qayta ochiladi.
-        </p>
-        <Link href="/dashboard" className="inline-block text-xs text-primary underline">Bosh sahifaga</Link>
+        <p className="text-sm text-muted-foreground">Maktab o'chirilgan (arxivda).</p>
+        <Link href="/dashboard" className="inline-block text-sm text-primary underline">Bosh sahifaga</Link>
       </div>
     </div>
   );
 }
+
+/** To'lov muddati tugagan o'quvchiga ham ochiq sahifalar */
+const TOLOVSIZ = /^\/(tolov|monitoring|chat|announcements)(\/|$)/;
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, logout: authLogout } = useAuth();
@@ -458,7 +430,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const { data: oila } = useOila("", !!user && !isTuman && user.role !== "admin");
   const tanga = useTangaInfo(isStudent ?? false);
   useDailyRewards(isStudent ? user?.login : null);
-  const subState = useSubscription();
+  const maktabHolati = useMaktabHolati(user?.login);
 
   useEffect(() => { setDrawerOpen(false); setQuickSheetOpen(false); setQidiruv(""); }, [location]);
 
@@ -470,17 +442,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (!user) return <>{children}</>;
 
-  // #4/#5: Obuna / arxiv qulfi
-  const subDeleted = !!subState?.deleted;         // #4: maktab o'chirilgan (arxivda)
-  const subExpired = !subDeleted && !!subState?.locked; // #5: obuna tugagan (o'chirilmagan)
-  const isAdminUser = user.role === "admin";
-  // Obuna BIR XIL: o'quvchi, o'qituvchi, rahbariyat — hammasi bir maktab obunasiga bo'ysunadi.
-  // Obuna tugasa yoki maktab o'chirilsa — admindan boshqa HAMMA (rahbariyat ham) qulflanadi.
-  if (!isAdminUser && (subDeleted || subExpired)) {
-    return <LockedScreen deleted={subDeleted} nom={subState?.nom} onLogout={handleLogout} />;
-  }
-  const subWarn = !!subState?.sub?.warn;          // 3 kundan kam qoldi
-  const faceLockedForMgmt = false;                // obuna tugasa hamma qulflanadi — alohida Face-ID grace yo'q
+  if (user.role !== "admin" && maktabHolati?.deleted) return <ArxivEkrani nom={maktabHolati.nom} onLogout={handleLogout} />;
+  const tolovBoshlandi = !!maktabHolati?.tolov?.ishlayapti;
+  const tolovKerak = isStudent && !!maktabHolati?.tolov?.yopiq;
+  const gacha = maktabHolati?.tolov?.gacha;
+  const tolovYaqin = isStudent && !tolovKerak && gacha && gacha <= addDays(uzToday(), 7) ? gacha : null;
 
   const isMudir = user.role === "mudir";
   // Super-admin: Sinflar/Xodimlar/Face ID faqat biror maktab tanlab ICHIGA kirganda ko'rinadi.
@@ -491,7 +457,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const canSeeAnalytics = mgmtSchoolRoles.includes(user.role) || isAdminRole;
   const canViewStaff = !isMudir && (mgmtSchoolRoles.includes(user.role) || adminInSchool);
   const canViewClasses = !isMudir && (mgmtSchoolRoles.includes(user.role) || adminInSchool);
-  const canUseFaceId = !isMudir && !faceLockedForMgmt && (["director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"].includes(user.role) || adminInSchool);
+  const canUseFaceId = !isMudir && (["director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"].includes(user.role) || adminInSchool);
   const canSeeLoginIds = !isMudir && ["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"].includes(user.role);
   const isDark = theme === "dark";
 
@@ -569,6 +535,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         )}
 
         <NavSection label="Boshqa">
+          {((tolovBoshlandi && (isStudent || canViewStaff || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role))) || adminInSchool) && <NavLink href="/tolov" icon={CreditCard} label="To'lov" kalit="obuna pul payme karta narx" active={isActive("/tolov")} />}
           {!isMudir && (
             <NavLink
               href="/announcements"
@@ -586,6 +553,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <NavSection label="Tuman boshqaruvi">
             <NavLink href="/admin/maktablar" icon={Building2} label="Maktablar" active={isActive("/admin/maktablar")} />
             <NavLink href="/admin/tuman-rahbari" icon={Landmark} label="Tuman rahbari" kalit="xalq talimi bolimi mudir telegram" active={isActive("/admin/tuman-rahbari")} />
+            <NavLink href="/admin/tolov" icon={CreditCard} label={adminInSchool ? "To'lov sozlamasi" : "To'lov"} kalit="narx payme boshlash tushum obuna" active={isActive("/admin/tolov")} />
             <NavLink href="/admin/reset" icon={AlertTriangle} label="Xavfli zona" active={isActive("/admin/reset")} />
           </NavSection>
         )}
@@ -723,27 +691,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <Guirlanda ustida={onHome} />
         {/* Page content */}
         <main className="flex-1 overflow-y-auto p-4 pb-28 md:p-6 md:pb-28 lg:p-8 lg:pb-20">
-          <div className="mx-auto max-w-6xl">
-            {faceLockedForMgmt ? (
-              <div className="mb-4 rounded-xl border border-rose-400/40 bg-rose-500/10 px-4 py-3 flex items-start gap-2.5">
-                <Lock className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
-                <div className="text-sm">
-                  <p className="font-bold text-rose-600 dark:text-rose-300">Bepul versiya tugadi — Face ID yopiq</p>
-                  <p className="text-muted-foreground text-xs mt-0.5">To'lovni amalga oshiring. To'lov ma'lumotlari (YaTT hisob raqami) tez kunda qo'shiladi.</p>
-                </div>
-              </div>
-            ) : subWarn ? (
-              <div className="mb-4 rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 flex items-start gap-2.5">
-                <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                <div className="text-sm">
-                  <p className="font-bold text-amber-600 dark:text-amber-300">Bepul versiya {subState?.sub?.days_left} kundan keyin tugaydi</p>
-                  <p className="text-muted-foreground text-xs mt-0.5">Davom ettirish uchun to'lovni oldindan amalga oshiring.</p>
-                </div>
-              </div>
-            ) : null}
-          </div>
           <div key={location} className="mx-auto max-w-6xl page-fade">
-            {children}
+            {tolovYaqin && onHome && <MuddatYaqin gacha={tolovYaqin} />}
+            {tolovKerak && !TOLOVSIZ.test(location) ? <TolovKerak /> : children}
           </div>
           <Archazor path={location} />
         </main>

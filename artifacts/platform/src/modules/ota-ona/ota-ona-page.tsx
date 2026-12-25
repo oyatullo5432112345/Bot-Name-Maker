@@ -13,13 +13,15 @@ import { muddatMatni, type OquvchiVazifa } from "@/modules/uy-vazifa/shared";
 import { OtaOnaAriza } from "@/modules/ariza/ota-ona-ariza";
 import type { Ariza } from "@/modules/ariza/shared";
 import { DmedKarta, useDmedNatija, type DmedHolat } from "./dmed-karta";
+import { OtaOnaTolov } from "@/modules/tolov/ota-ona-tolov";
+import type { OziHolati } from "@/modules/tolov/shared";
 import { useBolalar, type SaqlanganBola } from "./bolalar";
 
 interface Kun { sana: string; holat: string; keldi: string | null; ketdi: string | null }
 interface Baho { fan: string; baho: number; izoh: string; ustoz: string; sana: string }
 interface Dars { kun: number; dars: number; fan: string; ustoz: string; vaqt: string }
 interface Mezon { chorak: number; fanlar: FanNatija[] }
-interface Malumot { mezon?: Mezon | null; ism: string; sinf: string; maktab: string; bugun: string; davomat: Kun[]; baholar: Baho[]; vazifalar: Omit<OquvchiVazifa, "id">[]; arizalar: Ariza[]; oila?: SaqlanganBola[]; bot: string | null; dmed?: DmedHolat | null; jadval: Dars[] }
+interface Malumot { mezon?: Mezon | null; ism: string; sinf: string; maktab: string; bugun: string; davomat: Kun[]; baholar: Baho[]; vazifalar: Omit<OquvchiVazifa, "id">[]; arizalar: Ariza[]; oila?: SaqlanganBola[]; bot: string | null; dmed?: DmedHolat | null; tolov?: OziHolati; jadval: Dars[] }
 
 const KUNLAR = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
 const birinchiIsm = (ism: string) => ism.trim().split(/\s+/)[1] ?? ism.trim();
@@ -70,7 +72,7 @@ export default function OtaOnaSahifa() {
         {bolalar.length > 1 && <Tanlov nom="Farzandlaringiz" qiymat={tanlangan ?? ""} tanla={tanla} variantlar={bolalar.map((b) => [b.kalit, b.ism ? birinchiIsm(b.ism) : "Yangi"] as const)} />}
         {!tanlangan ? <Kirish />
           : isLoading ? <div className="flex justify-center py-32"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
-            : data ? <Bola d={data} eskirgan={!!error}><OtaOnaAriza key={tanlangan} kalit={tanlangan} ism={data.ism} arizalar={data.arizalar} bot={data.bot} yangila={refetch} />{data.dmed && <DmedKarta key={`d${tanlangan}`} kalit={tanlangan} holat={data.dmed} yangila={refetch} />}</Bola>
+            : data ? <Bola d={data} eskirgan={!!error}><OtaOnaAriza key={tanlangan} kalit={tanlangan} ism={data.ism} arizalar={data.arizalar} bot={data.bot} yangila={refetch} />{data.tolov?.ishlayapti && <OtaOnaTolov key={`t${tanlangan}`} kalit={tanlangan} holat={data.tolov} yangila={refetch} />}{data.dmed && <DmedKarta key={`d${tanlangan}`} kalit={tanlangan} holat={data.dmed} yangila={refetch} />}</Bola>
               : error instanceof Yaroqsiz ? (
                 <Xabar Belgi={SearchX} nom="Havola ishlamaydi" matn={error.message || "Sinf rahbaridan yangi havola so'rang."}>
                   <Button className="h-12 w-full" onClick={() => olibTashla(tanlangan)}>Bu havolani olib tashlash</Button>
@@ -117,6 +119,7 @@ function Bola({ d, eskirgan, children }: { d: Malumot; eskirgan: boolean; childr
   const bugun = d.davomat.find((k) => k.sana === d.bugun);
   const yakshanba = haftaKuni(d.bugun) === 0;
   const holat = bugun && BUGUN[bugun.holat] ? BUGUN[bugun.holat]! : { matn: yakshanba ? "Bugun dam olish kuni" : "Bugun davomat yo'q", fon: "from-slate-700 to-slate-600" };
+  const yopiq = !!d.tolov?.yopiq;
   const matn = bugun?.ketdi ? "Maktabdan ketdi" : holat.matn;
   return (
     <>
@@ -133,12 +136,12 @@ function Bola({ d, eskirgan, children }: { d: Malumot; eskirgan: boolean; childr
         )}
       </header>
       {eskirgan && <p role="status" className="rounded-xl bg-amber-500/15 p-3 text-sm">Internet yo'q, oxirgi olingan ma'lumot turibdi.</p>}
-      <Vazifalar vazifalar={d.vazifalar} bugun={d.bugun} />
+      {!yopiq && <Vazifalar vazifalar={d.vazifalar} bugun={d.bugun} />}
       <Davomat kunlar={d.davomat} />
       {children}
-      {d.mezon && <Bolim nom="Ballar" izoh={`${RIM[d.mezon.chorak]} chorak`}>{d.mezon.fanlar.length ? <><FanNatijalar fanlar={d.mezon.fanlar} /><p className="mt-2 text-sm text-muted-foreground">{QOIDA}</p></> : <Yoq>Bu chorakda hali ball qo'yilmagan.</Yoq>}</Bolim>}
-      {(!d.mezon || d.baholar.length > 0) && <Baholar baholar={d.baholar} />}
-      <Jadval jadval={d.jadval} bugun={d.bugun} />
+      {!yopiq && d.mezon && <Bolim nom="Ballar" izoh={`${RIM[d.mezon.chorak]} chorak`}>{d.mezon.fanlar.length ? <><FanNatijalar fanlar={d.mezon.fanlar} /><p className="mt-2 text-sm text-muted-foreground">{QOIDA}</p></> : <Yoq>Bu chorakda hali ball qo'yilmagan.</Yoq>}</Bolim>}
+      {!yopiq && (!d.mezon || d.baholar.length > 0) && <Baholar baholar={d.baholar} />}
+      {!yopiq && <Jadval jadval={d.jadval} bugun={d.bugun} />}
     </>
   );
 }

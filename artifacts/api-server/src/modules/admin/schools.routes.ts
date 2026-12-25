@@ -1,4 +1,4 @@
-// Maktablar: ro'yxat, qo'shish, tahrirlash, arxiv, smena va obuna. O'zgartirish faqat tuman admini uchun.
+// Maktablar: ro'yxat, qo'shish, tahrirlash, arxiv, smena. O'zgartirish faqat tuman admini uchun.
 import { Router, type IRouter, type Request, type RequestHandler } from "express";
 import { z } from "zod";
 import { isHoliday } from "../../lib/tatil.js";
@@ -8,7 +8,8 @@ import { Refusal, replyError } from "../../lib/reply-error.js";
 import { getAuthUser } from "../auth/session.js";
 import { tayyor as turniketTayyor } from "../turniket/schema.js";
 import { ARCHIVE_DAYS, MAIN_SCHOOL } from "./archive.js";
-import { subInfo } from "./subscription.js";
+import { holati } from "../tolov/hisob.js";
+import "./maktab-ochiq.js"; // ustunlarni tayyorlaydi
 
 const router: IRouter = Router();
 
@@ -56,15 +57,16 @@ router.get("/maktablar/mine", async (req, res): Promise<void> => {
       mid = row?.maktab_id ?? 3;
     }
     if (mid === null) mid = 3;
-    const m = await queryOne<{ id: number; nom: string; tuman: string; pro_until: string | null; deleted_at: string | null; ikki_smena: boolean }>(
-      "SELECT id, nom, tuman, pro_until::text AS pro_until, deleted_at::text AS deleted_at, COALESCE(ikki_smena,false) AS ikki_smena FROM maktablar WHERE id = $1", [mid],
+    const m = await queryOne<{ id: number; nom: string; tuman: string; deleted_at: string | null; ikki_smena: boolean }>(
+      "SELECT id, nom, tuman, deleted_at::text AS deleted_at, COALESCE(ikki_smena,false) AS ikki_smena FROM maktablar WHERE id = $1", [mid],
     );
-    const sub = subInfo(m?.pro_until ?? null);
+    const oquvchi = u["role"] === "student";
+    const tolov = await holati(oquvchi ? String(u["login"]) : "").then((h) => ({ ishlayapti: h.ishlayapti, yopiq: oquvchi && h.yopiq, gacha: oquvchi ? [h.oxiri, h.bepul_gacha].filter((x) => x !== null).sort().at(-1) ?? null : null })).catch(() => ({ ishlayapti: false, yopiq: false, gacha: null }));
     const is_mgmt = MGMT_ROLES.includes(String(u["role"]));
     const deleted = !!m?.deleted_at;
     res.json(m
-      ? { id: m.id, nom: m.nom, tuman: m.tuman, is_admin: false, sub, locked: deleted || !sub.active, deleted, is_mgmt, ikki_smena: m.ikki_smena }
-      : { id: mid, nom: `${mid}-maktab`, tuman: "Toshloq", is_admin: false, sub: subInfo(null), locked: false, deleted: false, is_mgmt, ikki_smena: false });
+      ? { id: m.id, nom: m.nom, tuman: m.tuman, is_admin: false, tolov, locked: deleted, deleted, is_mgmt, ikki_smena: m.ikki_smena }
+      : { id: mid, nom: `${mid}-maktab`, tuman: "Toshloq", is_admin: false, tolov, locked: false, deleted: false, is_mgmt, ikki_smena: false });
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
   }
@@ -75,9 +77,9 @@ router.get("/maktablar", adminOnly(async () => {
   await turniketTayyor;
   const rows = await query<{
     id: number; nom: string; tuman: string; manzil: string; direktor: string;
-    is_active: boolean; ikki_smena: boolean; turniket_bor: boolean; planshet_bor: boolean; pro_until: string | null; oquvchi: string; xodim: string; sinf: string;
+    is_active: boolean; ikki_smena: boolean; turniket_bor: boolean; planshet_bor: boolean; oquvchi: string; xodim: string; sinf: string;
   }>(
-    `SELECT m.id, m.nom, m.tuman, m.manzil, m.direktor, m.is_active, COALESCE(m.ikki_smena,false) AS ikki_smena, m.turniket_bor, m.pro_until::text AS pro_until,
+    `SELECT m.id, m.nom, m.tuman, m.manzil, m.direktor, m.is_active, COALESCE(m.ikki_smena,false) AS ikki_smena, m.turniket_bor,
        -- Belgilanmagan bo'lsa: so'nggi 90 kunda Face ID plansheti yozuv qoldirganmi
        COALESCE(m.planshet_bor, EXISTS (SELECT 1 FROM face_checkins_arxiv f WHERE f.maktab_id = m.id
          AND f.date > CURRENT_DATE - 90 AND f.device NOT IN ('', 'manual', 'turniket'))) AS planshet_bor,
@@ -92,7 +94,6 @@ router.get("/maktablar", adminOnly(async () => {
     tatil: await isHoliday(r.id),
     id: r.id, nom: r.nom, tuman: r.tuman, manzil: r.manzil, direktor: r.direktor,
     is_active: r.is_active, ikki_smena: r.ikki_smena, turniket_bor: r.turniket_bor, planshet_bor: r.planshet_bor,
-    sub: subInfo(r.pro_until),
     counts: { oquvchi: Number(r.oquvchi), xodim: Number(r.xodim), sinf: Number(r.sinf) },
   })));
 }));
@@ -120,12 +121,12 @@ function parse<T extends z.ZodType>(schema: T, body: unknown): z.output<T> {
   return r.data;
 }
 
-// POST /maktablar — yangi maktab, 1 oy bepul obuna bilan
+// POST /maktablar — yangi maktab
 router.post("/maktablar", adminOnly(async (req) => {
   const m = parse(SchoolBody, req.body);
   const [added] = await query(
-    `INSERT INTO maktablar (id, nom, tuman, manzil, direktor, pro_until)
-     VALUES ($1, $2, $3, $4, $5, NOW() + INTERVAL '1 month') ON CONFLICT (id) DO NOTHING RETURNING id`,
+    `INSERT INTO maktablar (id, nom, tuman, manzil, direktor)
+     VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING RETURNING id`,
     [m.id, m.nom, m.tuman, m.manzil, m.direktor],
   );
   if (!added) {
@@ -193,25 +194,5 @@ router.post("/maktablar/:id/smena", adminOnly(async (req) => {
   return { ok: true, ikki_smena };
 }));
 
-// POST /maktablar/:id/subscription { months } yoki { unlimited: true }
-//  months > 0 — hozirgi muddat ustiga qo'shiladi; months = 0 — darrov qulflaydi; unlimited — cheksiz
-router.post("/maktablar/:id/subscription", adminOnly(async (req) => {
-  const id = schoolId(req);
-  const { months, unlimited } = (req.body ?? {}) as { months?: unknown; unlimited?: unknown };
-  let until = "NULL";
-  const params: unknown[] = [id];
-  if (unlimited !== true) {
-    // Faqat son: bo'sh matn 0 ga aylanib, maktabni qulflab qo'ymasin
-    if (typeof months !== "number" || !Number.isInteger(months) || months < 0 || months > 120) {
-      throw new Refusal(400, "Oy soni 0 dan 120 gacha bo'lsin");
-    }
-    until = months === 0 ? "NOW()" : "GREATEST(COALESCE(pro_until, NOW()), NOW()) + make_interval(months => $2)";
-    if (months > 0) params.push(months);
-  }
-  const [row] = await query<{ pro_until: string | null }>(
-    `UPDATE maktablar SET pro_until = ${until}, updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL RETURNING pro_until`, params);
-  if (!row) throw new Refusal(404, NOT_FOUND);
-  return { ok: true, ...subInfo(row.pro_until) };
-}));
 
 export default router;
