@@ -1,5 +1,7 @@
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { AmalMenyu, Karta, Royxat } from "@/components/royxat";
+import { SinfSuratiOynasi } from "@/components/sinf-surati";
+import { useRasmlar } from "@/lib/rasmlar";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/use-auth";
@@ -18,7 +20,7 @@ import { api } from "@/lib/face";
 import { shiftOf, shiftTime, useSchoolShifts } from "@/lib/use-school-shifts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Loader2, Plus, Search, UserPlus, BookOpen, X, Users } from "lucide-react";
+import { Camera, Loader2, Plus, Search, UserPlus, BookOpen, X, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ROLE_LABELS } from "@/modules/staff/staff-common";
 import {
@@ -95,6 +97,8 @@ export default function ClassesList() {
   });
 
   const guruhlar = useGuruhlar();
+  const rasmlar = useRasmlar();
+  const [suratSinf, setSuratSinf] = useState<{ id: string; nom: string } | null>(null);
 
   const createMutation = useCreateClass();
   const deleteMutation = useDeleteClass();
@@ -452,6 +456,7 @@ export default function ClassesList() {
           <Karta key={cls.id}
             belgi={
               <Link href={`/students?class=${encodeURIComponent(cls.name)}`} aria-label={`${cls.name} o'quvchilari`}
+                style={rasmlar.sinf(cls.id) ? { backgroundImage: `linear-gradient(rgba(6,23,47,.25),rgba(6,23,47,.65)),url(${rasmlar.sinf(cls.id)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
                 className="flex h-14 min-w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 px-2 text-lg font-extrabold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,.45),0_3px_6px_rgba(15,40,120,.35)] transition active:scale-95">
                 {cls.name}
               </Link>
@@ -459,6 +464,7 @@ export default function ClassesList() {
             menyu={isAdmin && (
               <AmalMenyu kim={cls.name}
                 amallar={[
+                  { nom: "Sinf surati", icon: Camera, bajar: () => setSuratSinf({ id: cls.id, nom: cls.name }) },
                   { nom: "Sinf rahbari biriktirish", icon: UserPlus, bajar: () => { setAssignClassId(cls.id); setAssignTeacherId(cls.teacher_id ?? ""); setAssignOpen(true); } },
                   { nom: "Fanlar va o'qituvchilar", icon: BookOpen, bajar: () => { setSubjectsClassId(cls.id); setSubjectsClassName(cls.name); setSubjectsOpen(true); } },
                 ]}
@@ -477,6 +483,8 @@ export default function ClassesList() {
       </Royxat>
       </section>
       ))}
+
+      {suratSinf && <SinfSuratiOynasi sinf={suratSinf} onClose={() => setSuratSinf(null)} />}
 
       {/* Sinf rahbari biriktirish */}
       <Dialog open={assignOpen} onOpenChange={setAssignOpen}>

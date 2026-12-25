@@ -31,7 +31,8 @@ export function Karta({ belgi, children, menyu }: { belgi: ReactNode; children: 
 }
 
 /** Ismning bosh harflari */
-export function Harflar({ ism }: { ism: string }) {
+export function Harflar({ ism, rasm }: { ism: string; /** Profil surati bo'lsa harflar o'rnida turadi */ rasm?: string }) {
+  if (rasm) return <img src={rasm} alt="" loading="lazy" width={48} height={48} className="h-12 w-12 shrink-0 rounded-2xl object-cover shadow-[0_3px_6px_rgba(15,40,120,.35)]" />;
   const h = ism.trim().split(/\s+/).slice(0, 2).map((s) => s[0]).join("").toUpperCase();
   return (
     <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 text-base font-bold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,.45),0_3px_6px_rgba(15,40,120,.35)]">{h}</span>

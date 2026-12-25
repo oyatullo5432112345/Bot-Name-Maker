@@ -9,6 +9,7 @@ import {
   AssignTeacherResponse,
 } from "@workspace/api-zod";
 import { requireAuth, requireManager, getAuthUser, schoolOf } from "../auth/session.js";
+import { egasizlarniOchir } from "../rasmlar/ombor.js";
 import { IS_HEAD, setClassTeacher } from "../staff/class-teacher.js";
 
 const router: IRouter = Router();
@@ -123,6 +124,7 @@ router.delete("/classes/:id", requireManager, async (req, res): Promise<void> =>
   const mid = schoolOf(getAuthUser(req.headers.authorization));
   if (mid !== null) await query("DELETE FROM classes WHERE id = $1 AND maktab_id = $2", [params.data.id, mid]);
   else await query("DELETE FROM classes WHERE id = $1", [params.data.id]);
+  egasizlarniOchir();
   res.sendStatus(204);
 });
 

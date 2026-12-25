@@ -57,6 +57,7 @@ import authLoginRouter from "../modules/auth/face-id-login.routes.js";
 import journeyRouter from "../modules/games/journey.routes.js";
 import schoolsRouter from "../modules/admin/schools.routes.js";
 import maktabRasmiRouter from "../modules/admin/maktab-rasmi.routes.js";
+import rasmlarRouter from "../modules/rasmlar/rasmlar.routes.js";
 import directorRouter from "../modules/admin/director.routes.js";
 import analyticsRouter, { activityMiddleware } from "../modules/activity/activity.routes.js";
 import confirmRouter from "../modules/activity/confirm.routes.js";
@@ -84,6 +85,7 @@ router.use(activityMiddleware);
 
 // 🔴 Yangi router'lar — eng oldin (autentifikatsiyasiz, ochiq)
 router.use(publicRouter);
+router.use(rasmlarRouter);
 router.use(maktabRasmiRouter); // surat ochiq, o'zgartirish admin uchun
 
 router.use(healthRouter);

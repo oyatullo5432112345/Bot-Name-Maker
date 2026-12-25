@@ -1,4 +1,6 @@
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
+import { SinfSurati } from "@/components/sinf-surati";
+import { useRasmlar } from "@/lib/rasmlar";
 import { AmalMenyu, Harflar, Karta, Royxat, Yorliq } from "@/components/royxat";
 import { useState, useEffect } from "react";
 import { Link, useSearch } from "wouter";
@@ -6,14 +8,16 @@ import { useAuth } from "@/lib/use-auth";
 import {
   useListStudents,
   getListStudentsQueryKey,
-  useDeleteStudent
+  useDeleteStudent,
+  useListClasses,
+  getListClassesQueryKey
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/face";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Users, CreditCard, Crown, Phone, ScanFace } from "lucide-react";
+import { Plus, Search, Users, CreditCard, Crown, ImageOff, Phone, ScanFace } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { tasdiqla } from "@/lib/tasdiq";
 
@@ -154,6 +158,19 @@ export default function StudentsList() {
     } finally { setFidBusy(null); }
   };
 
+  // Bitta sinf ko'rilayotgan bo'lsa, yuqorida shu sinfning surati turadi
+  const rasmlar = useRasmlar();
+  const { data: sinflar } = useListClasses({ query: { queryKey: getListClassesQueryKey(), enabled: !!classFilter.class_name } });
+  const sinf = sinflar?.find((c) => c.name === classFilter.class_name);
+  const suratniOlish = async (login: string, name: string) => {
+    if (!(await tasdiqla({ savol: "Profil surati olib tashlansinmi?", matn: `${name} keyin boshqa surat qo'yishi mumkin.`, tugma: "Olib tashlash" }))) return;
+    try {
+      await api(`/rasmlar/oquvchi/${encodeURIComponent(login)}`, { method: "DELETE" });
+      await queryClient.invalidateQueries({ queryKey: ["rasmlar"] });
+      toast({ title: "Surat olib tashlandi", description: name });
+    } catch (e) { toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message }); }
+  };
+
   const filteredStudents = (students ?? [])
     .filter((s) =>
       (s.full_name.toLowerCase().includes(search.toLowerCase()) ||
@@ -178,7 +195,7 @@ export default function StudentsList() {
           ← Sinflar ro'yxatiga qaytish
         </Link>
       )}
-      <BolimSarlavha rasm="oquvchi" nom={pageTitle} izoh={classFromUrl ? "To'liq ro'yxatdan o'tgan o'quvchilarning ma'lumotlari" : isSinfRahbari ? "Sinfingiz o'quvchilari ro'yxati" : "Barcha o'quvchilar ro'yxati"} />
+      {sinf && classFilter.class_name ? <SinfSurati bosh sinf={{ id: sinf.id, nom: sinf.name }} sarlavha={pageTitle} izoh={sinf.teacher_name ? `Sinf rahbari: ${sinf.teacher_name}` : undefined} /> : <BolimSarlavha rasm="oquvchi" nom={pageTitle} izoh={classFromUrl ? "To'liq ro'yxatdan o'tgan o'quvchilarning ma'lumotlari" : isSinfRahbari ? "Sinfingiz o'quvchilari ro'yxati" : "Barcha o'quvchilar ro'yxati"} />}
       <div className="empty:hidden flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         
         {canManage && (
@@ -243,13 +260,14 @@ export default function StudentsList() {
       {!isLoading && filteredStudents.length > 0 && <p className="text-sm text-muted-foreground tabular-nums">{filteredStudents.length} o'quvchi</p>}
       <Royxat rasm="oquvchi" yuklanmoqda={isLoading} bosh={filteredStudents.length === 0 && "Ma'lumot topilmadi"}>
         {filteredStudents.slice(0, limit).map((student) => (
-          <Karta key={student.telegram_id} belgi={<Harflar ism={student.full_name} />}
+          <Karta key={student.telegram_id} belgi={<Harflar ism={student.full_name} rasm={rasmlar.oquvchi(student.login)} />}
             menyu={
               <AmalMenyu kim={student.full_name}
                 amallar={[
                   { nom: "ID karta", icon: CreditCard, href: `/students/id-card?id=${student.telegram_id}` },
                   ...(isAdmin ? [{ nom: "Pro berish (1 yil)", icon: Crown, bajar: () => void handleGrantPro(student.login), band: grantingLogin === student.login }] : []),
                   ...(canDelete ? [{ nom: "Face ID yuzini o'chirish", icon: ScanFace, bajar: () => void handleDeleteFaceId(student.login, student.full_name), band: fidBusy === student.login }] : []),
+                  ...((canDelete || user?.role === "boshlangich_oqituvchi") && rasmlar.oquvchi(student.login) ? [{ nom: "Profil suratini olib tashlash", icon: ImageOff, bajar: () => void suratniOlish(student.login, student.full_name) }] : []),
                 ]}
                 ochirish={canDelete ? { matn: `${student.full_name} tizimdan o'chiriladi.`, bajar: () => handleDelete(student.telegram_id.toString()) } : undefined} />
             }>
