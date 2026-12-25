@@ -6,8 +6,9 @@ import { generateCertificatePNG } from "../../lib/certificate-generator.js";
 import { isoUtc } from "../../lib/iso-utc.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { COURSE_NAMES, requireLearner, type Learner } from "./course.js";
+import { guruhHolati } from "./guruh.js";
 import { tayyor } from "./modul-schema.js";
-import { BOSQICHLAR, KERAK_SONIYA, MODULLAR, URINISH_SONI, aralash, mashqlar, otishBali, yopiq, type Modul } from "./modullar.js";
+import { BOSQICHLAR, KERAK_SONIYA, MODULLAR, URINISH_SONI, aralash, majburiyModul, mashqlar, otishBali, yopiq, type Modul } from "./modullar.js";
 import { tekshirManzili } from "./tekshir.routes.js";
 
 const router: IRouter = Router();
@@ -35,6 +36,18 @@ function modulOl(u: Learner, req: Request): Modul {
   return m;
 }
 
+/** Majburiy modulsiz boshqasi boshlanmaydi, oldin boshlangani davom etadi */
+async function navbatiKeldimi(u: Learner, m: Modul, bosqich: number): Promise<void> {
+  const b = majburiyModul(u.course);
+  if (!b || b.id === m.id || bosqich > 0) return;
+  if (!(await queryOne("SELECT 1 FROM kurs_modul_sertifikatlar WHERE login = $1 AND modul_id = ANY($2)", [u.login, [b.id, m.id]]))) {
+    throw new Refusal(409, `Avval "${b.nom}" modulini tugating`);
+  }
+}
+async function amalBajarildimi(u: Learner, m: Modul): Promise<void> {
+  if (m.amal && !(await guruhHolati(u.login)).tayyor) throw new Refusal(409, "Avval botni sinf guruhingizga ulang");
+}
+
 /** Bitta odamning amallari navbat bilan bajariladi: ikki marta bosilsa ham holat buzilmaydi */
 function navbat<R>(u: Learner, m: Modul, fn: (db: Db, h: Holat) => Promise<R>): Promise<R> {
   return inTransaction(async (db) => {
@@ -45,7 +58,7 @@ function navbat<R>(u: Learner, m: Modul, fn: (db: Db, h: Holat) => Promise<R>): 
   });
 }
 
-const sertifikatlar = (login: string) => query(
+const sertifikatlar = (login: string) => query<{ modul_id: string }>(
   `SELECT kod, modul_id, modul_nom, kurs_rol, ball, jami, ${isoUtc("berilgan")} AS berilgan
      FROM kurs_modul_sertifikatlar WHERE login = $1 ORDER BY berilgan DESC`, [login]);
 
@@ -55,12 +68,15 @@ router.get("/kurs/modullar", amal(async (u) => {
     query<{ modul_id: string; bosqich: number; soniya: number }>("SELECT modul_id, bosqich, FLOOR(soniya)::int AS soniya FROM kurs_modul_holat WHERE login = $1", [u.login]),
     sertifikatlar(u.login),
   ]);
+  const shart = majburiyModul(u.course);
+  const ochilgan = !shart || serts.some((s) => s.modul_id === shart.id);
   return {
     rol: u.course,
     kurs_nomi: COURSE_NAMES[u.course],
     modullar: MODULLAR[u.course].map((m) => {
       const h = holatlar.find((x) => x.modul_id === m.id);
-      return { id: m.id, nom: m.nom, rasm: m.rasm, daqiqa: m.daqiqa, bosqich: h?.bosqich ?? 0, soniya: h?.soniya ?? 0 };
+      const yopiq = !ochilgan && m !== shart && !h?.bosqich && !serts.some((s) => s.modul_id === m.id);
+      return { id: m.id, nom: m.nom, rasm: m.rasm, daqiqa: m.daqiqa, bosqich: h?.bosqich ?? 0, soniya: h?.soniya ?? 0, yopiq, amal: m.amal ?? null };
     }),
     sertifikatlar: serts,
   };
@@ -74,6 +90,7 @@ router.get("/kurs/modullar/:id", amal(async (u, req) => {
     queryOne<{ kod: string }>("SELECT kod FROM kurs_modul_sertifikatlar WHERE login = $1 AND modul_id = $2", [u.login, m.id]),
   ]);
   const { bosqich, togrilar, urinish, xato, soniya, qulf } = h ?? BOSH;
+  await navbatiKeldimi(u, m, bosqich);
   const ochiq = <T>(n: number, qiymat: T) => (bosqich >= n - 1 ? qiymat : null);
   // Har urinishdan keyin savollar ham, javoblar ham boshqacha tartibda chiqadi
   const kalit = `${u.login}|${m.id}|${urinish}|`;
@@ -83,6 +100,7 @@ router.get("/kurs/modullar/:id", amal(async (u, req) => {
     soniya, kerak_soniya: KERAK_SONIYA,
     maqsad: m.maqsad,
     dars: ochiq(2, { video: m.video, slaydlar: m.slaydlar }),
+    amal: m.amal ?? null,
     misol: ochiq(3, m.misol),
     savollar: ochiq(4, {
       oqitish: aralash(m.oqitish, (s) => s.id, kalit).map((s) => yopiq(s, kalit)),
@@ -94,6 +112,9 @@ router.get("/kurs/modullar/:id", amal(async (u, req) => {
     ))),
   };
 }));
+
+// Guruh ulash bosqichi: sahifa shu yerdan ulangan-ulanmaganini kuzatadi
+router.get("/kurs/guruh-holati", amal((u) => guruhHolati(u.login)));
 
 // Qatnashish vaqti. Sahifa ochiq va odam faol paytda har 15 soniyada keladi, vaqtni server o'zi o'lchaydi.
 // davom=false: yangi sanoq boshlandi (sahifa ochildi yoki tanaffusdan qaytildi), oldingi oraliq qo'shilmaydi
@@ -114,7 +135,9 @@ router.post("/kurs/modullar/:id/bosqich", amal(async (u, req) => {
   const m = modulOl(u, req);
   const n = Number((req.body as { bosqich?: unknown } | undefined)?.bosqich);
   if (![1, 2, 3].includes(n)) throw new Refusal(400, "Bosqich noto'g'ri");
+  if (n === 3) await amalBajarildimi(u, m);
   return navbat(u, m, async (db, h) => {
+    await navbatiKeldimi(u, m, h.bosqich);
     if (h.bosqich >= n) return { bosqich: h.bosqich };
     if (h.bosqich !== n - 1) throw new Refusal(409, "Avval oldingi bosqichni tugating");
     await db("UPDATE kurs_modul_holat SET bosqich = $3, updated_at = NOW() WHERE login = $1 AND modul_id = $2", [u.login, m.id, n]);
@@ -149,6 +172,7 @@ router.post("/kurs/modullar/:id/yakun", amal(async (u, req) => {
   const xom = (req.body as { javoblar?: unknown } | undefined)?.javoblar;
   const javoblar = (xom && typeof xom === "object" ? xom : {}) as Record<string, unknown>;
   if (!m.yakuniy.every((s) => s.javoblar.includes(String(javoblar[s.id])))) throw new Refusal(400, "Hamma savolga javob bering");
+  await amalBajarildimi(u, m);
   return navbat(u, m, async (db, h) => {
     if (h.bosqich < 4) throw new Refusal(409, "Avval oldingi bosqichni tugating");
     const [olgan] = await db<{ kod: string }>("SELECT kod FROM kurs_modul_sertifikatlar WHERE login = $1 AND modul_id = $2", [u.login, m.id]);

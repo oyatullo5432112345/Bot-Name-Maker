@@ -9,6 +9,8 @@ import {
   COURSE_NAMES, MAX_ATTEMPTS, PASS_SCORE, TEST_SIZE,
   getLessons, pickQuestions, requireLearner, withoutAnswer, type Learner, type StoredQuestion,
 } from "./course.js";
+import { tayyor } from "./modul-schema.js";
+import { majburiyModul } from "./modullar.js";
 import { tekshirManzili } from "./tekshir.routes.js";
 
 const router: IRouter = Router();
@@ -59,6 +61,7 @@ router.get("/kurs/holat", async (req, res): Promise<void> => {
 router.post("/kurs/test/boshlash", async (req, res): Promise<void> => {
   try {
     const u = requireLearner(req);
+    await tayyor;
     const savollar = await pickQuestions(u.course);
     const urinish = await inTurn(u, async (db) => {
       const [sertifikat] = await db("SELECT 1 FROM kurs_sertifikatlar WHERE login = $1 AND kurs_rol = $2", [u.login, u.course]);
@@ -70,6 +73,10 @@ router.post("/kurs/test/boshlash", async (req, res): Promise<void> => {
       const ochiq = oldingi.find((x) => x.ball === null);
       if (ochiq) return ochiq; // tugallanmagan test davom etadi
       if (oldingi.length >= MAX_ATTEMPTS) throw new Refusal(400, `Urinishlar tugagan (${MAX_ATTEMPTS} marta)`);
+      const shart = majburiyModul(u.course);
+      if (shart && !(await db("SELECT 1 FROM kurs_modul_sertifikatlar WHERE login = $1 AND modul_id = $2", [u.login, shart.id])).length) {
+        throw new Refusal(409, `Avval "${shart.nom}" modulini tugating`);
+      }
 
       const [yangi] = await db<{ id: string }>(
         "INSERT INTO kurs_urinishlar (login, kurs_rol, raqam, savollar, jami) VALUES ($1, $2, $3, $4::jsonb, $5) RETURNING id",

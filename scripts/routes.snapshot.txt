@@ -90,6 +90,7 @@ GET /faceid/today  -
 GET /faceid/today-list  -
 GET /grades  -
 GET /healthz  -
+GET /kurs/guruh-holati  -
 GET /kurs/hisobot  -
 GET /kurs/holat  -
 GET /kurs/modul-hisobot  -

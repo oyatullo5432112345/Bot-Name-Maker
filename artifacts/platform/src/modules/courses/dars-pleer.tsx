@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FileText, Lock, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
-import type { Slayd } from "./modul-turlari";
+import { kursSurati, type Slayd } from "./modul-turlari";
 import { TEZLIK, gapOqi, gaplarga, useOvozSozlama, useTelefonOvozlari } from "./ovoz";
 import { OvozOyna } from "./ovoz-oyna";
 
@@ -135,7 +135,8 @@ export function DarsPleer({ video, slaydlar, tr, kalit, erkin, korildi, yangradi
           </button>
         </div>
         <div key={joy.slayd} className="flex min-h-[17rem] flex-col items-center justify-center px-5 py-2 text-center motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 md:min-h-[19rem] md:flex-row md:gap-8 md:px-10 md:text-left">
-          <img src={bolimRasmi(s.rasm)} alt="" className={`h-28 w-28 shrink-0 object-contain drop-shadow-[0_12px_14px_rgba(4,12,50,.45)] md:h-52 md:w-52 ${oynayapti ? "dars-rasm" : ""}`} />
+          {s.surat ? <img src={kursSurati(s.surat)} alt="" width={960} height={720} className="aspect-[4/3] w-full max-w-md rounded-2xl object-cover shadow-lg shadow-blue-950/40 md:w-[26rem] md:shrink-0" />
+          : <img src={bolimRasmi(s.rasm)} alt="" className={`h-28 w-28 shrink-0 object-contain drop-shadow-[0_12px_14px_rgba(4,12,50,.45)] md:h-52 md:w-52 ${oynayapti ? "dars-rasm" : ""}`} />}
           <div className="min-w-0 md:flex-1">
             <h2 className="mt-3 text-xl font-bold leading-tight md:mt-0 md:text-2xl">{tr(s.sarlavha)}</h2>
             <p aria-live="off" className={`mt-2 flex min-h-20 items-center justify-center leading-snug text-white/95 md:items-start md:justify-start ${soz.kattaMatn ? "text-2xl" : "text-lg md:text-xl"}`}>{tr(gaplar[joy.gap] ?? "")}</p>
