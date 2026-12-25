@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useGetMe, setAuthTokenGetter } from "@workspace/api-client-react";
 import { AuthContext } from "./auth-context";
+import { adminga } from "./korish";
 import { isInTelegram, telegramAutoLogin, linkTelegramAccount } from "./telegram-webapp";
 
 const TOKEN_KEY = "talim_auth_token";
@@ -62,6 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else if (isMeError) {
         // Server token yaroqsiz deb tasdiqladi (masalan 401) — faqat
         // shu holatda tizimdan chiqariladi, vaqt tugashi bilan emas.
+        if (adminga()) return; // ko'rish vaqti tugagan: admin o'z hisobiga qaytadi
         localStorage.removeItem(TOKEN_KEY);
         setLocalUser(null);
         setInitialized(true);
@@ -91,6 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
+    if (adminga()) return; // birovning sahifasidan chiqdi, o'zinikidan emas
     localStorage.removeItem(TOKEN_KEY);
     setLocalUser(null);
     setInitialized(false);

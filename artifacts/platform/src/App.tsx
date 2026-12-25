@@ -52,6 +52,7 @@ const RozilikPage = lazy(() => import("@/modules/faceid/consent-form-page"));
 const Kutubxona = lazy(() => import("@/modules/library/library-page"));
 
 const AdminResetPage = lazy(() => import("@/modules/admin/reset-page"));
+const FoydalanuvchilarPage = lazy(() => import("@/modules/admin/foydalanuvchilar-page"));
 const TumanRahbariPage = lazy(() => import("@/modules/admin/tuman-rahbari-page"));
 const TumanUmumiy = lazy(() => import("@/modules/tuman/tuman-dashboard"));
 const OquvMarkazPage = lazy(() => import("@/modules/markaz/oquv-markaz-page"));
@@ -211,6 +212,7 @@ function Router() {
       <Route path="/admin/reset"><ProtectedRoute component={AdminResetPage} roles={["admin"]} /></Route>
       <Route path="/admin/kuzatuv"><Redirect to="/admin/maktablar" /></Route>
       <Route path="/admin/maktablar"><ProtectedRoute component={MaktablarPage} roles={["admin"]} /></Route>
+      <Route path="/admin/foydalanuvchilar"><ProtectedRoute component={FoydalanuvchilarPage} roles={["admin"]} /></Route>
       <Route path="/admin/tuman-rahbari"><ProtectedRoute component={TumanRahbariPage} roles={["admin"]} /></Route>
       <Route path="/tuman/maktab/:id"><ProtectedRoute component={TumanMaktab} roles={["admin","tuman_rahbari"]} /></Route>
       <Route path="/tuman"><ProtectedRoute component={TumanUmumiy} roles={["admin","tuman_rahbari"]} /></Route>

@@ -4,6 +4,7 @@ import { KetdiOynasi, type Ketuvchi } from "@/modules/arxiv/ketdi-oynasi";
 import { AmalMenyu, Harflar, Karta, Royxat, Yorliq } from "@/components/royxat";
 import { useState } from "react";
 import { Link } from "wouter";
+import { sahifasiniOch } from "@/lib/korish";
 import { useAuth } from "@/lib/use-auth";
 import {
   useListStaff,
@@ -16,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, GraduationCap, Search, Pencil, BookOpen, Filter, Users, X, KeyRound, IdCard, UserPlus, ImageOff, LogOut } from "lucide-react";
+import { Eye, Loader2, Plus, GraduationCap, Search, Pencil, BookOpen, Filter, Users, X, KeyRound, IdCard, UserPlus, ImageOff, LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { COMMON_SUBJECTS, ROLE_LABELS, SELF_SIGNUP_ROLES, TEACHING_ROLES } from "./staff-common";
@@ -477,6 +478,7 @@ export default function StaffList() {
                 <AmalMenyu kim={member.full_name}
                   amallar={[
                     { nom: "Shaxsiy varaqa", icon: IdCard, href: `/varaqa?x=${member.id}` },
+                    ...(user?.role === "admin" ? [{ nom: "Sahifasini ko'rish", icon: Eye, bajar: () => void sahifasiniOch({ id: member.id }) }] : []),
                     { nom: "Tahrirlash", icon: Pencil, bajar: () => setEditMember(member) },
                     ...(TEACHING_ROLES.includes(member.role) || member.can_teach ? [{ nom: "Fanlarni boshqarish", icon: BookOpen, bajar: () => setSubjectsMember(member) }] : []),
                     ...(rahbar ? [{ nom: member.can_teach ? "Dars o'tishini o'chirish" : "Dars o'tishini yoqish", icon: GraduationCap, bajar: () => void handleToggleCanTeach(member), band: togglingId === member.id }] : []),

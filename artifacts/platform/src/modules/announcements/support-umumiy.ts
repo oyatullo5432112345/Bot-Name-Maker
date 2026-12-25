@@ -3,7 +3,7 @@ export const ROLE_LABELS: Record<string, string> = {
   admin: "Admin", director: "Direktor", zam_direktor: "MMTB",
   zavuch: "O'quv ishlari mudiri", teacher: "O'qituvchi", sinf_rahbari: "Sinf rahbari",
   boshlangich_oqituvchi: "Boshlang'ich o'qituvchi",
-  student: "O'quvchi", guest: "Hisobi ulanmagan (bot)", kutubxonachi: "Kutubxonachi", mudir: "Obidov Boburjon",
+  student: "O'quvchi", tuman_rahbari: "Tuman rahbari", guest: "Hisobi ulanmagan (bot)", kutubxonachi: "Kutubxonachi", mudir: "Obidov Boburjon",
 };
 
 export function formatTime(iso: string) {

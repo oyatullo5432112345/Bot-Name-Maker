@@ -16,10 +16,11 @@ import {
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/face";
+import { sahifasiniOch } from "@/lib/korish";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Users, IdCard, ImageOff, LogOut, School, Phone, ScanFace } from "lucide-react";
+import { Eye, Plus, Search, Users, IdCard, ImageOff, LogOut, School, Phone, ScanFace } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { YashirinId } from "./yashirin-id";
 import { tasdiqla } from "@/lib/tasdiq";
@@ -228,6 +229,7 @@ export default function StudentsList() {
               <AmalMenyu kim={student.full_name}
                 amallar={[
                   { nom: "Shaxsiy varaqa", icon: IdCard, href: `/varaqa?o=${student.telegram_id}` },
+                  ...(user?.role === "admin" ? [{ nom: "Sahifasini ko'rish", icon: Eye, bajar: () => void sahifasiniOch({ oquvchi: student.login }) }] : []),
                   ...(canDelete ? [{ nom: "Face ID yuzini o'chirish", icon: ScanFace, bajar: () => void handleDeleteFaceId(student.login, student.full_name), band: fidBusy === student.login }] : []),
                   ...((canDelete || user?.role === "boshlangich_oqituvchi") && rasmlar.oquvchi(student.login) ? [{ nom: "Profil suratini olib tashlash", icon: ImageOff, bajar: () => void suratniOlish(student.login, student.full_name) }] : []),
                   ...((canDelete || user?.role === "boshlangich_oqituvchi") && toqqizmi(student.class_name) ? [{ nom: kollej.chiqadi(student.login) ? "10-sinfda qoladi" : "Kollej yoki litseyga chiqadi", icon: School, bajar: () => void kollej.belgila(student.login, !kollej.chiqadi(student.login)) }] : []),

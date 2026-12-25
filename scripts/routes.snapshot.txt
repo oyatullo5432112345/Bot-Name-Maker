@@ -37,6 +37,7 @@ DELETE /timetable/:id  requireRole
 DELETE /uy-vazifa/:id  -
 DELETE /varaqa/hujjatlar/:id  requireAuth
 DELETE /wheel-games/:id  requireRole
+GET /admin/foydalanuvchilar  -
 GET /admin/oquv-markazlar  -
 GET /admin/reset/counts  -
 GET /admin/staff-ids  requireRole
@@ -239,6 +240,7 @@ PATCH /olimpiada/zakovat/teams/:id  requireRole
 PATCH /staff/:id  requireRole
 PATCH /students/:id  requireRole
 PATCH /turniketlar/:id  -
+POST /admin/nomidan  -
 POST /admin/oquv-markazlar  -
 POST /admin/oquv-markazlar/:id/kalit  -
 POST /admin/reset/:category  -
@@ -469,6 +471,7 @@ GET /students/public  <  /students/:id
 /admin/reset  <ProtectedRoute component={AdminResetPage} roles={["admin"]} />
 /admin/kuzatuv  <Redirect to="/admin/maktablar" />
 /admin/maktablar  <ProtectedRoute component={MaktablarPage} roles={["admin"]} />
+/admin/foydalanuvchilar  <ProtectedRoute component={FoydalanuvchilarPage} roles={["admin"]} />
 /admin/tuman-rahbari  <ProtectedRoute component={TumanRahbariPage} roles={["admin"]} />
 /tuman/maktab/:id  <ProtectedRoute component={TumanMaktab} roles={["admin","tuman_rahbari"]} />
 /tuman  <ProtectedRoute component={TumanUmumiy} roles={["admin","tuman_rahbari"]} />

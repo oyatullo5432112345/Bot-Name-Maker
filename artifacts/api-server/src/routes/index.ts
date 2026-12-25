@@ -91,6 +91,8 @@ import { tolovChegarasi } from "../modules/tolov/chegara.js";
 import uyVazifaRouter from "../modules/uy-vazifa/uy-vazifa.routes.js";
 import markazRouter from "../modules/markaz/markaz.routes.js";
 import joylashuvRouter from "../modules/joylashuv/joylashuv.routes.js";
+import korishRouter from "../modules/admin/korish.routes.js";
+import { korishChegarasi } from "../modules/admin/korish.js";
 import tumanRouter from "../modules/tuman/tuman.routes.js";
 import { tumanChegarasi } from "../modules/tuman/chegara.js";
 import courseReportRouter from "../modules/courses/report.routes.js";
@@ -99,6 +101,8 @@ import publicRouter from "../modules/auth/public-lists.routes.js";
 
 const router: IRouter = Router();
 
+// Admin birovning sahifasini ko'rayotganda hech narsa yozilmaydi
+router.use(korishChegarasi);
 // Tuman rahbari faqat ko'radi: ruxsat berilmagan so'rov hech bir bo'limga yetib bormaydi
 router.use(tumanChegarasi);
 // To'lov muddati tugagan o'quvchining kabineti yopiladi (to'lov boshlanmaguncha hech kimga ta'sir qilmaydi)
@@ -191,6 +195,7 @@ router.use(labRouter);
 router.use(journeyRouter);
 router.use(schoolsRouter);
 router.use(tumanRouter);
+router.use(korishRouter);
 router.use(joylashuvRouter);
 router.use(markazRouter);
 router.use(directorRouter);

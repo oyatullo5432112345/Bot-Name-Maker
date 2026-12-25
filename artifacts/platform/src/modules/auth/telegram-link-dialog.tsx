@@ -7,6 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
+import { korishda } from "@/lib/korish";
 import { useAuth } from "@/lib/use-auth";
 
 const KEY = "talim_tg_link";
@@ -37,7 +38,7 @@ export function TelegramLinkDialog() {
   const [busy, setBusy] = useState(false);
   let token: string | null = null;
   try { token = sessionStorage.getItem(KEY); } catch { /* yopiq */ }
-  if (!user || !token || closed) return null;
+  if (!user || !token || closed || korishda()) return null;
 
   const close = () => {
     try { sessionStorage.removeItem(KEY); } catch { /* yopiq */ }

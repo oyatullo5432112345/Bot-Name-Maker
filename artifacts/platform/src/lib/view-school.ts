@@ -1,5 +1,5 @@
 // Joriy tokenni o'qiydi: har doim haqiqiy holat.
-function token(): { _viewMaktab?: unknown; maktab_id?: unknown } {
+export function token(): { _viewMaktab?: unknown; maktab_id?: unknown; _korish?: unknown; _expiresAt?: unknown } {
   try {
     const t = localStorage.getItem("talim_auth_token");
     if (!t) return {};
