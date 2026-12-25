@@ -7,6 +7,7 @@ import { api } from "@/lib/face";
 import { useAuth } from "@/lib/use-auth";
 import { backgroundStyle, frameStyle, type Look } from "@/modules/games/player-look";
 import { NewYearGift } from "./new-year-gift";
+import { QorboboSovgalari } from "./qorbobo-sovgalari";
 
 interface Unvon { title: string; emoji: string; color: string }
 interface LeaderEntry { rank: number; login: string; name: string; class_name: string; total: number; unvon: Unvon; look: Look }
@@ -126,7 +127,7 @@ export default function ReytingPage() {
       )}
 
       {activeTab === "sovgalar" && (
-        <NewYearGift />
+        <div className="space-y-4"><QorboboSovgalari /><NewYearGift /></div>
       )}
     </div>
   );
