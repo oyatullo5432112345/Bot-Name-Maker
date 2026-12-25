@@ -58,6 +58,6 @@
     "@sentry/react": "9",
     "qrcode.react": "^4.2.0",
     "three": "^0.169.0",
-    "xlsx": "^0.18.5"
+    "xlsx": "file:../../vendor/xlsx-0.20.3.tgz"
   }
 }
