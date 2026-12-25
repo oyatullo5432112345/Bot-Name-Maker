@@ -12,13 +12,14 @@ import { addDays, uzDayText, uzKun, uzWeekday } from "@/lib/uz-date";
 import { muddatMatni, type OquvchiVazifa } from "@/modules/uy-vazifa/shared";
 import { OtaOnaAriza } from "@/modules/ariza/ota-ona-ariza";
 import type { Ariza } from "@/modules/ariza/shared";
+import { DmedKarta, useDmedNatija, type DmedHolat } from "./dmed-karta";
 import { useBolalar, type SaqlanganBola } from "./bolalar";
 
 interface Kun { sana: string; holat: string; keldi: string | null; ketdi: string | null }
 interface Baho { fan: string; baho: number; izoh: string; ustoz: string; sana: string }
 interface Dars { kun: number; dars: number; fan: string; ustoz: string; vaqt: string }
 interface Mezon { chorak: number; fanlar: FanNatija[] }
-interface Malumot { mezon?: Mezon | null; ism: string; sinf: string; maktab: string; bugun: string; davomat: Kun[]; baholar: Baho[]; vazifalar: Omit<OquvchiVazifa, "id">[]; arizalar: Ariza[]; oila?: SaqlanganBola[]; bot: string | null; jadval: Dars[] }
+interface Malumot { mezon?: Mezon | null; ism: string; sinf: string; maktab: string; bugun: string; davomat: Kun[]; baholar: Baho[]; vazifalar: Omit<OquvchiVazifa, "id">[]; arizalar: Ariza[]; oila?: SaqlanganBola[]; bot: string | null; dmed?: DmedHolat | null; jadval: Dars[] }
 
 const KUNLAR = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
 const birinchiIsm = (ism: string) => ism.trim().split(/\s+/)[1] ?? ism.trim();
@@ -44,6 +45,7 @@ const bahoRang = (b: number) => (b >= 5 ? "bg-emerald-600" : b === 4 ? "bg-blue-
 class Yaroqsiz extends Error {}
 
 export default function OtaOnaSahifa() {
+  useDmedNatija();
   const { bolalar, tanlangan, tanla, ismla, qosh, olibTashla } = useBolalar();
   const [chiqish, setChiqish] = useState(false);
   const { data, error, isLoading, refetch } = useQuery<Malumot, Error>({
@@ -68,7 +70,7 @@ export default function OtaOnaSahifa() {
         {bolalar.length > 1 && <Tanlov nom="Farzandlaringiz" qiymat={tanlangan ?? ""} tanla={tanla} variantlar={bolalar.map((b) => [b.kalit, b.ism ? birinchiIsm(b.ism) : "Yangi"] as const)} />}
         {!tanlangan ? <Kirish />
           : isLoading ? <div className="flex justify-center py-32"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
-            : data ? <Bola d={data} eskirgan={!!error}><OtaOnaAriza key={tanlangan} kalit={tanlangan} ism={data.ism} arizalar={data.arizalar} bot={data.bot} yangila={refetch} /></Bola>
+            : data ? <Bola d={data} eskirgan={!!error}><OtaOnaAriza key={tanlangan} kalit={tanlangan} ism={data.ism} arizalar={data.arizalar} bot={data.bot} yangila={refetch} />{data.dmed && <DmedKarta key={`d${tanlangan}`} kalit={tanlangan} holat={data.dmed} yangila={refetch} />}</Bola>
               : error instanceof Yaroqsiz ? (
                 <Xabar Belgi={SearchX} nom="Havola ishlamaydi" matn={error.message || "Sinf rahbaridan yangi havola so'rang."}>
                   <Button className="h-12 w-full" onClick={() => olibTashla(tanlangan)}>Bu havolani olib tashlash</Button>
