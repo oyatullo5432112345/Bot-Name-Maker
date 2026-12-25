@@ -184,7 +184,12 @@ export default function ClassesList() {
         headers,
         body: JSON.stringify({ names }),
       });
-      const data = await res.json() as { created: { id: string; name: string }[]; errors: { name: string; error: string }[] };
+      const data = await res.json() as { created: { id: string; name: string }[]; errors: { name: string; error: string }[]; error?: string };
+      if (!res.ok) {
+        toast({ variant: "destructive", title: "Sinflar qo'shilmadi", description: data.error ?? "Qayta urinib ko'ring" });
+        setBulkLoading(false);
+        return;
+      }
       queryClient.invalidateQueries({ queryKey: getListClassesQueryKey() });
       setBulkCreateOpen(false);
       setBulkNamesText("");

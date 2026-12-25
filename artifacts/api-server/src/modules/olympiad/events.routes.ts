@@ -3,6 +3,7 @@ import { Router, type IRouter } from "express";
 import { query, queryCount, queryOne } from "../../lib/db.js";
 import { getAuthUser, requireAuth } from "../auth/session.js";
 import { requireOlympiadAdmin } from "./access.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -25,7 +26,7 @@ router.get("/olimpiada/events", requireAuth, async (req, res): Promise<void> => 
       params
     );
     res.json(rows);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.get("/olimpiada/events/:id", requireAuth, async (req, res): Promise<void> => {
@@ -38,7 +39,7 @@ router.get("/olimpiada/events/:id", requireAuth, async (req, res): Promise<void>
     );
     if (!row) { res.status(404).json({ error: "Topilmadi" }); return; }
     res.json(row);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.post("/olimpiada/events", requireOlympiadAdmin, async (req, res): Promise<void> => {
@@ -53,7 +54,7 @@ router.post("/olimpiada/events", requireOlympiadAdmin, async (req, res): Promise
        tavsif??'', Number(yil??new Date().getFullYear()), String(getAuthUser(req.headers.authorization)?.login??'admin')]
     );
     res.status(201).json(row);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.patch("/olimpiada/events/:id", requireOlympiadAdmin, async (req, res): Promise<void> => {
@@ -78,14 +79,14 @@ router.patch("/olimpiada/events/:id", requireOlympiadAdmin, async (req, res): Pr
     );
     if (!row) { res.status(404).json({ error: "Topilmadi" }); return; }
     res.json(row);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.delete("/olimpiada/events/:id", requireOlympiadAdmin, async (req, res): Promise<void> => {
   try {
     await query("DELETE FROM olimpiad_events WHERE id = $1", [req.params.id]);
     res.sendStatus(204);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 // ─── RO'YXATDAN O'TISH ────────────────────────────────────────────────────
@@ -97,7 +98,7 @@ router.get("/olimpiada/events/:id/registrations", requireOlympiadAdmin, async (r
       [req.params.id]
     );
     res.json(rows);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.post("/olimpiada/events/:id/register", async (req, res): Promise<void> => {
@@ -141,7 +142,7 @@ router.post("/olimpiada/events/:id/register", async (req, res): Promise<void> =>
   } catch (e) {
     const msg = (e as Error).message;
     if (msg.includes("unique")) { res.status(400).json({ error: "Siz allaqachon ro'yxatdansiz" }); return; }
-    res.status(500).json({ error: msg });
+    replyError(res, e);
   }
 });
 
@@ -150,7 +151,7 @@ router.delete("/olimpiada/events/:id/unregister/:studentId", requireOlympiadAdmi
     await query("DELETE FROM olimpiad_registrations WHERE event_id = $1 AND student_id = $2",
       [req.params.id, req.params.studentId]);
     res.sendStatus(204);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.get("/olimpiada/events/:id/my-registration", requireAuth, async (req, res): Promise<void> => {
@@ -163,7 +164,7 @@ router.get("/olimpiada/events/:id/my-registration", requireAuth, async (req, res
       [req.params.id, studentId]
     );
     res.json({ registered: !!row, registration: row ?? null });
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 // ─── NATIJALAR ────────────────────────────────────────────────────────────
@@ -175,7 +176,7 @@ router.get("/olimpiada/events/:id/results", requireAuth, async (req, res): Promi
       [req.params.id]
     );
     res.json(rows);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.post("/olimpiada/events/:id/results", requireOlympiadAdmin, async (req, res): Promise<void> => {
@@ -197,7 +198,7 @@ router.post("/olimpiada/events/:id/results", requireOlympiadAdmin, async (req, r
     );
     await query("UPDATE olimpiad_events SET holat='natijalar_ellon' WHERE id=$1", [req.params.id]);
     res.json({ ok: true, inserted: natijalar.length });
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 // ─── G'OLIBLAR ZALI ───────────────────────────────────────────────────────
@@ -220,7 +221,7 @@ router.get("/olimpiada/goliblar", requireAuth, async (req, res): Promise<void> =
       params
     );
     res.json(rows);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 // ─── STATISTIKA ───────────────────────────────────────────────────────────
@@ -253,7 +254,7 @@ router.get("/olimpiada/stats", requireOlympiadAdmin, async (req, res): Promise<v
       ),
     ]);
     res.json({ events, fanStats, sinfStats, yilStats });
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 export default router;

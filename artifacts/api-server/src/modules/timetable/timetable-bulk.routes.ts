@@ -4,6 +4,7 @@
 import { Router, type IRouter, type Request } from "express";
 import { query } from "../../lib/db.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -136,7 +137,7 @@ router.post("/timetable/bulk/preview", async (req, res): Promise<void> => {
     const { rows: out } = await analyze(rows, mid);
     res.json({ rows: out, counts: countOf(out) });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -179,7 +180,7 @@ router.post("/timetable/bulk/commit", async (req, res): Promise<void> => {
       counts: countOf(analyzed),
     });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

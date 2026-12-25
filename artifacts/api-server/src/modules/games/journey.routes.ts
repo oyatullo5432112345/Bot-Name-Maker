@@ -3,6 +3,7 @@ import { query, queryOne } from "../../lib/db.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
 import { addCoins, withWallet } from "./coins.js";
 import { z } from "zod";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -108,7 +109,7 @@ router.get("/sayohat/regions", async (req, res): Promise<void> => {
       counts: { oson: Number(r.oson), orta: Number(r.orta), qiyin: Number(r.qiyin) },
     })));
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -148,7 +149,7 @@ router.get("/sayohat/questions", async (req, res): Promise<void> => {
       points: q.points,
     })));
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -264,7 +265,7 @@ router.post("/sayohat/submit", async (req, res): Promise<void> => {
       per_question: perQuestion,
     });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -283,7 +284,7 @@ router.get("/sayohat/progress", async (req, res): Promise<void> => {
       completed_regions: row?.completed_regions ?? [],
     });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -305,7 +306,7 @@ router.post("/sayohat/progress", async (req, res): Promise<void> => {
     );
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -338,7 +339,7 @@ router.get("/sayohat/admin/regions", async (req, res): Promise<void> => {
       unlock_at: toIso(r.unlock_at), is_active: r.is_active, questions: Number(r.total),
     })));
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -375,7 +376,7 @@ router.post("/sayohat/admin/regions/:id", async (req, res): Promise<void> => {
     );
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -393,7 +394,7 @@ router.get("/sayohat/admin/questions", async (req, res): Promise<void> => {
     );
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -431,7 +432,7 @@ router.post("/sayohat/admin/questions", async (req, res): Promise<void> => {
     );
     res.json({ ok: true, id: row?.id });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -459,7 +460,7 @@ router.put("/sayohat/admin/questions/:id", async (req, res): Promise<void> => {
     );
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -472,7 +473,7 @@ router.delete("/sayohat/admin/questions/:id", async (req, res): Promise<void> =>
     await query("DELETE FROM sayohat_questions WHERE id = $1", [id]);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -515,7 +516,7 @@ router.get("/sayohat/admin/stats", async (req, res): Promise<void> => {
       top: top.map((t) => ({ ...t, completed: Number(t.completed) })),
     });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

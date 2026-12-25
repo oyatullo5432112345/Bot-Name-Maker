@@ -6,6 +6,7 @@
 import { Router, type IRouter } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -90,7 +91,7 @@ router.post("/consent/accept", async (req, res): Promise<void> => {
     );
     res.status(201).json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -122,7 +123,7 @@ router.post("/consent/face", async (req, res): Promise<void> => {
     );
     res.status(201).json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -146,7 +147,7 @@ router.post("/consent/face-revoke", async (req, res): Promise<void> => {
     );
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

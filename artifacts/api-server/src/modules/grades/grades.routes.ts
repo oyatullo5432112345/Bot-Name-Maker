@@ -4,6 +4,7 @@ import { getAuthUser, schoolOf } from "../auth/session.js";
 import { notifyUser, gradeNotificationText } from "../../lib/notify.js";
 import { oquvchiTili } from "../../lib/til.js";
 import { z } from "zod";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -58,7 +59,7 @@ router.get("/grades", async (req, res): Promise<void> => {
     }
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: "Baholarni yuklashda xatolik", details: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -109,7 +110,7 @@ router.post("/grades", async (req, res): Promise<void> => {
       }
     })().catch(() => { /* orqa fon xabari — xato bo'lsa jim o'tadi, process yiqilmasin */ });
   } catch (err) {
-    res.status(500).json({ error: "Baho qo'shishda xatolik", details: (err as Error).message });
+    replyError(res, err);
   }
 });
 

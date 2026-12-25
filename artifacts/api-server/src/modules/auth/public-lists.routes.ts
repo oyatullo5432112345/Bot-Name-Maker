@@ -14,7 +14,7 @@ router.get("/maktablar/public", async (_req, res): Promise<void> => {
     );
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -63,7 +63,7 @@ router.get("/classes/public", async (req, res): Promise<void> => {
     );
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -82,7 +82,7 @@ router.get("/students/public", async (req, res): Promise<void> => {
     );
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

@@ -19,7 +19,8 @@ export function usePeriodTimesRaw() {
       const r = await fetch(`${API_BASE}/maktab-periods`, {
         headers: t ? { Authorization: `Bearer ${t}` } : {},
       });
-      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(`Dars vaqtlari: ${r.status}`); // xato javob 5 daqiqa saqlanib qolmasin
+      const d = await r.json();
       const { periods = [], second = [] } = d as { periods?: SavedPeriod[]; second?: SavedPeriod[] };
       return { first: periods, second };
     },

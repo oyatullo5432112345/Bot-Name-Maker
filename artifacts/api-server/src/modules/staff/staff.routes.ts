@@ -11,7 +11,7 @@ import { MANAGE_ROLES, SELF_SIGNUP_ROLES, requireAuth, requireManager, hashPassw
 import { selfPasswordReady } from "../auth/self-password.js";
 import { ismTozala } from "../../lib/ism.js";
 import { ensureLoginId, genUniqueLoginId } from "../auth/login-id.js";
-import { classOfStaff, clearStaffClass, setClassTeacher } from "./class-teacher.js";
+import { classOfStaff, clearStaffClass, setClassTeacher, type ClassRef } from "./class-teacher.js";
 import { arxivgaOtkaz } from "../arxiv/arxiv.routes.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 
@@ -29,9 +29,9 @@ interface StaffRow {
 }
 
 /** Kirish ID va tug'ilgan sana faqat rahbariyatga ko'rinadi */
-async function present(row: StaffRow, req: Request) {
+async function present(row: StaffRow, req: Request, sinfi?: ClassRef | null) {
   const role = String(getAuthUser(req.headers.authorization)?.["role"] ?? "");
-  const cls = await classOfStaff(row.id, row.class_id);
+  const cls = sinfi === undefined ? await classOfStaff(row.id, row.class_id) : sinfi;
   const { login_id, birthday, self_password, ...rest } = row;
   return {
     ...rest, class_id: cls?.id ?? null, class_name: cls?.name ?? null,
@@ -76,7 +76,10 @@ router.get("/staff", requireAuth, async (req, res): Promise<void> => {
     const wsql = mid !== null ? "WHERE maktab_id = $1" : "";
     const vals = mid !== null ? [mid] : [];
     const rows = await query<StaffRow>(`SELECT ${SELECT} FROM staff ${wsql} ORDER BY full_name`, vals);
-    res.json(await Promise.all(rows.map((d) => present(d, req))));
+    // Hamma xodimning sinfi bitta so'rovda (qoidasi classOfStaff bilan bir xil: avval biriktirilgani, keyin rahbari bo'lgani)
+    const sinflar = await query<ClassRef & { teacher_id: string | null }>("SELECT id, name, teacher_id FROM classes ORDER BY name");
+    const idBilan = new Map(sinflar.map((c) => [c.id, c])), rahbarBilan = new Map([...sinflar].reverse().map((c) => [c.teacher_id, c]));
+    res.json(await Promise.all(rows.map((d) => present(d, req, (d.class_id && idBilan.get(d.class_id)) || rahbarBilan.get(d.id) || null))));
   } catch (err) {
     req.log.error({ err }, "xodimlar ro'yxati");
     res.status(500).json({ error: "Ma'lumotlarni olishda xatolik" });
@@ -159,7 +162,7 @@ router.post("/staff", requireManager, async (req, res): Promise<void> => {
     if (msg.includes("unique") || msg.includes("duplicate")) {
       res.status(409).json({ error: `"${login}" login allaqachon mavjud, qayta urinib ko'ring` });
     } else {
-      res.status(500).json({ error: "Xodim qo'shishda xatolik: " + msg });
+      replyError(res, err);
     }
   }
 });

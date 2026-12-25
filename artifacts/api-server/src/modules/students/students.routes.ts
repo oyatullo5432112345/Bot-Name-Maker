@@ -115,7 +115,7 @@ router.post("/students", requireManager, async (req, res): Promise<void> => {
     if (msg.includes("unique") || msg.includes("duplicate")) {
       res.status(409).json({ error: `"${login}" login allaqachon mavjud, qayta urinib ko'ring` });
     } else {
-      res.status(500).json({ error: "O'quvchi qo'shishda xatolik: " + msg });
+      replyError(res, err);
     }
   }
 });
@@ -185,7 +185,7 @@ router.patch("/students/:id", requireManager, async (req, res): Promise<void> =>
     }
     res.json(UpdateStudentResponse.parse(data));
   } catch (err) {
-    res.status(500).json({ error: "O'quvchini yangilashda xatolik: " + (err as Error).message });
+    replyError(res, err);
   }
 });
 

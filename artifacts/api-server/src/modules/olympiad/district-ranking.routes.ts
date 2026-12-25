@@ -3,6 +3,7 @@ import { Router, type IRouter } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { requireAuth } from "../auth/session.js";
 import { requireOlympiadAdmin } from "./access.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -13,7 +14,7 @@ router.get("/olimpiada/maktablar", requireAuth, async (_req, res): Promise<void>
     const rows = await query("SELECT * FROM olimpiada_maktablar ORDER BY jami_ball DESC");
     res.json(rows);
   } catch (e) {
-    res.status(500).json({ error: (e as Error).message });
+    replyError(res, e);
   }
 });
 
@@ -28,7 +29,7 @@ router.post("/olimpiada/maktablar", requireOlympiadAdmin, async (req, res): Prom
     );
     res.status(201).json(row);
   } catch (e) {
-    res.status(500).json({ error: (e as Error).message });
+    replyError(res, e);
   }
 });
 
@@ -47,7 +48,7 @@ router.patch("/olimpiada/maktablar/:id", requireOlympiadAdmin, async (req, res):
     if (!row) { res.status(404).json({ error: "Topilmadi" }); return; }
     res.json(row);
   } catch (e) {
-    res.status(500).json({ error: (e as Error).message });
+    replyError(res, e);
   }
 });
 
@@ -58,7 +59,7 @@ router.delete("/olimpiada/maktablar/:id", requireOlympiadAdmin, async (req, res)
     await query("DELETE FROM olimpiada_maktablar WHERE id = $1", [id]);
     res.sendStatus(204);
   } catch (e) {
-    res.status(500).json({ error: (e as Error).message });
+    replyError(res, e);
   }
 });
 
@@ -83,7 +84,7 @@ router.get("/olimpiada/ishtirokchilar", requireAuth, async (req, res): Promise<v
     );
     res.json(rows);
   } catch (e) {
-    res.status(500).json({ error: (e as Error).message });
+    replyError(res, e);
   }
 });
 
@@ -109,7 +110,7 @@ router.post("/olimpiada/ishtirokchilar", requireOlympiadAdmin, async (req, res):
     await recalcBall(maktab_id);
     res.status(201).json(row);
   } catch (e) {
-    res.status(500).json({ error: (e as Error).message });
+    replyError(res, e);
   }
 });
 
@@ -129,8 +130,8 @@ router.patch("/olimpiada/ishtirokchilar/:id", requireOlympiadAdmin, async (req, 
         holat = CASE WHEN $3 THEN 'natija_kiritilgan' ELSE holat END
        WHERE id = $6 RETURNING *`,
       [
-        body.ism?.trim() ?? null,
-        body.fan?.trim() ?? null,
+        typeof body.ism === "string" ? body.ism.trim() : null,
+        typeof body.fan === "string" ? body.fan.trim() : null,
         ballProvided,
         ballProvided ? Number(body.ball) : null,
         body.orin !== undefined ? (body.orin ? Number(body.orin) : null) : null,
@@ -141,7 +142,7 @@ router.patch("/olimpiada/ishtirokchilar/:id", requireOlympiadAdmin, async (req, 
     await recalcBall(row.maktab_id);
     res.json(row);
   } catch (e) {
-    res.status(500).json({ error: (e as Error).message });
+    replyError(res, e);
   }
 });
 
@@ -193,7 +194,7 @@ router.delete("/olimpiada/ishtirokchilar/:id", requireOlympiadAdmin, async (req,
     if (existing) await recalcBall(existing.maktab_id);
     res.sendStatus(204);
   } catch (e) {
-    res.status(500).json({ error: (e as Error).message });
+    replyError(res, e);
   }
 });
 

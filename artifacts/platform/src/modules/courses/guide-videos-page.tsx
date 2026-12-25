@@ -88,7 +88,7 @@ export default function QollanmalarPage() {
 
   useEffect(() => {
     fetch(`${API_BASE}/settings/role-videos`)
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((data: RoleVideos) => setVideos(data))
       .catch(() => {})
       .finally(() => setLoading(false));

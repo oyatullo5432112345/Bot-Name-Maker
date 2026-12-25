@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { query, queryCount } from "../../lib/db.js";
 import { GetDashboardStatsResponse, GetMyClassResponse } from "@workspace/api-zod";
 import { getAuthUser, requireAuth, schoolOf } from "../auth/session.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -48,7 +49,7 @@ router.get("/dashboard/stats", requireAuth, async (req, res): Promise<void> => {
       students_by_class,
     }));
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -75,7 +76,7 @@ router.get("/dashboard/my-class", async (req, res): Promise<void> => {
       : await query("SELECT * FROM users WHERE class_name = $1 ORDER BY full_name", [class_name]);
     res.json(GetMyClassResponse.parse({ class_name, class_id, students: students.map((s) => ({ ...s, password: "" })) }));
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

@@ -11,6 +11,7 @@ import { korishda } from "../admin/korish.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
 import { uzDateStr } from "../../lib/tg-shared.js";
 import { logger } from "../../lib/logger.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const ACTIVITY_SCHEMA = `
 CREATE TABLE IF NOT EXISTS user_activity (
@@ -142,7 +143,7 @@ router.get("/analytics/activity", async (req, res): Promise<void> => {
     res.json({ scope: mid === null ? "tuman" : "maktab", maktab_id: mid, people, registered });
   } catch (err) {
     logger.error({ err }, "analytics/activity");
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

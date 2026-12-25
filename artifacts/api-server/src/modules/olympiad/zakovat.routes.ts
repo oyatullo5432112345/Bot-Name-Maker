@@ -3,6 +3,7 @@ import { Router, type IRouter } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { requireAuth } from "../auth/session.js";
 import { requireOlympiadAdmin } from "./access.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -17,7 +18,7 @@ router.get("/olimpiada/zakovat", requireAuth, async (_req, res): Promise<void> =
        GROUP BY s.id ORDER BY s.created_at DESC`
     );
     res.json(rows);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.post("/olimpiada/zakovat", requireOlympiadAdmin, async (req, res): Promise<void> => {
@@ -30,7 +31,7 @@ router.post("/olimpiada/zakovat", requireOlympiadAdmin, async (req, res): Promis
       [nomi, sana??null, Number(raundlar_soni??3), Number(savollar_soni??5)]
     );
     res.status(201).json(row);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.get("/olimpiada/zakovat/:id", requireAuth, async (req, res): Promise<void> => {
@@ -40,7 +41,7 @@ router.get("/olimpiada/zakovat/:id", requireAuth, async (req, res): Promise<void
     const teams = await query("SELECT * FROM zakovat_teams WHERE session_id=$1 ORDER BY jamoa_nomi", [req.params.id]);
     const scores = await query("SELECT * FROM zakovat_scores WHERE session_id=$1", [req.params.id]);
     res.json({ session, teams, scores });
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.patch("/olimpiada/zakovat/:id", requireOlympiadAdmin, async (req, res): Promise<void> => {
@@ -58,14 +59,14 @@ router.patch("/olimpiada/zakovat/:id", requireOlympiadAdmin, async (req, res): P
     );
     if (!row) { res.status(404).json({ error: "Topilmadi" }); return; }
     res.json(row);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.delete("/olimpiada/zakovat/:id", requireOlympiadAdmin, async (req, res): Promise<void> => {
   try {
     await query("DELETE FROM zakovat_sessions WHERE id=$1", [req.params.id]);
     res.sendStatus(204);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.post("/olimpiada/zakovat/:id/teams", requireOlympiadAdmin, async (req, res): Promise<void> => {
@@ -77,7 +78,7 @@ router.post("/olimpiada/zakovat/:id/teams", requireOlympiadAdmin, async (req, re
       [req.params.id, jamoa_nomi.trim(), azolar ?? []]
     );
     res.status(201).json(row);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.patch("/olimpiada/zakovat/teams/:id", requireOlympiadAdmin, async (req, res): Promise<void> => {
@@ -89,14 +90,14 @@ router.patch("/olimpiada/zakovat/teams/:id", requireOlympiadAdmin, async (req, r
     );
     if (!row) { res.status(404).json({ error: "Topilmadi" }); return; }
     res.json(row);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.delete("/olimpiada/zakovat/teams/:id", requireOlympiadAdmin, async (req, res): Promise<void> => {
   try {
     await query("DELETE FROM zakovat_teams WHERE id=$1", [req.params.id]);
     res.sendStatus(204);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 router.post("/olimpiada/zakovat/:id/score", requireOlympiadAdmin, async (req, res): Promise<void> => {
@@ -113,7 +114,7 @@ router.post("/olimpiada/zakovat/:id/score", requireOlympiadAdmin, async (req, re
       [req.params.id, team_id, Number(raund), Number(ball)]
     );
     res.json(row);
-  } catch (e) { res.status(500).json({ error: (e as Error).message }); }
+  } catch (e) { replyError(res, e); }
 });
 
 export default router;
