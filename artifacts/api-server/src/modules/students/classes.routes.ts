@@ -19,35 +19,17 @@ router.get("/classes", async (req, res): Promise<void> => {
   try {
     const user = getAuthUser(req.headers.authorization);
     const mid = user ? schoolOf(user) : 3; // token bo'lmasa eski public = 3-maktab
-    const wsql = mid !== null ? "WHERE maktab_id = $1" : "";
-    const vals = mid !== null ? [mid] : [];
-    const classesRaw = await query<{ id: string; name: string; created_at: string; maktab_id: number }>(
-      `SELECT id, name, created_at, maktab_id FROM classes ${wsql}`, vals
-    );
-
-    const sorted = classesRaw.sort((a, b) => {
-      const numA = parseInt(a.name) || 0;
-      const numB = parseInt(b.name) || 0;
-      if (numA !== numB) return numA - numB;
-      return a.name.localeCompare(b.name);
-    });
-
-    const classesWithDetails = await Promise.all(
-      sorted.map(async (c) => {
-        let teacher_name: string | null = null;
-        let teacher_id: string | null = null;
-        if (user) { // ismlar kirmaganlarga ko'rsatilmaydi
-          const heads = await query<{ id: string; full_name: string }>(
-            `SELECT s.id, s.full_name FROM classes c JOIN staff s ON ${IS_HEAD}
-              WHERE c.id = $1 ORDER BY (s.id = c.teacher_id) DESC NULLS LAST, s.full_name, s.id`, [c.id]);
-          teacher_id = heads[0]?.id ?? null;
-          teacher_name = heads.map((h) => h.full_name).join(", ") || null;
-        }
-        // o'quvchi sonini aynan shu sinf+maktab bo'yicha sanaymiz
-        const student_count = await queryCount("SELECT COUNT(*) FROM users WHERE class_name = $1 AND maktab_id = $2", [c.name, c.maktab_id]);
-        return { id: c.id, name: c.name, teacher_id, teacher_name, student_count, created_at: c.created_at };
-      })
-    );
+    // Rahbar va o'quvchi soni bitta so'rovda. Rahbar nomi va ID kirmaganlarga ko'rsatilmaydi.
+    const rows = await query<{ id: string; name: string; created_at: string; teacher_id: string | null; teacher_name: string | null; student_count: number }>(
+      `SELECT c.id, c.name, c.created_at, h.teacher_id, h.teacher_name,
+              (SELECT COUNT(*) FROM users u WHERE u.class_name = c.name AND u.maktab_id = c.maktab_id) AS student_count
+         FROM classes c LEFT JOIN LATERAL (
+           SELECT (array_agg(s.id ORDER BY (s.id = c.teacher_id) DESC NULLS LAST, s.full_name, s.id))[1] AS teacher_id,
+                  string_agg(s.full_name, ', ' ORDER BY (s.id = c.teacher_id) DESC NULLS LAST, s.full_name, s.id) AS teacher_name
+             FROM staff s WHERE ${IS_HEAD}) h ON true
+        ${mid !== null ? "WHERE c.maktab_id = $1" : ""}`, mid !== null ? [mid] : []);
+    const sorted = rows.sort((a, b) => (parseInt(a.name) || 0) - (parseInt(b.name) || 0) || a.name.localeCompare(b.name));
+    const classesWithDetails = sorted.map((c) => ({ ...c, teacher_id: user ? c.teacher_id : null, teacher_name: user ? c.teacher_name || null : null }));
 
     res.json(ListClassesResponse.parse(classesWithDetails));
   } catch (err) {
