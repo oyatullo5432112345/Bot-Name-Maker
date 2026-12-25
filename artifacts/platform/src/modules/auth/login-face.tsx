@@ -123,7 +123,7 @@ export function LoginFace({ maktabId, onSuccess, onBack }: Props) {
       {error ? (
         <div role="alert" className="mt-4 text-center text-white">
           <p className="text-xl font-semibold leading-snug">{error}</p>
-          <button onClick={() => setAttempt(a => a + 1)} className="mt-4 w-full h-14 rounded-2xl bg-white font-bold text-[#14307f]">
+          <button onClick={() => setAttempt(a => a + 1)} className="mt-4 w-full h-14 rounded-xl bg-blue-600 font-bold text-white">
             Qayta urinish
           </button>
         </div>

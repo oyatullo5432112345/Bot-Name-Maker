@@ -57,7 +57,7 @@ export function KodKataklar({ value, onChange, katak, yashirin, natija, maxLengt
         {Array.from({ length: soni }, (_, i) => (
           <span key={i} className="relative block h-full"
             style={{ width: eni, "--kech": `${i * 80}ms`, "--burchak": i === soni - 1 ? "56deg" : "36deg", "--uchish": `${(i % 3) * 9 - 6}px` } as CSSProperties}>
-            <span className={`kod-katak absolute inset-0 rounded-xl border bg-[#0b1c5c] ${fokus && !faol && i === Math.min(value.length, soni - 1) ? "border-cyan-300 ring-2 ring-cyan-300/60" : "border-white/35"}`} />
+            <span className={`kod-katak absolute inset-0 rounded-xl border bg-[#0a1122] ${fokus && !faol && i === Math.min(value.length, soni - 1) ? "border-cyan-300 ring-2 ring-cyan-300/60" : "border-white/35"}`} />
             <span className="kod-raqam absolute inset-0 flex items-center justify-center text-2xl font-bold text-white">
               {kod[i] && (yashirin ? "•" : kod[i])}
             </span>

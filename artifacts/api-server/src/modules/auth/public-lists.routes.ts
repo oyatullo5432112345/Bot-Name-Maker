@@ -1,3 +1,5 @@
+import { replyError } from "../../lib/reply-error.js";
+import { isHoliday, uzToday } from "../../lib/tatil.js";
 import { Router, type IRouter } from "express";
 import { query } from "../../lib/db.js";
 
@@ -12,6 +14,34 @@ router.get("/maktablar/public", async (_req, res): Promise<void> => {
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
+  }
+});
+
+interface Lavha { id: number; nom: string; tatil: boolean; keldi: number; jami: number }
+let lavhalar: { at: number; rows: Promise<Lavha[]> } | null = null;
+
+async function lavhaOl(): Promise<Lavha[]> {
+  const rows = await query<Omit<Lavha, "tatil">>(
+    `SELECT m.id, m.nom, COUNT(u.login)::int AS jami,
+            COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM face_checkins_arxiv f WHERE f.student_login = u.login AND f.date = $1::date AND f.checked_at IS NOT NULL)
+                                OR EXISTS (SELECT 1 FROM attendance a WHERE a.student_login = u.login AND a.date = $1::date AND a.status IN ('present', 'late')))::int AS keldi
+       FROM maktablar m LEFT JOIN users u ON u.maktab_id = m.id
+      WHERE m.deleted_at IS NULL AND m.is_active GROUP BY m.id, m.nom ORDER BY m.id`, [uzToday()]);
+  return Promise.all(rows.map(async (r) => {
+    const tatil = await isHoliday(r.id);
+    return { ...r, tatil, keldi: tatil ? 0 : r.keldi };
+  }));
+}
+
+// GET /api/maktablar/lavha — kirish sahifasidagi maktab lavhalari: nomi va bugun nechta o'quvchi kelgani (ismlarsiz)
+router.get("/maktablar/lavha", async (_req, res): Promise<void> => {
+  try {
+    // Sahifa hammaga ochiq: baza har kirishda emas, daqiqada bir marta so'raladi
+    if (!lavhalar || Date.now() - lavhalar.at > 60_000) lavhalar = { at: Date.now(), rows: lavhaOl() };
+    res.json(await lavhalar.rows);
+  } catch (err) {
+    lavhalar = null;
+    replyError(res, err);
   }
 });
 

@@ -103,7 +103,7 @@ export function IdPasswordForm({ onSuccess, onLegacy, onRegister }: Props) {
           data-kod-tugma
           disabled={!canSubmit && natija?.tur !== "togri"}
           className="relative overflow-hidden w-full h-14 rounded-xl text-white font-bold text-base flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ background: "linear-gradient(135deg,#06b6d4,#7c3aed)", boxShadow: "0 8px 28px rgba(99,102,241,0.35)" }}
+          style={{ background: "#2563eb" }}
         >
           {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <LogIn className="w-5 h-5" />}
           {loading ? "Tekshirilmoqda..." : "Kirish"}
