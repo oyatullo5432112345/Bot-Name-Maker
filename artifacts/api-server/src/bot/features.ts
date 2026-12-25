@@ -15,6 +15,7 @@ import { resetGameSetup } from "./games/state.js";
 import { registerGroup } from "./groups.js";
 import { GUEST_COMMANDS } from "./access.js";
 import { B, helpText, MENU_BUTTONS, sendMainMenu, siteButton, WEBSITE_URL } from "./menu.js";
+import { registerOtaOna } from "./ota-ona.js";
 import { registerPupil } from "./pupil.js";
 import { registerRating } from "./rating.js";
 import { startScheduler } from "./scheduler.js";
@@ -46,6 +47,7 @@ export function registerTelegramFeatures(bot: Bot, opts: { adminId: number }): v
 
   bot.use(priv);
   registerBasics(priv);
+  registerOtaOna(priv);
   registerTimetable(priv);
   registerPupil(priv);
   registerRating(priv);

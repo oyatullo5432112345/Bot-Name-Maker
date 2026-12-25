@@ -9,6 +9,7 @@ import {
 import { payloadByTelegram } from "../modules/auth/account.js";
 import { B, WEBSITE_URL } from "./menu.js";
 import { createSessionStore } from "./session-store.js";
+import { setF } from "./state.js";
 import { findFaq } from "./support-faq.js";
 import { menuRole, whoIs } from "./who.js";
 
@@ -31,6 +32,7 @@ const cancelButton = () => new InlineKeyboard().text("❌ Bekor qilish", "suppor
 export function registerSupport(bot: Bot, adminId: number): void {
   const ask = async (ctx: Context) => {
     if (!ctx.from) return;
+    setF(ctx.from.id, { type: "idle" }); // boshlab qo'yilgan ariza yoki xabar savolni o'ziga olib ketmasin
     states.set(ctx.from.id, { type: "ask", at: Date.now() });
     await ctx.reply("📩 <b>Qo'llab-quvvatlash</b>\n\nSavolingiz yoki muammongizni yozing. Javob shu yerga keladi.", {
       parse_mode: "HTML", reply_markup: cancelButton(),

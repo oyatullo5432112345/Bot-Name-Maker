@@ -14,7 +14,9 @@ export type FState =
       messageId?: number;
     }
   | { type: "cmsg"; classId: string; className: string }
-  | { type: "cmsg_confirm"; classId: string; className: string; messageId: number };
+  | { type: "cmsg_confirm"; classId: string; className: string; messageId: number }
+  // Ota-ona arizasi: farzand (havola), kunlar, sabab. yozadi — keyingi matn sabab bo'ladi
+  | { type: "ariza"; havola: string; boshi?: string; oxiri?: string; sabab?: string; yozadi?: boolean };
 
 const fstates = createSessionStore<FState>("bot_features", { type: "idle" });
 void fstates.loadAll();
