@@ -7,3 +7,8 @@ bo'lmasa ham rasm to'g'ri chiqishi uchun ular loyiha ichida saqlanadi.
   (https://openfontlicense.org). Erkin foydalanish va tarqatish mumkin.
 - **DejaVu Sans** (Regular, Bold) — kirill harflari va maxsus belgilar uchun zaxira shrift.
   Litsenziya: `DejaVu-LICENSE.txt` (Bitstream Vera / public domain).
+
+Sertifikat uchun (`src/lib/certificate-generator.ts`), ikkalasi ham SIL Open Font License 1.1:
+
+- **Playfair Display** (Bold, Bold Italic) — Claus Eggers Sørensen
+- **Montserrat** (Medium, Bold) — Julieta Ulanovsky

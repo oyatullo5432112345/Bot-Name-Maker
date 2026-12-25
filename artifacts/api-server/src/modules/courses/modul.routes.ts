@@ -1,15 +1,14 @@
-// 5 bosqichli modullar: bosqichlar ketma-ket ochiladi, oxirida modul sertifikati beriladi.
+// 5 bosqichli modullar: bosqichlar ketma-ket ochiladi, hamma modul tugagach sertifikat beriladi.
 import { Router, type IRouter, type Request, type Response } from "express";
 import { randomBytes } from "node:crypto";
 import { inTransaction, query, queryOne, type Db } from "../../lib/db.js";
-import { generateCertificatePNG } from "../../lib/certificate-generator.js";
 import { isoUtc } from "../../lib/iso-utc.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { COURSE_NAMES, requireLearner, type Learner } from "./course.js";
 import { guruhHolati } from "./guruh.js";
 import { tayyor } from "./modul-schema.js";
 import { BOSQICHLAR, KERAK_SONIYA, MODULLAR, URINISH_SONI, aralash, majburiyModul, mashqlar, otishBali, yopiq, type Modul } from "./modullar.js";
-import { tekshirManzili } from "./tekshir.routes.js";
+import { sertifikat, sertifikatBer, sertifikatFayli, tugatilgan } from "./sertifikat.js";
 
 const router: IRouter = Router();
 
@@ -58,45 +57,40 @@ function navbat<R>(u: Learner, m: Modul, fn: (db: Db, h: Holat) => Promise<R>): 
   });
 }
 
-const sertifikatlar = (login: string) => query<{ modul_id: string }>(
-  `SELECT kod, modul_id, modul_nom, kurs_rol, ball, jami, ${isoUtc("berilgan")} AS berilgan
-     FROM kurs_modul_sertifikatlar WHERE login = $1 ORDER BY berilgan DESC`, [login]);
-
-// Kurs modullari, har birida nechta bosqich tugagani va olingan sertifikatlar
+// Kurs modullari, har birida nechta bosqich tugagani va sertifikat (hamma modul tugagan bo'lsa)
 router.get("/kurs/modullar", amal(async (u) => {
-  const [holatlar, serts] = await Promise.all([
+  const [holatlar, tugagan, sert] = await Promise.all([
     query<{ modul_id: string; bosqich: number; soniya: number }>("SELECT modul_id, bosqich, FLOOR(soniya)::int AS soniya FROM kurs_modul_holat WHERE login = $1", [u.login]),
-    sertifikatlar(u.login),
+    tugatilgan(u.login, u.course),
+    sertifikat(u),
   ]);
   const shart = majburiyModul(u.course);
-  const ochilgan = !shart || serts.some((s) => s.modul_id === shart.id);
+  const ochilgan = !shart || tugagan.includes(shart.id);
   return {
     rol: u.course,
     kurs_nomi: COURSE_NAMES[u.course],
     modullar: MODULLAR[u.course].map((m) => {
       const h = holatlar.find((x) => x.modul_id === m.id);
-      const yopiq = !ochilgan && m !== shart && !h?.bosqich && !serts.some((s) => s.modul_id === m.id);
-      return { id: m.id, nom: m.nom, rasm: m.rasm, daqiqa: m.daqiqa, bosqich: h?.bosqich ?? 0, soniya: h?.soniya ?? 0, yopiq, amal: m.amal ?? null };
+      const yopiq = !ochilgan && m !== shart && !h?.bosqich && !tugagan.includes(m.id);
+      return { id: m.id, nom: m.nom, rasm: m.rasm, daqiqa: m.daqiqa, bosqich: h?.bosqich ?? 0, soniya: h?.soniya ?? 0, yopiq, tugadi: tugagan.includes(m.id), amal: m.amal ?? null };
     }),
-    sertifikatlar: serts,
+    sertifikat: sert,
   };
 }));
 
 // Modul mazmuni: faqat ochilgan bosqichlar yuboriladi
 router.get("/kurs/modullar/:id", amal(async (u, req) => {
   const m = modulOl(u, req);
-  const [h, sert] = await Promise.all([
-    queryOne<Holat>(HOLAT, [u.login, m.id]),
-    queryOne<{ kod: string }>("SELECT kod FROM kurs_modul_sertifikatlar WHERE login = $1 AND modul_id = $2", [u.login, m.id]),
-  ]);
+  const [h, tugagan, sert] = await Promise.all([queryOne<Holat>(HOLAT, [u.login, m.id]), tugatilgan(u.login, u.course), sertifikat(u)]);
+  const tugadi = tugagan.includes(m.id);
   const { bosqich, togrilar, urinish, xato, soniya, qulf } = h ?? BOSH;
   await navbatiKeldimi(u, m, bosqich);
   const ochiq = <T>(n: number, qiymat: T) => (bosqich >= n - 1 ? qiymat : null);
   // Har urinishdan keyin savollar ham, javoblar ham boshqacha tartibda chiqadi
   const kalit = `${u.login}|${m.id}|${urinish}|`;
   return {
-    id: m.id, nom: m.nom, rasm: m.rasm, daqiqa: m.daqiqa, bosqich, sertifikat: sert?.kod ?? null, otish: otishBali(u.course),
-    qulf: sert ? null : qulf, qolgan_urinish: URINISH_SONI - xato,
+    id: m.id, nom: m.nom, rasm: m.rasm, daqiqa: m.daqiqa, bosqich, tugadi, sertifikat: sert?.kod ?? null, qolgan_modul: MODULLAR[u.course].length - tugagan.length, otish: otishBali(u.course),
+    qulf: tugadi ? null : qulf, qolgan_urinish: URINISH_SONI - xato,
     soniya, kerak_soniya: KERAK_SONIYA,
     maqsad: m.maqsad,
     dars: ochiq(2, { video: m.video, slaydlar: m.slaydlar }),
@@ -166,7 +160,7 @@ router.post("/kurs/modullar/:id/javob", amal(async (u, req) => {
   });
 }));
 
-// 5-bosqich: yakuniy tekshiruv. O'tsa sertifikat beriladi. { javoblar: { [savol_id]: "matn" } }
+// 5-bosqich: yakuniy tekshiruv. O'tsa modul tugaydi, oxirgi modul bo'lsa sertifikat ham beriladi. { javoblar: { [savol_id]: "matn" } }
 router.post("/kurs/modullar/:id/yakun", amal(async (u, req) => {
   const m = modulOl(u, req);
   const xom = (req.body as { javoblar?: unknown } | undefined)?.javoblar;
@@ -176,7 +170,7 @@ router.post("/kurs/modullar/:id/yakun", amal(async (u, req) => {
   return navbat(u, m, async (db, h) => {
     if (h.bosqich < 4) throw new Refusal(409, "Avval oldingi bosqichni tugating");
     const [olgan] = await db<{ kod: string }>("SELECT kod FROM kurs_modul_sertifikatlar WHERE login = $1 AND modul_id = $2", [u.login, m.id]);
-    if (olgan) throw new Refusal(409, "Siz bu modul sertifikatini olgansiz");
+    if (olgan) throw new Refusal(409, "Siz bu modulni tugatgansiz");
     if (h.soniya < KERAK_SONIYA) throw new Refusal(409, `Modulda kamida ${KERAK_SONIYA / 60} daqiqa qatnashing`);
     if (h.qulf) throw new Refusal(409, "Yakuniy tekshiruv hozircha yopiq. Darslarni takrorlab turing");
     const natijalar = m.yakuniy.map((s) => {
@@ -196,24 +190,17 @@ router.post("/kurs/modullar/:id/yakun", amal(async (u, req) => {
         `INSERT INTO kurs_modul_sertifikatlar (kod, login, modul_id, modul_nom, kurs_rol, ism, maktab_id, ball, jami)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (login, modul_id) DO NOTHING`,
         [`M-${randomBytes(5).toString("hex").toUpperCase()}`, u.login, m.id, m.nom, u.course, u.fullName, u.school, ball, m.yakuniy.length]);
+      await sertifikatBer(db, u);
     }
-    const [sert] = await db<{ kod: string }>("SELECT kod FROM kurs_modul_sertifikatlar WHERE login = $1 AND modul_id = $2", [u.login, m.id]);
-    return { ball, jami: m.yakuniy.length, otdi, qulflandi, natijalar, sertifikat: sert?.kod ?? null };
+    return { ball, jami: m.yakuniy.length, otdi, qulflandi, natijalar };
   });
 }));
 
-// Sertifikat rasmi: faqat egasiga
-router.get("/kurs/modul-sertifikat/:kod", amal(async (u, req, res) => {
-  const s = await queryOne<{ kod: string; ism: string; modul_nom: string; ball: number; jami: number; sana: string; maktab: string | null; tuman: string | null }>(
-    `SELECT c.kod, c.ism, c.modul_nom, c.ball, c.jami, m.nom AS maktab, m.tuman, to_char(c.berilgan AT TIME ZONE 'Asia/Tashkent', 'DD.MM.YYYY') AS sana
-       FROM kurs_modul_sertifikatlar c LEFT JOIN maktablar m ON m.id = c.maktab_id WHERE c.kod = $1 AND c.login = $2`,
-    [String(req.params["kod"]), u.login]);
-  if (!s) throw new Refusal(404, "Sertifikat topilmadi");
-  const png = await generateCertificatePNG({
-    fullName: s.ism, role: u.role, date: s.sana, school: s.maktab ?? "Ta'lim platformasi", tuman: s.tuman,
-    course: { name: s.modul_nom, code: s.kod, tekshir: tekshirManzili(s.kod), modul: { ball: s.ball, jami: s.jami } },
-  });
-  res.set("Content-Type", "image/png").set("Cache-Control", "private, no-store").send(png);
+// Sertifikat rasmi: faqat egasiga va faqat hamma modul tugagach
+router.get("/kurs/sertifikat", amal(async (u, _req, res) => {
+  const s = await sertifikatFayli(u);
+  if (!s) throw new Refusal(404, "Sertifikat hamma modul tugagach beriladi");
+  res.set("Content-Type", "image/jpeg").set("Cache-Control", "private, no-store").send(s.rasm);
 }));
 
 export default router;

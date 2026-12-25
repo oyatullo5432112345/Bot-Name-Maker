@@ -34,7 +34,7 @@ export default function SertifikatTekshir() {
             <div className="space-y-3 p-8 text-center"><WifiOff className="mx-auto h-14 w-14 text-muted-foreground" /><h1 className="text-xl font-bold">Tekshirib bo'lmadi</h1><p>Internetni tekshirib, qayta urinib ko'ring.</p><Button className="h-12 w-full" onClick={() => void refetch()}>Qayta tekshirish</Button></div>
           ) : s ? (
             <>
-              <header className="bg-[linear-gradient(140deg,#0f5132,#146c43)] p-6 text-center text-white">
+              <header className="bg-[linear-gradient(140deg,#1b2a6b,#3d1a78)] p-6 text-center text-white">
                 <ShieldCheck className="mx-auto h-16 w-16 text-[#f3d98b]" />
                 <h1 className="mt-3 text-2xl font-extrabold tracking-tight">Sertifikat haqiqiy</h1>
                 <p className="mt-1 text-white/85">Ta'lim platformasi tomonidan berilgan</p>

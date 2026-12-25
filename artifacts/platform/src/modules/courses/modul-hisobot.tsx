@@ -1,4 +1,4 @@
-// Modullar bo'yicha kim sertifikat olgani va kim olmagani. Sinf rahbari faqat o'z sinfini ko'radi (server cheklaydi).
+// Kim qaysi modulni tugatgani va kim sertifikat olgani (hamma modul tugasa). Sinf rahbari faqat o'z sinfini ko'radi (server cheklaydi).
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Award, Download, Search } from "lucide-react";
@@ -11,7 +11,7 @@ import { api } from "@/lib/face";
 import { useAuth } from "@/lib/use-auth";
 import { csvSaqla } from "./csv";
 
-interface Qator { full_name: string; sinf: string; holat: Record<string, { bosqich: number; qulf: boolean }>; olgan: Record<string, { sana: string; ball: number; jami: number }> }
+interface Qator { full_name: string; sinf: string; holat: Record<string, { bosqich: number; qulf: boolean }>; olgan: Record<string, { sana: string; ball: number; jami: number }>; sertifikat: string | null }
 interface Hisobot { rol: string; sinf: string | null; bosqichlar: number; modullar: { id: string; nom: string; olgan: number }[]; qatorlar: Qator[] }
 
 const ROLLAR: [string, string][] = [["oquvchi", "O'quvchilar"], ["oqituvchi", "O'qituvchilar"], ["sinf_rahbari", "Sinf rahbarlari"], ["rahbariyat", "Rahbariyat"]];
@@ -40,7 +40,7 @@ export function ModulHisobot() {
   const korinadi = m ? doira.filter((q) => (!holat || Boolean(q.olgan[m.id]) === (holat === "bor")) && q.full_name.toLowerCase().includes(izla.trim().toLowerCase())) : [];
   const izoh = (q: Qator): string => {
     const o = m && q.olgan[m.id], x = m && q.holat[m.id];
-    if (o) return `${o.sana}, natija ${o.ball}/${o.jami}`;
+    if (o) return `Tugatgan: ${o.sana}, natija ${o.ball}/${o.jami}`;
     if (x?.qulf) return "Testdan 3 marta o'tolmadi, 1 kunga yopilgan";
     return x?.bosqich ? `${x.bosqich}-bosqichgacha o'tgan` : "Hali boshlamagan";
   };
@@ -62,7 +62,7 @@ export function ModulHisobot() {
             <SelectContent className="max-w-[calc(100vw-2rem)]">{h.modullar.map((x) => <SelectItem key={x.id} value={x.id}>{x.nom} ({x.olgan})</SelectItem>)}</SelectContent>
           </Select>
           <section className="rounded-2xl border bg-card p-4 shadow-sm">
-            <p className="text-sm text-muted-foreground">Sertifikat olgan{h.sinf || sinf ? `, ${h.sinf || sinf}` : ""}</p>
+            <p className="text-sm text-muted-foreground">Modulni tugatgan{h.sinf || sinf ? `, ${h.sinf || sinf}` : ""}</p>
             <p className="mt-1 text-3xl font-extrabold tabular-nums">{olganlar} <span className="text-lg font-medium text-muted-foreground">/ {doira.length}</span></p>
             <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${doira.length ? (olganlar / doira.length) * 100 : 0}%` }} /></div>
           </section>
@@ -78,11 +78,11 @@ export function ModulHisobot() {
               </Select>
             )}
           </div>
-          <Tanlov nom="Sertifikat" qiymat={holat} tanla={(v) => setHolat(v)} variantlar={[["", "Hammasi"], ["bor", "Olgan"], ["yoq", "Olmagan"]]} />
+          <Tanlov nom="Modul holati" qiymat={holat} tanla={(v) => setHolat(v)} variantlar={[["", "Hammasi"], ["bor", "Tugatgan"], ["yoq", "Tugatmagan"]]} />
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">{korinadi.length} kishi</p>
             <Button variant="outline" className="h-11" disabled={!korinadi.length}
-              onClick={() => csvSaqla("modul-hisobot.csv", [["F.I.O.", "Sinf", "Modul", "Sertifikat", "Holati"], ...korinadi.map((q) => [q.full_name, q.sinf, m.nom, q.olgan[m.id] ? "Olgan" : "Olmagan", izoh(q)])])}>
+              onClick={() => csvSaqla("modul-hisobot.csv", [["F.I.O.", "Sinf", "Modul", "Modul tugadi", "Holati", "Sertifikat"], ...korinadi.map((q) => [q.full_name, q.sinf, m.nom, q.olgan[m.id] ? "Ha" : "Yo'q", izoh(q), q.sertifikat ?? ""])])}>
               <Download className="h-4 w-4" /> Excel
             </Button>
           </div>
@@ -94,7 +94,7 @@ export function ModulHisobot() {
           <Karta key={`${q.sinf}-${q.full_name}-${i}`} belgi={<Harflar ism={q.full_name} />}>
             <p className="break-words font-semibold leading-snug">{q.full_name}</p>
             <p className="text-sm text-muted-foreground">{q.sinf && <b className="mr-1.5 text-foreground">{q.sinf}</b>}{izoh(q)}</p>
-            {m && q.olgan[m.id] && <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400"><Award className="h-4 w-4" /> Sertifikat olgan</p>}
+            {q.sertifikat && <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400"><Award className="h-4 w-4" /> Sertifikat olgan, {q.sertifikat}</p>}
           </Karta>
         ))}
       </Royxat>

@@ -1,6 +1,6 @@
-export interface Sertifikat { kod: string; modul_id: string; modul_nom: string; kurs_rol: string; ball: number; jami: number; berilgan: string }
-export interface ModulQisqa { id: string; nom: string; rasm: string; daqiqa: number; bosqich: number; soniya: number; /** Avval majburiy modul tugatilishi kerak */ yopiq?: boolean; amal?: "guruh" | null }
-export interface Modullar { rol: string; kurs_nomi: string; modullar: ModulQisqa[]; sertifikatlar: Sertifikat[] }
+export interface Sertifikat { kod: string; berilgan: string }
+export interface ModulQisqa { id: string; nom: string; rasm: string; daqiqa: number; bosqich: number; soniya: number; /** Avval majburiy modul tugatilishi kerak */ yopiq?: boolean; /** Yakuniy tekshiruvdan o'tgan */ tugadi: boolean; amal?: "guruh" | null }
+export interface Modullar { rol: string; kurs_nomi: string; modullar: ModulQisqa[]; /** Faqat hamma modul tugagach beriladi */ sertifikat: Sertifikat | null }
 
 export interface Slayd { sarlavha: string; matn: string; rasm: string; /** Qadam surati (imagine/kurs), stiker o'rniga katta chiqadi */ surat?: string; ovozlar?: Record<"ayol" | "erkak", { fayl: string; /** Har gap nechanchi soniyada boshlanadi */ vaqt: number[] }> }
 export interface Savol { id: string; savol: string; variantlar: string[] }
@@ -8,7 +8,7 @@ export interface Savol { id: string; savol: string; variantlar: string[] }
 export interface ModulToliq extends ModulQisqa {
   /** Modulda qatnashilgan va sertifikat uchun kerakli vaqt */
   soniya: number; kerak_soniya: number;
-  sertifikat: string | null; otish: number; qolgan_urinish: number;
+  tugadi: boolean; sertifikat: string | null; /** Sertifikatgacha nechta modul qolgani */ qolgan_modul: number; otish: number; qolgan_urinish: number;
   /** Yakuniy tekshiruv yopilgan bo'lsa, qachon ochilishi */
   qulf: string | null; maqsad: string[];
   dars: { video: string | null; slaydlar: Slayd[] } | null;
