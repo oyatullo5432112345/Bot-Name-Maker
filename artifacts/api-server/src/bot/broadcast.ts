@@ -5,6 +5,7 @@ import { logger } from "../lib/logger.js";
 import { esc, isRealTelegramId, sleep } from "../lib/tg-shared.js";
 import { B, MENU_BUTTONS } from "./menu.js";
 import { createSessionStore } from "./session-store.js";
+import { taklifKorsat, taklifTugmalari, type Taklif } from "./taklif.js";
 import { canUseClass, classesFor, classesOfSchool, isManagement, whoIs, type Who } from "./who.js";
 
 //  Kanal (purpose='school') ga yubormaydi.
@@ -21,7 +22,7 @@ type AnnTarget =
 type AnnState =
   | { step: "idle" }
   | { step: "await_msg"; target: AnnTarget }
-  | { step: "confirm"; target: AnnTarget; messageId: number };
+  | { step: "confirm"; target: AnnTarget; messageId: number; taklif?: Taklif };
 
 const annStates = createSessionStore<AnnState>("bot_announce", { step: "idle" });
 void annStates.loadAll();
@@ -55,34 +56,37 @@ async function annCanTarget(a: AnnActor, t: AnnTarget): Promise<boolean> {
   return annCanStudent(a, t.tgId);
 }
 
-async function annRecipients(t: AnnTarget): Promise<{ chats: number[]; students: number[] }> {
+// Taklif videosi o'z odamiga boradi: o'quvchilarniki sinf guruhlariga, ustozlarniki ustozlar guruhiga
+async function annRecipients(t: AnnTarget, taklif?: Taklif): Promise<{ chats: number[]; students: number[] }> {
   if (t.kind === "student") return { chats: [], students: [t.tgId] };
   if (t.kind === "class") {
     const r = await query<{ chat_id: number }>("SELECT chat_id FROM tg_chats WHERE purpose = 'class' AND class_id = $1", [t.classId]);
     return { chats: r.map((x) => Number(x.chat_id)), students: [] };
   }
+  const guruhlar = taklif === "ustoz" ? ["teachers"] : taklif ? ["class"] : ["class", "teachers"];
   if (t.kind === "school") {
     const r = await query<{ chat_id: number }>(
-      "SELECT chat_id FROM tg_chats WHERE purpose IN ('class','teachers') AND maktab_id = $1", [t.maktabId]);
+      "SELECT chat_id FROM tg_chats WHERE purpose = ANY($2) AND maktab_id = $1", [t.maktabId, guruhlar]);
     return { chats: r.map((x) => Number(x.chat_id)), students: [] };
   }
-  const r = await query<{ chat_id: number }>("SELECT chat_id FROM tg_chats WHERE purpose IN ('class','teachers')");
+  const r = await query<{ chat_id: number }>("SELECT chat_id FROM tg_chats WHERE purpose = ANY($1)", [guruhlar]);
   return { chats: r.map((x) => Number(x.chat_id)), students: [] };
 }
 
-async function annLabel(t: AnnTarget): Promise<string> {
-  if (t.kind === "all") return "🌐 Barcha maktablarning barcha guruhlari";
+async function annLabel(t: AnnTarget, taklif?: Taklif): Promise<string> {
+  const guruh = taklif === "ustoz" ? "ustozlar guruhi" : taklif ? "sinf guruhlari" : "barcha guruhlari";
+  if (t.kind === "all") return `🌐 Barcha maktablarning ${guruh}`;
   if (t.kind === "school") {
     const m = await queryOne<{ nom: string }>("SELECT nom FROM maktablar WHERE id = $1", [t.maktabId]);
-    return `🏫 ${esc(m?.nom ?? `${t.maktabId}-maktab`)} — barcha guruhlari`;
+    return `🏫 ${esc(m?.nom ?? `${t.maktabId}-maktab`)} — ${guruh}`;
   }
   if (t.kind === "class") return `👥 ${esc(t.className)} sinf guruhi`;
   return `👤 ${esc(t.name)} (${esc(t.className)}) — shaxsiy xabar`;
 }
 
-async function annSummary(t: AnnTarget): Promise<string> {
-  const r = await annRecipients(t);
-  return `📣 <b>E'lon tayyor</b>\n\nKimga: ${await annLabel(t)}\n` +
+async function annSummary(t: AnnTarget, taklif?: Taklif): Promise<string> {
+  const r = await annRecipients(t, taklif);
+  return `📣 <b>E'lon tayyor</b>\n\nKimga: ${await annLabel(t, taklif)}\n` +
     `Qabul qiluvchilar: ${r.chats.length} ta guruh` + (r.students.length ? `, ${r.students.length} ta o'quvchi` : "") +
     `\n\nYuboramizmi?`;
 }
@@ -180,8 +184,10 @@ export function registerBroadcast(priv: Composer<Context>): void {
   async function annSetTarget(ctx: Context, t: AnnTarget): Promise<void> {
     setA(ctx.from!.id, { step: "await_msg", target: t });
     const text = `✍️ <b>E'lon matnini yuboring</b>\n\nKimga: ${await annLabel(t)}\n\n` +
-      "Matn, rasm, video, fayl yoki ovozli xabar bo'lishi mumkin.";
-    const kb = new InlineKeyboard().text("❌ Bekor qilish", "an:x");
+      "Matn, rasm, video, fayl yoki ovozli xabar bo'lishi mumkin.\n\nYoki platformaga taklif qiluvchi tayyor videoni tanlang:";
+    const kb = new InlineKeyboard().text("🎬 O'quvchi va ota-onalarga", "an:tv:oquvchi").row();
+    if (t.kind === "all" || t.kind === "school") kb.text("🎬 O'qituvchilarga", "an:tv:ustoz").row();
+    kb.text("❌ Bekor qilish", "an:x");
     await ctx.editMessageText(text, { parse_mode: "HTML", reply_markup: kb }).catch(() => ctx.reply(text, { parse_mode: "HTML", reply_markup: kb }));
   }
 
@@ -218,6 +224,31 @@ export function registerBroadcast(priv: Composer<Context>): void {
     await annSetTarget(ctx, { kind: "student", tgId, name: u?.full_name ?? "", className: u?.class_name ?? "" });
   });
 
+  // Tayyor taklif: video avval shu odamning o'ziga keladi, guruhga faqat "Yuborish" bosilsa ketadi
+  priv.callbackQuery(/^an:tv:(oquvchi|ustoz)$/, async (ctx) => {
+    const st = getA(ctx.from.id);
+    if (st.step === "idle") { await ctx.answerCallbackQuery("Sessiya tugagan."); return; }
+    const { target } = st, taklif = ctx.match[1] as Taklif;
+    const a = await annActor(ctx.from.id);
+    if (!a || !(await annCanTarget(a, target))) { await ctx.answerCallbackQuery("⛔"); return; }
+    await ctx.answerCallbackQuery("Video tayyorlanmoqda...");
+    let messageId: number;
+    try { messageId = await taklifKorsat(ctx, taklif); }
+    catch (err) {
+      logger.warn({ err, taklif }, "Taklif videosi yuborilmadi");
+      await ctx.reply("Video hozir yuborilmadi. Birozdan keyin qayta bosing.");
+      return;
+    }
+    const r = await annRecipients(target, taklif);
+    if (!r.chats.length && !r.students.length) {
+      setA(ctx.from.id, { step: "idle" });
+      await ctx.reply(`Botga ulangan ${taklif === "ustoz" ? "ustozlar guruhi" : "sinf guruhi"} hali yo'q.\n\nYuqoridagi videoni guruhingizga o'zingiz ulashing (Forward).`);
+      return;
+    }
+    setA(ctx.from.id, { step: "confirm", target, messageId, taklif });
+    await ctx.reply(await annSummary(target, taklif), { parse_mode: "HTML", reply_parameters: { message_id: messageId }, reply_markup: annConfirmKb() });
+  });
+
   priv.callbackQuery("an:x", async (ctx) => {
     setA(ctx.from.id, { step: "idle" });
     await ctx.answerCallbackQuery();
@@ -252,15 +283,16 @@ export function registerBroadcast(priv: Composer<Context>): void {
     if (!a || !(await annCanTarget(a, st.target))) { await ctx.answerCallbackQuery("⛔"); return; }
     setA(ctx.from.id, { step: "idle" });
     await ctx.answerCallbackQuery("Yuborilmoqda...");
-    const r = await annRecipients(st.target);
+    const r = await annRecipients(st.target, st.taklif);
+    const extra = st.taklif ? { reply_markup: taklifTugmalari(ctx.me.username) } : {}; // nusxada tugmalar o'zi ko'chmaydi
     let ok = 0;
     for (const chatId of r.chats) {
-      try { await ctx.api.copyMessage(chatId, ctx.from.id, st.messageId); ok++; }
+      try { await ctx.api.copyMessage(chatId, ctx.from.id, st.messageId, extra); ok++; }
       catch (err) { logger.warn({ err, chat: chatId }, "E'lon guruhga yuborilmadi"); }
       await sleep(60);
     }
     for (const tgId of r.students) {
-      try { await ctx.api.copyMessage(tgId, ctx.from.id, st.messageId); ok++; }
+      try { await ctx.api.copyMessage(tgId, ctx.from.id, st.messageId, extra); ok++; }
       catch (err) { logger.warn({ err, tg: tgId }, "E'lon o'quvchiga yuborilmadi"); }
       await sleep(60);
     }
