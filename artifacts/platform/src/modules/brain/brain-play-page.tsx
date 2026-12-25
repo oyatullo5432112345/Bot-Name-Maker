@@ -100,11 +100,11 @@ function BrainGame({ game }: { game: GameInfo }) {
   return (
     <div className="mx-auto max-w-md space-y-5 pb-8">
       <Link href="/intellektual" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Intellektual o'yinlar</Link>
-      <header className="flex items-center gap-3">
-        <img src={binoRasmi(game.id)} alt="" className="h-24 w-32 shrink-0 rounded-2xl bg-[#7fb35a] object-cover shadow-lg" />
-        <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold tracking-tight">{game.title}</h1>
-          <p className="text-sm text-muted-foreground">{info.passed} / {LEVELS} daraja, {info.stars} yulduz</p>
+      <header className="relative overflow-hidden rounded-3xl border bg-[#7fb35a]">
+        <img src={binoRasmi(game.id)} alt="" className="aspect-[16/10] w-full object-cover object-[50%_35%]" />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-4 pb-3 pt-12 text-white">
+          <h1 className="text-2xl font-extrabold leading-tight tracking-tight">{game.title}</h1>
+          <p className="text-sm font-semibold text-white/85">{info.passed} / {LEVELS} daraja, {info.stars} yulduz</p>
         </div>
       </header>
       <section>

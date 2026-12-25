@@ -46,7 +46,7 @@ def yigish():
             else: chiq[q]=n
     bpy.data.batch_remove([o for os_ in g.values() for o in os_]); return chiq
 if A[0]=='kartalar': # ro'yxat uchun har binoning surati
-    dengiz(); S.cycles.samples=20; S.cycles.use_denoising=True; S.render.resolution_x,S.render.resolution_y=480,360; S.render.use_persistent_data=True; k=bpy.data.objects.new('k',bpy.data.cameras.new('k')); C.objects.link(k); S.camera=k; k.data.angle=math.radians(28)
+    dengiz(); S.cycles.samples=20; S.cycles.use_denoising=True; S.render.resolution_x,S.render.resolution_y=800,600; S.render.use_persistent_data=True; k=bpy.data.objects.new('k',bpy.data.cameras.new('k')); C.objects.link(k); S.camera=k; k.data.angle=math.radians(28)
     for id,(x,y) in JOY.items():
         if len(A)>1 and id not in A[1:]: continue
         az,el=[math.radians(v) for v in {'reyting':(6,38),'hunar':(-20,38),'sozlar':(-16,38),'suv':(-12,38),'zukko':(-16,34)}.get(id,(-14,27))]; b={'sonlar':3.0,'charx':2.7,'zukko':2.4,'olam':2.3,'sudoku':2.2}.get(id,1.75); m={'sonlar':15.5,'olam':14.5,'charx':13.5,'zukko':14}.get(id,12.5); q=Vector((math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))); k.location=Vector((x,y+1.6,b))+q*m; k.rotation_euler=(-q).to_track_quat('-Z','Y').to_euler(); S.render.filepath=f'{D}/karta/{id}.png'; bpy.ops.render.render(write_still=True)

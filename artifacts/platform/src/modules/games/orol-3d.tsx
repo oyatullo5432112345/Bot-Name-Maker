@@ -10,6 +10,7 @@ interface Bosh { qismlar: Qism[]; yol: [number, number][]; joylar: Record<string
 interface Boshqaruv { bor: (id: string) => void; joylar: (j: Joy[]) => void; yop: () => void }
 
 const MANZIL = `${import.meta.env.BASE_URL}orol/`;
+const NASHR = "v1"; // orol qayta pishirilsa oshiriladi: rasm va shakl bir-biriga mos bo'lishi shart
 const QIYA = THREE.MathUtils.degToRad(40), BALAND = 4.2;
 
 const DENGIZ_V = "varying vec2 p; void main(){ p=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }";
@@ -25,7 +26,7 @@ void main(){ vec2 q=p/vec2(17.2,14.4); float a=atan(q.y,q.x), d=length(q)/(1.+.0
   gl_FragColor=vec4(c,1.); }`;
 
 async function yukla(): Promise<{ bosh: Bosh; shakl: Map<string, THREE.BufferGeometry> }> {
-  const j = await fetch(`${MANZIL}orol.bin.gz`);
+  const j = await fetch(`${MANZIL}orol.bin.gz?${NASHR}`);
   if (!j.ok) throw new Error("orol");
   const x = await j.arrayBuffer(), siqilgan = new Uint8Array(x, 0, 2)[0] === 0x1f; // ba'zi serverlar .gz ni o'zi ochib beradi
   const b = siqilgan ? await new Response(new Blob([x]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : x, u = new DataView(b).getUint32(0, true);
@@ -136,7 +137,7 @@ function qur(el: HTMLElement, belgilar: HTMLElement, boshJoy: string, hodisa: { 
 
   // --- yuklash
   const katta = gl.capabilities.maxTextureSize >= 4096 && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) > 2;
-  Promise.all([yukla(), new THREE.TextureLoader().loadAsync(`${MANZIL}orol-${katta ? "t" : "k"}.webp`)]).then(([{ bosh: b, shakl }, rang]) => {
+  Promise.all([yukla(), new THREE.TextureLoader().loadAsync(`${MANZIL}orol-${katta ? "t" : "k"}.webp?${NASHR}`)]).then(([{ bosh: b, shakl }, rang]) => {
     shakl.forEach((g) => tashla.push(g)); tashla.push(rang);
     if (!tirik) { tashla.forEach((x) => x.dispose()); return; }
     rang.colorSpace = THREE.SRGBColorSpace; rang.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
