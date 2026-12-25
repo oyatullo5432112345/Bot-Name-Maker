@@ -1,4 +1,4 @@
-// Kirish sahifasi: 3D sahna (scripts/blender/kirish.py) va kim kirishini tanlash. Tugma bosilsa panel ochiladi:
+// Kirish sahifasi: maktab binosi rasmi (scripts/blender/kirish_foto.py) va kim kirishini tanlash. Tugma bosilsa panel ochiladi:
 // o'quvchi va ro'yxatdan o'tish (maktab → sinf → ism → 4 xonali ID), o'qituvchi (5 xonali ID + parol),
 // Ro'yxatdan o'tishda avval kim ekani so'raladi: o'quvchi yoki o'qituvchi (staff-signup.tsx).
 // Face ID (maktab → yuz). Panel faqat tugma bosilganda ko'rinadi.
@@ -11,7 +11,7 @@ import { KodKataklar, TogriMuhr, togriKutish, type KodNatija } from "./kod-katak
 import { Guirlanda } from "@/components/qish-bezak";
 import { LoginFace } from "./login-face";
 import { StaffSignup } from "./staff-signup";
-import { CheckCircle2, ChevronLeft, ChevronRight, X, Loader2, Hash, Eye, EyeOff, ScanFace, Search, UserPlus, UsersRound } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, X, GraduationCap, Loader2, Hash, Eye, EyeOff, Presentation, ScanFace, Search, UserPlus, UsersRound } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const RASM = import.meta.env.BASE_URL + "imagine/kirish/";
@@ -45,14 +45,6 @@ export default function Login() {
   const [natija, setNatija] = useState<KodNatija | null>(null);
 
   useEffect(() => {
-    // Google Fonts: maketdagi Rubik shrifti
-    const id = "rubik-font";
-    if (!document.getElementById(id)) {
-      const l = document.createElement("link");
-      l.id = id; l.rel = "stylesheet";
-      l.href = "https://fonts.googleapis.com/css2?family=Rubik:wght@500;600&display=swap";
-      document.head.appendChild(l);
-    }
     const params = new URLSearchParams(window.location.search);
     if (params.has("register")) openSheet("register");
     const magic = params.get("token");
@@ -172,33 +164,35 @@ export default function Login() {
   }
 
   return (
-    <div className="relative min-h-[100dvh] overflow-hidden bg-[linear-gradient(#0b1a55,#17359a_60%,#1d45b8)] text-white" style={{ fontFamily: "Rubik, Inter, sans-serif" }}>
-      <Guirlanda className="-mb-11 sm:-mb-14" />
-      <main className="relative mx-auto flex h-[100dvh] min-h-[540px] max-w-md flex-col px-4 pb-5 pt-4 in-data-[season=winter]:pt-14 md:max-w-xl lg:grid lg:max-w-6xl lg:grid-cols-[1.25fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:px-10 lg:py-8 lg:in-data-[season=winter]:pt-16">
-        <header className="flex items-center gap-3 lg:col-span-2">
+    <div className="relative min-h-[100dvh] overflow-hidden bg-[#0a1122] text-white" style={{ fontFamily: "Inter, sans-serif" }}>
+      <picture aria-hidden className="absolute inset-x-0 top-0 block h-[62dvh] lg:h-full">
+        <source media="(min-width: 1024px)" srcSet={`${RASM}maktab-yotiq.webp`} />
+        <img src={`${RASM}maktab-tik.webp`} alt="" fetchPriority="high" className="h-full w-full object-cover object-[50%_62%] lg:object-[30%_50%]" />
+      </picture>
+      {/* Yozuvlar o'qiladigan bo'lishi uchun rasm chetlari qoraytiriladi */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[62dvh] bg-[linear-gradient(rgba(10,17,34,.72),transparent_24%,transparent_52%,#0a1122)] lg:h-full lg:bg-[linear-gradient(90deg,transparent_45%,rgba(10,17,34,.78)),linear-gradient(rgba(10,17,34,.6),transparent_22%)]" />
+      <Guirlanda className="relative -mb-11 sm:-mb-14" />
+      <main className="relative isolate mx-auto flex min-h-[100dvh] max-w-md flex-col px-4 pb-6 pt-4 in-data-[season=winter]:pt-14 md:max-w-xl lg:max-w-none lg:px-12 lg:py-8 lg:in-data-[season=winter]:pt-16">
+        <header className="flex items-center gap-3">
           <img src={import.meta.env.BASE_URL + "imagine/belgi.webp"} alt="" className="h-12 w-12 rounded-xl" />
-          <span className="text-lg font-semibold leading-tight">Ta‘lim <span className="block text-sm font-medium text-cyan-200">Platforma</span></span>
+          <span className="text-lg font-semibold leading-tight">Ta‘lim <span className="block text-sm font-medium text-white/80">Platforma</span></span>
         </header>
 
-        <div className="relative flex min-h-0 flex-1 items-center justify-center lg:h-full">
-          <div aria-hidden className="absolute aspect-square w-[115%] rounded-full bg-[radial-gradient(closest-side,rgba(92,170,255,.5),transparent)]" />
-          <img src={import.meta.env.BASE_URL + "imagine/maktab-sahna.svg"} alt="" className="kirish-suzish relative max-h-full w-full object-contain py-2" />
-        </div>
-
-        <div className="lg:self-center">
-          <h1 className="mb-3 text-center text-2xl font-semibold lg:mb-6 lg:text-left lg:text-4xl">Kim bo‘lib kirasiz?</h1>
+        <div className="relative mt-auto pt-[24dvh] lg:my-auto lg:ml-auto lg:w-[27rem] lg:rounded-2xl lg:border lg:border-white/15 lg:bg-[#0a1122]/85 lg:p-8 lg:shadow-2xl lg:backdrop-blur-md">
+          {/* Past ekranda sarlavha bino ustiga tushsa ham o'qiladi */}
+          <div aria-hidden className="absolute -inset-x-4 -bottom-6 top-[calc(24dvh-4.5rem)] -z-10 bg-[linear-gradient(transparent,rgba(10,17,34,.88)_5rem,#0a1122_11rem)] md:hidden" />
+          <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight">Platformaga kirish</h1>
+          <p className="mb-4 mt-1 text-sm text-white/75">Kim ekaningizni tanlang</p>
           {linkNotice && (
-            <p role="status" className="mb-3 rounded-2xl bg-white/95 px-4 py-3 text-center text-sm font-medium text-[#14307f]">{linkNotice}</p>
+            <p role="status" className="mb-3 rounded-xl bg-white px-4 py-3 text-sm font-medium text-[#14307f]">{linkNotice}</p>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <KimKarta onClick={() => openSheet("student")} label="O‘quvchi" izoh="4 xonali ID bilan" rasm="sumka" />
-            <KimKarta onClick={() => openSheet("teacher")} label="O‘qituvchi" izoh="ID va parol bilan" rasm="doska" />
+            <KimKarta onClick={() => openSheet("student")} label="O‘quvchi" izoh="4 xonali ID bilan" Belgi={GraduationCap} />
+            <KimKarta onClick={() => openSheet("teacher")} label="O‘qituvchi" izoh="ID va parol bilan" Belgi={Presentation} />
           </div>
-          <div className="mt-3 overflow-hidden rounded-3xl border border-white/20 bg-white/10">
+          <div className="mt-3 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/15 bg-[#111b33]">
             <Qator onClick={() => openSheet("register")} label="Ro‘yxatdan o‘tish" izoh="Birinchi marta kirayotganlar uchun" Belgi={UserPlus} />
-            <div className="mx-4 h-px bg-white/15" />
             <Qator onClick={() => openSheet("face")} label="Face ID orqali kirish" izoh="Yuzingizni kameraga ko‘rsating" Belgi={ScanFace} />
-            <div className="mx-4 h-px bg-white/15" />
             <Qator onClick={() => setLocation("/ota-ona")} label="Ota-onalar uchun" izoh="Farzandingiz davomati va baholari" Belgi={UsersRound} />
           </div>
         </div>
@@ -207,9 +201,9 @@ export default function Login() {
       {/* Tugma bosilganda ochiladigan panel: telefonda pastdan, kompyuterda o'rtada */}
         {sheet && (
           <div className="fixed inset-0 z-40 flex items-end justify-center lg:items-center">
-            <div className="absolute inset-0 bg-[#050c28]/60" onClick={closeSheet} />
+            <div className="absolute inset-0 bg-[#050912]/70" onClick={closeSheet} />
             <section
-              className="relative flex max-h-[86dvh] w-full max-w-md flex-col rounded-t-[28px] border-t border-cyan-200/50 bg-[linear-gradient(#1a3a9f,#142f86)] px-5 pb-7 pt-5 shadow-2xl lg:rounded-[28px] lg:border"
+              className="relative flex max-h-[86dvh] w-full max-w-md flex-col rounded-t-3xl border-t border-white/15 bg-[#0f1930] px-5 pb-7 pt-5 shadow-2xl lg:rounded-2xl lg:border"
               style={{ animation: "talimSheetUp .28s ease-out" }}
               role="dialog"
               aria-label={sheetTitle}
@@ -227,7 +221,7 @@ export default function Login() {
               </div>
               {qadam >= 0 && (
                 <div role="img" aria-label={`${qadam + 1}-qadam, jami 4 ta`} className="mb-4 grid grid-cols-4 gap-1.5">
-                  {QADAM.map((q, i) => <span key={q} className={`h-1.5 rounded-full transition-colors ${i <= qadam ? "bg-cyan-300" : "bg-white/20"}`} />)}
+                  {QADAM.map((q, i) => <span key={q} className={`h-1.5 rounded-full transition-colors ${i <= qadam ? "bg-blue-400" : "bg-white/20"}`} />)}
                 </div>
               )}
 
@@ -262,7 +256,7 @@ export default function Login() {
                     <div className="grid grid-cols-3 gap-2">
                       {classes.map(c => (
                         <button key={c} onClick={() => pickClass(c)} aria-label={`${c} sinf`}
-                          className="min-h-14 rounded-2xl bg-white px-1 text-lg font-semibold text-[#14307f] transition active:scale-[0.97]">{c}</button>
+                          className="min-h-14 rounded-xl border border-white/12 bg-white/[.07] px-1 text-lg font-semibold transition active:scale-[0.97]">{c}</button>
                       ))}
                     </div>
                   )
@@ -286,7 +280,7 @@ export default function Login() {
                       autoComplete="one-time-code" autoFocus aria-label="4 xonali ID" aria-invalid={!!error}
                       onKeyDown={(e) => { if (e.key === "Enter") void submitPin(); }} />
                     <button data-kod-tugma onClick={submitPin} disabled={pin.length < 4 || (loading && natija?.tur !== "togri")}
-                      className="relative overflow-hidden w-full h-14 mt-4 rounded-2xl bg-white text-[#14307f] font-bold disabled:opacity-40 flex items-center justify-center gap-2">
+                      className="relative overflow-hidden w-full h-14 mt-4 rounded-xl bg-blue-600 text-white font-bold disabled:opacity-40 flex items-center justify-center gap-2">
                       {loading && <Loader2 className="w-5 h-5 animate-spin" />} {isRegister ? "Ro'yxatdan o'tish" : "Kirish"}
                       <TogriMuhr natija={natija} />
                     </button>
@@ -300,7 +294,7 @@ export default function Login() {
                     <CheckCircle2 className="w-14 h-14 mx-auto text-emerald-300" />
                     <p className="font-semibold mt-3">{student?.full_name}, ro‘yxatdan o‘tdingiz</p>
                     <p className="text-white/70 text-sm mt-2">ID raqamingizni eslab qoling va hech kimga aytmang. Keyingi safar <b>O‘quvchi</b> tugmasini bosib, shu ID bilan kirasiz.</p>
-                    <button onClick={closeSheet} className="w-full h-14 mt-5 rounded-2xl bg-white text-[#14307f] font-bold">Davom etish</button>
+                    <button onClick={closeSheet} className="w-full h-14 mt-5 rounded-xl bg-blue-600 text-white font-bold">Davom etish</button>
                   </div>
                 )}
 
@@ -322,28 +316,26 @@ export default function Login() {
         )}
 
       <style>{`@keyframes talimSheetUp { from { transform: translateY(60%); opacity: 0; } }
-        @keyframes kirishSuzish { 50% { transform: translateY(-10px); } }
-        .kirish-suzish { animation: kirishSuzish 6s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { [role="dialog"] { animation: none !important; } .kirish-suzish { animation: none; } }`}</style>
+        @media (prefers-reduced-motion: reduce) { [role="dialog"] { animation: none !important; } }`}</style>
     </div>
   );
 }
 
-function KimKarta({ onClick, label, izoh, rasm }: { onClick: () => void; label: string; izoh: string; rasm: "sumka" | "doska" }) {
+function KimKarta({ onClick, label, izoh, Belgi }: { onClick: () => void; label: string; izoh: string; Belgi: typeof UserPlus }) {
   return (
     <button onClick={onClick} aria-label={label}
-      className="flex flex-col items-center rounded-3xl bg-white px-2 pb-3 pt-3 text-[#14307f] shadow-[0_6px_0_#a9c1f5] transition active:translate-y-1 active:shadow-[0_2px_0_#a9c1f5]">
-      <img src={`${RASM}${rasm}.webp`} alt="" className="h-[clamp(64px,11dvh,104px)] w-auto" />
-      <span className="mt-2 text-lg font-semibold">{label}</span>
-      <span className="text-sm text-[#14307f]/75">{izoh}</span>
+      className="flex flex-col items-start rounded-2xl bg-white p-4 text-left text-[#0f1930] shadow-lg shadow-black/30 transition hover:bg-blue-50 active:scale-[.98]">
+      <Belgi className="h-8 w-8 text-[#1d4ed8]" strokeWidth={1.75} />
+      <span className="mt-3 text-lg font-bold leading-tight">{label}</span>
+      <span className="mt-0.5 text-sm text-slate-600">{izoh}</span>
     </button>
   );
 }
 
 function Qator({ onClick, label, izoh, Belgi }: { onClick: () => void; label: string; izoh: string; Belgi: typeof UserPlus }) {
   return (
-    <button onClick={onClick} aria-label={label} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition active:bg-white/10">
-      <Belgi className="h-6 w-6 shrink-0 text-cyan-200" />
+    <button onClick={onClick} aria-label={label} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-white/5 active:bg-white/10">
+      <Belgi className="h-5 w-5 shrink-0 text-blue-300" />
       <span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className="block text-xs text-white/75">{izoh}</span></span>
       <ChevronRight className="h-5 w-5 shrink-0 text-white/60" />
     </button>
@@ -365,13 +357,13 @@ function List({ items, empty, loading, qidirish }: {
         <label className="relative block">
           <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/70" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ismingizni yozing" aria-label="Ism bo‘yicha qidirish"
-            className="h-12 w-full rounded-2xl border border-white/30 bg-[#0b1c5c] pl-12 pr-4 text-base text-white outline-none placeholder:text-white/60 focus:ring-2 focus:ring-cyan-300/60" />
+            className="h-12 w-full rounded-2xl border border-white/30 bg-[#0a1122] pl-12 pr-4 text-base text-white outline-none placeholder:text-white/60 focus:ring-2 focus:ring-cyan-300/60" />
         </label>
       )}
       {!topildi.length && <p className="py-4 text-white/70">Bunday ism topilmadi</p>}
       {topildi.map(i => (
         <button key={i.key} onClick={i.onClick}
-          className="w-full min-h-14 py-3 rounded-2xl bg-white text-[#14307f] font-semibold text-left px-5 flex items-center justify-between active:scale-[0.98] transition">
+          className="w-full min-h-14 py-3 rounded-xl border border-white/12 bg-white/[.07] font-semibold text-left px-4 flex items-center justify-between active:scale-[0.98] transition">
           <span className="break-words">{i.label}</span>
           <ChevronRight className="w-5 h-5 opacity-50 shrink-0" />
         </button>

@@ -4,8 +4,8 @@ import { CheckCircle2, Loader2, LockKeyhole } from "lucide-react";
 import { KodKataklar, TogriMuhr, togriKutish, type KodNatija } from "./kod-kataklar";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-const INPUT = "w-full h-14 px-4 rounded-2xl bg-white text-[#14307f] text-lg font-semibold outline-none focus:ring-4 focus:ring-cyan-300/50";
-const TUGMA = "relative overflow-hidden w-full h-14 rounded-2xl bg-white text-[#14307f] font-bold disabled:opacity-40 flex items-center justify-center gap-2";
+const INPUT = "w-full h-14 px-4 rounded-xl border border-white/30 bg-[#0a1122] text-white text-lg font-semibold outline-none focus:ring-2 focus:ring-inset focus:ring-cyan-300";
+const TUGMA = "relative overflow-hidden w-full h-14 rounded-xl bg-blue-600 text-white font-bold disabled:opacity-40 flex items-center justify-center gap-2";
 
 type Session = Record<string, unknown> & { token: string };
 interface Men { full_name: string; maktab: string }
@@ -100,7 +100,7 @@ export function StaffSignup({ onSuccess, onLogin }: { onSuccess: (d: Session) =>
       <CheckCircle2 className="w-14 h-14 mx-auto text-emerald-300" />
       <p className="font-semibold mt-3">{men?.full_name}, ro‘yxatdan o‘tdingiz</p>
       <p className="text-white/70 text-sm mt-2">Keyingi safar <b>O‘qituvchi</b> tugmasini bosib, ID <b>{loginId}</b> va o‘zingiz yaratgan parol bilan kirasiz.</p>
-      <button onClick={() => onSuccess(session)} className="w-full h-14 mt-5 rounded-2xl bg-white text-[#14307f] font-bold">Davom etish</button>
+      <button onClick={() => onSuccess(session)} className="w-full h-14 mt-5 rounded-xl bg-blue-600 text-white font-bold">Davom etish</button>
     </div>
   );
 
