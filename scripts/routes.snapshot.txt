@@ -39,6 +39,9 @@ GET /admin/tuman-rahbarlari  -
 GET /analytics/activity  -
 GET /analytics/confirm  -
 GET /announcements  requireAuth
+GET /announcements/tayyor  requireRole
+GET /announcements/tayyor/fayl/:tur  -
+GET /announcements/tayyor/namuna  requireRole
 GET /arizalar  -
 GET /auth/bot-login  -
 GET /auth/me  -
@@ -202,6 +205,7 @@ POST /admin/staff-ids/regenerate-all  requireRole
 POST /admin/tuman-rahbarlari  -
 POST /admin/tuman-rahbarlari/:id/bekor  -
 POST /announcements  requireAuth
+POST /announcements/tayyor  requireRole
 POST /arizalar/:id/qaror  -
 POST /auth/face-login  -
 POST /auth/id-password-login  -

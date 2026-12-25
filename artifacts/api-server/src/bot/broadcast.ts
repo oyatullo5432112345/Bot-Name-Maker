@@ -6,7 +6,7 @@ import { esc, isRealTelegramId, sleep } from "../lib/tg-shared.js";
 import { B, MENU_BUTTONS } from "./menu.js";
 import { createSessionStore } from "./session-store.js";
 import { SINF_TAKLIF, sinfHolatlari, sinfTaklifYubor, type SinfTaklif } from "./sinf-taklif.js";
-import { taklifKorsat, taklifTugmalari, type Taklif } from "./taklif.js";
+import { taklifTugmalari, taklifYubor, type Taklif } from "./taklif.js";
 import { canUseClass, classesFor, classesOfSchool, isManagement, whoIs, type Who } from "./who.js";
 
 //  Kanal (purpose='school') ga yubormaydi.
@@ -245,7 +245,7 @@ export function registerBroadcast(priv: Composer<Context>): void {
     if (!a || !(await annCanTarget(a, target))) { await ctx.answerCallbackQuery("⛔"); return; }
     await ctx.answerCallbackQuery("Tayyorlanmoqda...");
     let messageId: number;
-    try { messageId = await taklifKorsat(ctx, taklif); }
+    try { messageId = await taklifYubor(ctx.api, ctx.from.id, taklif, ctx.me.username); }
     catch (err) {
       logger.warn({ err, taklif }, "Taklif yuborilmadi");
       await ctx.reply("Hozir yuborilmadi. Birozdan keyin qayta bosing.");
