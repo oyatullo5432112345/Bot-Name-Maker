@@ -2,6 +2,7 @@
 // rahbariyatga va tuman guruhiga xabar boradi — har o'quvchi uchun chorakda bir marta.
 import { query, queryOne } from "../../lib/db.js";
 import { esc, getClassChats, isRealTelegramId, sendDocumentToChat, sendToChat, sleep, uzDateStr } from "../../lib/tg-shared.js";
+import { oquvchiTili, tilda } from "../../lib/til.js";
 import { DATE_RE, autoQuarterStart, dotDate } from "./clock.js";
 import { unexcusedHours } from "./hours.js";
 import { dailyAttendanceChats, mgmtRecipients, schoolName } from "./recipients.js";
@@ -36,16 +37,18 @@ export async function notifyHourLimits(mid: number): Promise<{ newly: number }> 
        VALUES ($1, $2::date, $3, $4, $5) ON CONFLICT (student_login, quarter_start) DO NOTHING`,
       [o.login, from, mid, o.class_name, o.hours],
     );
+    const L = tilda(await oquvchiTili(o.login));
     if (isRealTelegramId(o.telegram_id)) {
-      await sendToChat(o.telegram_id!,
-        `⚠️ <b>Diqqat!</b> Bu chorakda sababsiz qoldirilgan dars soatlaringiz <b>${o.hours} soat</b>ga yetdi (chegara: ${limit} soat).\n` +
-        `Iltimos, sinf rahbaringiz bilan bog'laning.`);
+      await sendToChat(o.telegram_id!, L(
+        `⚠️ <b>Diqqat!</b> Bu chorakda sababsiz qoldirilgan dars soatlaringiz <b>${o.hours} soat</b>ga yetdi (chegara: ${limit} soat).\nIltimos, sinf rahbaringiz bilan bog'laning.`,
+        `⚠️ <b>Внимание!</b> В этой четверти без причины пропущено уроков: <b>${o.hours} ч</b> (предел: ${limit} ч).\nСвяжитесь с классным руководителем.`));
       await sleep(40);
     }
     const cls = await queryOne<{ id: string }>("SELECT id FROM classes WHERE name = $1 AND maktab_id = $2", [o.class_name, mid]);
     for (const chat of cls ? await getClassChats(cls.id) : []) {
-      await sendToChat(chat.chat_id,
-        `⚠️ <b>${esc(o.full_name)}</b>\nBu chorakda sababsiz <b>${o.hours} soat</b> dars qoldirdi (chegara ${limit} soat).\n<i>Sinf rahbari e'tiboriga.</i>`);
+      await sendToChat(chat.chat_id, `⚠️ <b>${esc(o.full_name)}</b>\n${L(
+        `Bu chorakda sababsiz <b>${o.hours} soat</b> dars qoldirdi (chegara ${limit} soat).\n<i>Sinf rahbari e'tiboriga.</i>`,
+        `В этой четверти без причины пропущено уроков: <b>${o.hours} ч</b> (предел ${limit} ч).\n<i>Вниманию классного руководителя.</i>`)}`);
       await sleep(40);
     }
   }

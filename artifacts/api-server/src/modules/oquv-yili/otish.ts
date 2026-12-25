@@ -144,8 +144,8 @@ export async function qaytar(mid: number, yil: number): Promise<void> {
       await db("DELETE FROM classes WHERE maktab_id = $1 AND name = ANY($2) AND name = ANY($3)", [mid, n.ochilgan, n.sinflar.map((s) => s.name)]);
       await db("UPDATE classes SET name = '~' || id WHERE id::text = ANY($1)", [n.sinflar.map((s) => s.id)]);
       await db(`UPDATE classes c SET name = m.name FROM jsonb_populate_recordset(NULL::classes, $1::jsonb->'sinflar') m WHERE c.id = m.id`, [j]);
-      await db(`INSERT INTO classes (id, name, teacher_id, created_at, maktab_id, smena)
-        SELECT m.id, m.name, (SELECT s.id FROM staff s WHERE s.id = m.teacher_id), m.created_at, m.maktab_id, m.smena
+      await db(`INSERT INTO classes (id, name, teacher_id, created_at, maktab_id, smena, til)
+        SELECT m.id, m.name, (SELECT s.id FROM staff s WHERE s.id = m.teacher_id), m.created_at, m.maktab_id, m.smena, m.til
           FROM jsonb_populate_recordset(NULL::classes, $1::jsonb->'sinflar') m WHERE NOT EXISTS (SELECT 1 FROM classes c WHERE c.id = m.id)`, [j]);
       await db(`INSERT INTO timetable (id, class_id, day_of_week, period, subject, teacher_id, created_at, maktab_id)
         SELECT m.id, m.class_id, m.day_of_week, m.period, m.subject, (SELECT s.id FROM staff s WHERE s.id = m.teacher_id), m.created_at, m.maktab_id

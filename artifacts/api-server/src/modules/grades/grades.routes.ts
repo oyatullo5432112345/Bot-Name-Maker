@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
 import { notifyUser, gradeNotificationText } from "../../lib/notify.js";
+import { oquvchiTili } from "../../lib/til.js";
 import { z } from "zod";
 
 const router: IRouter = Router();
@@ -104,7 +105,7 @@ router.post("/grades", async (req, res): Promise<void> => {
         "SELECT telegram_id FROM users WHERE login = $1", [student_login]
       );
       if (student?.telegram_id) {
-        await notifyUser(student.telegram_id, gradeNotificationText(subject, grade, user["full_name"] as string));
+        await notifyUser(student.telegram_id, gradeNotificationText(subject, grade, user["full_name"] as string, await oquvchiTili(student_login)));
       }
     })().catch(() => { /* orqa fon xabari — xato bo'lsa jim o'tadi, process yiqilmasin */ });
   } catch (err) {

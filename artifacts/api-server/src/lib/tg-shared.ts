@@ -6,6 +6,7 @@ import { InputFile } from "grammy";
 import { query, queryOne } from "./db.js";
 import { logger } from "./logger.js";
 import { tgApi } from "./telegram-api.js";
+import { tilTayyor, type Til } from "./til.js";
 
 export { tgApi };
 
@@ -62,6 +63,11 @@ export const DAY_NAMES_UZ: Record<number, string> = {
   4: "Payshanba", 5: "Juma", 6: "Shanba",
 };
 
+export const DAY_NAMES_RU: Record<number, string> = {
+  0: "Воскресенье", 1: "Понедельник", 2: "Вторник", 3: "Среда",
+  4: "Четверг", 5: "Пятница", 6: "Суббота",
+};
+
 export function nextSchoolDay(day: number): number {
   const n = day + 1;
   return n > 6 ? 1 : n; // Shanbadan keyin → Dushanba
@@ -85,32 +91,39 @@ export interface LinkedChat {
   class_id: string | null;
   maktab_id: number;
   settings: ChatSettings;
+  /** Sinf guruhida sinfning tili, boshqalarida "uz" */
+  til: Til;
 }
 
+const CHAT_TIL = "COALESCE((SELECT c.til FROM classes c WHERE c.id = tg_chats.class_id), 'uz') AS til";
+
 export async function getLinkedChat(chatId: number): Promise<LinkedChat | null> {
+  await tilTayyor;
   return queryOne<LinkedChat>(
-    "SELECT chat_id, chat_type, title, purpose, class_id, maktab_id, settings FROM tg_chats WHERE chat_id = $1",
+    `SELECT chat_id, chat_type, title, purpose, class_id, maktab_id, settings, ${CHAT_TIL} FROM tg_chats WHERE chat_id = $1`,
     [chatId]
   );
 }
 
 export async function getChatsByPurpose(purpose: ChatPurpose, maktabId?: number | null): Promise<LinkedChat[]> {
+  await tilTayyor;
   // maktabId berilsa — faqat o'sha maktab chatlari; berilmasa — hammasi (eski xatti-harakat)
   if (maktabId == null) {
     return query<LinkedChat>(
-      "SELECT chat_id, chat_type, title, purpose, class_id, maktab_id, settings FROM tg_chats WHERE purpose = $1",
+      `SELECT chat_id, chat_type, title, purpose, class_id, maktab_id, settings, ${CHAT_TIL} FROM tg_chats WHERE purpose = $1`,
       [purpose]
     );
   }
   return query<LinkedChat>(
-    "SELECT chat_id, chat_type, title, purpose, class_id, maktab_id, settings FROM tg_chats WHERE purpose = $1 AND maktab_id = $2",
+    `SELECT chat_id, chat_type, title, purpose, class_id, maktab_id, settings, ${CHAT_TIL} FROM tg_chats WHERE purpose = $1 AND maktab_id = $2`,
     [purpose, maktabId]
   );
 }
 
 export async function getClassChats(classId: string): Promise<LinkedChat[]> {
+  await tilTayyor;
   return query<LinkedChat>(
-    "SELECT chat_id, chat_type, title, purpose, class_id, maktab_id, settings FROM tg_chats WHERE purpose = 'class' AND class_id = $1",
+    `SELECT chat_id, chat_type, title, purpose, class_id, maktab_id, settings, ${CHAT_TIL} FROM tg_chats WHERE purpose = 'class' AND class_id = $1`,
     [classId]
   );
 }

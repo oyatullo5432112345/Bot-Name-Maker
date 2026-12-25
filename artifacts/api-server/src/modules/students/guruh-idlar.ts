@@ -4,6 +4,7 @@
 //  • guruhni shu sinf bilan ishlaydigan xodim ulagan bo'lsa — darhol yuboriladi;
 //  • notanish guruh admini ulagan bo'lsa — sinf rahbari yoki rahbariyat bitta tugma bilan tasdiqlaydi;
 //  • ochiq (@nomli) guruhga hech qachon yuborilmaydi: uni istalgan odam o'qiydi.
+import type { Til } from "../../lib/til.js";
 import { query, queryOne } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 import { Refusal } from "../../lib/reply-error.js";
@@ -39,10 +40,15 @@ export function nomMos(guruh: string, sinf: string, yagona: boolean): boolean {
   return yagona && new RegExp(`(?<!\\d)${s[1]} ?sinf`).test(t);
 }
 
-function xabarlar(sinf: string, bolalar: { full_name: string; login_id: string }[]): string[] {
-  const bosh = `🔑 <b>${esc(sinf)} sinf: kirish ID raqamlari</b>\n`;
+function xabarlar(sinf: string, bolalar: { full_name: string; login_id: string }[], til: Til): string[] {
+  const bosh = `${til === "ru" ? `🔑 <b>${esc(sinf)} класс: ID для входа</b>\n` : ""}🔑 <b>${esc(sinf)} sinf: kirish ID raqamlari</b>\n`;
   const sayt = siteUrl();
-  const oxir =
+  const ruOxir = til === "ru" ? `\n📌 <b>Как войти?</b>\n` +
+    `1. ${sayt ? `<a href="${sayt}/login">Откройте платформу</a>` : "Откройте платформу"}\n` +
+    `2. Если впервые: «Регистрация», затем «Ученик»\n` +
+    `3. Выберите школу, класс и своё имя, введите ID\n\n` +
+    `⚠️ Входите только со своим ID и не передавайте его за пределы группы.\n` : "";
+  const oxir = ruOxir +
     `\n📌 <b>Qanday kiriladi?</b>\n` +
     `1. ${sayt ? `<a href="${sayt}/login">Platformani oching</a>` : "Platformani oching"}\n` +
     `2. Birinchi marta bo'lsa — "Ro'yxatdan o'tish", keyin "O'quvchi"\n` +
@@ -86,7 +92,7 @@ export async function idlarYubor(chatId: number): Promise<{ sinf: string; soni: 
 
   // protect_content: ro'yxatni guruhdan boshqa joyga uzatib bo'lmaydi
   let ketdi = 0;
-  for (const x of xabarlar(sinf.name, bolalar)) {
+  for (const x of xabarlar(sinf.name, bolalar, chat.til)) {
     if (!(await sendToChat(chatId, x, { protect_content: true }))) break;
     ketdi++;
   }

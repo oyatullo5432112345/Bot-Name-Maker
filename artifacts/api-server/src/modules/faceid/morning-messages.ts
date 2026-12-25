@@ -1,6 +1,7 @@
 // Ertalabki xabarlar: kelganlar soni, sinf va maktab xulosasi, sababsizlar va muntazam kelmaydiganlar.
 import { query, queryOne } from "../../lib/db.js";
 import { esc, getClassChats, sleep, uzDateStr } from "../../lib/tg-shared.js";
+import { tilda } from "../../lib/til.js";
 import { foiz, korsatkichlar, rasmiyXabar, rasmiyYubor } from "../../lib/xabar.js";
 import { uzTime } from "./clock.js";
 import { classRecipients, dailyAttendanceChats, mgmtRecipients, schoolName } from "./recipients.js";
@@ -54,18 +55,19 @@ export async function sendGroupSummary(mid: number, run: ShiftRun = WHOLE_SCHOOL
 
     const chats = await getClassChats(c.id);
     if (chats.length === 0) continue;
-    const text = rasmiyXabar({ maktab, sinf: c.name, nom: "📋 Kunlik davomat", vaqt: uzTime() }, [
+    const til = chats[0]!.til, L = tilda(til);
+    const text = rasmiyXabar({ til, maktab, sinf: c.name, nom: L("📋 Kunlik davomat", "📋 Посещаемость за день"), vaqt: uzTime() }, [
       korsatkichlar([
-        `👥 Ro'yxatda: <b>${roster.length}</b>`,
-        `✅ Keldi: <b>${present.length + late.length}</b>${foiz(present.length + late.length, roster.length)}`,
-        ...(late.length ? [`⏰ Shundan kechikdi: <b>${late.length}</b>`] : []),
-        `📝 Sababli kelmadi: <b>${excused.length}</b>`,
-        `⛔️ Sababsiz kelmadi: <b>${unexcused.length}</b>`,
+        `👥 ${L("Ro'yxatda", "По списку")}: <b>${roster.length}</b>`,
+        `✅ ${L("Keldi", "Пришли")}: <b>${present.length + late.length}</b>${foiz(present.length + late.length, roster.length)}`,
+        ...(late.length ? [`⏰ ${L("Shundan kechikdi", "Из них опоздали")}: <b>${late.length}</b>`] : []),
+        `📝 ${L("Sababli kelmadi", "Отсутствуют по уважительной причине")}: <b>${excused.length}</b>`,
+        `⛔️ ${L("Sababsiz kelmadi", "Отсутствуют без причины")}: <b>${unexcused.length}</b>`,
       ]),
-      { nom: "⛔️ Sababsiz kelmaganlar", qatorlar: unexcused.map((e) => esc(e.full_name)) },
-      { nom: "📝 Sababli kelmaganlar", qatorlar: excused.map((e) => esc(e.full_name) + (e.reason ? `, <i>${esc(e.reason)}</i>` : "")) },
-      excused.length + unexcused.length === 0 ? "🎉 Bugun hamma darsda!" : "",
-    ], unexcused.length ? "Farzandingiz sababli kelmagan bo'lsa, sinf rahbariga xabar bering." : undefined);
+      { nom: L("⛔️ Sababsiz kelmaganlar", "⛔️ Отсутствуют без причины"), qatorlar: unexcused.map((e) => esc(e.full_name)) },
+      { nom: L("📝 Sababli kelmaganlar", "📝 Отсутствуют по уважительной причине"), qatorlar: excused.map((e) => esc(e.full_name) + (e.reason ? `, <i>${esc(e.reason)}</i>` : "")) },
+      excused.length + unexcused.length === 0 ? L("🎉 Bugun hamma darsda!", "🎉 Сегодня все на уроках!") : "",
+    ], unexcused.length ? L("Farzandingiz sababli kelmagan bo'lsa, sinf rahbariga xabar bering.", "Если ребёнок отсутствует по уважительной причине, сообщите классному руководителю.") : undefined);
     for (const ch of chats) { if (await rasmiyYubor(ch.chat_id, "davomat", text)) sent++; done++; await sleep(80); }
   }
 
@@ -105,8 +107,9 @@ export async function sendChronic(mid: number, run: ShiftRun = WHOLE_SCHOOL): Pr
       [c.name, today, mid]
     );
     if (rows.length === 0) continue;
-    const text = rasmiyXabar({ maktab, sinf: c.name, nom: "🔁 Alohida nazoratdagi o'quvchilar" }, [
-      { nom: "Ko'p dars qoldirayotganlar", qatorlar: rows.map((r) => esc(r.full_name) + (r.note ? `, <i>${esc(r.note)}</i>` : "")) },
+    const til = chats[0]!.til, L = tilda(til);
+    const text = rasmiyXabar({ til, maktab, sinf: c.name, nom: L("🔁 Alohida nazoratdagi o'quvchilar", "🔁 Ученики на особом контроле") }, [
+      { nom: L("Ko'p dars qoldirayotganlar", "Часто пропускают уроки"), qatorlar: rows.map((r) => esc(r.full_name) + (r.note ? `, <i>${esc(r.note)}</i>` : "")) },
     ]);
     for (const ch of chats) { if (await rasmiyYubor(ch.chat_id, null, text)) sent++; done++; await sleep(80); }
   }

@@ -1,4 +1,5 @@
 // Bugungi davomatni qo'lda to'g'rilash.
+import { oquvchiTili, tilda } from "../../lib/til.js";
 import { Router, type IRouter } from "express";
 import { inTransaction, query } from "../../lib/db.js";
 import { notifyUser } from "../../lib/notify.js";
@@ -157,8 +158,8 @@ const ACTIONS: Record<string, (m: Mark) => Promise<Record<string, unknown>>> = {
     if (messagingAllowed(await settingsFor(person))) {
       void postClassGroupExcused(person, reason, by);
       if (isRealTelegramId(person.telegram_id)) {
-        void notifyUser(person.telegram_id,
-          `📝 Bugun siz sababli (ruxsat bilan) deb belgilandingiz${reason ? ` — ${reason}` : ""}.\n👤 ${by}`);
+        void oquvchiTili(person.login).then((til) => notifyUser(person.telegram_id,
+          `📝 ${tilda(til)("Bugun siz sababli (ruxsat bilan) deb belgilandingiz", "Сегодня отмечено отсутствие по уважительной причине")}${reason ? ` — ${reason}` : ""}.\n👤 ${by}`)).catch(() => {});
       }
     }
     return { excused: true, reason, by };

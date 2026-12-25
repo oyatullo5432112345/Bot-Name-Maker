@@ -8,6 +8,7 @@ import {
   AssignTeacherBody,
   AssignTeacherResponse,
 } from "@workspace/api-zod";
+import { tilTayyor } from "../../lib/til.js";
 import { requireAuth, requireManager, getAuthUser, schoolOf } from "../auth/session.js";
 import { egasizlarniOchir } from "../rasmlar/ombor.js";
 import { IS_HEAD, setClassTeacher } from "../staff/class-teacher.js";
@@ -131,6 +132,21 @@ router.patch("/classes/:id/smena", requireManager, async (req, res): Promise<voi
   if (mid !== null) await query("UPDATE classes SET smena = $2 WHERE id = $1 AND maktab_id = $3", [id, smena, mid]);
   else await query("UPDATE classes SET smena = $2 WHERE id = $1", [id, smena]);
   res.json({ ok: true, smena });
+});
+
+// Rus sinflar: guruhiga keldi-ketdi ruscha, rasmiy xabarlar ikki tilda boradi
+router.get("/classes/rus", requireAuth, async (req, res): Promise<void> => {
+  await tilTayyor;
+  const rows = await query<{ id: string }>("SELECT id::text AS id FROM classes WHERE til = 'ru' AND ($1::int IS NULL OR maktab_id = $1)", [schoolOf(getAuthUser(req.headers.authorization))]);
+  res.json(rows.map((r) => r.id));
+});
+
+router.patch("/classes/:id/til", requireManager, async (req, res): Promise<void> => {
+  await tilTayyor;
+  const rus = (req.body as { rus?: unknown } | undefined)?.rus === true;
+  const r = await queryOne("UPDATE classes SET til = $2 WHERE id::text = $1 AND ($3::int IS NULL OR maktab_id = $3) RETURNING id", [req.params["id"], rus ? "ru" : null, schoolOf(getAuthUser(req.headers.authorization))]);
+  if (!r) { res.status(404).json({ error: "Sinf topilmadi" }); return; }
+  res.json({ rus });
 });
 
 // PATCH /api/classes/:id/assign-teacher
