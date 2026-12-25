@@ -168,6 +168,8 @@ GET /support/unread  -
 GET /tanga/game  requireAuth
 GET /tanga/gift  requireRole
 GET /tanga/leaderboard  requireAuth
+GET /tanga/maktablar  requireAuth
+GET /tanga/maktablar/:id  requireAuth
 GET /tanga/merge  requireAuth
 GET /tanga/my  requireRole
 GET /tanga/shop  requireAuth

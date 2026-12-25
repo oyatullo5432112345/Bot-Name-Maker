@@ -37,7 +37,7 @@ export function CoinCard() {
   const top = list.filter((e) => e.rank <= 3).sort((a, b) => a.rank - b.rank);
 
   return (
-    <Link href="/reyting" className="block min-w-0 grow basis-full rounded-2xl border border-amber-300/40 bg-[linear-gradient(135deg,#3a2a08,#17130c_70%)] p-4 text-white shadow-lg shadow-black/20 md:basis-[42%]">
+    <Link href="/reyting?doira=tuman" className="block min-w-0 grow basis-full rounded-2xl border border-amber-300/40 bg-[linear-gradient(135deg,#3a2a08,#17130c_70%)] p-4 text-white shadow-lg shadow-black/20 md:basis-[42%]">
       <div className="flex items-center justify-between gap-2 text-sm font-bold text-amber-300">
         <span>{daily ? `Bugun +${daily.amount} tanga` : "Tanga va reyting"}</span>
         <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />

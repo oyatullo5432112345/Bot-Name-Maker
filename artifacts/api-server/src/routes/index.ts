@@ -25,6 +25,7 @@ import districtRankingRouter from "../modules/olympiad/district-ranking.routes.j
 import zakovatRouter from "../modules/olympiad/zakovat.routes.js";
 import announcementsRouter from "../modules/announcements/announcements.routes.js";
 import birthdaysRouter from "../modules/announcements/birthdays.routes.js";
+import reytingRouter from "../modules/games/reyting.routes.js";
 import coinsRouter from "../modules/games/coins.routes.js";
 import giftRouter from "../modules/games/gift.routes.js";
 import townRouter from "../modules/games/town.routes.js";
@@ -131,6 +132,7 @@ router.use(zakovatRouter);
 router.use(announcementsRouter);
 router.use(birthdaysRouter);
 router.use(coinsRouter);
+router.use(reytingRouter);
 router.use(giftRouter);
 router.use(townRouter);
 router.use(mergeRouter);

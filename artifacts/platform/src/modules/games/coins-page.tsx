@@ -2,12 +2,12 @@ import { uzKun } from "@/lib/uz-date";
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Trophy, ShoppingBag, History, Crown } from "lucide-react";
 import { api } from "@/lib/face";
 import { CoinShop } from "./coin-shop";
-import { backgroundStyle, frameStyle, type Look } from "./player-look";
 import { UnvonSummary, UnvonlarList } from "./coin-ranks";
 
 interface Unvon {
@@ -18,10 +18,6 @@ interface MyTanga {
   grade_tanga: number; bonus_tanga: number; spent: number; total: number;
   unvon: Unvon; next_unvon: Unvon | null;
   history: Array<{ reason: string; amount: number; source: string; created_at: string }>;
-}
-interface LeaderEntry {
-  rank: number; men: boolean; name: string; class_name: string; maktab: string;
-  total: number; unvon: Unvon; look: Look;
 }
 type Tab = "mening" | "reyting" | "dokon" | "unvonlar";
 
@@ -38,7 +34,8 @@ function formatDate(iso: string) {
 export default function TangaPage() {
   const { user } = useAuth();
   const isStudent = user?.role === "student";
-  const [tab, setTab] = useState<Tab>(isStudent ? "mening" : "reyting");
+  const [, otish] = useLocation();
+  const [tab, setTab] = useState<Tab>(isStudent ? "mening" : "unvonlar");
 
   const { data: myData, isLoading: myLoading } = useQuery<MyTanga>({
     queryKey: ["tanga-my"],
@@ -47,21 +44,12 @@ export default function TangaPage() {
     staleTime: 60_000,
   });
 
-  const { data: leaderboard = [], isLoading: lbLoading, error: lbError } = useQuery<LeaderEntry[]>({
-    queryKey: ["tanga-leaderboard"],
-    queryFn: () => api("/tanga/leaderboard"),
-    enabled: tab === "reyting",
-    staleTime: 2 * 60_000,
-  });
-
   const tabs: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
     ...(isStudent ? [{ id: "mening" as Tab, label: "Mening", icon: "🪙" }] : []),
     { id: "reyting", label: "Reyting", icon: <Trophy className="w-3.5 h-3.5" /> },
     ...(isStudent ? [{ id: "dokon" as Tab, label: "Do'kon", icon: <ShoppingBag className="w-3.5 h-3.5" /> }] : []),
     { id: "unvonlar", label: "Unvonlar", icon: <Crown className="w-3.5 h-3.5" /> },
   ];
-
-  const MEDAL: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
@@ -73,7 +61,7 @@ export default function TangaPage() {
         {tabs.map(t => (
           <button
             key={t.id}
-            onClick={() => setTab(t.id)}
+            onClick={() => (t.id === "reyting" ? otish("/reyting") : setTab(t.id))}
             className={`flex-1 flex flex-col min-[420px]:flex-row items-center justify-center min-h-11 gap-1 min-[420px]:gap-1.5 py-2 px-1 rounded-lg text-sm font-medium transition-all ${
               tab === t.id ? "bg-background shadow text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
@@ -206,52 +194,6 @@ export default function TangaPage() {
           </div>
         ) : (
           <Card><CardContent className="py-12 text-center text-muted-foreground">Ma'lumot yuklab bo'lmadi</CardContent></Card>
-        )
-      )}
-
-      {/* ===================== REYTING ===================== */}
-      {tab === "reyting" && (
-        lbLoading ? (
-          <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-        ) : leaderboard.length === 0 ? (
-          <Card><CardContent className="py-12 text-center text-muted-foreground">{lbError ? lbError.message : "Hali ma'lumot yo'q"}</CardContent></Card>
-        ) : (
-          <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">Tuman reytingi: hamma maktab o'quvchilari bitta ro'yxatda</p>
-            {leaderboard.map(s => (
-              <Card
-                key={s.rank}
-                style={backgroundStyle(s.look.bg)}
-                className={s.men ? "border-amber-400/60 bg-amber-50/50 dark:bg-amber-900/10 ring-1 ring-amber-400/30" : ""}
-              >
-                <CardContent className="py-3 px-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 flex items-center justify-center shrink-0 rounded-full" style={frameStyle(s.look.frame)}>
-                      {MEDAL[s.rank] ? (
-                        <span className="text-xl">{MEDAL[s.rank]}</span>
-                      ) : (
-                        <span className="text-sm font-bold text-muted-foreground tabular-nums">{s.rank}</span>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">{s.unvon.emoji}</span>
-                        <p className={`font-semibold text-sm truncate ${s.men ? "text-amber-600 dark:text-amber-400" : ""}`}>
-                          {s.name} {s.look.emoji}
-                          {s.men && <span className="text-xs ml-1 text-amber-500">(Sen)</span>}
-                        </p>
-                      </div>
-                      <p className="text-xs text-muted-foreground">{s.maktab}, {s.class_name}{s.look.boost_until && " · 📈 Ro'yxat boshida"}</p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-lg font-black text-amber-600 dark:text-amber-400 tabular-nums">{s.total}</p>
-                      <p className="text-xs text-muted-foreground">🪙 tanga</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
         )
       )}
 
