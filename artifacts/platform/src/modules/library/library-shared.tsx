@@ -13,6 +13,7 @@ export const QATOR = "rounded-xl border bg-muted/40 px-3 py-2.5";
 export interface Borrow { id: string; borrowed_at: string; due_at: string; returned_at: string | null; quiz_passed: boolean; quiz_score: number; /** Qog'oz kitobni bergan maktab */ nusxa_maktab: number | null }
 /** Bitta maktabdagi qog'oz nusxalar: jami va bo'shi */
 export interface Nusxa { maktab_id: number; nom: string; soni: number; bosh: number }
+export interface Maktab { id: number; nom: string }
 export interface Ariza { id: string; book_id: string; maktab_id: number; maktab: string; yuborildi: string; tugaydi: string }
 export interface Book {
   id: string; title: string; author: string; cover_url: string; pdf_url: string; audio_url: string;
@@ -33,7 +34,7 @@ export function vaqti(soniya: number): string {
 }
 export interface BooksResp {
   books: Book[]; borrow_days: number; quiz_total: number; can_manage: boolean;
-  /** O'z maktabi; admin maktab tanlamagan bo'lsa null */ maktab: number | null;
+  /** O'z maktabi; admin maktab tanlamagan bo'lsa null */ maktab: number | null; /** Faqat shu admin uchun: kitob qaysi maktabniki ekanini tanlaydi */ maktablar: Maktab[];
   ariza: Ariza | null; /** Yangi kitob olishga nima to'sqinlik qilyapti */ tosiq: "qolida" | "testi" | null;
 }
 
@@ -121,6 +122,20 @@ export function Muqova({ nom, muallif, url, kichik }: { nom: string; muallif?: s
       <span className={`absolute inset-y-0 left-0 bg-gradient-to-r from-black/35 to-black/5 ${kichik ? "w-1" : "w-[5%]"}`} />
     </span>
   );
+}
+
+/** Bosh admin uchun maktab tanlash. Oxirgi tanlangani eslab qolinadi, ketma-ket kitob qo'shganda qayta tanlanmaydi */
+export function useMaktab(data: { maktab: number | null; maktablar: Maktab[] }) {
+  const [tanlangan, setTanlangan] = useState(() => { try { return Number(sessionStorage.getItem("elib_maktab")) || 0; } catch { return 0; } });
+  const tanla = (id: number) => { setTanlangan(id); try { sessionStorage.setItem("elib_maktab", String(id)); } catch { /* eslanmaydi */ } };
+  const maktab = data.maktab ?? (data.maktablar.some((m) => m.id === tanlangan) ? tanlangan : 0);
+  const tanlash = data.maktab === null && (
+    <select value={maktab} onChange={(e) => tanla(Number(e.target.value))} aria-label="Qaysi maktabda" className="h-11 w-full rounded-xl border bg-background px-3 text-base font-medium sm:text-sm">
+      <option value={0}>Qaysi maktabda? Tanlang</option>
+      {data.maktablar.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
+    </select>
+  );
+  return { maktab, tanlash };
 }
 
 export function Shell({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {

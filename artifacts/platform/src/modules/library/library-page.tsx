@@ -109,8 +109,7 @@ export default function Kutubxona() {
               )}
               <Kitoblar key="m" books={qogoz} data={data} qogoz onOch={(b) => setOpenId(b.id)} onDavom={ochDavom}
                 bosh={bosh(boshqaradi ? "Maktabingizdagi kitoblarni qo'shing: muqovasini suratga oling yoki Exceldan ro'yxatni ko'chiring" : "Maktab kitoblari hali qo'shilmagan")}
-                tugma={boshqaradi && (data.maktab === null ? <p className="rounded-xl bg-muted px-3 py-2.5 text-sm">Kitob qo'shish uchun avval maktabni tanlang.</p>
-                  : <button onClick={() => setOyna("maktab")} className={`${ASOSIY} w-full sm:w-auto`}><Plus className="h-4 w-4" /> Maktab kitobini qo'shish</button>)} />
+                tugma={boshqaradi && <button onClick={() => setOyna("maktab")} className={`${ASOSIY} w-full sm:w-auto`}><Plus className="h-4 w-4" /> Maktab kitobini qo'shish</button>} />
             </>
           )}
 
@@ -141,7 +140,7 @@ export default function Kutubxona() {
       {quizBook && <QuizDialog book={quizBook} onClose={() => setQuizBook(null)} onDone={() => { setQuizBook(null); void load(); }} />}
       {tahrir && <AddBookDialog book={tahrir} onClose={() => setTahrir(null)} onDone={() => { setTahrir(null); void load(); }} />}
       {oyna === "elektron" && <AddBookDialog onClose={yop} onDone={() => { yop(); void load(); }} />}
-      {oyna === "maktab" && data && <MaktabKitobiDialog books={books} onClose={yop} onSaqlandi={() => void load()} />}
+      {oyna === "maktab" && data && <MaktabKitobiDialog data={data} onClose={yop} onSaqlandi={() => void load()} />}
       {oyna === "leaderboard" && <LeaderboardDialog onClose={yop} />}
       {oyna === "message" && <MessageDialog onClose={yop} />}
       {oyna === "overview" && <OverviewDialog onClose={yop} />}

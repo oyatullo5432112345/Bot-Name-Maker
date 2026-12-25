@@ -1,6 +1,6 @@
 // Kitoblar ro'yxati: qidiruv, janr, ro'yxat yoki 3D xona. Elektron va maktab kitoblari uchun bitta
 import { Suspense, lazy, useMemo, useState, type ReactNode } from "react";
-import { Box, CheckCircle2, Clock, LayoutGrid, Loader2, Search } from "lucide-react";
+import { Box, CheckCircle2, Clock, LayoutGrid, Loader2, School, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Muqova, ODDIY, foizi, qolidami, testiQolgan, type Book, type BooksResp } from "./library-shared";
 
@@ -15,9 +15,14 @@ function Holat({ b, data, qogoz }: { b: Book; data: BooksResp; qogoz: boolean })
   if (data.ariza?.book_id === b.id) return <span className="mt-1 block text-sm font-semibold text-blue-700 dark:text-blue-300">Ariza berilgan</span>;
   if (qogoz) {
     const bizda = b.nusxalar.find((n) => n.maktab_id === data.maktab);
-    const bosh = bizda ? bizda.bosh : b.nusxalar.reduce((s, n) => s + n.bosh, 0);
-    const matn = b.nusxalar.length === 0 ? "Nusxasi yo'q" : bizda ? (bosh ? `${bosh} ta bo'sh` : "Hammasi band") : b.nusxalar.length === 1 ? b.nusxalar[0]!.nom : `${b.nusxalar.length} ta maktabda`;
-    return <span className={`mt-1 block text-sm font-semibold ${bosh ? "text-emerald-700 dark:text-emerald-300" : "text-muted-foreground"}`}>{matn}</span>;
+    // Qaysi maktabniki va necha nusxa ekani muqova ostida turadi
+    const manba = bizda ? [bizda] : b.nusxalar, soni = manba.reduce((s, n) => s + n.soni, 0), bosh = manba.reduce((s, n) => s + n.bosh, 0);
+    return (
+      <span className="mt-1.5 block space-y-0.5 text-sm">
+        <span className="flex items-start gap-1.5"><School className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> <span className="min-w-0 break-words font-medium leading-snug">{manba.length > 1 ? `${manba.length} ta maktabda` : manba[0]?.nom ?? "Nusxasi yo'q"}</span></span>
+        {soni > 0 && <span className="block"><b className="tabular-nums">{`${soni} nusxa`}</b>, <span className={`whitespace-nowrap ${bosh ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"}`}>{bosh ? `${bosh} tasi bo'sh` : "hammasi band"}</span></span>}
+      </span>
+    );
   }
   if (b.my_borrow?.quiz_passed) return <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><CheckCircle2 className="h-4 w-4 shrink-0" /> O'qilgan</span>;
   return b.oqish ? <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: `${foizi(b)}%` }} /></span> : null;
@@ -49,7 +54,7 @@ export function Kitoblar({ books, data, qogoz, davom, tugma, bosh, onOch, onDavo
       {qayer && (
         <div className="grid grid-cols-2 gap-2">
           {([["biz", "Bizning maktab", bizda.length], ["boshqa", "Boshqa maktablar", books.length - bizda.length]] as const).map(([k, nom, n]) => (
-            <button key={k} onClick={() => { setJoy(k); setJanr(""); }} aria-pressed={qayer === k} className={`${CHIP(qayer === k)} min-w-0 px-1.5 text-[13px] sm:text-sm`}><span>{nom}</span> <span className="tabular-nums opacity-80">{n}</span></button>
+            <button key={k} onClick={() => { setJoy(k); setJanr(""); }} aria-pressed={qayer === k} className={`${CHIP(qayer === k)} min-w-0 !px-1 whitespace-nowrap !text-[13px] sm:!text-sm`}><span>{nom}</span> <span className="tabular-nums opacity-80">{n}</span></button>
           ))}
         </div>
       )}
@@ -78,7 +83,7 @@ export function Kitoblar({ books, data, qogoz, davom, tugma, bosh, onOch, onDavo
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
             {korinadi.slice(0, soni).map((b) => (
               <li key={b.id} className="min-w-0">
-                <button onClick={() => onOch(b)} className="block h-full w-full rounded-2xl border bg-card p-2.5 text-left shadow-sm transition hover:border-primary/50 active:scale-[.98]">
+                <button onClick={() => onOch(b)} className="flex h-full w-full flex-col justify-start rounded-2xl border bg-card p-2.5 text-left shadow-sm transition hover:border-primary/50 active:scale-[.98]">
                   <Muqova nom={b.title} muallif={b.author} url={b.cover_url} />
                   <span className="mt-2 block break-words font-bold leading-snug">{b.title}</span>
                   {b.author && <span className="block break-words text-sm text-muted-foreground">{b.author}</span>}

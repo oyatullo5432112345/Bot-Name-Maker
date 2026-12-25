@@ -1,6 +1,7 @@
 // Kutubxona qoidalari: kim boshqaradi, test qanday baholanadi, qachon yangi kitob olish mumkin.
 import type { Request } from "express";
 import { query, queryOne, type Db } from "../../lib/db.js";
+import { Refusal } from "../../lib/reply-error.js";
 import { isUuid } from "../../lib/uuid.js";
 import { fonddan } from "./fond.js";
 import { getAuthUser, requireRole, schoolOf } from "../auth/session.js";
@@ -29,6 +30,15 @@ export function readerOf(authHeader: string | undefined): Reader {
 }
 
 export const currentReader = (req: Request): Reader => readerOf(req.headers.authorization);
+
+/** Qog'oz kitob qaysi maktabniki: xodimda doim o'z maktabi, bosh admin so'rovda tanlaydi */
+export async function kitobMaktabi(req: Request): Promise<number> {
+  const { school } = currentReader(req);
+  if (school !== null) return school;
+  const id = Number(req.body?.maktab_id);
+  if (!Number.isInteger(id) || !(await queryOne("SELECT 1 FROM maktablar WHERE id = $1 AND deleted_at IS NULL", [id]))) throw new Refusal(400, "Avval maktabni tanlang");
+  return id;
+}
 
 export interface Question { q: string; options: string[]; correct: number }
 

@@ -1,13 +1,14 @@
-// Maktabdagi qog'oz kitobni qo'shish: bittalab (muqovasini suratga olib) yoki Exceldan ro'yxat bilan
+// Maktabdagi qog'oz kitobni qo'shish: bittalab, bir nechta muqova rasmi bilan yoki Exceldan ro'yxat bilan
 import { useMemo, useRef, useState } from "react";
-import { Check, Minus, Plus } from "lucide-react";
+import { Check, ImagePlus, Loader2, Minus, Plus, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { useBandlik } from "@/lib/yangilanish";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MuqovaTanlash } from "./add-book-dialog";
-import { ASOSIY, Muqova, ODDIY, Shell, type Book } from "./library-shared";
+import { shrinkCover } from "./muqova-rasm";
+import { ASOSIY, Muqova, ODDIY, Shell, useMaktab, type Book, type BooksResp } from "./library-shared";
 
 export function Soni({ soni, setSoni, eng = 1 }: { soni: number; setSoni: (n: number) => void; eng?: number }) {
   const tugma = "flex h-11 w-10 shrink-0 items-center justify-center rounded-xl border bg-background hover:bg-muted disabled:opacity-40";
@@ -23,7 +24,7 @@ export function Soni({ soni, setSoni, eng = 1 }: { soni: number; setSoni: (n: nu
 
 const tozala = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
-function Bittalab({ books, onSaqlandi }: { books: Book[]; onSaqlandi: () => void }) {
+function Bittalab({ books, maktab, onSaqlandi }: { books: Book[]; maktab: number; onSaqlandi: () => void }) {
   const { toast } = useToast();
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
@@ -40,8 +41,8 @@ function Bittalab({ books, onSaqlandi }: { books: Book[]; onSaqlandi: () => void
     if (!tanlangan && !title.trim()) { toast({ variant: "destructive", title: "Kitob nomini yozing" }); return; }
     setBusy(true);
     try {
-      if (tanlangan) await api(`/elib/nusxa/${tanlangan.id}`, { method: "PUT", body: JSON.stringify({ soni }) });
-      else await api("/elib/books", { method: "POST", body: JSON.stringify({ title, author, cover_url: muqova, soni }) });
+      if (tanlangan) await api(`/elib/nusxa/${tanlangan.id}`, { method: "PUT", body: JSON.stringify({ soni, maktab_id: maktab }) });
+      else await api("/elib/books", { method: "POST", body: JSON.stringify({ title, author, cover_url: muqova, soni, maktab_id: maktab }) });
       setQoshildi((q) => [tanlangan?.title ?? title.trim(), ...q]);
       setTitle(""); setAuthor(""); setMuqova(""); setSoni(1); setTanlangan(null);
       onSaqlandi();
@@ -94,6 +95,69 @@ function Bittalab({ books, onSaqlandi }: { books: Book[]; onSaqlandi: () => void
   );
 }
 
+interface Rasmli { n: number; rasm: string; title: string; author: string; soni: number; xato?: string }
+/** Fayl nomi odam yozgan bo'lsa, kitob nomi shundan olinadi; kameraniki (IMG_2041, Screenshot...) tashlanadi */
+const fayldanNom = (f: string) => {
+  const nom = f.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim();
+  return /\d{4,}/.test(nom) || /^(img|image|photo|screenshot|dsc|pxl|rasm|file)\b/i.test(nom) ? "" : nom;
+};
+let raqam = 0;
+
+function RasmlarBilan({ maktab, onSaqlandi }: { maktab: number; onSaqlandi: () => void }) {
+  const { toast } = useToast();
+  const [q, setQ] = useState<Rasmli[]>([]);
+  const [busy, setBusy] = useState("");
+  useBandlik(q.length > 0);
+  const yoz = (n: number, patch: Partial<Rasmli>) => setQ((l) => l.map((k) => (k.n === n ? { ...k, ...patch } : k)));
+  const tanla = async (fayllar: File[]) => {
+    setBusy("rasm");
+    let otmadi = 0;
+    // Telefon xotirasi to'lib qolmasligi uchun bittalab kichraytiriladi
+    for (const f of fayllar.slice(0, 50)) {
+      try { const rasm = await shrinkCover(f); setQ((l) => [...l, { n: ++raqam, rasm, title: fayldanNom(f.name), author: "", soni: 1 }]); } catch { otmadi++; }
+    }
+    setBusy("");
+    if (otmadi) toast({ variant: "destructive", title: `${otmadi} ta rasmni o'qib bo'lmadi` });
+  };
+  const save = async () => {
+    if (q.some((k) => !k.title.trim())) { toast({ variant: "destructive", title: "Hamma kitobning nomini yozing" }); return; }
+    setBusy("saqlash");
+    let soni = 0;
+    for (const k of q) {
+      try { await api("/elib/books", { method: "POST", body: JSON.stringify({ title: k.title, author: k.author, cover_url: k.rasm, soni: k.soni, maktab_id: maktab }) }); soni++; setQ((l) => l.filter((x) => x.n !== k.n)); }
+      catch (e) { yoz(k.n, { xato: (e as Error).message }); }
+    }
+    setBusy("");
+    if (soni) { toast({ title: `${soni} ta kitob saqlandi` }); onSaqlandi(); }
+  };
+  return (
+    <div className="space-y-3">
+      <label className={`${ODDIY} w-full cursor-pointer border-dashed`}>
+        {busy === "rasm" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4 text-primary" />} {q.length ? "Yana rasm qo'shish" : "Muqova rasmlarini tanlash"}
+        <input type="file" accept="image/*" multiple disabled={!!busy} className="hidden" onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ""; void tanla(f); }} />
+      </label>
+      {q.length === 0 && <p className="text-sm text-muted-foreground">Bir nechta rasmni birdan tanlang: har bir rasm bitta kitob bo'ladi, keyin nomini yozasiz.</p>}
+      <ul className="space-y-2">
+        {q.map((k) => (
+          <li key={k.n} className="flex gap-3 rounded-2xl border p-2.5">
+            <img src={k.rasm} alt="" className="h-28 w-[74px] shrink-0 rounded-lg object-cover" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <Input className="h-10" placeholder="Kitob nomi" value={k.title} onChange={(e) => yoz(k.n, { title: e.target.value, xato: undefined })} />
+              <Input className="h-10" placeholder="Muallif" value={k.author} onChange={(e) => yoz(k.n, { author: e.target.value })} />
+              <div className="flex items-center justify-between gap-1">
+                <Soni soni={k.soni} setSoni={(soni) => yoz(k.n, { soni })} />
+                <button onClick={() => setQ((l) => l.filter((x) => x.n !== k.n))} aria-label="Olib tashlash" className="flex h-11 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted"><Trash2 className="h-4 w-4" /></button>
+              </div>
+              {k.xato && <p className="text-sm text-red-600 dark:text-red-400">{k.xato}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {q.length > 0 && <button onClick={() => void save()} disabled={!!busy} className={`${ASOSIY} w-full`}>{busy === "saqlash" ? "Saqlanmoqda" : `${q.length} ta kitobni saqlash`}</button>}
+    </div>
+  );
+}
+
 interface Qator { title: string; author: string; soni: number }
 /** Exceldan ko'chirilgan (tab), nuqtali vergul yoki vergul bilan ajratilgan qatorlar. Boshidagi tartib raqami tashlanadi */
 export function royxatniOqi(matn: string): Qator[] {
@@ -108,7 +172,7 @@ export function royxatniOqi(matn: string): Qator[] {
   });
 }
 
-function RoyxatBilan({ onSaqlandi }: { onSaqlandi: () => void }) {
+function RoyxatBilan({ maktab, onSaqlandi }: { maktab: number; onSaqlandi: () => void }) {
   const { toast } = useToast();
   const [matn, setMatn] = useState("");
   const [busy, setBusy] = useState(false);
@@ -117,7 +181,7 @@ function RoyxatBilan({ onSaqlandi }: { onSaqlandi: () => void }) {
   const save = async () => {
     setBusy(true);
     try {
-      const r = await api<{ jami: number; yangi: number }>("/elib/royxat", { method: "POST", body: JSON.stringify({ kitoblar: q }) });
+      const r = await api<{ jami: number; yangi: number }>("/elib/royxat", { method: "POST", body: JSON.stringify({ kitoblar: q, maktab_id: maktab }) });
       toast({ title: `${r.jami} ta kitob saqlandi`, description: r.yangi < r.jami ? `${r.jami - r.yangi} tasi ro'yxatda bor edi, soni yozildi` : undefined });
       setMatn(""); onSaqlandi();
     } catch (e) { toast({ variant: "destructive", title: "Bo'lmadi", description: (e as Error).message }); }
@@ -140,16 +204,18 @@ function RoyxatBilan({ onSaqlandi }: { onSaqlandi: () => void }) {
   );
 }
 
-export function MaktabKitobiDialog({ books, onClose, onSaqlandi }: { books: Book[]; onClose: () => void; onSaqlandi: () => void }) {
-  const [royxat, setRoyxat] = useState(false);
+export function MaktabKitobiDialog({ data, onClose, onSaqlandi }: { data: BooksResp; onClose: () => void; onSaqlandi: () => void }) {
+  const [usul, setUsul] = useState<"bitta" | "rasm" | "royxat">("bitta");
+  const { maktab, tanlash } = useMaktab(data);
   return (
     <Shell title="Maktab kitobini qo'shish" onClose={onClose}>
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
-        {([[false, "Bittalab"], [true, "Ro'yxat bilan"]] as const).map(([v, nom]) => (
-          <button key={nom} onClick={() => setRoyxat(v)} aria-pressed={royxat === v} className={`min-h-10 rounded-lg text-sm font-medium ${royxat === v ? "bg-background shadow-sm" : "text-muted-foreground"}`}>{nom}</button>
+      {tanlash}
+      <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
+        {([["bitta", "Bittalab"], ["rasm", "Rasmlar"], ["royxat", "Ro'yxat"]] as const).map(([v, nom]) => (
+          <button key={nom} onClick={() => setUsul(v)} aria-pressed={usul === v} className={`min-h-10 rounded-lg text-sm font-medium ${usul === v ? "bg-background shadow-sm" : "text-muted-foreground"}`}>{nom}</button>
         ))}
       </div>
-      {royxat ? <RoyxatBilan onSaqlandi={onSaqlandi} /> : <Bittalab books={books} onSaqlandi={onSaqlandi} />}
+      {!maktab ? <p className="py-4 text-center text-sm text-muted-foreground">Kitob turgan maktabni tanlasangiz, qo'shish ochiladi.</p> : usul === "royxat" ? <RoyxatBilan maktab={maktab} onSaqlandi={onSaqlandi} /> : usul === "rasm" ? <RasmlarBilan maktab={maktab} onSaqlandi={onSaqlandi} /> : <Bittalab books={data.books} maktab={maktab} onSaqlandi={onSaqlandi} />}
       <button onClick={onClose} className={ODDIY}>Tayyor</button>
     </Shell>
   );

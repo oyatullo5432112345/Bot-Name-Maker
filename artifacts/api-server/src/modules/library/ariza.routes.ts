@@ -14,7 +14,7 @@ import { requireAuth } from "../auth/session.js";
 import { mgmtRecipients, schoolName } from "../faceid/recipients.js";
 import { withWallet } from "../games/coins.js";
 import { nomla } from "./fond.js";
-import { BORROW_DAYS, MUQOVA, TUGATING, currentReader, findBook, requireLibrarian, tugatilmagan } from "./library.js";
+import { BORROW_DAYS, MUQOVA, TUGATING, currentReader, findBook, kitobMaktabi, requireLibrarian, tugatilmagan } from "./library.js";
 import { ARIZA_KUNI, KUTADI, boshNusxa, kitobQosh, nusxaYoz } from "./nusxa.js";
 
 const router: IRouter = Router();
@@ -140,17 +140,16 @@ router.get("/elib/oquvchilar", requireLibrarian, async (req, res): Promise<void>
   try {
     res.json(await query(
       `SELECT login, full_name AS name, COALESCE(class_name, '') AS class_name FROM users
-        WHERE ($1::int IS NULL OR maktab_id = $1) AND full_name ILIKE '%' || $2 || '%' ORDER BY full_name LIMIT 12`,
-      [currentReader(req).school, q.replace(/[\\%_]/g, "\\$&")]));
+        WHERE maktab_id = $1 AND full_name ILIKE '%' || $2 || '%' ORDER BY full_name LIMIT 12`,
+      [currentReader(req).school ?? Number(req.query["maktab_id"]), q.replace(/[\\%_]/g, "\\$&")]));
   } catch (err) { replyError(res, err); }
 });
 
 router.post("/elib/berish", requireLibrarian, async (req, res): Promise<void> => {
-  const { school } = currentReader(req);
   try {
     const book = await findBook(req.body?.book_id);
     if (!book) throw new Refusal(404, "Kitob topilmadi");
-    if (school === null) throw new Refusal(400, "Avval maktabni tanlang");
+    const school = await kitobMaktabi(req);
     const u = await queryOne<{ login: string; full_name: string; class_name: string | null }>(
       "SELECT login, full_name, class_name FROM users WHERE login = $1 AND maktab_id = $2", [String(req.body?.login ?? ""), school]);
     if (!u) throw new Refusal(404, "O'quvchi topilmadi");
@@ -187,12 +186,12 @@ router.post("/elib/qolda/:id", requireLibrarian, async (req, res): Promise<void>
 const son = z.number().int().min(0).max(5000);
 // "Bizda ham bor": katalogdagi kitobga o'z maktabidagi nusxalar sonini yozish (0 — bizda yo'q)
 router.put("/elib/nusxa/:id", requireLibrarian, async (req, res): Promise<void> => {
-  const soni = son.safeParse(req.body?.soni), { school } = currentReader(req);
+  const soni = son.safeParse(req.body?.soni);
   if (!soni.success) { res.status(400).json({ error: "Nusxalar soni 0 dan 5000 gacha bo'lsin" }); return; }
   try {
     const book = await findBook(req.params["id"]);
     if (!book) throw new Refusal(404, "Kitob topilmadi");
-    if (school === null) throw new Refusal(400, "Avval maktabni tanlang");
+    const school = await kitobMaktabi(req);
     await inTransaction(async (db) => {
       const [n] = await db<{ soni: number }>("SELECT soni FROM elib_nusxalar WHERE book_id = $1 AND maktab_id = $2", [book.id, school]);
       const band = (n?.soni ?? 0) - await boshNusxa(db, book.id, school);
@@ -209,16 +208,16 @@ router.post("/elib/royxat", requireLibrarian, async (req, res): Promise<void> =>
   const parsed = Royxat.safeParse(req.body), me = currentReader(req);
   if (!parsed.success) { res.status(400).json({ error: "Ro'yxat noto'g'ri. Har qatorda kitob nomi bo'lsin, bir martada 500 tagacha" }); return; }
   try {
-    if (me.school === null) throw new Refusal(400, "Avval maktabni tanlang");
+    const maktab = await kitobMaktabi(req);
     const natija = await inTransaction(async (db) => {
       const jami = new Map<string, number>();
       let yangi = 0;
       for (const k of parsed.data.kitoblar) {
-        const { id, bor } = await kitobQosh(db, k, me.login, me.school);
+        const { id, bor } = await kitobQosh(db, k, me.login, maktab);
         if (!bor) yangi++;
         jami.set(id, (jami.get(id) ?? 0) + k.soni);
       }
-      for (const [id, soni] of jami) await nusxaYoz(db, id, me.school!, soni);
+      for (const [id, soni] of jami) await nusxaYoz(db, id, maktab, soni);
       return { jami: jami.size, yangi };
     });
     res.status(201).json(natija);

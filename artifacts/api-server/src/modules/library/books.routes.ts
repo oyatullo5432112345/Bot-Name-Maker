@@ -10,7 +10,7 @@ import { isUuid } from "../../lib/uuid.js";
 import { getAuthUser, requireAuth } from "../auth/session.js";
 import { FOND, fonddan, type FondBook } from "./fond.js";
 import {
-  BORROW_DAYS, MUQOVA, QUIZ_TOTAL, cleanQuestions, currentReader, findBook, passScore, requireLibrarian, tugatilmagan, type Book,
+  BORROW_DAYS, MUQOVA, QUIZ_TOTAL, cleanQuestions, currentReader, findBook, kitobMaktabi, passScore, requireLibrarian, tugatilmagan, type Book,
 } from "./library.js";
 import { nusxaTayyor } from "./schema.js";
 import { ARIZA_KUNI, KUTADI, kitobQosh, nusxaYoz, nusxalar } from "./nusxa.js";
@@ -61,7 +61,7 @@ router.get("/elib/books", requireAuth, async (req, res): Promise<void> => {
   const { login, school, canManage } = currentReader(req);
   try {
     await nusxaTayyor;
-    const [baza, borrows, files, tosiq, oqish, bor, [ariza]] = await Promise.all([
+    const [baza, borrows, files, tosiq, oqish, bor, maktablar, [ariza]] = await Promise.all([
       query<Book>(`SELECT id, title, author, ${MUQOVA}, pdf_url, audio_url, excerpt, description, questions, janr, maktab_id FROM elib_books b ORDER BY created_at DESC`),
       // Har kitobning bitta holati: qo'lidagisi, testdan o'tgani, bo'lmasa eng so'nggi olingani
       query<MyBorrow>(
@@ -74,6 +74,7 @@ router.get("/elib/books", requireAuth, async (req, res): Promise<void> => {
       query<Oqish & { kitob_id: string }>(
         "SELECT kitob_id, sahifa, sahifalar, cardinality(oqilgan) AS oqilgan, xatchoplar, belgilar, soniya, tugatdi IS NOT NULL AS tugatdi FROM elib_oqish WHERE login = $1", [login]),
       nusxalar(),
+      canManage && school === null ? query("SELECT id, nom FROM maktablar WHERE deleted_at IS NULL ORDER BY id") : [],
       query(`SELECT a.id, a.book_id, a.maktab_id, COALESCE(m.nom, '') AS maktab, ${isoUtc("a.yuborildi")} AS yuborildi, ${isoUtc(`(a.yuborildi + INTERVAL '${ARIZA_KUNI} days')`)} AS tugaydi
                FROM elib_arizalar a LEFT JOIN maktablar m ON m.id = a.maktab_id WHERE a.student_login = $1 AND ${KUTADI}`, [login]),
     ]);
@@ -97,7 +98,7 @@ router.get("/elib/books", requireAuth, async (req, res): Promise<void> => {
           sahifa: b.sahifa ?? null, janr: b.janr ?? "", sinf: b.sinf ?? "", manba: b.manba ?? "", litsenziya: b.litsenziya ?? "",
         };
       }),
-      tosiq, ariza: ariza ?? null, maktab: school, borrow_days: BORROW_DAYS, quiz_total: QUIZ_TOTAL, can_manage: canManage,
+      tosiq, ariza: ariza ?? null, maktab: school, maktablar, borrow_days: BORROW_DAYS, quiz_total: QUIZ_TOTAL, can_manage: canManage,
     });
   } catch (err) { replyError(res, err); }
 });
@@ -113,16 +114,16 @@ router.post("/elib/books", requireLibrarian, async (req, res): Promise<void> => 
   try {
     const elektron = !!(d.pdf_url || d.audio_url || d.pdf_data || d.audio_data);
     if (!elektron && !d.soni) throw new Refusal(400, "Maktabda nechta borligini yozing yoki PDF, audio qo'shing");
-    if (d.soni && school === null) throw new Refusal(400, "Qog'oz kitob qo'shish uchun avval maktabni tanlang");
+    const maktab = d.soni ? await kitobMaktabi(req) : school;
     // Fayl saqlanmasa, kitob ham qo'shilmaydi
     const { id, bor } = await inTransaction(async (db) => {
-      const kitob = await kitobQosh(db, d, login, school, elektron);
+      const kitob = await kitobQosh(db, d, login, maktab, elektron);
       for (const [kind, upload] of [["pdf", d.pdf_data], ["audio", d.audio_data]] as const) {
         if (!upload) continue;
         await db("INSERT INTO elib_files (book_id, kind, mime, data, size) VALUES ($1, $2, $3, $4, $5)",
           [kitob.id, kind, upload.mime, upload.b64, upload.b64.length]);
       }
-      if (d.soni) await nusxaYoz(db, kitob.id, school!, d.soni);
+      if (d.soni) await nusxaYoz(db, kitob.id, maktab!, d.soni);
       return kitob;
     });
     res.status(201).json({ id, bor });

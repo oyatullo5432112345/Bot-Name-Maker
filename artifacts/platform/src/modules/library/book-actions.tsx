@@ -2,13 +2,14 @@
 //   Bosh ro'yxat ham, 3D xona ham shu oynani ochadi.
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { BookOpen, CheckCircle2, Clock, Hand, Headphones, Loader2, Pencil, Search } from "lucide-react";
+import { BookOpen, CheckCircle2, Clock, Hand, Headphones, ImagePlus, Loader2, Pencil, Search } from "lucide-react";
 import { AmalMenyu } from "@/components/royxat";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import {
-  ASOSIY, Muqova, ODDIY, Shell, audioOf, pdfOf, qolganKun, qolidami, sana, type Ariza, type Book, type BooksResp, type Nusxa,
+  ASOSIY, Muqova, ODDIY, Shell, audioOf, pdfOf, qolganKun, qolidami, sana, useMaktab, type Ariza, type Book, type BooksResp, type Nusxa,
 } from "./library-shared";
+import { shrinkCover } from "./muqova-rasm";
 import { Soni } from "./maktab-kitobi";
 
 export interface BookHandlers {
@@ -72,7 +73,7 @@ function Maktabda({ n, oz, children }: { n: Nusxa; oz: boolean; children?: React
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border bg-muted/40 px-3 py-2.5">
       <span className="min-w-0">
-        <span className="block break-words font-semibold leading-snug">{oz ? "Bizning maktab" : n.nom}</span>
+        <span className="block break-words font-semibold leading-snug">{n.nom}{oz && <span className="font-normal text-muted-foreground"> (bizda)</span>}</span>
         <span className={`text-sm ${n.bosh ? "text-muted-foreground" : "font-medium text-amber-700 dark:text-amber-300"}`}>{n.bosh ? `${n.soni} tadan ${n.bosh} tasi bo'sh` : "Hozir hammasi band"}</span>
       </span>
       {children}
@@ -110,16 +111,16 @@ function Qogoz({ book, data, yangila }: { book: Book } & Pick<BookHandlers, "dat
 
 interface Oquvchi { login: string; name: string; class_name: string }
 /** Arizasiz kelgan o'quvchi: ismi bilan topib, kitob shu yerda beriladi */
-function Berish({ book, yangila }: { book: Book; yangila: () => Promise<void> }) {
+function Berish({ book, maktab, yangila }: { book: Book; maktab: number; yangila: () => Promise<void> }) {
   const { busy, amal } = useAmal(yangila);
   const [q, setQ] = useState("");
   const [topildi, setTopildi] = useState<Oquvchi[] | null>(null);
   useEffect(() => {
     if (q.trim().length < 2) { setTopildi(null); return; }
     let joriy = true;
-    const t = setTimeout(() => { api<Oquvchi[]>(`/elib/oquvchilar?q=${encodeURIComponent(q.trim())}`).then((r) => { if (joriy) setTopildi(r); }, () => { if (joriy) setTopildi([]); }); }, 300);
+    const t = setTimeout(() => { api<Oquvchi[]>(`/elib/oquvchilar?q=${encodeURIComponent(q.trim())}&maktab_id=${maktab}`).then((r) => { if (joriy) setTopildi(r); }, () => { if (joriy) setTopildi([]); }); }, 300);
     return () => { joriy = false; clearTimeout(t); };
-  }, [q]);
+  }, [q, maktab]);
   return (
     <div className="space-y-2">
       <label className="relative block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -129,7 +130,7 @@ function Berish({ book, yangila }: { book: Book; yangila: () => Promise<void> })
           {topildi.map((u) => (
             <li key={u.login} className="flex items-center gap-2 rounded-xl border px-3 py-2">
               <span className="min-w-0 flex-1 text-sm"><b className="block break-words leading-snug">{u.name}</b><span className="text-muted-foreground">{u.class_name}</span></span>
-              <button onClick={() => void amal(u.login, "/elib/berish", "POST", { book_id: book.id, login: u.login }, { title: "Kitob berildi", description: u.name }).then((ok) => { if (ok) setQ(""); })} disabled={!!busy} className={ASOSIY}>{busy === u.login && <Aylana />} Berdim</button>
+              <button onClick={() => void amal(u.login, "/elib/berish", "POST", { book_id: book.id, login: u.login, maktab_id: maktab }, { title: "Kitob berildi", description: u.name }).then((ok) => { if (ok) setQ(""); })} disabled={!!busy} className={ASOSIY}>{busy === u.login && <Aylana />} Berdim</button>
             </li>
           ))}
         </ul>
@@ -140,25 +141,33 @@ function Berish({ book, yangila }: { book: Book; yangila: () => Promise<void> })
 
 function Boshqaruv({ book, data, yangila }: { book: Book } & Pick<BookHandlers, "data" | "yangila">) {
   const { busy, amal } = useAmal(yangila);
-  const bizda = book.nusxalar.find((n) => n.maktab_id === data.maktab);
+  const { maktab, tanlash } = useMaktab(data);
+  const bizda = book.nusxalar.find((n) => n.maktab_id === maktab);
   const [soni, setSoni] = useState(bizda?.soni ?? 0);
   const [ber, setBer] = useState(false);
-  useEffect(() => setSoni(bizda?.soni ?? 0), [bizda?.soni]);
-  if (data.maktab === null) return null;
+  useEffect(() => setSoni(bizda?.soni ?? 0), [bizda?.soni, maktab]);
   return (
     <section className="space-y-3 rounded-2xl border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-semibold">Bizda nechta bor</span>
+      {tanlash}
+      {maktab > 0 && <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-semibold">{data.maktab === null ? "Shu maktabda nechta bor" : "Bizda nechta bor"}</span>
         <Soni soni={soni} setSoni={setSoni} eng={0} />
-      </div>
-      {soni !== (bizda?.soni ?? 0) && <button onClick={() => void amal("soni", `/elib/nusxa/${book.id}`, "PUT", { soni }, { title: "Saqlandi" })} disabled={!!busy} className={`${ASOSIY} w-full`}>{busy === "soni" && <Aylana />} Sonini saqlash</button>}
-      {!!bizda?.bosh && (ber ? <Berish book={book} yangila={yangila} /> : <button onClick={() => setBer(true)} className={`${ODDIY} w-full`}><Hand className="h-4 w-4 text-primary" /> O'quvchiga berish</button>)}
+      </div>}
+      {soni !== (bizda?.soni ?? 0) && <button onClick={() => void amal("soni", `/elib/nusxa/${book.id}`, "PUT", { soni, maktab_id: maktab }, { title: "Saqlandi" })} disabled={!!busy} className={`${ASOSIY} w-full`}>{busy === "soni" && <Aylana />} Sonini saqlash</button>}
+      {!!bizda?.bosh && (ber ? <Berish book={book} maktab={maktab} yangila={yangila} /> : <button onClick={() => setBer(true)} className={`${ODDIY} w-full`}><Hand className="h-4 w-4 text-primary" /> O'quvchiga berish</button>)}
     </section>
   );
 }
 
 export function BookDialog({ book, data, yangila, onQuiz, onTahrir, onClose }: BookHandlers & { book: Book; onClose: () => void }) {
-  const { amal } = useAmal(yangila);
+  const { busy, amal } = useAmal(yangila);
+  const { toast } = useToast();
+  const muqova = async (f: File) => {
+    let cover_url: string;
+    try { cover_url = await shrinkCover(f); } catch { toast({ variant: "destructive", title: "Rasmni o'qib bo'lmadi", description: "Boshqa rasm tanlang" }); return; }
+    const { title, author, description, janr } = book;
+    await amal("muqova", `/elib/books/${book.id}`, "PATCH", { title, author, description, janr, cover_url }, { title: "Muqova saqlandi" });
+  };
   const otgan = !!book.my_borrow?.quiz_passed;
   // Elektronini o'qib tugatgan yoki qog'ozini olgan o'quvchi testga kiradi
   const testga = book.oqish?.tugatdi || !!book.my_borrow?.nusxa_maktab;
@@ -166,6 +175,12 @@ export function BookDialog({ book, data, yangila, onQuiz, onTahrir, onClose }: B
     <Shell title={book.title} onClose={onClose}>
       <div className="relative">
         <div className="mx-auto w-36"><Muqova nom={book.title} muallif={book.author} url={book.cover_url} /></div>
+        {book.meniki && !book.cover_url && (
+          <div className="mt-2 text-center"><label className={`${ODDIY} cursor-pointer`}>
+            {busy === "muqova" ? <Aylana /> : <ImagePlus className="h-4 w-4 text-primary" />} Muqova rasmini qo'yish
+            <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void muqova(f); }} />
+          </label></div>
+        )}
         {book.meniki && (
           <div className="absolute right-0 top-0">
             <AmalMenyu kim={book.title} amallar={[{ nom: "Tahrirlash va test", icon: Pencil, bajar: () => onTahrir(book) }]}
