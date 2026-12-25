@@ -21,6 +21,7 @@ import {
 } from "./kiosk-model";
 import { drawFaces, touches, lerpBox } from "./kiosk-overlay";
 import { AnnounceScreen, Diagnostics, ErrorPanel, KioskCard, KioskClock, KioskCorners, LoadingPanel, OfflineNote, StartPanel, type Perf } from "./kiosk-panels";
+import { KioskJoyi } from "./kiosk-joyi";
 import { KioskSettings } from "./kiosk-settings";
 import { KioskWatch, WatchedNote } from "./watch/kiosk-watch";
 import { KioskStatus, type Hint, type Settled } from "./kiosk-status";
@@ -694,6 +695,7 @@ export default function FaceKioskPage() {
         <div className="absolute bottom-0 inset-x-0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="mx-auto max-w-2xl space-y-2">
             {watched && <WatchedNote />}
+            <KioskJoyi />
             {diag && <Diagnostics perf={perf} />}
             {(!online || pending > 0) && <OfflineNote online={online} pending={pending} />}
             <KioskStatus toasts={toasts} hint={hint} settled={settled} diag={diag} />

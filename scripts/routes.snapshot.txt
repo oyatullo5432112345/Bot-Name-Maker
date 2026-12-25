@@ -124,6 +124,7 @@ GET /maktab-periods  -
 GET /maktab-smena  -
 GET /maktablar  -
 GET /maktablar/:id/director  -
+GET /maktablar/:id/joy  -
 GET /maktablar/:id/rasm  -
 GET /maktablar/:id/turniketlar  -
 GET /maktablar/archive  -
@@ -285,6 +286,7 @@ POST /faceid/match-check  -
 POST /faceid/msg-pause  -
 POST /faceid/notify-absent  -
 POST /faceid/notify-unexcused  -
+POST /faceid/planshet-joyi  -
 POST /faceid/reset  -
 POST /faceid/scan  -
 POST /faceid/settings  -
@@ -292,6 +294,7 @@ POST /faceid/today-archive  -
 POST /grades  -
 POST /iqtiboslar  requireRole
 POST /ismlar/tartib  requireRole
+POST /joylashuv/havola  -
 POST /kurs/modullar/:id/bosqich  -
 POST /kurs/modullar/:id/javob  -
 POST /kurs/modullar/:id/vaqt  -
@@ -397,6 +400,7 @@ PUT /kuzatuv/navbatchi  -
 PUT /maktab-periods  -
 PUT /maktab-smena  -
 PUT /maktablar/:id  -
+PUT /maktablar/:id/joy  -
 PUT /maktablar/:id/rasm  -
 PUT /mezon/ish/:id  -
 PUT /mezon/ish/:id/ballar  -
@@ -407,6 +411,7 @@ PUT /rasmlar/sinf/:id  requireAuth
 PUT /sayohat/admin/questions/:id  -
 PUT /timetable/:id  requireRole
 PUT /tolov/narx  -
+PUT /turniketlar/:id/joy  -
 PUT /uy-vazifa/:id  -
 PUT /varaqa/ish  requireAuth
 
@@ -462,6 +467,7 @@ GET /students/public  <  /students/:id
 /monitoring  <ProtectedRoute component={MonitoringIndex} />
 /qollanmalar  <ProtectedRoute component={QollanmalarPage} />
 /announcements  <ProtectedRoute component={AnnouncementsPage} />
+/maktab-joyi  <ProtectedRoute component={MaktabJoyiPage} roles={["admin","director","zam_direktor","zavuch"]} />
 /faceid/kiosk  <KioskRoute component={FaceKioskPage} roles={["admin","director","zam_direktor","zavuch"]} faceLock />
 /faceid/enroll  <ProtectedRoute component={FaceEnrollPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} faceLock />
 /faceid/today  <ProtectedRoute component={FaceTodayPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} faceLock />

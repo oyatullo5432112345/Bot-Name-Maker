@@ -8,6 +8,7 @@ import { adminOnly, schoolId } from "../admin/schools.routes.js";
 import { requireRole } from "../auth/session.js";
 import { attendance, FULL_DAY } from "../dashboard/overview.routes.js";
 import { IS_HEAD } from "../staff/class-teacher.js";
+import { joyTayyor } from "../joylashuv/schema.js";
 import { rahbarBekor, rahbarlar, rahbarQosh, TUMAN_ROL } from "./rahbarlar.js";
 
 const router: IRouter = Router();
@@ -19,10 +20,11 @@ const javob = (fn: (id: number) => Promise<unknown>, idBor = false): RequestHand
 interface Maktab {
   id: number; nom: string; direktor: string; ikki_smena: boolean;
   oquvchi: number; xodim: number; sinf: number; guruh: number; oquvchi_faol: number; xodim_faol: number;
+  lat: number | null; lng: number | null;
 }
 const FAOL = "EXISTS (SELECT 1 FROM user_activity a WHERE a.login = x.login AND a.last_seen > NOW() - INTERVAL '7 days')";
-const maktablar = (id: number | null) => query<Maktab>(
-  `SELECT m.id, m.nom, m.direktor, COALESCE(m.ikki_smena, false) AS ikki_smena,
+const maktablar = async (id: number | null) => { await joyTayyor; return query<Maktab>(
+  `SELECT m.id, m.nom, m.direktor, m.lat, m.lng, COALESCE(m.ikki_smena, false) AS ikki_smena,
           o.jami AS oquvchi, o.faol AS oquvchi_faol, s.jami AS xodim, s.faol AS xodim_faol,
           (SELECT COUNT(*)::int FROM classes c WHERE c.maktab_id = m.id) AS sinf,
           (SELECT COUNT(DISTINCT t.class_id)::int FROM tg_chats t JOIN classes c ON c.id::text = t.class_id::text
@@ -30,7 +32,7 @@ const maktablar = (id: number | null) => query<Maktab>(
      FROM maktablar m,
           LATERAL (SELECT COUNT(*)::int AS jami, COUNT(*) FILTER (WHERE ${FAOL})::int AS faol FROM users x WHERE x.maktab_id = m.id) o,
           LATERAL (SELECT COUNT(*)::int AS jami, COUNT(*) FILTER (WHERE ${FAOL})::int AS faol FROM staff x WHERE x.maktab_id = m.id AND x.role <> 'admin') s
-    WHERE m.deleted_at IS NULL AND ($1::int IS NULL OR m.id = $1) ORDER BY m.id`, [id]);
+    WHERE m.deleted_at IS NULL AND ($1::int IS NULL OR m.id = $1) ORDER BY m.id`, [id]); };
 
 // GET /tuman/umumiy — hamma maktab: sonlar va oxirgi to'liq o'quv kuni davomati
 router.get("/tuman/umumiy", korish, javob(async () => {

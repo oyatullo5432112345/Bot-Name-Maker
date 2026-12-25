@@ -6,7 +6,7 @@ import { query, queryOne } from "../../lib/db.js";
 import { isoUtc } from "../../lib/iso-utc.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { getAuthUser } from "../auth/session.js";
-import { tayyor as turniketTayyor } from "../turniket/schema.js";
+import { joyTayyor } from "../joylashuv/schema.js";
 import { ARCHIVE_DAYS, MAIN_SCHOOL } from "./archive.js";
 import { holati } from "../tolov/hisob.js";
 import "./maktab-ochiq.js"; // ustunlarni tayyorlaydi
@@ -74,12 +74,12 @@ router.get("/maktablar/mine", async (req, res): Promise<void> => {
 
 // GET /maktablar — barcha maktablar, o'quvchi/xodim/sinf soni bilan
 router.get("/maktablar", adminOnly(async () => {
-  await turniketTayyor;
+  await joyTayyor;
   const rows = await query<{
     id: number; nom: string; tuman: string; manzil: string; direktor: string;
-    is_active: boolean; ikki_smena: boolean; turniket_bor: boolean; planshet_bor: boolean; oquvchi: string; xodim: string; sinf: string;
+    is_active: boolean; ikki_smena: boolean; turniket_bor: boolean; planshet_bor: boolean; lat: number | null; lng: number | null; oquvchi: string; xodim: string; sinf: string;
   }>(
-    `SELECT m.id, m.nom, m.tuman, m.manzil, m.direktor, m.is_active, COALESCE(m.ikki_smena,false) AS ikki_smena, m.turniket_bor,
+    `SELECT m.id, m.nom, m.tuman, m.manzil, m.direktor, m.is_active, COALESCE(m.ikki_smena,false) AS ikki_smena, m.turniket_bor, m.lat, m.lng,
        -- Belgilanmagan bo'lsa: so'nggi 90 kunda Face ID plansheti yozuv qoldirganmi
        COALESCE(m.planshet_bor, EXISTS (SELECT 1 FROM face_checkins_arxiv f WHERE f.maktab_id = m.id
          AND f.date > CURRENT_DATE - 90 AND f.device NOT IN ('', 'manual', 'turniket'))) AS planshet_bor,
@@ -93,7 +93,7 @@ router.get("/maktablar", adminOnly(async () => {
   return Promise.all(rows.map(async (r) => ({
     tatil: await isHoliday(r.id),
     id: r.id, nom: r.nom, tuman: r.tuman, manzil: r.manzil, direktor: r.direktor,
-    is_active: r.is_active, ikki_smena: r.ikki_smena, turniket_bor: r.turniket_bor, planshet_bor: r.planshet_bor,
+    is_active: r.is_active, ikki_smena: r.ikki_smena, turniket_bor: r.turniket_bor, planshet_bor: r.planshet_bor, lat: r.lat, lng: r.lng,
     counts: { oquvchi: Number(r.oquvchi), xodim: Number(r.xodim), sinf: Number(r.sinf) },
   })));
 }));

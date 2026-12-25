@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/face";
 import { uzDayText } from "@/lib/uz-date";
+import { MaktablarXaritasi } from "@/modules/joylashuv/maktablar-xaritasi";
 import { foiz, son, SonlarKartasi, type TumanMaktab } from "./tuman-types";
 
 const TARTIB = [["raqam", "Raqami"], ["davomat", "Davomati"], ["faol", "Faolligi"]] as const;
@@ -64,6 +65,7 @@ function MaktabQatori({ m }: { m: TumanMaktab }) {
 
 export default function TumanDashboard() {
   const [q, setQ] = useState("");
+  const [korinish, setKorinish] = useState<"royxat" | "xarita">("royxat");
   const [tartib, setTartib] = useState<Tartib>("raqam");
   const { data, isLoading, error, refetch } = useQuery<{ bugun: string; maktablar: TumanMaktab[] }>({
     queryKey: ["tuman-umumiy"], queryFn: () => api("/tuman/umumiy"), staleTime: 60_000,
@@ -85,7 +87,9 @@ export default function TumanDashboard() {
       />
       <TumanDavomati list={list} />
       <section className="space-y-3">
-        <h2 className="text-lg font-bold">Maktablar</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold">Maktablar</h2>
+          <Tanlov nom="Ko'rinishi" qiymat={korinish} tanla={(v: "royxat" | "xarita") => setKorinish(v)} variantlar={[["royxat", "Ro'yxat"], ["xarita", "Xarita"]]} /></div>
+        {korinish === "xarita" ? <MaktablarXaritasi list={list} /> : <>
         <div className="flex flex-col gap-3 md:flex-row">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -95,6 +99,7 @@ export default function TumanDashboard() {
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{korinadi.map((m) => <MaktabQatori key={m.id} m={m} />)}</div>
         {!korinadi.length && <p className="rounded-2xl border border-dashed py-10 text-center text-sm text-muted-foreground">Bunday maktab topilmadi</p>}
+        </>}
       </section>
     </div>
   );
