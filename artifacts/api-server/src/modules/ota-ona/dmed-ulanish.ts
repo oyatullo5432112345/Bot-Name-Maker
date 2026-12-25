@@ -101,8 +101,11 @@ interface CarePlan {
 
 /** Bemorning varaqalari. Faqat kunlari va holati olinadi, tashxis o'qilmaydi va saqlanmaydi */
 export async function varaqalar(access: string, bemor: string): Promise<Varaqa[]> {
-  const q = new URLSearchParams({ subject: bemor, _count: "100", _elements: "status,category,subject,period" });
-  const r = await fetch(`${FHIR}/CarePlan?${q}`, { headers: { Authorization: `Bearer ${access}`, Accept: "application/fhir+json" }, signal: AbortSignal.timeout(20_000), redirect: "error" });
+  const sora = (ortiqcha: Record<string, string>) => fetch(`${FHIR}/CarePlan?${new URLSearchParams({ subject: bemor, _sort: "-date", _count: "100", ...ortiqcha })}`,
+    { headers: { Authorization: `Bearer ${access}`, Accept: "application/fhir+json" }, signal: AbortSignal.timeout(20_000), redirect: "error" });
+  let r = await sora({ _elements: "status,category,subject,period" });
+  // Server tavsifida `_elements` yo'q: qabul qilmasa, usiz so'raladi, ortiqcha maydonlar baribir o'qilmaydi
+  if (r.status === 400) r = await sora({});
   if (!r.ok) throw new Error(`DMED ma'lumotlar serveri: ${r.status}`);
   const j = (await r.json()) as { resourceType?: string; entry?: { resource?: CarePlan }[] };
   if (j.resourceType !== "Bundle") throw new Error("DMED ma'lumotlar serveri: kutilmagan javob");
