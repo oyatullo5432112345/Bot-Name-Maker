@@ -28,7 +28,6 @@ import {
   Search,
   CreditCard,
   ChevronRight,
-  Settings,
   AlertTriangle,
   ScanFace,
   Building2,
@@ -38,6 +37,8 @@ import {
   Palette,
   Menu,
 } from "lucide-react";
+import { bolimRasmi } from "@/components/bolim-sarlavha";
+import { BolimTugmalar } from "@/modules/dashboard/bolim-tugmalar";
 import { Archazor, Guirlanda } from "@/components/qish-bezak";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -47,7 +48,7 @@ import { useDailyRewards } from "@/modules/games/use-daily-rewards";
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const getToken = () => localStorage.getItem("talim_auth_token");
 
-// Joriy foydalanuvchining maktabi — oddiy foydalanuvchi uchun yorliq ("Toshloq tumani · 3-maktab").
+// Joriy foydalanuvchining maktabi — oddiy foydalanuvchi uchun yorliq ("3-maktab, Toshloq tumani").
 // BOSH ADMIN uchun — maktab tanlagich (dropdown): bitta maktabni tanlab, faqat o'shani ko'radi,
 // yoki "Barcha maktablar" (aralash). Tanlov tokenga yoziladi, sahifa yangilanadi.
 function SchoolBadge({ className = "" }: { className?: string }) {
@@ -105,7 +106,7 @@ function SchoolBadge({ className = "" }: { className?: string }) {
   }
 
   if (!mine?.nom) return null;
-  return <p className={`text-xs font-semibold text-primary/80 truncate ${className}`}>🏫 {mine.tuman ? `${mine.tuman} tumani · ${mine.nom}` : mine.nom}</p>;
+  return <p className={`text-xs font-semibold text-primary/80 truncate ${className}`}>🏫 {mine.tuman ? `${mine.nom}, ${mine.tuman} tumani` : mine.nom}</p>;
 }
 
 const roleDisplay: Record<string, string> = {
@@ -291,16 +292,6 @@ function QuickSheet({
 
   useEffect(() => { if (open) onClose(); }, [location]);
 
-  const quickLinks = [
-    { href: "/dashboard", icon: LayoutDashboard, label: "Bosh sahifa", emoji: "🏠" },
-    { href: "/baholash", icon: ClipboardList, label: "Baholar", emoji: "📝" },
-    { href: "/dars-jadvali", icon: CalendarDays, label: "Jadval", emoji: "📅" },
-    { href: "/announcements", icon: Megaphone, label: "E'lonlar", emoji: "📢", badge: unreadCount },
-    { href: "/intellektual", icon: Gamepad2, label: "Intellektual o'yinlar", emoji: "🧠" },
-    { href: "/olimpiada", icon: Trophy, label: "Olimpiada", emoji: "🏆" },
-    { href: "/kurs", icon: BookOpen, label: "Onlayn kurs", emoji: "🎓" },
-  ];
-
   if (!open) return null;
 
   return (
@@ -317,75 +308,46 @@ function QuickSheet({
           <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
         </div>
 
-        <div className="px-4 pb-6 space-y-4 max-h-[80vh] overflow-y-auto">
-          {/* Profile card */}
+        <div className="max-h-[85dvh] space-y-3 overflow-y-auto px-4 pb-5 pt-1">
+          {/* Kim va qaysi maktab */}
           <div
-            className="rounded-2xl p-4 flex items-center gap-3"
+            className="flex items-center gap-3 rounded-2xl p-3"
             style={{
               backgroundColor: tanga ? tanga.unvon.color + "20" : "hsl(var(--muted))",
               ...backgroundStyle(tanga?.look?.bg),
               border: `1px solid ${tanga ? tanga.unvon.color + "40" : "transparent"}`,
             }}
           >
-            <ProfilRasmi className="h-14 w-14 rounded-2xl text-lg text-white shadow" style={{ background: tanga ? tanga.unvon.color : "#6366f1", ...frameStyle(tanga?.look?.frame) }} />
-            <div className="flex-1 min-w-0">
-              <p className="font-bold text-sm truncate">{user?.full_name} {tanga?.look?.emoji}</p>
-              <p className="text-xs text-muted-foreground truncate">{roleDisplay[user?.role ?? ""] || user?.role}</p>
+            <ProfilRasmi className="h-14 w-14 shrink-0 rounded-2xl text-lg text-white shadow" style={{ background: tanga ? tanga.unvon.color : "#6366f1", ...frameStyle(tanga?.look?.frame) }} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-bold leading-tight">{user?.full_name} {tanga?.look?.emoji}</p>
+              <p className="truncate text-sm text-muted-foreground">{user?.class_name ? `${user.class_name} sinf` : roleDisplay[user?.role ?? ""] || user?.role}</p>
               <SchoolBadge />
-              {user?.class_name && <p className="text-xs text-muted-foreground">{user.class_name} sinf</p>}
             </div>
             {tanga && (
-              <div className="text-right shrink-0">
-                <p className="text-lg font-black" style={{ color: tanga.unvon.color }}>{tanga.total}</p>
-                <p className="text-xs text-muted-foreground">🪙 tanga</p>
+              <div className="shrink-0 text-right">
+                <p className="flex items-center justify-end gap-1 text-lg font-black tabular-nums" style={{ color: tanga.unvon.color }}>
+                  <img src={bolimRasmi("tanga")} alt="tanga" className="h-6 w-6 object-contain" />{tanga.total}
+                </p>
                 <p className="text-xs" style={{ color: tanga.unvon.color }}>{tanga.unvon.emoji} {tanga.unvon.title}</p>
               </div>
             )}
           </div>
 
-          {/* Quick navigation grid */}
-          <div className="grid grid-cols-3 gap-2">
-            {quickLinks.map(item => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onClose}
-                className="relative flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-muted hover:bg-accent transition-colors"
-              >
-                <span className="text-2xl">{item.emoji}</span>
-                <span className="text-xs font-medium text-center leading-tight">{item.label}</span>
-                {item.badge && item.badge > 0 ? (
-                  <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[10px] font-bold flex items-center justify-center">
-                    {item.badge > 9 ? "9+" : item.badge}
-                  </span>
-                ) : null}
-              </Link>
-            ))}
-          </div>
+          <BolimTugmalar role={user?.role ?? ""} elon={unreadCount} />
 
           <button
-            onClick={onSkin}
-            className="flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-medium transition-colors hover:bg-accent"
+            onClick={() => { onClose(); onOpenSidebar(); }}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary font-semibold text-primary-foreground transition hover:opacity-90 active:scale-[.98]"
           >
-            <Palette className="h-4 w-4 text-primary" /> Rang mavzusini almashtirish
+            <Menu className="h-5 w-5" /> Hamma bo'limlar
           </button>
-
-          {/* Actions */}
-          <div className="flex gap-2">
-            <button
-              onClick={() => { onClose(); onOpenSidebar(); }}
-              className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary text-primary-foreground font-semibold text-sm transition-all hover:opacity-90"
-            >
-              <Settings className="w-4 h-4" />
-              To'liq menyu
+          <div className="grid grid-cols-2 gap-2.5">
+            <button onClick={onSkin} className="flex h-12 items-center justify-center gap-2 rounded-2xl border text-sm font-medium transition-colors hover:bg-accent">
+              <Palette className="h-5 w-5 text-primary" /> Rangi
             </button>
-            <button
-              onClick={handleLogout}
-              disabled={logoutPending}
-              className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border text-muted-foreground font-medium text-sm hover:bg-accent transition-colors disabled:opacity-50"
-            >
-              <LogOut className="w-4 h-4" />
-              Chiqish
+            <button onClick={handleLogout} disabled={logoutPending} className="flex h-12 items-center justify-center gap-2 rounded-2xl border text-sm font-medium transition-colors hover:bg-accent disabled:opacity-50">
+              <LogOut className="h-5 w-5 text-rose-500" /> Chiqish
             </button>
           </div>
         </div>
