@@ -1,4 +1,5 @@
 // Haftalik reyting (baholar bo'yicha).
+import { tilda, type Til } from "../lib/til.js";
 import type { Composer, Context } from "grammy";
 import { query } from "../lib/db.js";
 import { esc } from "../lib/tg-shared.js";
@@ -38,11 +39,11 @@ export function rankIcon(i: number): string {
   return MEDALS[i] ?? `${i + 1}.`;
 }
 
-export function topListText(rows: TopRow[], withClass: boolean): string {
+export function topListText(rows: TopRow[], withClass: boolean, til: Til = "uz"): string {
   return rows
     .map(
       (r, i) =>
-        `${rankIcon(i)} ${esc(r.student_name)}${withClass ? `, ${esc(r.class_name)}` : ""}: <b>${r.points}</b> ball (${r.avg})`
+        `${rankIcon(i)} ${esc(r.student_name)}${withClass ? `, ${esc(r.class_name)}` : ""}: <b>${r.points}</b> ${tilda(til)("ball", "б.")} (${r.avg})`
     )
     .join("\n");
 }

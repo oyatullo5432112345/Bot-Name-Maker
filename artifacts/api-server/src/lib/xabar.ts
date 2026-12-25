@@ -4,18 +4,21 @@ import { fileURLToPath } from "node:url";
 import { InputFile } from "grammy";
 import { queryOne } from "./db.js";
 import { logger } from "./logger.js";
-import { DAY_NAMES_UZ, esc, sendToChat, tgApi, uzDateStr } from "./tg-shared.js";
+import { tilda, type Til } from "./til.js";
+import { DAY_NAMES_RU, DAY_NAMES_UZ, esc, sendToChat, tgApi, uzDateStr } from "./tg-shared.js";
 
 export type Stiker = "davomat" | "darslar" | "kun-yakuni" | "jadval" | "reyting" | "tabrik" | "ulandi" | "elon";
 
 const OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+const OYLAR_RU = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 const BIR_XABAR = 3600; // Telegram chegarasi 4096
 const UZUN = 12; // shundan ko'p qator yig'ilgan holda chiqadi, bosilsa ochiladi
 
-/** "2026-12-25" → "25-dekabr 2026, juma" */
-export function sanaMatni(d: string): string {
+/** "2026-12-25" → "25-dekabr 2026, juma" yoki "25 декабря 2026, пятница" */
+export function sanaMatni(d: string, til: Til = "uz"): string {
   const [y, m, k] = d.split("-").map(Number) as [number, number, number];
-  return `${k}-${OYLAR[m - 1]} ${y}, ${DAY_NAMES_UZ[new Date(Date.UTC(y, m - 1, k)).getUTCDay()]!.toLowerCase()}`;
+  const kun = (til === "ru" ? DAY_NAMES_RU : DAY_NAMES_UZ)[new Date(Date.UTC(y, m - 1, k)).getUTCDay()]!.toLowerCase();
+  return til === "ru" ? `${k} ${OYLAR_RU[m - 1]} ${y}, ${kun}` : `${k}-${OYLAR[m - 1]} ${y}, ${kun}`;
 }
 
 export async function maktabNomi(mid: number): Promise<string> {
@@ -23,7 +26,10 @@ export async function maktabNomi(mid: number): Promise<string> {
   return r?.nom?.trim() || `${mid}-maktab`;
 }
 
-interface Bosh { maktab: string; sinf?: string; nom: string; sana?: string; vaqt?: string; smena?: string }
+/** "3-maktab" → "Школа №3" */
+const maktabRu = (nom: string) => nom.replace(/^(\d+)-(?:sonli )?maktab$/i, "Школа №$1");
+
+interface Bosh { til?: Til; maktab: string; sinf?: string; nom: string; sana?: string; vaqt?: string; smena?: string }
 /** Matn qismi yoki sarlavhali raqamlangan ro'yxat. Hammasi tayyor HTML */
 type Qism = string | { nom: string; qatorlar: string[] };
 
@@ -33,7 +39,10 @@ export const foiz = (n: number, jami: number): string => (jami ? ` (${Math.round
 
 /** Xabar matni. Uzun ro'yxat bir nechta xabarga bo'linadi, hech kim tushib qolmaydi */
 export function rasmiyXabar(b: Bosh, qismlar: Qism[], izoh?: string): string[] {
-  const bosh = `🏫 ${esc(b.maktab)}${b.sinf ? `, <b>${esc(b.sinf)}</b> sinf` : ""}\n<b>${esc(b.nom)}${esc(b.smena ?? "")}</b>\n🗓 ${sanaMatni(b.sana ?? uzDateStr())}${b.vaqt ? `, soat ${b.vaqt}` : ""}`;
+  const til = b.til ?? "uz", L = tilda(til);
+  const sinf = b.sinf ? L(`, <b>${esc(b.sinf)}</b> sinf`, `, <b>${esc(b.sinf)}</b> класс`) : "";
+  const smena = esc(L(b.smena ?? "", (b.smena ?? "").replace(/(\d)-smena/, "$1-я смена")));
+  const bosh = `🏫 ${esc(L(b.maktab, maktabRu(b.maktab)))}${sinf}\n<b>${esc(b.nom)}${smena}</b>\n🗓 ${sanaMatni(b.sana ?? uzDateStr(), til)}${b.vaqt ? L(`, soat ${b.vaqt}`, `, ${b.vaqt}`) : ""}`;
   const out: string[] = [];
   let cur = bosh;
   const qosh = (q: string) => {
@@ -52,7 +61,7 @@ export function rasmiyXabar(b: Bosh, qismlar: Qism[], izoh?: string): string[] {
         const x = `${i + 1}. ${q.qatorlar[i]!}`;
         qator.push(x); uzunlik += x.length + 1; i++;
       }
-      qosh(`<b>${q.nom}: ${q.qatorlar.length}</b>${boshi ? " (davomi)" : ""}\n<blockquote${qator.length > UZUN ? " expandable" : ""}>${qator.join("\n")}</blockquote>`);
+      qosh(`<b>${q.nom}: ${q.qatorlar.length}</b>${boshi ? L(" (davomi)", " (продолжение)") : ""}\n<blockquote${qator.length > UZUN ? " expandable" : ""}>${qator.join("\n")}</blockquote>`);
     }
   }
   if (izoh) qosh(`<i>${izoh}</i>`);

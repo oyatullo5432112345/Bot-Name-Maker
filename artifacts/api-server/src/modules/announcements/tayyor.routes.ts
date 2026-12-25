@@ -1,11 +1,12 @@
 // Sinf guruhlariga qiziqtiradigan tayyor xabarlarni saytdan yuborish. Matnlar va kim qaysi guruhga yubora olishi botdagi bilan bir xil.
 import { Router, type IRouter, type Request } from "express";
-import { bellashuvMatni, kunSavoli, sinfHolatlari, sinfTaklifYubor } from "../../bot/sinf-taklif.js";
+import { bellashuvXabari, kunSavoli, sinfHolatlari, sinfTaklifYubor } from "../../bot/sinf-taklif.js";
 import { taklifFayli, taklifMatni, taklifYubor } from "../../bot/taklif.js";
 import { classesFor, whoByLogin } from "../../bot/who.js";
 import { query } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
+import { tilTayyor, type Til } from "../../lib/til.js";
 import { sleep, tgApi } from "../../lib/tg-shared.js";
 import { getAuthUser, requireRole, schoolOf } from "../auth/session.js";
 import { ANNOUNCEMENT_MANAGERS as MANAGERS } from "./audience.js";
@@ -15,7 +16,7 @@ const guard = requireRole(...MANAGERS, "teacher", "sinf_rahbari", "boshlangich_o
 
 const TURLAR = ["bellashuv", "savol", "sertifikat", "oquvchi", "ustoz"] as const;
 type Tur = (typeof TURLAR)[number];
-interface Guruh { chat_id: string; sinf_id: string | null; sinf: string; maktab: string }
+interface Guruh { chat_id: string; sinf_id: string | null; sinf: string; maktab: string; til: Til }
 
 /** Shu odam yubora oladigan guruhlar: rahbariyatga maktabining hammasi, ustozga o'z sinflariniki, ko'rish rejimidagi adminga shu maktabniki */
 async function guruhlar(req: Request, purpose: "class" | "teachers"): Promise<Guruh[]> {
@@ -24,8 +25,9 @@ async function guruhlar(req: Request, purpose: "class" | "teachers"): Promise<Gu
   if (!rahbar && purpose === "teachers") return [];
   const who = rahbar ? null : await whoByLogin(String(u["login"]));
   const sinflar = rahbar ? null : who ? (await classesFor(who)).map((c) => c.id) : [];
+  await tilTayyor;
   const rows = await query<Guruh>(
-    `SELECT t.chat_id::text AS chat_id, c.id::text AS sinf_id, COALESCE(c.name, '') AS sinf, COALESCE(m.nom, '') AS maktab
+    `SELECT t.chat_id::text AS chat_id, c.id::text AS sinf_id, COALESCE(c.name, '') AS sinf, COALESCE(m.nom, '') AS maktab, COALESCE(c.til, 'uz') AS til
        FROM tg_chats t LEFT JOIN classes c ON c.id = t.class_id LEFT JOIN maktablar m ON m.id = COALESCE(c.maktab_id, t.maktab_id)
       WHERE t.purpose = $1 AND ($1 <> 'class' OR c.id IS NOT NULL)
         AND ($2::int IS NULL OR COALESCE(c.maktab_id, t.maktab_id) = $2) AND ($3::text[] IS NULL OR c.id::text = ANY($3))`,
@@ -60,9 +62,13 @@ router.get("/announcements/tayyor", guard, async (req, res): Promise<void> => {
 router.get("/announcements/tayyor/namuna", guard, async (req, res): Promise<void> => {
   try {
     const { tur, chatlar } = await tanlov(req, req.query);
-    if (tur !== "bellashuv" && tur !== "savol") { res.json({ matn: taklifMatni(tur), fayl: tur }); return; }
+    if (tur !== "bellashuv" && tur !== "savol") {
+      const rus = chatlar.every((c) => c.til === "ru") && tur !== "ustoz";
+      res.json({ matn: rus ? `${taklifMatni(tur, undefined, "ru")}\n\n➖➖➖\n\n${taklifMatni(tur)}` : taklifMatni(tur), fayl: tur });
+      return;
+    }
     const holat = [...(await sinfHolatlari(chatlar.map((c) => c.sinf_id!))).values()].sort((a, b) => b.kirgan - a.kirgan)[0]!;
-    if (tur === "bellashuv") { res.json({ sinf: holat.nom, matn: bellashuvMatni(holat) }); return; }
+    if (tur === "bellashuv") { res.json({ sinf: holat.nom, matn: bellashuvXabari(holat) }); return; }
     const q = kunSavoli(holat.nom);
     res.json({ sinf: holat.nom, savol: { matn: q.savol, variantlar: q.variantlar, togri: q.togri } });
   } catch (err) { replyError(res, err); }
@@ -97,7 +103,7 @@ router.post("/announcements/tayyor", guard, async (req, res): Promise<void> => {
     for (const c of navbat) {
       try {
         if (tur === "bellashuv" || tur === "savol") await sinfTaklifYubor(api, Number(c.chat_id), tur, holatlar!.get(c.sinf_id!)!, bot);
-        else await taklifYubor(api, Number(c.chat_id), tur, bot);
+        else await taklifYubor(api, Number(c.chat_id), tur, bot, c.til);
         ketdi++;
       } catch (err) {
         yuborilgan.delete(`${c.chat_id}:${tur}`);

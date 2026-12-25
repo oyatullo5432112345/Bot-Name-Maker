@@ -20,7 +20,7 @@ import { TayyorXabar } from "./tayyor-xabar";
 type Priority = "normal" | "important" | "urgent";
 
 type Announcement = {
-  id: string; title: string; content: string;
+  id: string; title: string; content: string; title_ru: string | null; content_ru: string | null;
   author_name: string; role_filter: string | null;
   pinned: boolean; priority: Priority; created_at: string; can_delete: boolean;
 };
@@ -50,11 +50,12 @@ export default function AnnouncementsPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ title: "", content: "", role_filter: "all", priority: "normal" as Priority, publish_telegram: true });
+  const [form, setForm] = useState({ title: "", content: "", title_ru: "", content_ru: "", role_filter: "all", priority: "normal" as Priority, publish_telegram: true });
 
   const canPost = user && ["admin", "director", "zam_direktor", "zavuch", "teacher", "sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role);
   const canPin = user && ["admin", "director"].includes(user.role);
 
+  const { data: rus = [] } = useQuery<string[]>({ queryKey: ["rus-sinflar"], queryFn: () => api("/classes/rus"), enabled: open });
   const { data: announcements = [], isLoading, isError, isSuccess } = useQuery<Announcement[]>({
     queryKey: ["announcements"],
     queryFn: () => api<Announcement[]>("/announcements"),
@@ -78,7 +79,7 @@ export default function AnnouncementsPage() {
       void qc.invalidateQueries({ queryKey: ["announcements"] });
       void qc.invalidateQueries({ queryKey: ["announcements-unread-count"] });
       setOpen(false);
-      setForm({ title: "", content: "", role_filter: "all", priority: "normal", publish_telegram: true });
+      setForm({ title: "", content: "", title_ru: "", content_ru: "", role_filter: "all", priority: "normal", publish_telegram: true });
       toast({ title: "✅ E'lon joylashtirildi" });
     },
     onError: showError,
@@ -112,7 +113,7 @@ export default function AnnouncementsPage() {
             <DialogTrigger asChild>
               <Button><Plus className="w-4 h-4 mr-2" />E'lon qo'shish</Button>
             </DialogTrigger>
-            <DialogContent className="max-w-md">
+            <DialogContent className="max-h-[92dvh] max-w-md overflow-y-auto">
               <DialogHeader><DialogTitle>Yangi e'lon</DialogTitle></DialogHeader>
               <div className="space-y-4 mt-2">
                 <div className="space-y-1.5">
@@ -123,6 +124,14 @@ export default function AnnouncementsPage() {
                   <label className="text-sm font-medium">Matn</label>
                   <Textarea placeholder="E'lon matnini yozing..." rows={4} value={form.content} onChange={e => setForm(f => ({ ...f, content: e.target.value }))} />
                 </div>
+                {rus.length > 0 && (
+                  <fieldset className="space-y-2 rounded-xl border p-3">
+                    <legend className="px-1 text-sm font-medium">Rus sinflar uchun ruscha matn</legend>
+                    <Input aria-label="Ruscha sarlavha" placeholder="Заголовок" value={form.title_ru} onChange={e => setForm(f => ({ ...f, title_ru: e.target.value }))} />
+                    <Textarea aria-label="Ruscha matn" placeholder="Текст объявления" rows={3} value={form.content_ru} onChange={e => setForm(f => ({ ...f, content_ru: e.target.value }))} />
+                    <p className="text-xs text-muted-foreground">Rus sinf guruhiga tepada ruscha, pastda o'zbekcha bo'lib boradi. Bo'sh qoldirsangiz, faqat o'zbekcha.</p>
+                  </fieldset>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <label className="text-sm font-medium">Kim uchun</label>
@@ -151,7 +160,7 @@ export default function AnnouncementsPage() {
                     onChange={e => setForm(f => ({ ...f, publish_telegram: e.target.checked }))} />
                   📢 Telegram kanal va guruhlarga ham yuborish
                 </label>
-                <Button className="w-full" disabled={!form.title.trim() || !form.content.trim() || createMutation.isPending}
+                <Button className="w-full" disabled={!form.title.trim() || !form.content.trim() || !form.title_ru.trim() !== !form.content_ru.trim() || createMutation.isPending}
                   onClick={() => createMutation.mutate(form)}>
                   {createMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                   Joylash
@@ -236,6 +245,7 @@ export default function AnnouncementsPage() {
                 </div>
               </CardHeader>
               <CardContent className="pt-0">
+                {a.title_ru && <p className="mb-3 whitespace-pre-wrap border-b pb-3 text-sm leading-relaxed"><b className="block">{a.title_ru}</b>{a.content_ru}</p>}
                 <p className="text-sm leading-relaxed whitespace-pre-wrap">{a.content}</p>
                 <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
                   <span className="font-medium">{a.author_name}</span>

@@ -103,8 +103,8 @@ export async function qaytar(mid: number, id: string): Promise<void> {
       const [q] = await db("SELECT 1 FROM classes WHERE id::text = $1 AND name = $2 FOR UPDATE", [k.qabul_id, k.qabul]);
       if (!q) throw new Refusal(409, `${k.qabul} sinfi keyin o'zgargan, endi ortga qaytarib bo'lmaydi`);
       if (k.yopildi) {
-        await db(`INSERT INTO classes (id, name, teacher_id, created_at, maktab_id, smena)
-          SELECT m.id, m.name, (SELECT s.id FROM staff s WHERE s.id = m.teacher_id), m.created_at, m.maktab_id, m.smena FROM jsonb_populate_recordset(NULL::classes, $1::jsonb->'sinf') m`, [j]);
+        await db(`INSERT INTO classes (id, name, teacher_id, created_at, maktab_id, smena, til)
+          SELECT m.id, m.name, (SELECT s.id FROM staff s WHERE s.id = m.teacher_id), m.created_at, m.maktab_id, m.smena, m.til FROM jsonb_populate_recordset(NULL::classes, $1::jsonb->'sinf') m`, [j]);
         for (const [jadval, kochgan, kalit] of [["timetable", n.jadvalKochdi, "jadval"], ["teacher_subjects", n.fanlarKochdi, "fanlar"]] as const) {
           if (kochgan) await db(`UPDATE ${jadval} t SET class_id = m.class_id FROM jsonb_populate_recordset(NULL::${jadval}, $1::jsonb->'${kalit}') m WHERE t.id = m.id`, [j]);
         }

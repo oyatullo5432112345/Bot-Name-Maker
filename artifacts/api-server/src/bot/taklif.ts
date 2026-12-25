@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { InlineKeyboard, InputFile, type Api } from "grammy";
 import { siteUrl } from "../lib/site-url.js";
+import { tilda, type Til } from "../lib/til.js";
 import { uzDateStr } from "../lib/tg-shared.js";
 
 export type Taklif = "oquvchi" | "ustoz" | "sertifikat";
@@ -11,7 +12,38 @@ const SONIYA: Record<Exclude<Taklif, "sertifikat">, number> = { oquvchi: 54, ust
 const idlar = new Map<Taklif, string>(); // Telegram bergan fayl raqami: fayl bir marta yuklanadi
 export const taklifFayli = (t: Taklif) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/bot/video", `taklif-${t}.${t === "sertifikat" ? "jpg" : "mp4"}`); // dist/ ichidan
 
-export function taklifMatni(t: Taklif, bugun = uzDateStr()): string {
+const RU: Record<Exclude<Taklif, "ustoz">, (bugun: string) => string> = {
+  sertifikat: () => `🎓 <b>Такой сертификат может быть и у вас!</b>
+
+Пройдите онлайн-курс на платформе Ta'lim, и в сертификате будет ваше имя.
+
+🎬 К каждому уроку есть видео (на узбекском языке)
+⏱ Один модуль занимает 10 минут
+✅ Прошли все модули, и сертификат сразу готов
+📥 Его можно сохранить в телефон или распечатать
+
+<b>С чего начать?</b>
+Войдите на платформу и откройте раздел «Онлайн-курс».
+
+Кто в классе получит первый сертификат? 🏆`,
+  oquvchi: (bugun) => `🎓 <b>Дорогие ученики и родители, добро пожаловать на платформу Ta'lim!</b>
+
+📅 Расписание, оценки и домашнее задание в вашем телефоне
+🪙 Заходите каждый день, копите монеты, поднимайтесь в рейтинге района
+${bugun < "2026-12-31" ? "🎁 31 декабря откроется праздничный подарок\n" : ""}${bugun < "2027-01-01" ? "🎮 С 1 января начинаются игры для ума" : "🎮 Проверьте знания в играх для ума"}
+👨‍👩‍👧 Отдельная страница для родителей: оценки и посещаемость ребёнка
+
+<b>Первый вход:</b>
+1. Нажмите «Войти на платформу»
+2. «Регистрация», затем «Я ученик»
+3. Выберите школу, класс и своё имя
+4. Введите 4-значный ID
+
+ID и ссылку для родителей даёт классный руководитель. Не пишите ID в группу и никому не говорите.`,
+};
+
+export function taklifMatni(t: Taklif, bugun = uzDateStr(), til: Til = "uz"): string {
+  if (til === "ru" && t !== "ustoz") return RU[t](bugun);
   if (t === "sertifikat") return `🎓 <b>Bunday sertifikat sizda ham bo'lishi mumkin!</b>
 
 Ta'lim platformasidagi onlayn kursni tugating, sertifikatga ismingiz yoziladi.
@@ -55,21 +87,23 @@ ${bugun < "2026-12-31" ? "🎁 31-dekabrda bayram sovg'asi ochiladi\n" : ""}${bu
 ID va ota-ona havolasini sinf rahbari beradi. ID ni guruhga yozmang, hech kimga aytmang.`;
 }
 
-export function taklifTugmalari(botNomi: string): InlineKeyboard {
+export function taklifTugmalari(botNomi: string, til: Til = "uz"): InlineKeyboard {
   const kb = new InlineKeyboard();
   const sayt = siteUrl();
-  if (sayt) kb.url("🚀 Platformaga kirish", `${sayt}/login`).row();
-  return kb.url("🤖 Botga ulanish", `https://t.me/${botNomi}?start=sinf`);
+  if (sayt) kb.url(tilda(til)("🚀 Platformaga kirish", "🚀 Войти на платформу"), `${sayt}/login`).row();
+  return kb.url(tilda(til)("🤖 Botga ulanish", "🤖 Подключиться к боту"), `https://t.me/${botNomi}?start=sinf`);
 }
 
-/** Bitta chatga yuboradi (ko'rib chiqish uchun yuboruvchining o'ziga ham), xabar raqamini qaytaradi */
-export async function taklifYubor(api: Api, chatId: number, t: Taklif, botNomi: string): Promise<number> {
+/** Rus sinf guruhiga ruscha matn bilan boradi, o'zbekchasi pastidan alohida (rasm va video izohiga ikkalasi sig'maydi).
+ *  Bitta chatga yuboradi (ko'rib chiqish uchun yuboruvchining o'ziga ham), xabar raqamini qaytaradi */
+export async function taklifYubor(api: Api, chatId: number, t: Taklif, botNomi: string, til: Til = "uz"): Promise<number> {
   const manba = idlar.get(t) ?? new InputFile(taklifFayli(t));
-  const umumiy = { caption: taklifMatni(t), parse_mode: "HTML" as const, reply_markup: taklifTugmalari(botNomi) };
+  const umumiy = { caption: taklifMatni(t, undefined, til), parse_mode: "HTML" as const, reply_markup: taklifTugmalari(botNomi, til) };
   const m = await (t === "sertifikat" ? api.sendPhoto(chatId, manba, umumiy)
     : api.sendVideo(chatId, manba, { ...umumiy, supports_streaming: true, width: 960, height: 1200, duration: SONIYA[t] })
   ).catch((err: unknown) => { idlar.delete(t); throw err; });
   const id = "photo" in m ? m.photo.at(-1)?.file_id : m.video?.file_id;
   if (id) idlar.set(t, id);
+  if (til === "ru" && t !== "ustoz") await api.sendMessage(chatId, taklifMatni(t), { parse_mode: "HTML", reply_markup: taklifTugmalari(botNomi) });
   return m.message_id;
 }

@@ -2,7 +2,7 @@
 import { InlineKeyboard, type Composer, type Context } from "grammy";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
-import { esc, isRealTelegramId, sleep } from "../lib/tg-shared.js";
+import { esc, getLinkedChat, isRealTelegramId, sleep } from "../lib/tg-shared.js";
 import { B, MENU_BUTTONS } from "./menu.js";
 import { createSessionStore } from "./session-store.js";
 import { SINF_TAKLIF, sinfHolatlari, sinfTaklifYubor, type SinfTaklif } from "./sinf-taklif.js";
@@ -335,8 +335,11 @@ export function registerBroadcast(priv: Composer<Context>): void {
     const extra = st.taklif ? { reply_markup: taklifTugmalari(ctx.me.username) } : {}; // nusxada tugmalar o'zi ko'chmaydi
     let ok = 0;
     for (const chatId of r.chats) {
-      try { await ctx.api.copyMessage(chatId, ctx.from.id, st.messageId, extra); ok++; }
-      catch (err) { logger.warn({ err, chat: chatId }, "E'lon guruhga yuborilmadi"); }
+      try {
+        if (st.taklif && (await getLinkedChat(chatId))?.til === "ru") await taklifYubor(ctx.api, chatId, st.taklif, ctx.me.username, "ru");
+        else await ctx.api.copyMessage(chatId, ctx.from.id, st.messageId, extra);
+        ok++;
+      } catch (err) { logger.warn({ err, chat: chatId }, "E'lon guruhga yuborilmadi"); }
       await sleep(60);
     }
     for (const tgId of r.students) {

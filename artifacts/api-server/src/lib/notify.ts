@@ -4,6 +4,8 @@
 
 import { logger } from "./logger.js";
 import { tgApi } from "./telegram-api.js";
+import { fanRu } from "./fanlar-ru.js";
+import { tilda, type Til } from "./til.js";
 
 /**
  * Bitta foydalanuvchiga Telegram xabar yuboradi.
@@ -19,13 +21,14 @@ export async function notifyUser(telegramId: number | null | undefined, text: st
   }
 }
 
-export function gradeNotificationText(subject: string, grade: number, teacherName?: string): string {
+export function gradeNotificationText(subject: string, grade: number, teacherName?: string, til: Til = "uz"): string {
+  const L = tilda(til);
   const emoji = grade >= 5 ? "🌟" : grade >= 4 ? "✅" : grade >= 3 ? "📘" : "⚠️";
   return (
-    `${emoji} *Yangi baho*\n\n` +
-    `📚 Fan: ${subject}\n` +
-    `🔢 Baho: *${grade}*` +
-    (teacherName ? `\n👤 O'qituvchi: ${teacherName}` : "")
+    `${emoji} *${L("Yangi baho", "Новая оценка")}*\n\n` +
+    `📚 ${L("Fan", "Предмет")}: ${L(subject, fanRu(subject))}\n` +
+    `🔢 ${L("Baho", "Оценка")}: *${grade}*` +
+    (teacherName ? `\n👤 ${L("O'qituvchi", "Учитель")}: ${teacherName}` : "")
   );
 }
 

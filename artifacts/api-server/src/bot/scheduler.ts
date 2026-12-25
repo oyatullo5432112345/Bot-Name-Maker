@@ -15,6 +15,7 @@ import {
   checkHourLimits, faceidArchiveToTelegram, faceidArrivedCount, faceidChronicNotify, faceidDepartureSummary,
   faceidGroupSummary, faceidUnexcusedNotify,
 } from "../modules/faceid/jobs.js";
+import { ikkiTilda, tilda } from "../lib/til.js";
 import { haftalikYubor } from "../modules/ota-ona/haftalik.js";
 import { etiborXabari } from "../modules/etibor/xabar.js";
 import { avtoOtkaz } from "../modules/oquv-yili/otish.js";
@@ -191,10 +192,14 @@ async function jobMorningSchedules(day: number): Promise<void> {
     // Bu kunga jadval kiritilmagan bo'lsa, guruhni bezovta qilmaymiz
     const d = await sinfDarslari(chat.class_id, day);
     if (!d) continue;
+    const ru = chat.til === "ru" ? await sinfDarslari(chat.class_id, day, "ru") : null;
+    const maktab = await maktabNomi(chat.maktab_id);
     sent++;
-    await rasmiyYubor(chat.chat_id, "jadval", rasmiyXabar(
-      { maktab: await maktabNomi(chat.maktab_id), sinf: cls.name, nom: "📅 Bugungi dars jadvali" },
-      [d.smena.trim(), korsatkichlar(d.qatorlar)], "Xayrli tong! Bugungi darslarda omad."));
+    await rasmiyYubor(chat.chat_id, "jadval", ikkiTilda(chat.til, (til) => {
+      const L = tilda(til), x = (til === "ru" && ru) || d;
+      return rasmiyXabar({ til, maktab, sinf: cls.name, nom: L("📅 Bugungi dars jadvali", "📅 Расписание на сегодня") },
+        [x.smena.trim(), korsatkichlar(x.qatorlar)], L("Xayrli tong! Bugungi darslarda omad.", "Доброе утро! Удачи на уроках."));
+    }));
     await sleep(80);
   }
   logger.info({ count: sent }, "Sinf guruhlariga ertalabki jadval yuborildi");
@@ -228,9 +233,13 @@ async function jobBirthdays(): Promise<void> {
     if (!chat.class_id || chat.settings?.birthdays === false) continue;
     const names = byClass.get(chat.class_id);
     if (!names?.length) continue;
-    await rasmiyYubor(chat.chat_id, "tabrik", rasmiyXabar(
-      { maktab: await maktabNomi(chat.maktab_id), sinf: sinfNomi.get(chat.class_id), nom: "🎂 Tug'ilgan kun muborak!" },
-      [names.map((n) => `🎉 <b>${esc(n)}</b>`).join("\n"), "Sizga sog'lik, bilim va katta yutuqlar tilaymiz!"], "Sinfdoshlar, tabriklashni unutmang."));
+    const maktab = await maktabNomi(chat.maktab_id), sinf = sinfNomi.get(chat.class_id);
+    await rasmiyYubor(chat.chat_id, "tabrik", ikkiTilda(chat.til, (til) => {
+      const L = tilda(til);
+      return rasmiyXabar({ til, maktab, sinf, nom: L("🎂 Tug'ilgan kun muborak!", "🎂 С днём рождения!") },
+        [names.map((n) => `🎉 <b>${esc(n)}</b>`).join("\n"), L("Sizga sog'lik, bilim va katta yutuqlar tilaymiz!", "Желаем здоровья, знаний и больших успехов!")],
+        L("Sinfdoshlar, tabriklashni unutmang.", "Одноклассники, не забудьте поздравить."));
+    }));
     await sleep(80);
   }
 
@@ -290,8 +299,12 @@ async function jobWeeklyTop(): Promise<void> {
     if (!cls) continue;
     const rows = await weeklyTop(chat.maktab_id, cls.name, 5);
     if (rows.length === 0) continue;
-    await rasmiyYubor(chat.chat_id, "reyting", rasmiyXabar({ maktab: await maktabNomi(chat.maktab_id), sinf: cls.name, nom: "🏆 Haftaning eng yaxshi 5 o'quvchisi" },
-      [korsatkichlar([topListText(rows, false)])], "Tabriklaymiz! 👏"));
+    const maktab = await maktabNomi(chat.maktab_id);
+    await rasmiyYubor(chat.chat_id, "reyting", ikkiTilda(chat.til, (til) => {
+      const L = tilda(til);
+      return rasmiyXabar({ til, maktab, sinf: cls.name, nom: L("🏆 Haftaning eng yaxshi 5 o'quvchisi", "🏆 5 лучших учеников недели") },
+        [korsatkichlar([topListText(rows, false, til)])], L("Tabriklaymiz! 👏", "Поздравляем! 👏"));
+    }));
     await sleep(80);
   }
 }

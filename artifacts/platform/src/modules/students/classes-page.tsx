@@ -1,5 +1,5 @@
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
-import { AmalMenyu, Karta, Royxat } from "@/components/royxat";
+import { AmalMenyu, Karta, Royxat, Yorliq } from "@/components/royxat";
 import { SinfSuratiOynasi } from "@/components/sinf-surati";
 import { useRasmlar } from "@/lib/rasmlar";
 import { useState, useEffect } from "react";
@@ -14,13 +14,14 @@ import {
   useListStaff,
   getListStaffQueryKey
 } from "@workspace/api-client-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { compareClass, gradeOf } from "@/lib/class-order";
 import { api } from "@/lib/face";
+import { tasdiqla } from "@/lib/tasdiq";
 import { shiftOf, shiftTime, useSchoolShifts } from "@/lib/use-school-shifts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Camera, Loader2, Merge, Plus, Search, UserPlus, BookOpen, X, Users, GraduationCap, ChevronRight } from "lucide-react";
+import { Camera, Loader2, Merge, Plus, Search, UserPlus, BookOpen, Languages, X, Users, GraduationCap, ChevronRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ROLE_LABELS } from "@/modules/staff/staff-common";
 import {
@@ -141,6 +142,19 @@ export default function ClassesList() {
     } catch {
       setSmenaMap((m) => ({ ...m, [clsId]: cur })); // xato — ortga
       toast({ variant: "destructive", title: "Smenani saqlab bo'lmadi" });
+    }
+  };
+
+  const { data: rus = [] } = useQuery<string[]>({ queryKey: ["rus-sinflar"], queryFn: () => api("/classes/rus") });
+  const tilAlmash = async (cls: { id: string; name: string }) => {
+    const yangi = !rus.includes(cls.id);
+    if (yangi && !(await tasdiqla({ savol: `${cls.name} rus sinfimi?`, matn: "Guruhiga keldi-ketdi xabarlari ruscha boradi. Rasmiy xabarlar tepada ruscha, pastda o'zbekcha bo'ladi.", tugma: "Ha, rus sinfi", xavfsiz: true }))) return;
+    try {
+      await api(`/classes/${cls.id}/til`, { method: "PATCH", body: JSON.stringify({ rus: yangi }) });
+      await queryClient.invalidateQueries({ queryKey: ["rus-sinflar"] });
+      toast({ title: yangi ? `${cls.name} rus sinfi deb belgilandi` : `${cls.name} o'zbek sinfi deb belgilandi` });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Saqlanmadi", description: (e as Error).message });
     }
   };
 
@@ -476,13 +490,14 @@ export default function ClassesList() {
                   { nom: "Sinf surati", icon: Camera, bajar: () => setSuratSinf({ id: cls.id, nom: cls.name }) },
                   { nom: "Sinf rahbari biriktirish", icon: UserPlus, bajar: () => { setAssignClassId(cls.id); setAssignTeacherId(cls.teacher_id ?? ""); setAssignOpen(true); } },
                   { nom: "Boshqa sinfga qo'shish", icon: Merge, bajar: () => setQoshSinf(cls) },
+                  { nom: rus.includes(cls.id) ? "O'zbek sinfi deb belgilash" : "Rus sinfi deb belgilash", icon: Languages, bajar: () => void tilAlmash(cls) },
                   { nom: "Fanlar va o'qituvchilar", icon: BookOpen, bajar: () => { setSubjectsClassId(cls.id); setSubjectsClassName(cls.name); setSubjectsOpen(true); } },
                 ]}
                 ochirish={{ matn: `${cls.name} sinfi tizimdan o'chiriladi.`, bajar: () => handleDelete(cls.id) }} />
             )}>
             <Link href={`/students?class=${encodeURIComponent(cls.name)}`} className="block">
               <span className={`block break-words font-semibold leading-snug ${cls.teacher_name ? "" : "text-amber-700 dark:text-amber-400"}`}>{cls.teacher_name || "Rahbar biriktirilmagan"}</span>
-              <span className="mt-1 block text-sm text-muted-foreground tabular-nums">{cls.student_count || 0} o'quvchi</span>
+              <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground tabular-nums">{cls.student_count || 0} o'quvchi{rus.includes(cls.id) && <Yorliq>Rus sinfi</Yorliq>}</span>
             </Link>
             {guruhlar && <GuruhHolati sinfId={cls.id} sinf={cls.name} soni={cls.student_count || 0} guruhlar={guruhlar.filter((g) => g.class_id === cls.id)} />}
             {isTwoShift && (isAdmin

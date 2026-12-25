@@ -27,7 +27,7 @@ router.get("/announcements", requireAuth, async (req, res): Promise<void> => {
   try {
     const u = currentUser(req);
     const rows = await query<{ author_login: string }>(
-      `SELECT id, title, content, author_name, author_login, role_filter, pinned, priority, ${isoUtc("created_at")} AS created_at
+      `SELECT id, title, content, author_name, author_login, role_filter, pinned, priority, title_ru, content_ru, ${isoUtc("created_at")} AS created_at
          FROM announcements
         WHERE ($1::int IS NULL OR maktab_id = $1)
           AND ($2 OR author_login = $3 OR role_filter IS NULL OR role_filter = 'all' OR role_filter = ANY($4::text[]))
@@ -48,27 +48,29 @@ router.post("/announcements", requireAuth, async (req, res): Promise<void> => {
   try {
     const u = currentUser(req, AUTHORS);
     const body = (req.body ?? {}) as {
-      title?: string; content?: string; role_filter?: string; pinned?: boolean; priority?: string; publish_telegram?: boolean;
+      title?: string; content?: string; role_filter?: string; pinned?: boolean; priority?: string; publish_telegram?: boolean; title_ru?: string; content_ru?: string;
     };
     const title = String(body.title ?? "").trim();
     const content = String(body.content ?? "").trim();
     if (!title || !content) throw new Refusal(400, "Sarlavha va matn kiritilishi shart");
+    const ru = { title: String(body.title_ru ?? "").trim(), content: String(body.content_ru ?? "").trim() };
+    if (!ru.title !== !ru.content) throw new Refusal(400, "Ruscha sarlavha va matnni ikkalasini ham yozing");
     const school = u.school;
     if (school === null) throw new Refusal(400, "Avval yuqoridagi ro'yxatdan maktabni tanlang");
     const roleFilter = body.role_filter && body.role_filter !== "all" ? String(body.role_filter) : null;
 
     const row = await queryOne<{ id: string; created_at: string }>(
-      `INSERT INTO announcements (title, content, author_name, author_login, role_filter, pinned, priority, maktab_id)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      `INSERT INTO announcements (title, content, author_name, author_login, role_filter, pinned, priority, maktab_id, title_ru, content_ru)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        RETURNING id, ${isoUtc("created_at")} AS created_at`,
       [title, content, u.name, u.login, roleFilter, body.pinned === true,
-       PRIORITIES.includes(body.priority ?? "") ? body.priority : "normal", school]
+       PRIORITIES.includes(body.priority ?? "") ? body.priority : "normal", school, ru.title || null, ru.content || null]
     );
     res.status(201).json(row);
 
     // Maktab kanali / ustozlar guruhiga orqa fonda chiqadi, `publish_telegram: false` bo'lsa chiqmaydi
     if (body.publish_telegram !== false && row) {
-      void publishAnnouncement({ title, content, authorName: u.name, roleFilter, websiteUrl: siteUrl(), maktabId: school })
+      void publishAnnouncement({ title, content, ru: ru.title ? ru : null, authorName: u.name, roleFilter, websiteUrl: siteUrl(), maktabId: school })
         .then((n) => (n > 0 ? query("UPDATE announcements SET tg_published = TRUE WHERE id = $1", [row.id]) : null))
         .catch((err) => logger.warn({ err }, "E'lonni Telegramga chiqarishda xato"));
     }

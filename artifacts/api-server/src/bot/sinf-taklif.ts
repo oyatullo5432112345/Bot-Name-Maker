@@ -6,22 +6,24 @@ import type { Api } from "grammy";
 import { query } from "../lib/db.js";
 import { esc, uzDateStr } from "../lib/tg-shared.js";
 import { korsatkichlar } from "../lib/xabar.js";
+import { ikkiTilda, tilTayyor, tilda, type Til } from "../lib/til.js";
 import { taklifTugmalari } from "./taklif.js";
 
 export type SinfTaklif = "bellashuv" | "savol";
 export const SINF_TAKLIF: Record<SinfTaklif, string> = { bellashuv: "🏁 Sinflar bellashuvi", savol: "🧠 Kun savoli" };
 
-export interface SinfHolati { id: string; nom: string; maktab: string; jami: number; kirgan: number; orin: number; sinflar: number; oldinda: { nom: string; jami: number; kirgan: number } | null }
+export interface SinfHolati { id: string; nom: string; til: Til; maktab: string; jami: number; kirgan: number; orin: number; sinflar: number; oldinda: { nom: string; jami: number; kirgan: number } | null }
 
 /** Sinflarning ro'yxatdan o'tish bo'yicha holati va o'z maktabidagi o'rni. Ulush teng bo'lsa o'rin ham teng */
 export async function sinfHolatlari(idlar: string[]): Promise<Map<string, SinfHolati>> {
-  const rows = await query<{ id: string; nom: string; maktab_id: number; maktab: string; jami: number; kirgan: number }>(
-    `SELECT c.id::text AS id, c.name AS nom, c.maktab_id, m.nom AS maktab,
+  await tilTayyor;
+  const rows = await query<{ id: string; nom: string; til: Til; maktab_id: number; maktab: string; jami: number; kirgan: number }>(
+    `SELECT c.id::text AS id, c.name AS nom, COALESCE(c.til, 'uz') AS til, c.maktab_id, m.nom AS maktab,
             COUNT(u.login)::int AS jami, COUNT(u.login) FILTER (WHERE u.pin_set)::int AS kirgan
        FROM classes c JOIN maktablar m ON m.id = c.maktab_id
        LEFT JOIN users u ON u.class_name = c.name AND u.maktab_id = c.maktab_id
       WHERE c.maktab_id IN (SELECT maktab_id FROM classes WHERE id::text = ANY($1))
-      GROUP BY c.id, c.name, c.maktab_id, m.nom`, [idlar]);
+      GROUP BY c.id, c.name, c.til, c.maktab_id, m.nom`, [idlar]);
   const ulush = (x: { jami: number; kirgan: number }) => (x.jami ? x.kirgan / x.jami : 0);
   const out = new Map<string, SinfHolati>();
   for (const s of rows) {
@@ -38,6 +40,36 @@ export function yetishKerak(s: SinfHolati): number {
   if (!s.oldinda) return 0;
   const { kirgan, jami } = s.oldinda;
   return Math.min(s.jami, Math.floor((kirgan * s.jami) / jami) + 1) - s.kirgan;
+}
+
+/** Guruhga boradigan ko'rinishi: rus sinfga ikki tilda */
+export const bellashuvXabari = (s: SinfHolati, bugun = uzDateStr()): string => ikkiTilda(s.til, (til) => [til === "ru" ? bellashuvRu(s, bugun) : bellashuvMatni(s, bugun)]).join("\n\n");
+
+function bellashuvRu(s: SinfHolati, bugun: string): string {
+  const foiz = s.jami ? Math.round((s.kirgan / s.jami) * 100) : 0;
+  const tola = s.kirgan ? Math.max(1, Math.floor(foiz / 10)) : 0;
+  const hammasi = s.jami > 0 && s.kirgan === s.jami, kerak = yetishKerak(s);
+  const chaqiriq = hammasi ? "👏 <b>Все уже на платформе, молодцы!</b> Теперь вместе копим монеты и поднимаемся в рейтинге."
+    : !s.kirgan ? "👀 <b>Пока никто не зашёл.</b> Кто в классе будет первым?"
+    : kerak > 0 ? `🔥 <b>Осталось войти: ${kerak}. Тогда ${s.oldinda!.kirgan === s.oldinda!.jami ? "догоним" : "обгоним"} ${esc(s.oldinda!.nom)}!</b>`
+    : s.oldinda ? "🔥 <b>Если зайдут все, мы будем на самом верху!</b>"
+    : s.sinflar > 1 ? "🥇 <b>Сейчас впереди нас никого нет.</b> Не отдадим своё место!" : "🔥 <b>Если зайдут все, будет 100%!</b>";
+  return `🏁 <b>${esc(s.nom)} класс, готовы к соревнованию?</b>
+${s.jami ? `
+${korsatkichlar([
+    `${"🟩".repeat(tola)}${"⬜".repeat(10 - tola)} ${foiz}%`,
+    `👥 На платформе ${s.kirgan} из ${s.jami} учеников`,
+    ...(s.kirgan && s.sinflar > 1 ? [`🏆 Место в школе: ${s.orin} из ${s.sinflar}`] : []),
+  ])}
+` : ""}
+${chaqiriq}
+
+<b>Что ждёт на платформе?</b>
+${[...(bugun < "2026-12-31" ? ["🎁 31 декабря откроется праздничный подарок"] : []),
+    bugun < "2027-01-01" ? "🎮 С 1 января каждый день новые игры для ума" : "🎮 Игры для ума",
+    "🪙 Монеты за ежедневный вход и рейтинг района", "🎓 Видеоуроки и красивый сертификат"].join("\n")}
+${hammasi ? "" : `
+<b>Вход за 1 минуту:</b> «Войти на платформу», затем «Регистрация» и 4-значный ID. Если ID нет, спросите у классного руководителя. Не пишите ID в группу.`}`.trimEnd();
 }
 
 export function bellashuvMatni(s: SinfHolati, bugun = uzDateStr()): string {
@@ -94,10 +126,10 @@ export function kunSavoli(sinfNomi: string, kun = uzDateStr()): Savol {
 
 /** Bitta chatga yuboradi: guruhga yoki ko'rib chiqish uchun yuboruvchining o'ziga */
 export async function sinfTaklifYubor(api: Api, chatId: number, tur: SinfTaklif, s: SinfHolati, botNomi: string): Promise<void> {
-  const reply_markup = taklifTugmalari(botNomi);
-  if (tur === "bellashuv") { await api.sendMessage(chatId, bellashuvMatni(s), { parse_mode: "HTML", reply_markup }); return; }
+  const reply_markup = taklifTugmalari(botNomi, s.til);
+  if (tur === "bellashuv") { await api.sendMessage(chatId, bellashuvXabari(s), { parse_mode: "HTML", reply_markup }); return; }
   const q = kunSavoli(s.nom);
-  await api.sendPoll(chatId, `🧠 Kun savoli, ${s.nom}\n\n${q.savol}`, q.variantlar.map((text) => ({ text })), {
+  await api.sendPoll(chatId, `🧠 ${tilda(s.til)("Kun savoli", "Вопрос дня / Kun savoli")}, ${s.nom}\n\n${q.savol}`, q.variantlar.map((text) => ({ text })), {
     type: "quiz", correct_option_ids: [q.togri], explanation: q.izoh, is_anonymous: true, reply_markup,
   });
 }

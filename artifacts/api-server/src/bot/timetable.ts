@@ -2,21 +2,23 @@
 import { InlineKeyboard, type Composer, type Context } from "grammy";
 import { query } from "../lib/db.js";
 import { SHIFT_SQL, shiftTimesFor } from "../lib/period-times.js";
+import { fanRu } from "../lib/fanlar-ru.js";
+import type { Til } from "../lib/til.js";
 import { schoolShifts } from "../modules/timetable/shifts.js";
 import { DAY_NAMES_UZ, esc, nextSchoolDay, uzDay } from "../lib/tg-shared.js";
 import { B } from "./menu.js";
 import { whoIs, type Who } from "./who.js";
 
 /** "2-smena: 13:00 – 18:00"; bir smenali maktabda bo'sh */
-async function shiftTitle(mid: number | null, shift: number): Promise<string> {
+async function shiftTitle(mid: number | null, shift: number, til: Til = "uz"): Promise<string> {
   if (!shift) return "";
   const s = await schoolShifts(mid);
   const { start, end } = (shift === 2 && s.second) || s.first;
-  return `🕐 ${shift}-smena: ${start}${end ? ` – ${end}` : " dan"}\n`;
+  return til === "ru" ? `🕐 ${shift}-я смена: ${end ? `${start} – ${end}` : `с ${start}`}\n` : `🕐 ${shift}-smena: ${start}${end ? ` – ${end}` : " dan"}\n`;
 }
 
 /** Sinfning kunlik darslari; jadval kiritilmagan bo'lsa null */
-export async function sinfDarslari(classId: string, day: number): Promise<{ smena: string; qatorlar: string[] } | null> {
+export async function sinfDarslari(classId: string, day: number, til: Til = "uz"): Promise<{ smena: string; qatorlar: string[] } | null> {
   const rows = await query<{ period: number; subject: string; teacher: string | null; maktab_id: number | null; smena: number }>(
     `SELECT t.period, t.subject, t.maktab_id, s.full_name AS teacher, ${SHIFT_SQL} AS smena
        FROM timetable t LEFT JOIN staff s ON s.id = t.teacher_id
@@ -29,8 +31,8 @@ export async function sinfDarslari(classId: string, day: number): Promise<{ smen
   const { maktab_id: mid, smena } = rows[0]!;
   const pt = await shiftTimesFor(mid, smena);
   return {
-    smena: await shiftTitle(mid, smena),
-    qatorlar: rows.map((r) => `<b>${r.period}. ${esc(r.subject)}</b>${pt[r.period] ? `  <i>${pt[r.period]}</i>` : ""}${r.teacher ? `\n     ${esc(r.teacher)}` : ""}`),
+    smena: await shiftTitle(mid, smena, til),
+    qatorlar: rows.map((r) => `<b>${r.period}. ${esc(til === "ru" ? fanRu(r.subject) : r.subject)}</b>${pt[r.period] ? `  <i>${pt[r.period]}</i>` : ""}${r.teacher ? `\n     ${esc(r.teacher)}` : ""}`),
   };
 }
 

@@ -1,7 +1,9 @@
 // Ota-onaga haftalik xulosa: davomat, baholar, uy vazifasi. Shanba kechqurun shaxsiy chatga, istalgan payt botdagi tugma bilan.
 import { query } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
-import { esc, sendToChat, uzDateStr, uzDay } from "../../lib/tg-shared.js";
+import { fanRu } from "../../lib/fanlar-ru.js";
+import { tilda, type Til } from "../../lib/til.js";
+import { DAY_NAMES_RU, DAY_NAMES_UZ, esc, sendToChat, uzDateStr, uzDay } from "../../lib/tg-shared.js";
 import { addDays, dotDate } from "../faceid/clock.js";
 import { isMsgPaused } from "../faceid/settings.js";
 import { sinfVazifalari } from "../uy-vazifa/vazifalar.js";
@@ -10,8 +12,7 @@ import { kalitYasa } from "./kalit.js";
 import { tayyor } from "./schema.js";
 import { farzandlar, type Farzand } from "./telegram.js";
 
-const HAFTA = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
-const kun = (d: string) => HAFTA[new Date(d).getUTCDay()]!;
+const haftaKuni = (d: string, til: Til) => (til === "ru" ? DAY_NAMES_RU : DAY_NAMES_UZ)[new Date(d).getUTCDay()]!;
 
 /** Bitta farzandning haftasi; aytadigan gap bo'lmasa null */
 async function bolaHaftasi(b: Farzand, dan: string, gacha: string): Promise<string | null> {
@@ -22,19 +23,21 @@ async function bolaHaftasi(b: Farzand, dan: string, gacha: string): Promise<stri
         WHERE student_login = $1 AND (created_at AT TIME ZONE 'Asia/Tashkent')::date BETWEEN $2::date AND $3::date GROUP BY subject ORDER BY subject`, [b.login, dan, gacha]),
     sinfVazifalari(b).then((l) => l.filter((v) => v.muddat >= dan && v.muddat <= gacha)),
   ]);
+  const L = tilda(b.til), kun = (d: string) => haftaKuni(d, b.til);
   const kunlar = [...davomat].reverse(), qatorlar: string[] = [];
   const vaqtida = kunlar.filter((k) => k.state === "kelgan").length;
-  if (vaqtida) qatorlar.push(`✅ ${vaqtida} kun vaqtida keldi`);
+  if (vaqtida) qatorlar.push(L(`✅ ${vaqtida} kun vaqtida keldi`, `✅ Пришёл(а) вовремя, дней: ${vaqtida}`));
   for (const k of kunlar) {
-    if (k.state === "kech") qatorlar.push(`⏰ ${kun(k.date)}: kech keldi, ${k.arrived}`);
-    if (k.state === "kelmagan") qatorlar.push(`❌ ${kun(k.date)}: kelmadi`);
-    if (k.state === "sababli") qatorlar.push(`📝 ${kun(k.date)}: sababli kelmadi`);
+    if (k.state === "kech") qatorlar.push(`⏰ ${kun(k.date)}: ${L("kech keldi", "опоздание")}, ${k.arrived}`);
+    if (k.state === "kelmagan") qatorlar.push(`❌ ${kun(k.date)}: ${L("kelmadi", "не был(а) в школе")}`);
+    if (k.state === "sababli") qatorlar.push(`📝 ${kun(k.date)}: ${L("sababli kelmadi", "отсутствие по уважительной причине")}`);
   }
   if (!qatorlar.length && !baholar.length && !vazifalar.length) return null;
   const olinmagan = kunlar.filter((k) => k.state === "belgilanmagan").map((k) => kun(k.date));
-  if (olinmagan.length) qatorlar.push(`Davomat olinmagan: ${olinmagan.join(", ").toLowerCase()}`);
-  if (baholar.length) qatorlar.push("", "<b>Baholar</b>", ...baholar.map((x) => `${esc(x.fan)}: ${x.baholar}`));
-  if (vazifalar.length) qatorlar.push("", `<b>Uy vazifasi:</b> ${vazifalar.length} tadan ${vazifalar.filter((v) => v.bajardi).length} tasini bajardi`);
+  if (olinmagan.length) qatorlar.push(`${L("Davomat olinmagan", "Посещаемость не отмечалась")}: ${olinmagan.join(", ").toLowerCase()}`);
+  if (baholar.length) qatorlar.push("", L("<b>Baholar</b>", "<b>Оценки</b>"), ...baholar.map((x) => `${esc(L(x.fan, fanRu(x.fan)))}: ${x.baholar}`));
+  const bajardi = vazifalar.filter((v) => v.bajardi).length;
+  if (vazifalar.length) qatorlar.push("", L(`<b>Uy vazifasi:</b> ${vazifalar.length} tadan ${bajardi} tasini bajardi`, `<b>Домашнее задание:</b> выполнено ${bajardi} из ${vazifalar.length}`));
   return `👤 <b>${esc(b.full_name)}</b>, ${esc(b.class_name)}\n${qatorlar.join("\n")}`;
 }
 
@@ -44,9 +47,10 @@ export async function haftalikXulosa(bolalar: Farzand[], sayt: string): Promise<
   const qismlar: string[] = [];
   for (const b of bolalar) {
     const matn = await bolaHaftasi(b, dan, bugun);
-    if (matn) qismlar.push(matn + (sayt ? `\n<a href="${esc(`${sayt}/ota-ona#${kalitYasa(b.havola)}`)}">Batafsil</a>` : ""));
+    if (matn) qismlar.push(matn + (sayt ? `\n<a href="${esc(`${sayt}/ota-ona#${kalitYasa(b.havola)}`)}">${tilda(b.til)("Batafsil", "Подробнее")}</a>` : ""));
   }
-  return qismlar.length ? `<b>Hafta xulosasi</b>, ${dotDate(dan)} – ${dotDate(bugun)}\n\n${qismlar.join("\n\n")}\n\nDavomat maktabdagi Face ID bo'yicha. Xato bo'lsa, sinf rahbariga ayting.` : null;
+  const L = tilda(bolalar.length > 0 && bolalar.every((b) => b.til === "ru") ? "ru" : "uz");
+  return qismlar.length ? `<b>${L("Hafta xulosasi", "Итоги недели")}</b>, ${dotDate(dan)} – ${dotDate(bugun)}\n\n${qismlar.join("\n\n")}\n\n${L("Davomat maktabdagi Face ID bo'yicha. Xato bo'lsa, sinf rahbariga ayting.", "Посещаемость отмечает Face ID в школе. Если есть ошибка, сообщите классному руководителю.")}` : null;
 }
 
 export async function haftalikYubor(sayt: string): Promise<number> {

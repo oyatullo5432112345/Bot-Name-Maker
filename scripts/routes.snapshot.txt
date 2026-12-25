@@ -60,6 +60,7 @@ GET /classes  -
 GET /classes/guruhlar  requireRole
 GET /classes/guruhlar/bot  requireRole
 GET /classes/public  -
+GET /classes/rus  requireAuth
 GET /classes/smenalar  requireAuth
 GET /consent/mine  -
 GET /consent/records  -
@@ -202,6 +203,7 @@ GET /wheel-games/:id  requireRole
 PATCH /announcements/:id/pin  requireAuth
 PATCH /classes/:id/assign-teacher  requireRole
 PATCH /classes/:id/smena  requireRole
+PATCH /classes/:id/til  requireRole
 PATCH /lab/computers/:id  -
 PATCH /lab/rooms/:id  -
 PATCH /monitoring/tests/:id/status  -

@@ -4,6 +4,7 @@ import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
 import { esc, getClassChats, isRealTelegramId, sleep, uzDateStr } from "../lib/tg-shared.js";
 import { maktabNomi, rasmiyXabar } from "../lib/xabar.js";
+import { ikkiTilda, sinfTili, tilda } from "../lib/til.js";
 import { attKeyboard, attText } from "./attendance.js";
 import { ulanmaganlar, ulashHavola } from "../modules/students/guruh-ulash.js";
 import { B, MENU_BUTTONS, schoolsKeyboard } from "./menu.js";
@@ -174,7 +175,8 @@ export function registerClassMessage(priv: Composer<Context>): void {
     await ctx.editMessageText("⏳ Yuborilmoqda...").catch(() => {});
 
     const mid = (await queryOne<{ maktab_id: number }>("SELECT maktab_id FROM classes WHERE id::text = $1", [s.classId]))?.maktab_id;
-    const header = rasmiyXabar({ maktab: mid ? await maktabNomi(mid) : "Maktab", sinf: s.className, nom: "✉️ O'qituvchidan xabar" }, [`👤 ${esc(staffName(who))}`])[0]!;
+    const maktab = mid ? await maktabNomi(mid) : "Maktab";
+    const header = ikkiTilda(await sinfTili(s.classId), (til) => rasmiyXabar({ til, maktab, sinf: s.className, nom: tilda(til)("✉️ O'qituvchidan xabar", "✉️ Сообщение от учителя") }, [`👤 ${esc(staffName(who))}`]))[0]!;
     let groupsSent = 0;
     let dmSent = 0;
     let dmTotal = 0;

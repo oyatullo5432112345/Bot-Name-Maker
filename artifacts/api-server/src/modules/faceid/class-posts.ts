@@ -2,6 +2,7 @@
 // Hammasi fonda ishlaydi: kiosk javobini kutdirmaydi. Xodimlar uchun yuborilmaydi.
 import { queryOne } from "../../lib/db.js";
 import { esc, getClassChats, sendTrackedMessage, sleep, uzDateStr } from "../../lib/tg-shared.js";
+import { tilda } from "../../lib/til.js";
 import { uzTime } from "./clock.js";
 import type { FacePerson } from "./people.js";
 
@@ -23,10 +24,11 @@ export async function postClassGroup(
   const chats = await getClassChats(cls.id);
   if (chats.length === 0) return;
   // Qo'lda belgilangan bo'lsa — Face ID tanimagani va kim qo'yganini bildiramiz
-  const manualNote = flags.manualBy ? `\n<i>Qo'lda belgiladi: ${esc(flags.manualBy)}</i>` : "";
+  const L = tilda(chats[0]!.til);
+  const manualNote = flags.manualBy ? `\n<i>${L("Qo'lda belgiladi", "Отмечено вручную")}: ${esc(flags.manualBy)}</i>` : "";
   const holat = kind === "in"
-    ? (flags.late ? "Maktabga kechikib keldi" : "Maktabga keldi")
-    : "Maktabdan ketdi" + (flags.excused ? " (ruxsat bilan)" : flags.early ? " (erta)" : "");
+    ? (flags.late ? L("Maktabga kechikib keldi", "Опоздание, время прихода") : L("Maktabga keldi", "Приход в школу"))
+    : L("Maktabdan ketdi", "Уход из школы") + (flags.excused ? L(" (ruxsat bilan)", " (с разрешения)") : flags.early ? L(" (erta)", " (раньше времени)") : "");
   const belgi = kind === "in" ? (flags.late ? "⏰" : "✅") : flags.early && !flags.excused ? "🏃" : "🏠";
   const text = `${belgi} <b>${esc(st.full_name)}</b>\n${holat}: <b>${time}</b>${manualNote}`;
   const today = uzDateStr();
@@ -51,10 +53,11 @@ export async function postClassGroupExcused(
   if (!cls) return;
   const chats = await getClassChats(cls.id);
   if (chats.length === 0) return;
+  const L = tilda(chats[0]!.til);
   const text =
-    `📝 <b>${esc(st.full_name)}</b>\nBugun sababli kelmaydi` +
+    `📝 <b>${esc(st.full_name)}</b>\n${L("Bugun sababli kelmaydi", "Сегодня отсутствует по уважительной причине")}` +
     (reason ? `: ${esc(reason)}` : "") +
-    `\n<i>Belgiladi: ${esc(by)}, ${uzTime()}</i>`;
+    `\n<i>${L("Belgiladi", "Отметил(а)")}: ${esc(by)}, ${uzTime()}</i>`;
   const today = uzDateStr();
   for (const ch of chats) {
     await sendTrackedMessage(ch.chat_id, text, { login: st.login, date: today, kind: "excused" });
@@ -74,8 +77,9 @@ export async function postClassGroupClub(
   if (!cls) return;
   const chats = await getClassChats(cls.id);
   if (chats.length === 0) return;
+  const L = tilda(chats[0]!.til);
   const text =
-    `🎨 <b>${esc(st.full_name)}</b>\nMaktab to'garagida qoldi\n<i>Belgiladi: ${esc(by)}, ${uzTime()}</i>`;
+    `🎨 <b>${esc(st.full_name)}</b>\n${L("Maktab to'garagida qoldi", "Остаётся на школьном кружке")}\n<i>${L("Belgiladi", "Отметил(а)")}: ${esc(by)}, ${uzTime()}</i>`;
   const today = uzDateStr();
   for (const ch of chats) {
     await sendTrackedMessage(ch.chat_id, text, { login: st.login, date: today, kind: "club" });

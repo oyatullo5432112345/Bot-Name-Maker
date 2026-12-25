@@ -11,6 +11,7 @@ import { logger } from "../lib/logger.js";
 import { boshqaGuruhda, ulanmaganlar } from "../modules/students/guruh-ulash.js";
 import { guruhIdlarTayyor, idlarYubor, yuborildiAyt } from "../modules/students/guruh-idlar.js";
 import { korsatkichlar, maktabNomi, rasmiyXabar, rasmiyYubor } from "../lib/xabar.js";
+import { ikkiTilda, tilda } from "../lib/til.js";
 import { makeChannelMandatory, takenByOtherSchool } from "./channels.js";
 import { topListText, weeklyTop } from "./rating.js";
 import { classTimetableText } from "./timetable.js";
@@ -478,16 +479,20 @@ async function bindClass(ctx: Context, classId: string, title: string, auth: Gro
   if (await boshqaGuruhda(classId, ctx.chat.id)) { await ctx.reply(`⚠️ <b>${esc(cls.name)}</b>: ${BAND_TEXT}`, { parse_mode: "HTML" }); return; }
   const by = ctx.from && !auth.anonymous ? ctx.from.id : null;
   await linkChat({ chatId: ctx.chat.id, chatType: ctx.chat.type, title, purpose: "class", classId, linkedBy: by });
-  await rasmiyYubor(ctx.chat.id, "ulandi", rasmiyXabar({ maktab: await maktabNomi(cls.maktab_id), sinf: cls.name, nom: "✅ Guruh platformaga ulandi" }, [
-    `<b>Bu yerga o'zi keladi:</b>\n${korsatkichlar([
-      "📋 kunlik davomat: kim keldi, kim ketdi",
-      "📅 ertalab dars jadvali",
-      "🏆 shanba kuni hafta reytingi",
-      "🎂 tug'ilgan kun tabriklari",
-      "📢 maktab e'lonlari va o'qituvchi xabarlari",
-    ])}`,
-    "🎮 /oyin: Bilimlar jangi\n⚙️ /sozlamalar: xabarlarni yoqish yoki o'chirish",
-  ]), { reply_markup: new InlineKeyboard().url("🤖 Botga ulanish", `https://t.me/${ctx.me.username}?start=sinf`) });
+  const maktab = await maktabNomi(cls.maktab_id);
+  await rasmiyYubor(ctx.chat.id, "ulandi", ikkiTilda((await getLinkedChat(ctx.chat.id))?.til ?? "uz", (til) => {
+    const L = tilda(til);
+    return rasmiyXabar({ til, maktab, sinf: cls.name, nom: L("✅ Guruh platformaga ulandi", "✅ Группа подключена к платформе") }, [
+      `<b>${L("Bu yerga o'zi keladi", "Сюда автоматически приходят")}:</b>\n${korsatkichlar([
+        L("📋 kunlik davomat: kim keldi, kim ketdi", "📋 посещаемость: кто пришёл и ушёл"),
+        L("📅 ertalab dars jadvali", "📅 утром расписание уроков"),
+        L("🏆 shanba kuni hafta reytingi", "🏆 в субботу рейтинг недели"),
+        L("🎂 tug'ilgan kun tabriklari", "🎂 поздравления с днём рождения"),
+        L("📢 maktab e'lonlari va o'qituvchi xabarlari", "📢 объявления школы и сообщения учителей"),
+      ])}`,
+      L("🎮 /oyin: Bilimlar jangi\n⚙️ /sozlamalar: xabarlarni yoqish yoki o'chirish", "🎮 /oyin: Битва знаний\n⚙️ /sozlamalar: включить или выключить сообщения"),
+    ]);
+  }), { reply_markup: new InlineKeyboard().url("🤖 Botga ulanish", `https://t.me/${ctx.me.username}?start=sinf`) });
   // ID — o'quvchining kaliti. Shu sinf bilan ishlaydigan xodim ulagan bo'lsa ro'yxat darhol ketadi, aks holda tasdiq kutadi
   const chatId = ctx.chat.id;
   const ishonchli = auth.staff && !!auth.who && (await canUseClass(auth.who, classId));
