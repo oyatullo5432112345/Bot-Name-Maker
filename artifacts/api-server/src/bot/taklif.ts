@@ -1,17 +1,30 @@
-// Platformaga taklif: tayyor video va matn. E'lon bo'limida tanlanadi, avval yuboruvchining o'ziga ko'rinadi.
+// Platformaga taklif: tayyor video yoki rasm va matn. E'lon bo'limida tanlanadi, avval yuboruvchining o'ziga ko'rinadi.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { InlineKeyboard, InputFile, type Context } from "grammy";
 import { siteUrl } from "../lib/site-url.js";
 import { uzDateStr } from "../lib/tg-shared.js";
 
-export type Taklif = "oquvchi" | "ustoz";
+export type Taklif = "oquvchi" | "ustoz" | "sertifikat";
 
-const SONIYA: Record<Taklif, number> = { oquvchi: 54, ustoz: 44 };
-const idlar = new Map<Taklif, string>(); // Telegram bergan fayl raqami: video bir marta yuklanadi
-const fayl = (t: Taklif) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/bot/video", `taklif-${t}.mp4`); // dist/ ichidan
+const SONIYA: Record<Exclude<Taklif, "sertifikat">, number> = { oquvchi: 54, ustoz: 44 };
+const idlar = new Map<Taklif, string>(); // Telegram bergan fayl raqami: fayl bir marta yuklanadi
+const fayl = (t: Taklif) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/bot/video", `taklif-${t}.${t === "sertifikat" ? "jpg" : "mp4"}`); // dist/ ichidan
 
 export function taklifMatni(t: Taklif, bugun = uzDateStr()): string {
+  if (t === "sertifikat") return `🎓 <b>Bunday sertifikat sizda ham bo'lishi mumkin!</b>
+
+Ta'lim platformasidagi onlayn kursni tugating, sertifikatga ismingiz yoziladi.
+
+🎬 Har darsning videosi bor, hammasi o'zbekcha
+⏱ Bitta modul 10 daqiqa
+✅ Hamma modulni tugatsangiz, sertifikat o'sha zahoti tayyor
+📥 Telefonga saqlaysiz yoki chop etasiz
+
+<b>Qanday boshlanadi?</b>
+Platformaga kiring va «Onlayn kurs» bo'limini oching.
+
+Sinfda birinchi sertifikatni kim oladi? 🏆`;
   if (t === "ustoz") return `👩‍🏫 <b>Hurmatli ustozlar, Ta'lim platformasiga marhamat!</b>
 
 ✅ Bahoni telefondan qo'yasiz
@@ -49,12 +62,14 @@ export function taklifTugmalari(botNomi: string): InlineKeyboard {
   return kb.url("🤖 Botga ulanish", `https://t.me/${botNomi}?start=sinf`);
 }
 
-/** Videoni yuboruvchining o'ziga ko'rsatadi, xabar raqamini qaytaradi */
+/** Taklifni yuboruvchining o'ziga ko'rsatadi, xabar raqamini qaytaradi */
 export async function taklifKorsat(ctx: Context, t: Taklif): Promise<number> {
-  const m = await ctx.replyWithVideo(idlar.get(t) ?? new InputFile(fayl(t)), {
-    caption: taklifMatni(t), parse_mode: "HTML", supports_streaming: true, width: 960, height: 1200, duration: SONIYA[t],
-    reply_markup: taklifTugmalari(ctx.me.username),
-  }).catch((err: unknown) => { idlar.delete(t); throw err; });
-  if (m.video?.file_id) idlar.set(t, m.video.file_id);
+  const manba = idlar.get(t) ?? new InputFile(fayl(t));
+  const umumiy = { caption: taklifMatni(t), parse_mode: "HTML" as const, reply_markup: taklifTugmalari(ctx.me.username) };
+  const m = await (t === "sertifikat" ? ctx.replyWithPhoto(manba, umumiy)
+    : ctx.replyWithVideo(manba, { ...umumiy, supports_streaming: true, width: 960, height: 1200, duration: SONIYA[t] })
+  ).catch((err: unknown) => { idlar.delete(t); throw err; });
+  const id = "photo" in m ? m.photo.at(-1)?.file_id : m.video?.file_id;
+  if (id) idlar.set(t, id);
   return m.message_id;
 }
