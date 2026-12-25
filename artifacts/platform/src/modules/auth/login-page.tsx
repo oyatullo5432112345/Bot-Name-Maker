@@ -168,7 +168,7 @@ export default function Login() {
       <section className="relative rounded-b-[2rem] bg-[linear-gradient(170deg,#fff,#eef4ff_55%,#d5e3fb)] pb-6 text-[#0f2a5f] shadow-[0_14px_40px_-10px_rgba(0,0,0,.55)] lg:flex lg:min-h-[100dvh] lg:flex-col lg:justify-center lg:rounded-none lg:pb-0">
         <Guirlanda className="lg:absolute lg:inset-x-0 lg:top-0" />
         <h1 className="px-4 pt-4 lg:pt-16">
-          <img src={import.meta.env.BASE_URL + "imagine/logotip.webp"} alt="Ta‘lim platformasi" width={502} height={575} fetchPriority="high" className="mx-auto h-[clamp(120px,21dvh,190px)] w-auto lg:h-[38dvh]" />
+          <img src={import.meta.env.BASE_URL + "imagine/logotip.webp"} alt="Ta‘lim platformasi" width={502} height={575} fetchPriority="high" className="logo-aylan mx-auto h-[clamp(120px,21dvh,190px)] w-auto lg:h-[38dvh]" />
         </h1>
         <MaktabLavhalari />
       </section>
