@@ -557,3 +557,17 @@ Jamoa qo'shish => Добавить команду
 Hali jamoa qo'shilmagan => Команд пока нет
 -raund => -й раунд
 Yangi jamoa => Новая команда
+# O'yinlar oroli
+Orolga qaytish => Вернуться на остров
+O'yinlar oroli => Остров игр
+Orol yuklanmoqda => Остров загружается
+3D orol => 3D-остров
+{0} / {1} yulduz => {0} / {1} [звезда|звезды|звёзд]
+Davom etish, {0}-daraja => Продолжить, уровень {0}
+Oldingi o'yin => Предыдущая игра
+Keyingi o'yin => Следующая игра
+Bu o'yinni o'qituvchi darsda o'tkazadi => Эту игру проводит учитель на уроке
+Bu qurilmada 3D ochilmadi, o'yinlar ro'yxatda turibdi. => На этом устройстве 3D не открылось, игры показаны списком.
+Tangalar va g'oliblar => Монеты и победители
+Tuman, maktab va sinflar reytingi => Рейтинг района, школ и классов
+Tangangizga sovg'a tanlang => Выберите подарок за монеты

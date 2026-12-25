@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/use-auth";
 import { playSound } from "@/modules/games/game-sounds";
 import { OyinDarvozasi } from "@/modules/games/oyin-qulfi";
-import { Stars, rasm } from "@/modules/games/rasm";
+import { binoRasmi } from "@/modules/games/oyinlar";
+import { Stars } from "@/modules/games/rasm";
 import { GAMES, LEVELS, type GameId, type GameInfo, type PlayProps, type Result } from "./games";
 import { loadProgress, saveResult, summary } from "./progress";
 import { MathGame } from "./math-game";
@@ -41,7 +42,10 @@ function ResultView({ game, level, result, record, best, onAgain, onNext, onLeve
       <div className="space-y-2.5">
         {passed && level < LEVELS && <Button onClick={onNext} className="h-12 w-full rounded-xl font-bold">Keyingi daraja <ArrowRight className="h-5 w-5" /></Button>}
         <Button onClick={onAgain} variant={passed ? "secondary" : "default"} className="h-12 w-full rounded-xl font-bold"><RotateCcw className="h-5 w-5" /> Qayta o'ynash</Button>
-        <Button onClick={onLevels} variant="ghost" className="h-11 w-full rounded-xl font-bold">Darajalar</Button>
+        <div className="grid grid-cols-2 gap-2.5">
+          <Button onClick={onLevels} variant="ghost" className="h-11 rounded-xl font-bold">Darajalar</Button>
+          <Button asChild variant="ghost" className="h-11 rounded-xl font-bold"><Link href="/intellektual">Orolga qaytish</Link></Button>
+        </div>
       </div>
     </div>
   );
@@ -97,7 +101,7 @@ function BrainGame({ game }: { game: GameInfo }) {
     <div className="mx-auto max-w-md space-y-5 pb-8">
       <Link href="/intellektual" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Intellektual o'yinlar</Link>
       <header className="flex items-center gap-3">
-        <img src={rasm(`karta-${game.id}`)} alt="" className="h-24 w-20 shrink-0 rounded-2xl bg-[#12183a] object-cover shadow-lg" />
+        <img src={binoRasmi(game.id)} alt="" className="h-24 w-32 shrink-0 rounded-2xl bg-[#7fb35a] object-cover shadow-lg" />
         <div className="min-w-0">
           <h1 className="text-2xl font-extrabold tracking-tight">{game.title}</h1>
           <p className="text-sm text-muted-foreground">{info.passed} / {LEVELS} daraja, {info.stars} yulduz</p>
