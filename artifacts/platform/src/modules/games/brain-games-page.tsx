@@ -37,7 +37,7 @@ function GameCard({ href, title, desc, art, foot, qulf, bosildi }: {
         <span className="flex min-w-0 flex-1 flex-col justify-center p-3.5">
           <span className="font-bold leading-tight">{title}</span>
           <span className="mt-1 text-sm leading-snug text-muted-foreground">{desc}</span>
-          <span className="mt-2 text-sm font-bold text-amber-700 dark:text-amber-400">{qulf.replace(/^\d+-yil /, "")}da ochiladi</span>
+          <span className="mt-2 text-sm font-bold text-amber-700 dark:text-amber-400">{`${qulf.replace(/^\d+-yil /, "")}da ochiladi`}</span>
         </span>
       </button>
     );

@@ -270,21 +270,21 @@ export default function FaceTodayPage() {
                 <SIcon className={`w-6 h-6 ${SC.text}`} />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-bold">{cls}-sinf — bugungi holat</div>
+                <div className="text-sm font-bold">{`${cls}-sinf — bugungi holat`}</div>
                 <div className={`text-3xl font-black ${SC.text} tabular-nums leading-tight`}>{stats.pct}%</div>
               </div>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 p-2 text-center">
-                <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase">Keldi</div>
+                <div data-ru="Пришли" className="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase">Keldi</div>
                 <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{stats.arrived}</div>
               </div>
               <div className="rounded-lg bg-amber-500/15 border border-amber-500/30 p-2 text-center">
-                <div className="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase">Sababli</div>
+                <div data-ru="Уваж." className="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase">Sababli</div>
                 <div className="text-lg font-black text-amber-600 dark:text-amber-400 tabular-nums">{stats.excused}</div>
               </div>
               <div className="rounded-lg bg-rose-500/15 border border-rose-500/30 p-2 text-center">
-                <div className="text-xs font-bold text-rose-700 dark:text-rose-300 uppercase">Kelmagan</div>
+                <div data-ru="Нет" className="text-xs font-bold text-rose-700 dark:text-rose-300 uppercase">Kelmagan</div>
                 <div className="text-lg font-black text-rose-600 dark:text-rose-400 tabular-nums">{stats.absent}</div>
               </div>
             </div>
