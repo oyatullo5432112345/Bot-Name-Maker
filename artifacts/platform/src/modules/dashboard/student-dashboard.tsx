@@ -1,6 +1,7 @@
 // O'quvchi bosh sahifasi: bugungi davomat, shaxsiy ma'lumotlar va dars jadvali
 import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { SinfSurati } from "@/components/sinf-surati";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/use-auth";
 import { VazifaKarta } from "@/modules/uy-vazifa/oquvchi-vazifalar";
@@ -43,6 +44,8 @@ export function StudentDashboard() {
     <div className="space-y-4">
       <MyAttendanceCard />
       <VazifaKarta />
+
+      {user.class_id && user.class_name && <SinfSurati sinf={{ id: user.class_id, nom: user.class_name }} sarlavha={`${user.class_name} sinfim`} izoh={sinfRahbari ? `Sinf rahbari: ${sinfRahbari}` : undefined} />}
 
       <Card>
         <CardContent className="p-4">

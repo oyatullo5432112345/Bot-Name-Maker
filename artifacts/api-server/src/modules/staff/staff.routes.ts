@@ -11,6 +11,7 @@ import { MANAGE_ROLES, SELF_SIGNUP_ROLES, requireAuth, requireManager, hashPassw
 import { selfPasswordReady } from "../auth/self-password.js";
 import { ensureLoginId, genUniqueLoginId } from "../auth/login-id.js";
 import { classOfStaff, clearStaffClass, setClassTeacher } from "./class-teacher.js";
+import { egasizlarniOchir } from "../rasmlar/ombor.js";
 
 const router: IRouter = Router();
 router.use("/staff", (_req, _res, next) => { void selfPasswordReady.then(() => next()); });
@@ -271,6 +272,7 @@ router.delete("/staff/:id", requireManager, async (req, res): Promise<void> => {
       query("UPDATE classes SET teacher_id = NULL WHERE teacher_id = $1", [params.data.id]),
     ]);
     await query("DELETE FROM staff WHERE id = $1", [params.data.id]);
+    egasizlarniOchir();
     res.sendStatus(204);
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });

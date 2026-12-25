@@ -1,6 +1,7 @@
 // Bosh sahifaning yuqorisi: bitta yaxlit manzara. Salomlashuv, maktab, qishda archazor, Yangi yilgacha vaqt va telefonda sovg'alar tugmasi.
 import { useEffect, useState, type ReactNode } from "react";
 import { Snowflake } from "lucide-react";
+import { ProfilRasmi } from "@/components/profil-rasmi";
 import { Sovgalarim } from "@/components/sovgalarim";
 import { useMaktabimSurati } from "@/lib/maktab-surati";
 import { useSeason } from "@/lib/season";
@@ -69,8 +70,13 @@ export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) 
       {!foto && winter && <div aria-hidden className="absolute -z-20 hidden rounded-full md:block bg-[radial-gradient(closest-side,#fffbe8_0_40%,rgba(255,246,214,.3)_43%,transparent)] right-16 top-0 h-56 w-56" />}
 
       <div className={`flex flex-col p-4 sm:p-6 md:min-h-72 md:max-w-[56%] md:pb-10 md:pt-6 ${foto ? "pt-36" : ""} ${winter ? "" : "min-h-52"}`}>
+        <div className="flex items-center gap-3">
+        <ProfilRasmi className="h-16 w-16 rounded-full border-[3px] border-white/80 bg-[#2b77e0] text-2xl text-white shadow-lg sm:h-20 sm:w-20" />
+        <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-blue-100 [text-shadow:0_1px_6px_#0a1a47]">{uzDayText()}</p>
-        <h1 className="mt-1 break-words pr-12 text-2xl font-extrabold leading-[1.15] [text-shadow:0_2px_10px_#0a1a47] min-[400px]:text-[1.75rem] md:pr-0 md:text-4xl">{greeting}</h1>
+        <h1 className="mt-1 break-words pr-9 text-xl font-extrabold leading-[1.15] [text-shadow:0_2px_10px_#0a1a47] min-[360px]:text-[1.4rem] min-[400px]:text-2xl md:pr-0 md:text-3xl">{greeting}</h1>
+        </div>
+        </div>
         {badge && <span className="mt-2 self-start rounded-full bg-white/20 px-3 py-1 text-sm font-semibold backdrop-blur-sm">{badge}</span>}
         {winter && <OrqaSanoq />}
       </div>

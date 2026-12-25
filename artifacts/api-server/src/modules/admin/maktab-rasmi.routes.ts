@@ -3,19 +3,13 @@ import { createHash } from "node:crypto";
 import { Router, type IRouter } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
+import { rasmOqi } from "../rasmlar/ombor.js";
 import { lavhaYangila } from "../auth/public-lists.routes.js";
 import { tayyor } from "./maktab-rasmi-schema.js";
 import { adminOnly, schoolId } from "./schools.routes.js";
 
 const router: IRouter = Router();
 const ENG_KATTA = 1_500_000; // brauzer 1280x720 ga kichraytirib yuboradi, odatda 200–400 KB
-
-/** Faylning o'zi rasmmi: nomi yoki yuborilgan turiga ishonilmaydi */
-function rasmTuri(b: Buffer): string | null {
-  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
-  if (b.length > 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return "image/webp";
-  return null;
-}
 
 // GET /maktablar/:id/rasm?v=<versiya> — versiya manzilda, shuning uchun brauzer uzoq saqlaydi
 router.get("/maktablar/:id/rasm", async (req, res): Promise<void> => {
@@ -35,12 +29,7 @@ router.get("/maktablar/:id/rasm", async (req, res): Promise<void> => {
 // PUT /maktablar/:id/rasm { rasm: "data:image/jpeg;base64,..." }
 router.put("/maktablar/:id/rasm", adminOnly(async (req) => {
   const id = schoolId(req);
-  const rasm = (req.body as { rasm?: unknown } | undefined)?.rasm;
-  if (typeof rasm !== "string") throw new Refusal(400, "Surat yuborilmadi");
-  const b = Buffer.from(rasm.replace(/^data:[^,]*,/, ""), "base64");
-  if (b.length > ENG_KATTA) throw new Refusal(400, "Surat juda katta, boshqasini tanlang");
-  const mime = rasmTuri(b);
-  if (!mime) throw new Refusal(400, "Bu fayl surat emas");
+  const { b, mime } = rasmOqi(req.body, ENG_KATTA);
   await tayyor;
   const versiya = createHash("sha256").update(b).digest("hex").slice(0, 12);
   const [bor] = await query(

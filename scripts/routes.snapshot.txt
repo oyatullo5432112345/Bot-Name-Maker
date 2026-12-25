@@ -22,6 +22,10 @@ DELETE /olimpiada/maktablar/:id  requireRole
 DELETE /olimpiada/zakovat/:id  requireRole
 DELETE /olimpiada/zakovat/teams/:id  requireRole
 DELETE /orinbosar/:id  -
+DELETE /rasmlar/men  requireAuth
+DELETE /rasmlar/oquvchi/:login  requireAuth
+DELETE /rasmlar/sinf/:id  requireAuth
+DELETE /rasmlar/xodim/:id  requireAuth
 DELETE /sayohat/admin/questions/:id  -
 DELETE /staff/:id  requireRole
 DELETE /students/:id  requireRole
@@ -139,6 +143,8 @@ GET /orinbosar/:ustoz  -
 GET /orinbosar/mening  -
 GET /ota-ona  -
 GET /ota-ona/havolalar  requireRole
+GET /rasm/:kalit  -
+GET /rasmlar  requireAuth
 GET /savollar-banki/:tur  requireRole
 GET /sayohat/admin/questions  -
 GET /sayohat/admin/regions  -
@@ -326,6 +332,8 @@ PUT /maktab-smena  -
 PUT /maktablar/:id  -
 PUT /maktablar/:id/rasm  -
 PUT /monitoring/tests/:id  -
+PUT /rasmlar/men  requireAuth
+PUT /rasmlar/sinf/:id  requireAuth
 PUT /sayohat/admin/questions/:id  -
 PUT /timetable/:id  requireRole
 PUT /uy-vazifa/:id  -

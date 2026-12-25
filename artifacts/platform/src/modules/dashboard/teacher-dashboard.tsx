@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, NotebookPen } from "lucide-react";
 import { Link } from "wouter";
+import { SinfSurati } from "@/components/sinf-surati";
 import { Button } from "@/components/ui/button";
 import { AttendanceDownload } from "@/components/attendance-download";
 import { Badge } from "@/components/ui/badge";
@@ -67,20 +68,11 @@ export function TeacherDashboard() {
     <div className="space-y-4">
       <OrinbosarKarta />
       <Button asChild variant="outline" className="h-12 w-full justify-start rounded-2xl bg-card text-base"><Link href="/uy-vazifa"><NotebookPen className="h-5 w-5 text-primary" /> Uy vazifasi berish</Link></Button>
-      {myClass && (
-        <Card>
-          <CardContent className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
-            <img src={`${import.meta.env.BASE_URL}imagine/bolim/sinflar.webp`} alt="" className="h-16 w-16 object-contain" />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm text-muted-foreground">Rahbarlik sinfim</p>
-              <p className="text-2xl font-bold">{myClass.class_name}</p>
-              <p className="text-sm">{myClass.students.length} o'quvchi</p>
-            </div>
-            {["sinf_rahbari", "boshlangich_oqituvchi"].includes(user?.role ?? "") && (
-              <div className="w-full sm:w-auto"><AttendanceDownload title={`${myClass.class_name} davomatini yuklab olish`} /></div>
-            )}
-          </CardContent>
-        </Card>
+      {myClass && user?.class_id && (
+        <div className="space-y-2">
+          <SinfSurati sinf={{ id: user.class_id, nom: myClass.class_name }} sarlavha={`${myClass.class_name} sinfim`} izoh={`${myClass.students.length} o'quvchi`} />
+          {["sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role) && <AttendanceDownload title={`${myClass.class_name} davomatini yuklab olish`} />}
+        </div>
       )}
 
       <KunJadvali nom="Mening dars jadvalim" darslar={timetable}

@@ -1,3 +1,4 @@
+import { useRasmlar } from "@/lib/rasmlar";
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { AmalMenyu, Harflar, Karta, Royxat, Yorliq } from "@/components/royxat";
 import { useState } from "react";
@@ -15,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, GraduationCap, Search, Pencil, BookOpen, Filter, Users, X, KeyRound, UserPlus } from "lucide-react";
+import { Loader2, Plus, GraduationCap, Search, Pencil, BookOpen, Filter, Users, X, KeyRound, UserPlus, ImageOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { COMMON_SUBJECTS, ROLE_LABELS, SELF_SIGNUP_ROLES, TEACHING_ROLES } from "./staff-common";
@@ -318,6 +319,15 @@ export default function StaffList() {
     query: { queryKey: getListStaffQueryKey() }
   });
 
+  const rasmlar = useRasmlar();
+  const suratniOlish = async (m: StaffMember) => {
+    if (!(await tasdiqla({ savol: "Profil surati olib tashlansinmi?", matn: `${m.full_name} keyin boshqa surat qo'yishi mumkin.`, tugma: "Olib tashlash" }))) return;
+    try {
+      await api(`/rasmlar/xodim/${m.id}`, { method: "DELETE" });
+      await queryClient.invalidateQueries({ queryKey: ["rasmlar"] });
+      toast({ title: "Surat olib tashlandi", description: m.full_name });
+    } catch (e) { toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message }); }
+  };
   const deleteMutation = useDeleteStaff();
 
   const handleDelete = (id: string) => {
@@ -476,7 +486,7 @@ export default function StaffList() {
           const rahbar = managementRoles.includes(member.role);
           const ozi = SELF_SIGNUP_ROLES.includes(member.role);
           return (
-            <Karta key={member.id} belgi={<Harflar ism={member.full_name} />}
+            <Karta key={member.id} belgi={<Harflar ism={member.full_name} rasm={rasmlar.xodim(member.id)} />}
               menyu={isAdmin && member.role !== "admin" && (
                 <AmalMenyu kim={member.full_name}
                   amallar={[
@@ -485,6 +495,7 @@ export default function StaffList() {
                     ...(rahbar ? [{ nom: member.can_teach ? "Dars o'tishini o'chirish" : "Dars o'tishini yoqish", icon: GraduationCap, bajar: () => void handleToggleCanTeach(member), band: togglingId === member.id }] : []),
                     { nom: "Yangi parol berish", icon: KeyRound, bajar: () => void handleNewPassword(member) },
                     ...(ozi ? [{ nom: "Parolni o'zi yaratsin", icon: UserPlus, bajar: () => void handleOpenSignup(member) }] : []),
+                    ...(rasmlar.xodim(member.id) ? [{ nom: "Profil suratini olib tashlash", icon: ImageOff, bajar: () => void suratniOlish(member) }] : []),
                   ]}
                   ochirish={{ matn: `${member.full_name} tizimdan o'chiriladi.`, bajar: () => handleDelete(member.id) }} />
               )}>

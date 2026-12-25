@@ -12,6 +12,7 @@ import {
   DeleteStudentParams,
 } from "@workspace/api-zod";
 import { requireAuth, requireManager, requireRole, MANAGE_ROLES, hashPassword, getAuthUser, schoolOf } from "../auth/session.js";
+import { egasizlarniOchir } from "../rasmlar/ombor.js";
 import { genUniqueLoginId } from "../auth/login-id.js";
 
 const router: IRouter = Router();
@@ -200,11 +201,13 @@ router.delete("/students/:id", requireRole(...MANAGE_ROLES, "sinf_rahbari"), asy
     if (!cname) { res.status(403).json({ error: "Sizga sinf biriktirilmagan" }); return; }
     if (mid !== null) await query("DELETE FROM users WHERE telegram_id = $1 AND class_name = $2 AND maktab_id = $3", [params.data.id, cname, mid]);
     else await query("DELETE FROM users WHERE telegram_id = $1 AND class_name = $2", [params.data.id, cname]);
+    egasizlarniOchir();
     res.sendStatus(204);
     return;
   }
   if (mid !== null) await query("DELETE FROM users WHERE telegram_id = $1 AND maktab_id = $2", [params.data.id, mid]);
   else await query("DELETE FROM users WHERE telegram_id = $1", [params.data.id]);
+  egasizlarniOchir();
   res.sendStatus(204);
 });
 

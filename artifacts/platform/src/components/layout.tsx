@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
+import { ProfilRasmi } from "@/components/profil-rasmi";
 import { currentViewMaktab } from "@/lib/view-school";
 import { useAuth } from "@/lib/use-auth";
 import { useTheme } from "@/lib/theme";
@@ -287,7 +288,6 @@ function QuickSheet({
   onSkin: () => void;
 }) {
   const [location] = useLocation();
-  const initials = user?.full_name?.[0]?.toUpperCase() ?? "U";
 
   useEffect(() => { if (open) onClose(); }, [location]);
 
@@ -327,12 +327,7 @@ function QuickSheet({
               border: `1px solid ${tanga ? tanga.unvon.color + "40" : "transparent"}`,
             }}
           >
-            <div
-              className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-lg shrink-0 shadow"
-              style={{ background: tanga ? tanga.unvon.color : "#6366f1", ...frameStyle(tanga?.look?.frame) }}
-            >
-              {initials}
-            </div>
+            <ProfilRasmi className="h-14 w-14 rounded-2xl text-lg text-white shadow" style={{ background: tanga ? tanga.unvon.color : "#6366f1", ...frameStyle(tanga?.look?.frame) }} />
             <div className="flex-1 min-w-0">
               <p className="font-bold text-sm truncate">{user?.full_name} {tanga?.look?.emoji}</p>
               <p className="text-xs text-muted-foreground truncate">{roleDisplay[user?.role ?? ""] || user?.role}</p>
@@ -541,7 +536,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const canViewClasses = !isMudir && (mgmtSchoolRoles.includes(user.role) || adminInSchool);
   const canUseFaceId = !isMudir && !faceLockedForMgmt && (["director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"].includes(user.role) || adminInSchool);
   const canSeeLoginIds = !isMudir && ["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"].includes(user.role);
-  const initials = user.full_name?.[0]?.toUpperCase() ?? "U";
   const isDark = theme === "dark";
 
   const onHome = location === "/dashboard" || location === "/";
@@ -682,9 +676,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </Link>
         )}
         <div className="flex items-center gap-3 px-2 py-2 rounded-lg bg-accent" style={backgroundStyle(tanga?.look?.bg)}>
-          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm shrink-0" style={frameStyle(tanga?.look?.frame)}>
-            {initials}
-          </div>
+          <ProfilRasmi className="h-11 w-11 rounded-full bg-primary text-base text-primary-foreground" style={frameStyle(tanga?.look?.frame)} />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold truncate">{user.full_name} {tanga?.look?.emoji}</p>
             <p className="text-xs text-muted-foreground truncate">{roleDisplay[user.role] || user.role}</p>

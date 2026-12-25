@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useSearch, useLocation } from "wouter";
 import { useListStudents, getListStudentsQueryKey } from "@workspace/api-client-react";
+import { useRasmlar } from "@/lib/rasmlar";
 import { useAuth } from "@/lib/use-auth";
 import { QRCodeSVG } from "qrcode.react";
 import { Button } from "@/components/ui/button";
@@ -56,12 +57,14 @@ function IdCardFront({
   login,
   id,
   school,
+  rasm,
 }: {
   full_name: string;
   class_name: string;
   login: string;
   id: string;
   school: string;
+  rasm?: string;
 }) {
   const initials = getInitials(full_name);
 
@@ -130,7 +133,7 @@ function IdCardFront({
           display: "flex", alignItems: "center", justifyContent: "center",
           flexShrink: 0,
         }}>
-          <span style={{ color: "white", fontSize: 22, fontWeight: 800 }}>{initials}</span>
+          {rasm ? <img src={rasm} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 10 }} /> : <span style={{ color: "white", fontSize: 22, fontWeight: 800 }}>{initials}</span>}
         </div>
 
         {/* Info */}
@@ -260,6 +263,7 @@ export default function StudentIdCard() {
 
   const isStudent = user?.role === "student";
   const school = useSchool();
+  const rasmlar = useRasmlar();
 
   const { data: students, isLoading } = useListStudents(
     {},
@@ -300,7 +304,7 @@ export default function StudentIdCard() {
 
   const karta = (
     <>
-      <IdCardFront full_name={student.full_name} class_name={student.class_name} login={student.login} id={String(student.telegram_id)} school={school.nom} />
+      <IdCardFront full_name={student.full_name} class_name={student.class_name} login={student.login} id={String(student.telegram_id)} school={school.nom} rasm={isStudent ? rasmlar.men : rasmlar.oquvchi(student.login)} />
       <IdCardBack full_name={student.full_name} class_name={student.class_name} login={student.login} school={school.nom} tuman={school.tuman} />
     </>
   );
