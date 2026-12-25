@@ -20,7 +20,7 @@ import { api } from "@/lib/face";
 import { shiftOf, shiftTime, useSchoolShifts } from "@/lib/use-school-shifts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Camera, Loader2, Plus, Search, UserPlus, BookOpen, X, Users, GraduationCap, ChevronRight } from "lucide-react";
+import { Camera, Loader2, Merge, Plus, Search, UserPlus, BookOpen, X, Users, GraduationCap, ChevronRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ROLE_LABELS } from "@/modules/staff/staff-common";
 import {
@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { KochirishTarixi, SinfQoshish, type SinfQisqa } from "./sinf-qoshish";
 import { GuruhHolati, useGuruhlar } from "./guruh-holati";
 import { BulkImportSection } from "./bulk-import-section";
 import { IsmTartibi } from "./ism-tartibi";
@@ -99,6 +100,7 @@ export default function ClassesList() {
 
   const guruhlar = useGuruhlar();
   const rasmlar = useRasmlar();
+  const [qoshSinf, setQoshSinf] = useState<SinfQisqa | null>(null);
   const [suratSinf, setSuratSinf] = useState<{ id: string; nom: string } | null>(null);
 
   const createMutation = useCreateClass();
@@ -402,7 +404,8 @@ export default function ClassesList() {
           <GraduationCap className="h-5 w-5 shrink-0 text-primary" />
           <span className="min-w-0 flex-1"><b className="block font-semibold">Yangi o'quv yili</b><span className="block text-sm text-muted-foreground">1-avgustda sinflar o'zi ko'tariladi</span></span>
           <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
-        </Link></>}
+        </Link>
+        <KochirishTarixi /></>}
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[180px] max-w-sm">
@@ -472,6 +475,7 @@ export default function ClassesList() {
                 amallar={[
                   { nom: "Sinf surati", icon: Camera, bajar: () => setSuratSinf({ id: cls.id, nom: cls.name }) },
                   { nom: "Sinf rahbari biriktirish", icon: UserPlus, bajar: () => { setAssignClassId(cls.id); setAssignTeacherId(cls.teacher_id ?? ""); setAssignOpen(true); } },
+                  { nom: "Boshqa sinfga qo'shish", icon: Merge, bajar: () => setQoshSinf(cls) },
                   { nom: "Fanlar va o'qituvchilar", icon: BookOpen, bajar: () => { setSubjectsClassId(cls.id); setSubjectsClassName(cls.name); setSubjectsOpen(true); } },
                 ]}
                 ochirish={{ matn: `${cls.name} sinfi tizimdan o'chiriladi.`, bajar: () => handleDelete(cls.id) }} />
@@ -490,6 +494,7 @@ export default function ClassesList() {
       </section>
       ))}
 
+      {qoshSinf && classes && <SinfQoshish manba={qoshSinf} sinflar={classes} yop={() => setQoshSinf(null)} />}
       {suratSinf && <SinfSuratiOynasi sinf={suratSinf} onClose={() => setSuratSinf(null)} />}
 
       {/* Sinf rahbari biriktirish */}

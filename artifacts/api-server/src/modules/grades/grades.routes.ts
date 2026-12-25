@@ -45,7 +45,10 @@ router.get("/grades", async (req, res): Promise<void> => {
       rows = await query("SELECT * FROM grades WHERE teacher_login = $1 ORDER BY created_at DESC", [login]);
     } else if ((role === "director" || role === "zavuch" || role === "zam_direktor") && req.query["class_name"]) {
       rows = mid !== null
-        ? await query("SELECT * FROM grades WHERE class_name = $1 AND maktab_id = $2 ORDER BY created_at DESC", [req.query["class_name"], mid])
+        ? await query(
+          // Shu sinfga boshqa sinfdan qo'shilgan o'quvchilarning bu yilgi baholari ham
+          `SELECT * FROM grades g WHERE maktab_id = $2 AND (class_name = $1 OR EXISTS (SELECT 1 FROM sinf_kochirish k JOIN users u ON k.nusxa->'oquvchilar' ? u.id::text
+             WHERE k.maktab_id = $2 AND k.qabul = $1 AND k.qaytarildi IS NULL AND k.manba = g.class_name AND u.login = g.student_login AND u.class_name = $1)) ORDER BY created_at DESC`, [req.query["class_name"], mid])
         : await query("SELECT * FROM grades WHERE class_name = $1 ORDER BY created_at DESC", [req.query["class_name"]]);
     } else {
       rows = mid !== null

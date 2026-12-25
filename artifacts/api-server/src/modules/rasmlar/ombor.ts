@@ -58,7 +58,8 @@ export function egasizlarniOchir(): void {
   void tayyor.then(() => query(`DELETE FROM rasmlar r WHERE
        (r.tur = 'oquvchi' AND NOT EXISTS (SELECT 1 FROM users u WHERE u.login = r.ega) AND NOT EXISTS (SELECT 1 FROM arxiv a WHERE a.tur = 'oquvchi' AND a.qator->>'login' = r.ega))
     OR (r.tur = 'sinf' AND NOT EXISTS (SELECT 1 FROM classes c WHERE c.id::text = r.ega)
-        AND NOT EXISTS (SELECT 1 FROM oquv_yili_otish o WHERE o.nusxa->'sinflar' @> jsonb_build_array(jsonb_build_object('id', r.ega))))
+        AND NOT EXISTS (SELECT 1 FROM oquv_yili_otish o WHERE o.nusxa->'sinflar' @> jsonb_build_array(jsonb_build_object('id', r.ega)))
+        AND NOT EXISTS (SELECT 1 FROM sinf_kochirish k WHERE k.nusxa->'sinf' @> jsonb_build_array(jsonb_build_object('id', r.ega))))
     OR (r.tur = 'xodim' AND r.maktab_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM staff s WHERE s.id::text = r.ega) AND NOT EXISTS (SELECT 1 FROM arxiv a WHERE a.id::text = r.ega))`))
     .catch((err) => logger.error({ err }, "egasiz suratlarni o'chirishda xato"));
 }

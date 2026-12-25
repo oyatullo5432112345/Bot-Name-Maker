@@ -39,7 +39,7 @@ export const avtoSana = (yil: number): string => `${yil}-08-01`;
 /** Shu kundan keyin qo'shilgan o'quvchi va sinf yangi o'quv yiliniki: joyida qoladi */
 const yozBoshi = (yil: number): string => `${yil}-06-01`;
 
-const daraja = (nom: string): number => Number(/^\s*(\d{1,2})/.exec(nom)?.[1] ?? 0);
+export const daraja = (nom: string): number => Number(/^\s*(\d{1,2})/.exec(nom)?.[1] ?? 0);
 /** 10-A dan 11-A. 11-sinfga va raqamsiz nomga null */
 const keyingi = (nom: string): string | null => { const d = daraja(nom); return d >= 1 && d <= 10 ? nom.replace(/\d{1,2}/, String(d + 1)) : null; };
 
@@ -132,9 +132,11 @@ export async function qaytar(mid: number, yil: number): Promise<void> {
   const vaqt = new Date();
   try {
     const ids = await inTransaction(async (db) => {
-      const [o] = await db<{ nusxa: { kochgan: unknown[]; arxiv: string[]; sinflar: { id: string; name: string }[]; ochilgan: string[] } }>(
-        "UPDATE oquv_yili_otish SET qaytarildi = $3 WHERE maktab_id = $1 AND oquv_yili = $2 AND qaytarildi IS NULL RETURNING nusxa", [mid, yil, vaqt]);
+      const [o] = await db<{ vaqt: Date; nusxa: { kochgan: unknown[]; arxiv: string[]; sinflar: { id: string; name: string }[]; ochilgan: string[] } }>(
+        "UPDATE oquv_yili_otish SET qaytarildi = $3 WHERE maktab_id = $1 AND oquv_yili = $2 AND qaytarildi IS NULL RETURNING vaqt, nusxa", [mid, yil, vaqt]);
       if (!o) throw new Refusal(404, "Qaytariladigan narsa yo'q");
+      const [kochgan] = await db<{ manba: string; qabul: string }>("SELECT manba, qabul FROM sinf_kochirish WHERE maktab_id = $1 AND qaytarildi IS NULL AND vaqt > $2 ORDER BY vaqt DESC LIMIT 1", [mid, o.vaqt]);
+      if (kochgan) throw new Refusal(409, `Avval Sinflar sahifasida ${kochgan.manba} sinfini ${kochgan.qabul} dan ortga qaytaring`);
       const { nusxa: n } = o, j = JSON.stringify(n);
       const arxivda = await db<{ id: string }>("SELECT id::text AS id FROM arxiv WHERE id::text = ANY($1) AND tiklandi IS NULL", [n.arxiv]);
       for (const a of arxivda) await tikla(db, a.id);
