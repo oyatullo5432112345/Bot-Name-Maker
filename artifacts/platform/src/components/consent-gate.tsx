@@ -81,6 +81,7 @@ export function ConsentGate() {
     queryKey: ["consent-status"],
     queryFn: async () => {
       const r = await fetch(`${API_BASE}/consent/status`, { headers: authJson() });
+      if (!r.ok) throw new Error(`Rozilik holati: ${r.status}`);
       return r.json();
     },
     enabled: !!user && !korishda(), // birovning o'rniga imzolanmaydi

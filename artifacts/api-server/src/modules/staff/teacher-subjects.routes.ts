@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { requireAuth, requireManager, schoolOf, getAuthUser } from "../auth/session.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -10,42 +11,23 @@ router.get("/teacher-subjects", requireAuth, async (req, res): Promise<void> => 
   const teacher_id = req.query["teacher_id"] as string | undefined;
   const mid = schoolOf(getAuthUser(req.headers.authorization));
 
-  let sql = "SELECT id, teacher_id, class_id, subject, created_at FROM teacher_subjects";
+  let sql = `SELECT t.id, t.teacher_id, t.class_id, t.subject, t.created_at,
+                    s.full_name AS teacher_name, s.role AS teacher_role, c.name AS class_name
+               FROM teacher_subjects t LEFT JOIN staff s ON s.id = t.teacher_id LEFT JOIN classes c ON c.id = t.class_id`;
   const params: unknown[] = [];
   const conditions: string[] = [];
 
-  if (class_id) { conditions.push(`class_id = $${params.length + 1}`); params.push(class_id); }
-  if (teacher_id) { conditions.push(`teacher_id = $${params.length + 1}`); params.push(teacher_id); }
-  if (mid !== null) { conditions.push(`maktab_id = $${params.length + 1}`); params.push(mid); }
+  if (class_id) { conditions.push(`t.class_id = $${params.length + 1}`); params.push(class_id); }
+  if (teacher_id) { conditions.push(`t.teacher_id = $${params.length + 1}`); params.push(teacher_id); }
+  if (mid !== null) { conditions.push(`t.maktab_id = $${params.length + 1}`); params.push(mid); }
 
   if (conditions.length > 0) sql += " WHERE " + conditions.join(" AND ");
-  sql += " ORDER BY subject";
+  sql += " ORDER BY t.subject";
 
   try {
-    const data = await query(sql, params);
-
-    const enriched = await Promise.all(
-      data.map(async (row: Record<string, unknown>) => {
-        const [staff, cls] = await Promise.all([
-          queryOne<{ full_name: string; role: string }>(
-            "SELECT full_name, role FROM staff WHERE id = $1", [row["teacher_id"]]
-          ),
-          queryOne<{ name: string }>(
-            "SELECT name FROM classes WHERE id = $1", [row["class_id"]]
-          ),
-        ]);
-        return {
-          ...row,
-          teacher_name: staff?.full_name ?? null,
-          teacher_role: staff?.role ?? null,
-          class_name: cls?.name ?? null,
-        };
-      })
-    );
-
-    res.json(enriched);
+    res.json(await query(sql, params));
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -55,7 +37,7 @@ router.post("/teacher-subjects", requireManager, async (req, res): Promise<void>
     teacher_id?: string; class_id?: string; subject?: string;
   };
 
-  if (!teacher_id || !class_id || !subject?.trim()) {
+  if (!teacher_id || !class_id || typeof subject !== "string" || !subject.trim()) {
     res.status(400).json({ error: "teacher_id, class_id va subject kerak" });
     return;
   }
@@ -81,7 +63,7 @@ router.post("/teacher-subjects", requireManager, async (req, res): Promise<void>
       res.status(409).json({ error: "Bu o'qituvchi bu sinfga bu fandan allaqachon biriktirilgan" });
       return;
     }
-    res.status(500).json({ error: e.message });
+    replyError(res, err);
   }
 });
 
@@ -94,7 +76,7 @@ router.delete("/teacher-subjects/:id", requireManager, async (req, res): Promise
     if (!row) { res.status(404).json({ error: "Biriktirish topilmadi" }); return; }
     res.sendStatus(204);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

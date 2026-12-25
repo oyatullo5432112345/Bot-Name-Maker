@@ -12,6 +12,7 @@ import { oquvchiTili, tilTayyor } from "../../lib/til.js";
 import { requireAuth, requireManager, getAuthUser, schoolOf } from "../auth/session.js";
 import { egasizlarniOchir } from "../rasmlar/ombor.js";
 import { IS_HEAD, setClassTeacher } from "../staff/class-teacher.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -34,7 +35,7 @@ router.get("/classes", async (req, res): Promise<void> => {
 
     res.json(ListClassesResponse.parse(classesWithDetails));
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -92,7 +93,7 @@ router.post("/classes", requireManager, async (req, res): Promise<void> => {
     if (msg.includes("unique") || msg.includes("duplicate")) {
       res.status(409).json({ error: `"${parsed.data.name}" nomli sinf allaqachon mavjud` });
     } else {
-      res.status(500).json({ error: "Sinf qo'shishda xatolik: " + msg });
+      replyError(res, err);
     }
   }
 });

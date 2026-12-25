@@ -81,12 +81,12 @@ router.post("/board-games", requireGameStaff, async (req, res): Promise<void> =>
       for (const c of d.cells) {
         const points = c.points ?? (c.type === "question" ? DEFAULT_POINTS[c.difficulty ?? "orta"] : c.type === "bonus" || c.type === "penalty" ? 15 : 0);
         await db(
-          `INSERT INTO board_cells (game_id, position, type, question, options, correct_index, correct_text, difficulty, points, time_seconds, steal_percent)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+          `INSERT INTO board_cells (game_id, position, type, question, options, correct_index, correct_text, difficulty, points, time_seconds, steal_percent, maktab_id)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
           [
             game!.id, c.position, c.type, c.question ?? null,
             c.options ? JSON.stringify(c.options) : null, c.correct_index ?? null, c.correct_text ?? null,
-            c.difficulty ?? null, points, c.time_seconds ?? null, c.steal_percent,
+            c.difficulty ?? null, points, c.time_seconds ?? null, c.steal_percent, school ?? 3,
           ]
         );
       }
@@ -244,7 +244,7 @@ router.post("/board-games/import", requireGameStaff, async (req, res): Promise<v
     const questions = JSON.parse(cleaned);
     res.json({ questions });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message ?? "Xatolik" });
+    replyError(res, err);
   }
 });
 

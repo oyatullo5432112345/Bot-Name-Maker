@@ -16,6 +16,7 @@ import { Router, type IRouter, type Request } from "express";
 import crypto from "node:crypto";
 import { query, queryOne } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
+import { replyError } from "../lib/reply-error.js";
 import { getAuthUser, schoolOf } from "../modules/auth/session.js";
 
 const router: IRouter = Router();
@@ -125,21 +126,36 @@ function makeCode(digits: number): string {
   const max = 10 ** n;
   return String(crypto.randomInt(0, max)).padStart(n, "0");
 }
-async function logEvent(computerId: string | null, name: string, action: string, detail: string, actor: string): Promise<void> {
+async function logEvent(maktab: number, computerId: string | null, name: string, action: string, detail: string, actor: string): Promise<void> {
   await query(
-    "INSERT INTO lab_events (computer_id, computer_name, action, detail, actor) VALUES ($1,$2,$3,$4,$5)",
-    [computerId, name, action, detail, actor]
-  ).catch(() => {});
+    "INSERT INTO lab_events (maktab_id, computer_id, computer_name, action, detail, actor) VALUES ($1,$2,$3,$4,$5,$6)",
+    [maktab, computerId, name, action, detail, actor]
+  ).catch((err) => logger.warn({ err }, "Kompyuter sinfi jurnaliga yozilmadi"));
 }
-async function enqueue(computerId: string, action: string, payload: Record<string, unknown>, by: string): Promise<void> {
+async function enqueue(c: ComputerRow, action: string, payload: Record<string, unknown>, by: string): Promise<void> {
   await query(
-    "INSERT INTO lab_commands (computer_id, action, payload, created_by) VALUES ($1,$2,$3,$4)",
-    [computerId, action, JSON.stringify(payload), by]
+    "INSERT INTO lab_commands (maktab_id, computer_id, action, payload, created_by) VALUES ($1,$2,$3,$4,$5)",
+    [c.maktab_id, c.id, action, JSON.stringify(payload), by]
   );
+}
+
+const matn = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+const matnYoki = (v: unknown): string | null => (typeof v === "string" ? v.trim() : null);
+
+/** Xona yoki kompyuter shu odamning maktabidami: boshqa maktabniki "topilmadi" bo'lib ko'rinadi */
+async function ozMaktabi(jadval: "lab_rooms" | "lab_computers", id: unknown, u: AuthUser): Promise<number | null> {
+  const mid = schoolOf(u);
+  const r = await queryOne<{ maktab_id: number }>(`SELECT maktab_id FROM ${jadval} WHERE id::text = $1`, [String(id)]);
+  return r && (mid === null || r.maktab_id === mid) ? r.maktab_id : null;
+}
+const XONA_YOQ = "Xona topilmadi", KOMPYUTER_YOQ = "Kompyuter topilmadi";
+async function kompyuter(id: unknown, u: AuthUser): Promise<ComputerRow | null> {
+  return (await ozMaktabi("lab_computers", id, u)) === null ? null : queryOne<ComputerRow>("SELECT * FROM lab_computers WHERE id = $1", [id]);
 }
 
 interface ComputerRow {
   id: string;
+  maktab_id: number;
   room_id: string | null;
   name: string;
   host: string;
@@ -218,11 +234,11 @@ router.post("/lab/rooms", async (req, res): Promise<void> => {
   const u = authAs(req, MANAGE);
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
   const { name, note } = req.body as { name?: string; note?: string };
-  if (!name || !name.trim()) { res.status(400).json({ error: "Xona nomi kerak" }); return; }
+  if (!matn(name)) { res.status(400).json({ error: "Xona nomi kerak" }); return; }
   const mid = schoolOf(u);
   const row = await queryOne<{ id: string }>(
     "INSERT INTO lab_rooms (name, note, maktab_id) VALUES ($1,$2,$3) RETURNING id",
-    [name.trim(), (note ?? "").trim(), mid ?? 3]
+    [matn(name), matn(note), mid ?? 3]
   );
   res.json({ ok: true, id: row?.id });
 });
@@ -230,14 +246,16 @@ router.patch("/lab/rooms/:id", async (req, res): Promise<void> => {
   const u = authAs(req, MANAGE);
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
   const { name, note } = req.body as { name?: string; note?: string };
+  if ((await ozMaktabi("lab_rooms", req.params.id, u)) === null) { res.status(404).json({ error: XONA_YOQ }); return; }
   await query("UPDATE lab_rooms SET name = COALESCE($2, name), note = COALESCE($3, note) WHERE id = $1", [
-    req.params.id, name?.trim() ?? null, note?.trim() ?? null,
+    req.params.id, matn(name) || null, matnYoki(note),
   ]);
   res.json({ ok: true });
 });
 router.delete("/lab/rooms/:id", async (req, res): Promise<void> => {
   const u = authAs(req, MANAGE);
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
+  if ((await ozMaktabi("lab_rooms", req.params.id, u)) === null) { res.status(404).json({ error: XONA_YOQ }); return; }
   await query("DELETE FROM lab_rooms WHERE id = $1", [req.params.id]);
   res.json({ ok: true });
 });
@@ -247,40 +265,46 @@ router.post("/lab/computers", async (req, res): Promise<void> => {
   const u = authAs(req, MANAGE);
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
   const { name, host, room_id, note } = req.body as { name?: string; host?: string; room_id?: string | null; note?: string };
-  if (!name || !name.trim()) { res.status(400).json({ error: "Kompyuter nomi kerak" }); return; }
-  if (!host || !host.trim()) { res.status(400).json({ error: "IP yoki hostname kerak" }); return; }
-  const mid = schoolOf(u);
+  if (!matn(name)) { res.status(400).json({ error: "Kompyuter nomi kerak" }); return; }
+  if (!matn(host)) { res.status(400).json({ error: "IP yoki hostname kerak" }); return; }
+  const xona = room_id ? await ozMaktabi("lab_rooms", room_id, u) : null;
+  if (room_id && xona === null) { res.status(404).json({ error: XONA_YOQ }); return; }
+  const mid = xona ?? schoolOf(u) ?? 3;
   try {
     const row = await queryOne<{ id: string }>(
       "INSERT INTO lab_computers (name, host, room_id, note, maktab_id) VALUES ($1,$2,$3,$4,$5) RETURNING id",
-      [name.trim(), host.trim(), room_id || null, (note ?? "").trim(), mid ?? 3]
+      [matn(name), matn(host), room_id || null, matn(note), mid]
     );
-    await logEvent(row?.id ?? null, name.trim(), "add", host.trim(), actorName(u));
+    await logEvent(mid, row?.id ?? null, matn(name), "add", matn(host), actorName(u));
     res.json({ ok: true, id: row?.id });
   } catch (e) {
-    const msg = (e as { code?: string }).code === "23505" ? "Bu IP/host allaqachon qo'shilgan" : (e as Error).message;
-    res.status(400).json({ error: msg });
+    if ((e as { code?: string }).code === "23505") { res.status(400).json({ error: "Bu IP/host allaqachon qo'shilgan" }); return; }
+    replyError(res, e);
   }
 });
 router.patch("/lab/computers/:id", async (req, res): Promise<void> => {
   const u = authAs(req, MANAGE);
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
   const { name, host, room_id, note } = req.body as { name?: string; host?: string; room_id?: string | null; note?: string };
+  const maktab = await ozMaktabi("lab_computers", req.params.id, u);
+  if (maktab === null) { res.status(404).json({ error: KOMPYUTER_YOQ }); return; }
+  if (room_id && (await ozMaktabi("lab_rooms", room_id, u)) !== maktab) { res.status(404).json({ error: XONA_YOQ }); return; }
   await query(
     `UPDATE lab_computers SET
        name = COALESCE($2, name), host = COALESCE($3, host),
-       room_id = $4, note = COALESCE($5, note), updated_at = NOW()
+       room_id = CASE WHEN $6 THEN $4::uuid ELSE room_id END, note = COALESCE($5, note), updated_at = NOW()
      WHERE id = $1`,
-    [req.params.id, name?.trim() ?? null, host?.trim() ?? null, room_id === undefined ? null : (room_id || null), note?.trim() ?? null]
+    [req.params.id, matn(name) || null, matn(host) || null, room_id || null, matnYoki(note), room_id !== undefined]
   );
   res.json({ ok: true });
 });
 router.delete("/lab/computers/:id", async (req, res): Promise<void> => {
   const u = authAs(req, MANAGE);
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
-  const c = await queryOne<{ name: string }>("SELECT name FROM lab_computers WHERE id = $1", [req.params.id]);
-  await query("DELETE FROM lab_computers WHERE id = $1", [req.params.id]);
-  await logEvent(null, c?.name ?? "", "remove", "", actorName(u));
+  const c = await kompyuter(req.params.id, u);
+  if (!c) { res.status(404).json({ error: KOMPYUTER_YOQ }); return; }
+  await query("DELETE FROM lab_computers WHERE id = $1", [c.id]);
+  await logEvent(c.maktab_id, null, c.name, "remove", "", actorName(u));
   res.json({ ok: true });
 });
 
@@ -292,8 +316,8 @@ async function lockOne(c: ComputerRow, u: AuthUser, s: LabSettings, message: str
     "UPDATE lab_computers SET locked = TRUE, unlock_code = $2, locked_by = $3, locked_at = NOW(), updated_at = NOW() WHERE id = $1",
     [c.id, code, actorName(u)]
   );
-  await enqueue(c.id, "lock", { message: s.show_message_on_lock ? message : "" }, actorName(u));
-  await logEvent(c.id, c.name, "lock", "", actorName(u));
+  await enqueue(c, "lock", { message: s.show_message_on_lock ? message : "" }, actorName(u));
+  await logEvent(c.maktab_id, c.id, c.name, "lock", "", actorName(u));
   return code;
 }
 
@@ -303,9 +327,9 @@ router.post("/lab/computers/:id/lock", async (req, res): Promise<void> => {
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
   const s = await getSettings();
   if (!isManager(u) && !s.teacher_can_lock) { res.status(403).json({ error: "O'qituvchilarga bloklash yoqilmagan" }); return; }
-  const c = await queryOne<ComputerRow>("SELECT * FROM lab_computers WHERE id = $1", [req.params.id]);
+  const c = await kompyuter(req.params.id, u);
   if (!c) { res.status(404).json({ error: "Kompyuter topilmadi" }); return; }
-  const message = ((req.body as { message?: string }).message ?? s.lock_message).slice(0, 400);
+  const message = (matnYoki((req.body as { message?: unknown }).message) ?? s.lock_message).slice(0, 400);
   const code = await lockOne(c, u, s, message);
   res.json({ ok: true, code: isManager(u) ? code : undefined });
 });
@@ -317,14 +341,14 @@ router.post("/lab/computers/:id/unlock", async (req, res): Promise<void> => {
   const s = await getSettings();
   const manager = isManager(u);
   if (!manager && !s.teacher_can_unlock) { res.status(403).json({ error: "O'qituvchilarga ochish yoqilmagan" }); return; }
-  const c = await queryOne<ComputerRow>("SELECT * FROM lab_computers WHERE id = $1", [req.params.id]);
+  const c = await kompyuter(req.params.id, u);
   if (!c) { res.status(404).json({ error: "Kompyuter topilmadi" }); return; }
   const { code, force } = req.body as { code?: string; force?: boolean };
   const bypass = manager && force === true; // rahbar kodsiz ham ocha oladi
   if (!bypass) {
     if (!c.unlock_code) { res.status(400).json({ error: "Kod topilmadi — rahbariyat kodni qayta chiqarsin" }); return; }
     if (!code || String(code).trim() !== c.unlock_code) {
-      await logEvent(c.id, c.name, "unlock_fail", "kod noto'g'ri", actorName(u));
+      await logEvent(c.maktab_id, c.id, c.name, "unlock_fail", "kod noto'g'ri", actorName(u));
       res.status(403).json({ error: "Kod noto'g'ri" });
       return;
     }
@@ -333,8 +357,8 @@ router.post("/lab/computers/:id/unlock", async (req, res): Promise<void> => {
     "UPDATE lab_computers SET locked = FALSE, unlock_code = '', locked_by = '', locked_at = NULL, updated_at = NOW() WHERE id = $1",
     [c.id]
   );
-  await enqueue(c.id, "unlock", {}, actorName(u));
-  await logEvent(c.id, c.name, "unlock", bypass ? "kodsiz (rahbar)" : "kod bilan", actorName(u));
+  await enqueue(c, "unlock", {}, actorName(u));
+  await logEvent(c.maktab_id, c.id, c.name, "unlock", bypass ? "kodsiz (rahbar)" : "kod bilan", actorName(u));
   res.json({ ok: true });
 });
 
@@ -343,11 +367,11 @@ router.post("/lab/computers/:id/code", async (req, res): Promise<void> => {
   const u = authAs(req, MANAGE);
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
   const s = await getSettings();
-  const c = await queryOne<ComputerRow>("SELECT * FROM lab_computers WHERE id = $1", [req.params.id]);
+  const c = await kompyuter(req.params.id, u);
   if (!c) { res.status(404).json({ error: "Kompyuter topilmadi" }); return; }
   const code = makeCode(s.code_digits);
   await query("UPDATE lab_computers SET unlock_code = $2, updated_at = NOW() WHERE id = $1", [c.id, code]);
-  await logEvent(c.id, c.name, "code", "kod yangilandi", actorName(u));
+  await logEvent(c.maktab_id, c.id, c.name, "code", "kod yangilandi", actorName(u));
   res.json({ ok: true, code });
 });
 
@@ -358,10 +382,10 @@ router.post("/lab/computers/:id/action", async (req, res): Promise<void> => {
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
   const { action, message } = req.body as { action?: string; message?: string };
   if (!action || !DIRECT_ACTIONS.includes(action)) { res.status(400).json({ error: "Noto'g'ri amal" }); return; }
-  const c = await queryOne<ComputerRow>("SELECT * FROM lab_computers WHERE id = $1", [req.params.id]);
+  const c = await kompyuter(req.params.id, u);
   if (!c) { res.status(404).json({ error: "Kompyuter topilmadi" }); return; }
-  await enqueue(c.id, action, action === "message" ? { message: (message ?? "").slice(0, 400) } : {}, actorName(u));
-  await logEvent(c.id, c.name, action, (message ?? "").slice(0, 120), actorName(u));
+  await enqueue(c, action, action === "message" ? { message: matn(message).slice(0, 400) } : {}, actorName(u));
+  await logEvent(c.maktab_id, c.id, c.name, action, matn(message).slice(0, 120), actorName(u));
   res.json({ ok: true });
 });
 
@@ -372,18 +396,20 @@ router.post("/lab/rooms/:id/lock", async (req, res): Promise<void> => {
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
   const s = await getSettings();
   if (!isManager(u) && !s.teacher_can_lock) { res.status(403).json({ error: "O'qituvchilarga bloklash yoqilmagan" }); return; }
+  const maktab = await ozMaktabi("lab_rooms", req.params.id, u);
+  if (maktab === null) { res.status(404).json({ error: XONA_YOQ }); return; }
   const comps = await query<ComputerRow>("SELECT * FROM lab_computers WHERE room_id = $1", [req.params.id]);
   if (comps.length === 0) { res.status(404).json({ error: "Xonada kompyuter yo'q" }); return; }
   const code = makeCode(s.code_digits);
-  const message = ((req.body as { message?: string }).message ?? s.lock_message).slice(0, 400);
+  const message = (matnYoki((req.body as { message?: unknown }).message) ?? s.lock_message).slice(0, 400);
   for (const c of comps) {
     await query(
       "UPDATE lab_computers SET locked = TRUE, unlock_code = $2, locked_by = $3, locked_at = NOW(), updated_at = NOW() WHERE id = $1",
       [c.id, code, actorName(u)]
     );
-    await enqueue(c.id, "lock", { message: s.show_message_on_lock ? message : "" }, actorName(u));
+    await enqueue(c, "lock", { message: s.show_message_on_lock ? message : "" }, actorName(u));
   }
-  await logEvent(null, `Xona (${comps.length} ta)`, "lock", "ommaviy", actorName(u));
+  await logEvent(maktab, null, `Xona (${comps.length} ta)`, "lock", "ommaviy", actorName(u));
   res.json({ ok: true, code: isManager(u) ? code : undefined, count: comps.length });
 });
 
@@ -394,6 +420,8 @@ router.post("/lab/rooms/:id/unlock", async (req, res): Promise<void> => {
   const s = await getSettings();
   const manager = isManager(u);
   if (!manager && !s.teacher_can_unlock) { res.status(403).json({ error: "O'qituvchilarga ochish yoqilmagan" }); return; }
+  const maktab = await ozMaktabi("lab_rooms", req.params.id, u);
+  if (maktab === null) { res.status(404).json({ error: XONA_YOQ }); return; }
   const comps = await query<ComputerRow>("SELECT * FROM lab_computers WHERE room_id = $1 AND locked = TRUE", [req.params.id]);
   const { code, force } = req.body as { code?: string; force?: boolean };
   const bypass = manager && force === true;
@@ -404,11 +432,11 @@ router.post("/lab/rooms/:id/unlock", async (req, res): Promise<void> => {
       "UPDATE lab_computers SET locked = FALSE, unlock_code = '', locked_by = '', locked_at = NULL, updated_at = NOW() WHERE id = $1",
       [c.id]
     );
-    await enqueue(c.id, "unlock", {}, actorName(u));
+    await enqueue(c, "unlock", {}, actorName(u));
     count++;
   }
   if (count === 0 && !bypass) { res.status(403).json({ error: "Kod noto'g'ri (yoki bloklangan kompyuter yo'q)" }); return; }
-  await logEvent(null, `Xona (${count} ta)`, "unlock", bypass ? "kodsiz (rahbar)" : "kod bilan", actorName(u));
+  await logEvent(maktab, null, `Xona (${count} ta)`, "unlock", bypass ? "kodsiz (rahbar)" : "kod bilan", actorName(u));
   res.json({ ok: true, count });
 });
 
@@ -418,8 +446,9 @@ router.get("/lab/settings", async (req, res): Promise<void> => {
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
   res.json(await getSettings());
 });
+// Sozlama hamma maktab uchun bitta, shuning uchun faqat admin o'zgartiradi
 router.post("/lab/settings", async (req, res): Promise<void> => {
-  const u = authAs(req, MANAGE);
+  const u = authAs(req, ["admin"]);
   if (!u) { res.status(403).json({ error: "Ruxsat yo'q" }); return; }
   const cur = await getSettings();
   const b = req.body as Partial<LabSettings>;

@@ -3,6 +3,7 @@ import { Router, type IRouter } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { getAuthUser, requireManager, requireRole, schoolOf } from "../auth/session.js";
 import { genUniqueLoginId } from "../auth/login-id.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -21,7 +22,7 @@ router.get("/admin/staff-ids", requireManager, async (req, res): Promise<void> =
         );
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: `Kirish IDlarini yuklab bo'lmadi: ${(err as Error).message}` });
+    replyError(res, err);
   }
 });
 
@@ -37,7 +38,7 @@ router.post("/admin/staff-ids/regenerate", requireRole("admin"), async (req, res
     await query("UPDATE staff SET login_id = $1 WHERE id = $2", [newId, staff_id]);
     res.json({ login_id: newId });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -56,7 +57,7 @@ router.post("/admin/staff-ids/regenerate-all", requireRole("admin"), async (req,
     }
     res.json({ updated });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

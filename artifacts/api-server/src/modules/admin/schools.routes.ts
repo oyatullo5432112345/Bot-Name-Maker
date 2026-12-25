@@ -68,7 +68,7 @@ router.get("/maktablar/mine", async (req, res): Promise<void> => {
       ? { id: m.id, nom: m.nom, tuman: m.tuman, is_admin: false, tolov, locked: deleted, deleted, is_mgmt, ikki_smena: m.ikki_smena }
       : { id: mid, nom: `${mid}-maktab`, tuman: "Toshloq", is_admin: false, tolov, locked: false, deleted: false, is_mgmt, ikki_smena: false });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

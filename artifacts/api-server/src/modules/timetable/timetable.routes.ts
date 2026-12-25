@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { SHIFT_SQL, shiftTimesFor } from "../../lib/period-times.js";
 import { query, queryOne } from "../../lib/db.js";
 import { requireAuth, requireManager, schoolOf, getAuthUser } from "../auth/session.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -22,32 +23,36 @@ const DAY_NAMES: Record<number, string> = {
   4: "Payshanba", 5: "Juma", 6: "Shanba",
 };
 
-export async function enrichEntry(entry: {
+interface Dars {
   id: string; class_id: string; day_of_week: number;
   period: number; subject: string; teacher_id: string | null; created_at: string; maktab_id?: number | null;
-}) {
-  let teacher_name: string | null = null;
-
-  if (entry.teacher_id) {
-    const staff = await queryOne<{ full_name: string }>(
-      "SELECT full_name FROM staff WHERE id = $1", [entry.teacher_id]
-    );
-    teacher_name = staff?.full_name ?? null;
-  }
-
-  const cls = await queryOne<{ name: string; smena: number }>(
-    `SELECT c.name, ${SHIFT_SQL} AS smena FROM classes c LEFT JOIN maktablar m ON m.id = c.maktab_id WHERE c.id = $1`, [entry.class_id]);
-  const smena = cls?.smena ?? 0;
-  const pt = await shiftTimesFor(entry.maktab_id ?? null, smena);
-  return {
-    ...entry,
-    teacher_name,
-    class_name: cls?.name ?? null,
-    smena,
-    day_name: DAY_NAMES[entry.day_of_week] ?? "",
-    period_time: pt[entry.period] ?? "",
-  };
 }
+
+/** Ustoz ismi, sinf nomi va soati qo'shiladi: jadval qancha uzun bo'lsa ham bazaga ikkita so'rov ketadi */
+export async function enrichEntries<T extends Dars>(darslar: T[]) {
+  if (!darslar.length) return [];
+  const [ustozlar, sinflar] = await Promise.all([
+    query<{ id: string; full_name: string }>("SELECT id, full_name FROM staff WHERE id = ANY($1)", [[...new Set(darslar.flatMap((d) => d.teacher_id ?? []))]]),
+    query<{ id: string; name: string; smena: number }>(
+      `SELECT c.id, c.name, ${SHIFT_SQL} AS smena FROM classes c LEFT JOIN maktablar m ON m.id = c.maktab_id WHERE c.id = ANY($1)`,
+      [[...new Set(darslar.map((d) => d.class_id))]]),
+  ]);
+  const ustoz = new Map(ustozlar.map((u) => [u.id, u.full_name])), sinf = new Map(sinflar.map((c) => [c.id, c]));
+  const vaqtlar = new Map<string, Promise<Record<number, string>>>();
+  return Promise.all(darslar.map(async (d) => {
+    const c = sinf.get(d.class_id), smena = c?.smena ?? 0, mid = d.maktab_id ?? null, kalit = `${mid}:${smena}`;
+    if (!vaqtlar.has(kalit)) vaqtlar.set(kalit, shiftTimesFor(mid, smena));
+    return {
+      ...d,
+      teacher_name: (d.teacher_id && ustoz.get(d.teacher_id)) || null,
+      class_name: c?.name ?? null,
+      smena,
+      day_name: DAY_NAMES[d.day_of_week] ?? "",
+      period_time: (await vaqtlar.get(kalit)!)[d.period] ?? "",
+    };
+  }));
+}
+export const enrichEntry = async <T extends Dars>(dars: T) => (await enrichEntries([dars]))[0]!;
 
 // GET /api/timetable
 router.get("/timetable", requireAuth, async (req, res): Promise<void> => {
@@ -67,11 +72,9 @@ router.get("/timetable", requireAuth, async (req, res): Promise<void> => {
     if (conditions.length > 0) sql += " WHERE " + conditions.join(" AND ");
     sql += " ORDER BY day_of_week, period";
 
-    const data = await query(sql, params);
-    const enriched = await Promise.all((data).map(enrichEntry));
-    res.json(enriched);
+    res.json(await enrichEntries(await query<Dars>(sql, params)));
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -82,7 +85,7 @@ router.post("/timetable", requireManager, async (req, res): Promise<void> => {
     subject?: string; teacher_id?: string | null;
   };
 
-  if (!class_id || !day_of_week || !period || !subject?.trim()) {
+  if (!class_id || !day_of_week || !period || typeof subject !== "string" || !subject.trim()) {
     res.status(400).json({ error: "class_id, day_of_week, period va subject kerak" });
     return;
   }
@@ -111,7 +114,7 @@ router.post("/timetable", requireManager, async (req, res): Promise<void> => {
     const enriched = await enrichEntry(data!);
     res.status(201).json(enriched);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -124,7 +127,7 @@ router.put("/timetable/:id", requireManager, async (req, res): Promise<void> => 
   const values: unknown[] = [];
   let idx = 1;
 
-  if (subject?.trim()) { setClauses.push(`subject = $${idx++}`); values.push(subject.trim()); }
+  if (typeof subject === "string" && subject.trim()) { setClauses.push(`subject = $${idx++}`); values.push(subject.trim()); }
   if (teacher_id !== undefined) { setClauses.push(`teacher_id = $${idx++}`); values.push(teacher_id); }
 
   if (setClauses.length === 0) {
@@ -167,7 +170,7 @@ router.delete("/timetable/:id", requireManager, async (req, res): Promise<void> 
     if (!row) { res.status(404).json({ error: "Yozuv topilmadi" }); return; }
     res.sendStatus(204);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

@@ -18,6 +18,7 @@ import { adminPayload, staffByLoginId, staffPayload, studentByLogin, studentByLo
 import { ensureAdminId, ensureLoginId, getAuthSettings } from "./login-id.js";
 import { alertAdmin } from "../../lib/admin-alert.js";
 import { isRateLimited, clearRateLimit } from "../../lib/rate-limit.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -187,7 +188,7 @@ router.get("/auth/my-id", async (req, res): Promise<void> => {
     else login_id = await ensureLoginId("staff", String(u.id));
     res.json({ login_id });
   } catch (e) {
-    res.status(500).json({ error: (e as Error).message });
+    replyError(res, e);
   }
 });
 

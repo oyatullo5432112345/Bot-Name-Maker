@@ -6,6 +6,7 @@ import { inTransaction, query } from "../../lib/db.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
 import { invalidatePeriodTimes } from "../../lib/period-times.js";
 import { schoolShifts } from "./shifts.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -37,7 +38,7 @@ router.get("/maktab-periods", async (req, res): Promise<void> => {
       "SELECT period, start_time, end_time FROM smena_darslari WHERE maktab_id = $1 ORDER BY period", [mid]) : [];
     res.json({ periods: rows, second });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -118,7 +119,7 @@ router.put("/maktab-periods", async (req, res): Promise<void> => {
     invalidatePeriodTimes(mid); // Face ID va boshqa joylar yangi vaqtni darhol ko'rsin
     res.json({ ok: true, saved: items.length });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

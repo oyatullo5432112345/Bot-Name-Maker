@@ -146,7 +146,7 @@ router.get("/elib/file/:bookId/:kind", async (req, res): Promise<void> => {
       return;
     }
     res.end(data);
-  } catch (err) { res.status(500).send((err as Error).message); }
+  } catch (err) { replyError(res, err); }
 });
 
 export default router;

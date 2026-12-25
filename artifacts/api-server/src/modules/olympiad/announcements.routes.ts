@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { requireAuth, getAuthUser } from "../auth/session.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -24,7 +25,7 @@ router.get("/olimpiada-announce", async (_req, res): Promise<void> => {
     if (!row) { res.json(null); return; }
     res.json(row);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -43,7 +44,7 @@ router.get("/olimpiada-announce/all", requireAuth, async (req, res): Promise<voi
     );
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -56,7 +57,7 @@ router.post("/olimpiada-announce", requireAuth, async (req, res): Promise<void> 
   const { title, start_time, end_time } = req.body as {
     title?: string; start_time?: string; end_time?: string;
   };
-  if (!title?.trim() || !start_time) {
+  if (typeof title !== "string" || !title.trim() || !start_time) {
     res.status(400).json({ error: "title va start_time kerak" }); return;
   }
   try {
@@ -68,7 +69,7 @@ router.post("/olimpiada-announce", requireAuth, async (req, res): Promise<void> 
     );
     res.status(201).json(row);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -88,7 +89,7 @@ router.patch("/olimpiada-announce/:id", requireAuth, async (req, res): Promise<v
     if (!row) { res.status(404).json({ error: "Topilmadi" }); return; }
     res.json(row);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 
@@ -102,7 +103,7 @@ router.delete("/olimpiada-announce/:id", requireAuth, async (req, res): Promise<
     await query("DELETE FROM olimpiada_announcements WHERE id = $1", [req.params["id"]]);
     res.sendStatus(204);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

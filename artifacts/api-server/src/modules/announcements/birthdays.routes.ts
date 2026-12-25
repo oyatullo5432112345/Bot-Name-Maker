@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { query } from "../../lib/db.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -21,7 +22,7 @@ router.get("/birthdays/today", async (req, res): Promise<void> => {
       [schoolOf(user)]
     ));
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    replyError(res, err);
   }
 });
 

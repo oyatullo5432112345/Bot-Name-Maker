@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
 import { enrichEntry } from "./timetable.routes.js";
+import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
 
@@ -181,7 +182,7 @@ router.post("/timetable/import", async (req, res): Promise<void> => {
       unmatched,
     });
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message ?? "Kutilmagan xatolik" });
+    replyError(res, err);
   }
 });
 
