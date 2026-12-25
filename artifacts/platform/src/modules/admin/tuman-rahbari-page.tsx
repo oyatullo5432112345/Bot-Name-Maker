@@ -43,7 +43,7 @@ export default function TumanRahbariPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 pb-12">
-      <BolimSarlavha rasm="maktablar" nom="Tuman rahbari" izoh="Xalq ta'limi bo'limi rahbari maktablarni faqat ko'radi" />
+      <BolimSarlavha rasm="maktablar" nom="Tuman rahbari" izoh="Xalq ta'limi bo'limi rahbari maktablarni va jonli kamerani ko'radi, navbatchini chaqiradi" />
 
       {isLoading ? <Loader2 className="mx-auto my-8 h-6 w-6 animate-spin text-muted-foreground" /> : data?.rahbarlar.map((r) => (
         <article key={r.id} className="rounded-2xl border bg-card p-4">

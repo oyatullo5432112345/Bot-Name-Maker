@@ -4,7 +4,7 @@ import { query, queryOne } from "../../lib/db.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { isHoliday, uzToday } from "../../lib/tatil.js";
 import { botNomi } from "../../lib/telegram-api.js";
-import { adminOnly, schoolId } from "../admin/schools.routes.js";
+import { adminOnly, PLANSHET_BOR, schoolId } from "../admin/schools.routes.js";
 import { requireRole } from "../auth/session.js";
 import { attendance, FULL_DAY } from "../dashboard/overview.routes.js";
 import { IS_HEAD } from "../staff/class-teacher.js";
@@ -60,7 +60,7 @@ router.get("/tuman/umumiy", korish, javob(async () => {
 router.get("/tuman/maktab/:id", korish, javob(async (id) => {
   const [m] = await maktablar(id);
   if (!m) throw new Refusal(404, "Maktab topilmadi");
-  const [davomat, sinflar, royxat] = await Promise.all([
+  const [davomat, sinflar, royxat, qurilma] = await Promise.all([
     attendance(id, m.oquvchi),
     query(
       `SELECT c.name AS nom, COALESCE(o.soni, 0)::int AS oquvchi, b.ortacha::float AS ortacha,
@@ -73,8 +73,9 @@ router.get("/tuman/maktab/:id", korish, javob(async (id) => {
         WHERE c.maktab_id = $1`, [id]),
     queryOne<{ jami: number; otgan: number }>(
       "SELECT COUNT(*)::int AS jami, COUNT(*) FILTER (WHERE COALESCE(password, '') <> '')::int AS otgan FROM staff WHERE maktab_id = $1 AND role <> 'admin'", [id]),
+    queryOne<{ turniket_bor: boolean; planshet_bor: boolean }>(`SELECT m.turniket_bor, ${PLANSHET_BOR} AS planshet_bor FROM maktablar m WHERE m.id = $1`, [id]),
   ]);
-  return { ...m, davomat, sinflar, xodim_otgan: royxat?.otgan ?? 0 };
+  return { ...m, ...qurilma, davomat, sinflar, xodim_otgan: royxat?.otgan ?? 0 };
 }, true));
 
 // ─── Rolni berish va olish: faqat admin ──────────────────────────────────────

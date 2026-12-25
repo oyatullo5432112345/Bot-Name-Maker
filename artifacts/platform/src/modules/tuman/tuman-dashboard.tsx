@@ -1,5 +1,5 @@
-// Tuman bo'yicha umumiy ko'rinish: xalq ta'limi bo'limi rahbarining bosh sahifasi. Hammasi faqat ko'rish uchun.
-import { useState } from "react";
+// Tuman bo'yicha umumiy ko'rinish: xalq ta'limi bo'limi rahbarining bosh sahifasi. Ma'lumot o'zgartirilmaydi, jonli kuzatuvda ko'rish va chaqirish bor.
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarOff, ChevronRight, Loader2, Search } from "lucide-react";
 import { Link } from "wouter";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { api } from "@/lib/face";
 import { uzDayText } from "@/lib/uz-date";
 import { MaktablarXaritasi } from "@/modules/joylashuv/maktablar-xaritasi";
+import { JonliQator, useJonliMaktablar } from "@/modules/faceid/watch/jonli-qator";
 import { foiz, son, SonlarKartasi, type TumanMaktab } from "./tuman-types";
 
 const TARTIB = [["raqam", "Raqami"], ["davomat", "Davomati"], ["faol", "Faolligi"]] as const;
@@ -36,6 +37,30 @@ function TumanDavomati({ list }: { list: TumanMaktab[] }) {
             ))}
           </dl>
         </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Hozir Face ID ekrani ochiq maktablar: kamerasini ko'rish va navbatchini chaqirish shu yerda */
+function JonliKuzatuv({ list }: { list: TumanMaktab[] }) {
+  const { data, error } = useJonliMaktablar(true);
+  const korilgan = useRef(new Set<number>()); // ulangani uzilsa ham qatori turadi, sababi ko'rinib qolsin
+  for (const j of data ?? []) if (j.kiosklar.length) korilgan.current.add(j.id);
+  const ulangan = list.filter((m) => korilgan.current.has(m.id));
+  return (
+    <Card>
+      <CardContent className="p-4">
+        <h2 className="font-semibold">Jonli kuzatuv</h2>
+        {ulangan.length ? (
+          <ul className="mt-1 divide-y">
+            {ulangan.map((m) => (
+              <li key={m.id} className="py-3 last:pb-0">
+                <JonliQator school={m} nomi={m.nom} kiosklar={data?.find((j) => j.id === m.id)?.kiosklar ?? []} />
+              </li>
+            ))}
+          </ul>
+        ) : <p className="mt-1 text-sm text-muted-foreground">{error ? (error as Error).message : !data ? "Tekshirilmoqda…" : "Hozir hech bir maktabda Face ID ekrani ochiq emas. Planshet yoqilsa, shu yerda chiqadi."}</p>}
       </CardContent>
     </Card>
   );
@@ -85,6 +110,7 @@ export default function TumanDashboard() {
         sonlar={[["maktablar", "Maktab", list.length], ["oquvchi", "O'quvchi", jamla(list, "oquvchi")], ["xodim", "Xodim", jamla(list, "xodim")], ["sinflar", "Sinf", jamla(list, "sinf")]]}
         ulushlar={[["Haftada kirgan o'quvchilar", jamla(list, "oquvchi_faol"), jamla(list, "oquvchi")], ["Haftada kirgan xodimlar", jamla(list, "xodim_faol"), jamla(list, "xodim")]]}
       />
+      <JonliKuzatuv list={list} />
       <TumanDavomati list={list} />
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold">Maktablar</h2>

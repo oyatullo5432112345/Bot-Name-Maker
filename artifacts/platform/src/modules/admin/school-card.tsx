@@ -29,8 +29,18 @@ const TONE = {
   green: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
   gray: "bg-muted text-muted-foreground",
 };
-function Tag({ tone, icon: Icon, children }: { tone: keyof typeof TONE; icon?: LucideIcon; children: ReactNode }) {
+export function Tag({ tone, icon: Icon, children }: { tone: keyof typeof TONE; icon?: LucideIcon; children: ReactNode }) {
   return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${TONE[tone]}`}>{Icon && <Icon className="h-3 w-3" />}{children}</span>;
+}
+
+export function QurilmaBelgilari({ turniket_bor, planshet_bor }: { turniket_bor?: boolean; planshet_bor?: boolean }) {
+  return (
+    <>
+      {turniket_bor && <Tag tone="green" icon={DoorOpen}>Turniket bor</Tag>}
+      {planshet_bor && <Tag tone="green" icon={Tablet}>Planshet bor</Tag>}
+      {!turniket_bor && !planshet_bor && <Tag tone="gray">Qurilma yo'q</Tag>}
+    </>
+  );
 }
 
 export function SchoolCard({ s, busy, on, kiosklar }: { s: School; busy: boolean; on: SchoolActions; kiosklar: JonliMaktab["kiosklar"] | undefined }) {
@@ -83,9 +93,7 @@ export function SchoolCard({ s, busy, on, kiosklar }: { s: School; busy: boolean
         {!s.is_active && <Tag tone="gray">Kirish sahifasida yashirilgan</Tag>}
         {s.tatil && <Tag tone="amber" icon={CalendarOff}>Bugun ta'til</Tag>}
         <Tag tone="gray">{s.ikki_smena ? 2 : 1} smena</Tag>
-        {s.turniket_bor && <Tag tone="green" icon={DoorOpen}>Turniket bor</Tag>}
-        {s.planshet_bor && <Tag tone="green" icon={Tablet}>Planshet bor</Tag>}
-        {!s.turniket_bor && !s.planshet_bor && <Tag tone="gray">Qurilma yo'q</Tag>}
+        <QurilmaBelgilari {...s} />
       </div>
 
       <div className="mt-3 border-t pt-3"><JonliQator school={s} kiosklar={kiosklar} /></div>

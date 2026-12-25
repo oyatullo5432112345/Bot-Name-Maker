@@ -72,6 +72,10 @@ router.get("/maktablar/mine", async (req, res): Promise<void> => {
   }
 });
 
+/** Belgilanmagan bo'lsa: so'nggi 90 kunda Face ID plansheti yozuv qoldirganmi */
+export const PLANSHET_BOR = `COALESCE(m.planshet_bor, EXISTS (SELECT 1 FROM face_checkins_arxiv f WHERE f.maktab_id = m.id
+         AND f.date > CURRENT_DATE - 90 AND f.device NOT IN ('', 'manual', 'turniket')))`;
+
 // GET /maktablar — barcha maktablar, o'quvchi/xodim/sinf soni bilan
 router.get("/maktablar", adminOnly(async () => {
   await joyTayyor;
@@ -80,9 +84,7 @@ router.get("/maktablar", adminOnly(async () => {
     is_active: boolean; ikki_smena: boolean; turniket_bor: boolean; planshet_bor: boolean; lat: number | null; lng: number | null; oquvchi: string; xodim: string; sinf: string;
   }>(
     `SELECT m.id, m.nom, m.tuman, m.manzil, m.direktor, m.is_active, COALESCE(m.ikki_smena,false) AS ikki_smena, m.turniket_bor, m.lat, m.lng,
-       -- Belgilanmagan bo'lsa: so'nggi 90 kunda Face ID plansheti yozuv qoldirganmi
-       COALESCE(m.planshet_bor, EXISTS (SELECT 1 FROM face_checkins_arxiv f WHERE f.maktab_id = m.id
-         AND f.date > CURRENT_DATE - 90 AND f.device NOT IN ('', 'manual', 'turniket'))) AS planshet_bor,
+       ${PLANSHET_BOR} AS planshet_bor,
        (SELECT COUNT(*) FROM users u  WHERE u.maktab_id  = m.id) AS oquvchi,
        (SELECT COUNT(*) FROM staff s  WHERE s.maktab_id  = m.id) AS xodim,
        (SELECT COUNT(*) FROM classes c WHERE c.maktab_id = m.id) AS sinf

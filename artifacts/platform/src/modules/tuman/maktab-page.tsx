@@ -7,16 +7,19 @@ import { Card, CardContent } from "@/components/ui/card";
 import { AttendanceCard, ClassRanking, type Attendance } from "@/modules/dashboard/attendance-card";
 import { Xarita, XaritadaOchish } from "@/components/xarita";
 import { api } from "@/lib/face";
+import { QurilmaBelgilari } from "@/modules/admin/school-card";
+import { JonliQator, useJonliMaktablar } from "@/modules/faceid/watch/jonli-qator";
 import { useAuth } from "@/lib/use-auth";
 import { son, SonlarKartasi, type TumanMaktab } from "./tuman-types";
 
 interface Sinf { nom: string; oquvchi: number; ortacha: number | null; rahbar: string | null; guruh: boolean }
-type Javob = Omit<TumanMaktab, "davomat" | "tatil"> & { davomat: Attendance; sinflar: Sinf[]; xodim_otgan: number };
+type Javob = Omit<TumanMaktab, "davomat" | "tatil"> & { davomat: Attendance; sinflar: Sinf[]; xodim_otgan: number; turniket_bor: boolean; planshet_bor: boolean };
 
 export default function TumanMaktabPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const { data: m, isLoading, error } = useQuery<Javob>({ queryKey: ["tuman-maktab", id], queryFn: () => api(`/tuman/maktab/${encodeURIComponent(id)}`), staleTime: 60_000, retry: false });
+  const jonli = useJonliMaktablar(!!m);
   const orqaga = (
     <Link href={user?.role === "admin" ? "/tuman" : "/dashboard"} className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Hamma maktablar</Link>
   );
@@ -28,6 +31,12 @@ export default function TumanMaktabPage() {
     <div className="space-y-4 pb-8">
       {orqaga}
       <BolimSarlavha rasm="maktablar" nom={m.nom} izoh={<>{m.direktor && <>Direktor: {m.direktor}<br /></>}{m.ikki_smena ? 2 : 1} smena</>} />
+      <Card>
+        <CardContent className="space-y-3 p-4">
+          <div className="flex flex-wrap gap-1.5"><QurilmaBelgilari {...m} /></div>
+          <JonliQator school={m} kiosklar={jonli.data ? jonli.data.find((j) => j.id === m.id)?.kiosklar ?? [] : undefined} />
+        </CardContent>
+      </Card>
       <SonlarKartasi
         sonlar={[["oquvchi", "O'quvchi", m.oquvchi], ["xodim", "Xodim", m.xodim], ["sinflar", "Sinf", m.sinf]]}
         ulushlar={[["Haftada kirgan o'quvchilar", m.oquvchi_faol, m.oquvchi], ["Haftada kirgan xodimlar", m.xodim_faol, m.xodim],
