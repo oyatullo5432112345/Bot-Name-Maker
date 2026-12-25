@@ -146,5 +146,5 @@ function Sahna({ katta, children }: { katta: boolean; children: ReactNode }) {
     return () => { document.body.style.overflow = ""; };
   }, [katta, quti]);
   useLayoutEffect(() => () => quti.remove(), [quti]);
-  return <div ref={joy} className="h-[calc(100dvh-15.5rem)] min-h-[430px]">{createPortal(children, quti)}</div>;
+  return <div ref={joy} className="h-[calc(100dvh-18rem)] min-h-[420px] lg:h-[calc(100dvh-14rem)]">{createPortal(children, quti)}</div>;
 }
