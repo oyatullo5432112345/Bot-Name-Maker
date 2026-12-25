@@ -8,7 +8,9 @@ import { whoIs } from "./who.js";
 export async function missingChannels(ctx: Context, userId: number): Promise<string[]> {
   const missing: string[] = [];
   const { channels } = loadSettings();
-  const school = channels.some((c) => c.maktabId !== undefined) ? (await whoIs(userId))?.maktab_id : undefined;
+  const who = channels.length ? await whoIs(userId) : null;
+  if (who?.kind === "tuman") return []; // rahbar to'g'ridan-to'g'ri kiradi
+  const school = who?.maktab_id;
   for (const channel of channels) {
     if (channel.maktabId !== undefined && channel.maktabId !== school) continue; // boshqa maktab kanali
     try {
@@ -41,7 +43,7 @@ export function requireMembership(isAdmin: (id: number) => boolean): MiddlewareF
   return async (ctx, next) => {
     const uid = ctx.from?.id;
     if (ctx.chat?.type !== "private" || !uid || isAdmin(uid)) return next();
-    if (ctx.message?.text?.startsWith("/start") || ctx.callbackQuery?.data === "check_membership") return next();
+    if (ctx.message?.text?.startsWith("/start") || ctx.callbackQuery?.data === "check_membership" || ctx.message?.contact) return next();
 
     const missing = await missingChannels(ctx, uid);
     if (missing.length === 0) return next();

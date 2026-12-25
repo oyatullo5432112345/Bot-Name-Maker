@@ -31,7 +31,7 @@ export const setA = (id: number, s: AnnState): void => annStates.set(id, s);
 
 async function annActor(tgId: number): Promise<AnnActor | null> {
   const who = await whoIs(tgId);
-  if (!who || who.kind === "student") return null;
+  if (!who || who.kind === "student" || who.kind === "tuman") return null;
   return { who, admin: who.maktab_id === null, mgmt: isManagement(who), mid: who.maktab_id };
 }
 

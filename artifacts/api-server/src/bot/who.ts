@@ -1,6 +1,7 @@
 // Botga yozayotgan odam kim, qaysi maktabdan va qaysi sinflar bilan ishlay oladi.
 // Turli maktablarda sinf nomlari bir xil ("8-B"), shuning uchun sinf hamma joyda maktabi bilan birga olinadi.
 import { query, queryOne } from "../lib/db.js";
+import { rahbarTelegram } from "../modules/tuman/rahbarlar.js";
 import { IS_HEAD } from "../modules/staff/class-teacher.js";
 
 const MANAGEMENT_ROLES = new Set(["admin", "director", "zam_direktor", "zavuch", "mudir"]);
@@ -10,7 +11,9 @@ const DEFAULT_SCHOOL = 3; // maktabi yozilmagan eski qatorlar
 export type Who =
   | { kind: "student"; tgId: number; login: string; full_name: string; class_name: string; class_id: string | null; maktab_id: number }
   | { kind: "staff"; tgId: number; id: string; login: string; full_name: string; role: string; class_id: string | null; maktab_id: number | null; is_head: boolean }
-  | { kind: "admin"; tgId: number; maktab_id: null };
+  | { kind: "admin"; tgId: number; maktab_id: null }
+  /** Xalq ta'limi bo'limi rahbari: botda faqat saytga kiradi. maktab_id = -1, ya'ni hech bir maktab */
+  | { kind: "tuman"; tgId: number; full_name: string; maktab_id: -1 };
 export type StaffWho = Extract<Who, { kind: "staff" | "admin" }>;
 
 export interface ClassRef { id: string; name: string; maktab_id: number | null; school: string }
@@ -19,6 +22,8 @@ export let ADMIN_ID = 0;
 export function setAdminId(id: number): void { ADMIN_ID = id; }
 
 export async function whoIs(tgId: number): Promise<Who | null> {
+  const tuman = isRootAdmin(tgId) ? null : await rahbarTelegram(tgId);
+  if (tuman) return { kind: "tuman", tgId, full_name: tuman.full_name, maktab_id: -1 };
   const staff = await queryOne<{ id: string; login: string; full_name: string; role: string; class_id: string | null; maktab_id: number; is_head: boolean }>(
     `SELECT s.id, s.login, s.full_name, s.role, s.class_id, COALESCE(s.maktab_id, $2) AS maktab_id,
             EXISTS (SELECT 1 FROM classes c WHERE ${IS_HEAD}) AS is_head
@@ -46,18 +51,19 @@ export function isStaffLike(who: Who | null): who is StaffWho {
 export const isRootAdmin = (tgId: number): boolean => ADMIN_ID > 0 && tgId === ADMIN_ID;
 
 /** Menyu roli: guest — hisobi ulanmagan odam, staff — dars bermaydigan xodim, boss — direktor, zavuch, MMTB */
-export type MenuRole = "guest" | "student" | "teacher" | "head" | "staff" | "boss" | "admin";
+export type MenuRole = "guest" | "student" | "teacher" | "head" | "staff" | "boss" | "admin" | "tuman";
 export function menuRole(who: Who | null): MenuRole {
   if (!who) return "guest";
   if (who.kind === "admin") return "admin";
   if (who.kind === "student") return "student";
+  if (who.kind === "tuman") return "tuman";
   if (MANAGEMENT_ROLES.has(who.role)) return who.maktab_id === null ? "admin" : "boss";
   if (who.is_head || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(who.role)) return "head";
   return who.role === "kutubxonachi" ? "staff" : "teacher";
 }
 
 export const staffName = (who: Who): string => (who.kind === "admin" ? "Administrator" : who.full_name);
-export const staffLogin = (who: Who): string => (who.kind === "admin" ? "admin" : who.login);
+export const staffLogin = (who: Who): string => (who.kind === "admin" ? "admin" : who.kind === "tuman" ? "" : who.login);
 
 /** Shu maktabning ishi unga tegishlimi? Bosh adminga — hammasi */
 export const sameSchool = (who: Who, maktabId: number | null): boolean => who.maktab_id === null || who.maktab_id === maktabId;

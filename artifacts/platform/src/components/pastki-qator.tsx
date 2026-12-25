@@ -34,6 +34,7 @@ function tugmalar(role: string): Tugma[] {
 }
 
 export function PastkiQator({ role, faol, elon }: { role: string; faol: (href: string) => boolean; /** O'qilmagan e'lonlar soni */ elon: number }) {
+  if (role === "tuman_rahbari") return null; // hamma narsasi bosh sahifada
   return (
     <nav aria-label="Asosiy bo'limlar" className="fixed inset-x-0 bottom-0 z-30 border-t bg-background pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-10px_rgba(0,0,0,.5)] lg:hidden">
       <ul className="mx-auto grid max-w-xl auto-cols-fr grid-flow-col px-1 py-1.5">

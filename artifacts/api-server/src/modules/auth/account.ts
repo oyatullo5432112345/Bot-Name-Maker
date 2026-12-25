@@ -1,6 +1,7 @@
 // Kirgan odamning sessiya ma'lumoti. Hamma kirish yo'li (ID, parol, yuz, Telegram) shu yerdan oladi —
 // shunda maktabi va sinfi har doim bir xil aniqlanadi.
 import { queryOne } from "../../lib/db.js";
+import { rahbarPayload, rahbarTelegram } from "../tuman/rahbarlar.js";
 import { classOfStaff } from "../staff/class-teacher.js";
 
 const DEFAULT_SCHOOL = 3; // maktabi yozilmagan eski qatorlar
@@ -65,6 +66,8 @@ export function adminPayload(telegram_id: number | null = null) {
 
 /** Telegram akkaunti qaysi hisobga ulangan? Hech qaysiga bo'lmasa — null */
 export async function payloadByTelegram(tgId: number, adminTgId: number) {
+  const tuman = tgId === adminTgId ? null : await rahbarTelegram(tgId);
+  if (tuman) return rahbarPayload(tuman);
   const staff = await queryOne<StaffAccount>(`${STAFF} WHERE telegram_id = $1 LIMIT 1`, [tgId]);
   if (staff) return staffPayload(staff);
   if (adminTgId > 0 && tgId === adminTgId) return adminPayload(tgId);

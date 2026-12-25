@@ -12,6 +12,7 @@ export function ProfilRasmi({ className, style, belgi = true }: { className: str
   const { men } = useRasmlar();
   const [ochiq, setOchiq] = useState(false);
   if (!user) return null;
+  if (user.role === "tuman_rahbari") return <span className={`flex shrink-0 items-center justify-center font-bold ${className}`} style={style}>{bosHarf(user.full_name)}</span>;
   return (
     <>
       <button type="button" onClick={() => setOchiq(true)} aria-label="Profil suratini qo'yish" title="Profil suratini qo'yish"

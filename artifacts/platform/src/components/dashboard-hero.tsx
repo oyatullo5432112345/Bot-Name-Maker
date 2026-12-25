@@ -4,6 +4,7 @@ import { Snowflake } from "lucide-react";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { ProfilRasmi } from "@/components/profil-rasmi";
 import { useMaktabimSurati } from "@/lib/maktab-surati";
+import { useAuth } from "@/lib/use-auth";
 import { useSeason } from "@/lib/season";
 import { uzDayText } from "@/lib/uz-date";
 
@@ -40,7 +41,9 @@ export interface DashboardHeroProps {
 
 export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) {
   const { winter, setWinter } = useSeason();
-  const surat = useMaktabimSurati();
+  const { user } = useAuth();
+  const maktab = useMaktabimSurati();
+  const surat = user?.role === "tuman_rahbari" ? null : maktab; // unda bitta maktab yo'q
   const foto = surat && !surat.stiker;
 
   return (

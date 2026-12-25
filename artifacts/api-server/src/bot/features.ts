@@ -22,6 +22,7 @@ import { registerRating } from "./rating.js";
 import { startScheduler } from "./scheduler.js";
 import { registerSchoolToday } from "./school-today.js";
 import { getF, setF } from "./state.js";
+import { TUMAN_LAVOZIM } from "../modules/tuman/rahbarlar.js";
 import { registerTimetable } from "./timetable.js";
 import { registerStaffSummary } from "./staff-summary.js";
 import { menuRole, setAdminId, whoIs } from "./who.js";
@@ -117,6 +118,7 @@ function registerBasics(priv: Composer<Context>): void {
     const as =
       !who ? "❌ tizimda topilmadi (akkaunt ulanmagan)"
       : who.kind === "admin" ? "👑 Administrator"
+      : who.kind === "tuman" ? `🏛 ${esc(who.full_name)} — ${TUMAN_LAVOZIM}`
       : who.kind === "staff" ? `👨‍🏫 ${esc(who.full_name)} — ${esc(who.role)}`
       : `👨‍🎓 ${esc(who.full_name)} — ${esc(who.class_name)} sinf`;
     await ctx.reply(`🆔 Sizning Telegram ID: <code>${ctx.from.id}</code>\n👤 Bot sizni taniydi: ${as}`, { parse_mode: "HTML" });

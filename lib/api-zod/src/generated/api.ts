@@ -26,7 +26,7 @@ export const LoginBody = zod.object({
 
 export const LoginResponse = zod.object({
   "id": zod.string(),
-  "role": zod.enum(['admin', 'director', 'mudir', 'zam_direktor', 'zavuch', 'teacher', 'sinf_rahbari', 'kutubxonachi', 'boshlangich_oqituvchi', 'student']),
+  "role": zod.enum(['admin', 'director', 'mudir', 'zam_direktor', 'zavuch', 'teacher', 'sinf_rahbari', 'kutubxonachi', 'boshlangich_oqituvchi', 'student', 'tuman_rahbari']),
   "full_name": zod.string(),
   "login": zod.string(),
   "class_name": zod.string().nullish(),
@@ -42,7 +42,7 @@ export const LoginResponse = zod.object({
  */
 export const GetMeResponse = zod.object({
   "id": zod.string(),
-  "role": zod.enum(['admin', 'director', 'mudir', 'zam_direktor', 'zavuch', 'teacher', 'sinf_rahbari', 'kutubxonachi', 'boshlangich_oqituvchi', 'student']),
+  "role": zod.enum(['admin', 'director', 'mudir', 'zam_direktor', 'zavuch', 'teacher', 'sinf_rahbari', 'kutubxonachi', 'boshlangich_oqituvchi', 'student', 'tuman_rahbari']),
   "full_name": zod.string(),
   "login": zod.string(),
   "class_name": zod.string().nullish(),
@@ -74,7 +74,7 @@ export const RegisterBody = zod.object({
 
 export const RegisterResponse = zod.object({
   "id": zod.string(),
-  "role": zod.enum(['admin', 'director', 'mudir', 'zam_direktor', 'zavuch', 'teacher', 'sinf_rahbari', 'kutubxonachi', 'boshlangich_oqituvchi', 'student']),
+  "role": zod.enum(['admin', 'director', 'mudir', 'zam_direktor', 'zavuch', 'teacher', 'sinf_rahbari', 'kutubxonachi', 'boshlangich_oqituvchi', 'student', 'tuman_rahbari']),
   "full_name": zod.string(),
   "login": zod.string(),
   "class_name": zod.string().nullish(),

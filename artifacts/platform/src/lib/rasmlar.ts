@@ -9,7 +9,7 @@ interface Rasmlar { men: string | null; oquvchi: Record<string, string>; xodim: 
 /** Har birining manzili; surat qo'yilmagan bo'lsa undefined */
 export function useRasmlar() {
   const { user } = useAuth();
-  const { data } = useQuery<Rasmlar>({ queryKey: ["rasmlar", user?.login, currentViewMaktab()], queryFn: () => api("/rasmlar"), enabled: !!user, staleTime: 5 * 60_000 });
+  const { data } = useQuery<Rasmlar>({ queryKey: ["rasmlar", user?.login, currentViewMaktab()], queryFn: () => api("/rasmlar"), enabled: !!user && user.role !== "tuman_rahbari", staleTime: 5 * 60_000 });
   const url = (k?: string | null) => (k ? `${API_BASE}/rasm/${k}` : undefined);
   return {
     men: url(data?.men),

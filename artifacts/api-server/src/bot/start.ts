@@ -2,18 +2,20 @@
 //  • Telegrami hisobga ulangan odam — bir bosishda kiradigan havola oladi.
 //  • Ulanmagan odam — saytda o'z ID si bilan kiradi, Telegrami shundan keyin hisobiga ulanadi.
 // Bot ID, parol yoki kod so'ramaydi: kirish tekshiruvi faqat saytda.
-import { InlineKeyboard, InputFile, type Bot, type Context } from "grammy";
+import { InlineKeyboard, InputFile, Keyboard, type Bot, type Context } from "grammy";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { logger } from "../lib/logger.js";
-import { esc } from "../lib/tg-shared.js";
+import { esc, sendToChat } from "../lib/tg-shared.js";
 import { payloadByTelegram } from "../modules/auth/account.js";
 import { createMagicToken, createTgBindToken } from "../modules/auth/session.js";
-import { B, sendMainMenu, siteButton } from "./menu.js";
+import { rahbarUla, telefonMatni, TUMAN_LAVOZIM, TUMAN_ROL } from "../modules/tuman/rahbarlar.js";
+import { B, RAQAM_TUGMA, sendMainMenu, siteButton } from "./menu.js";
 import { channelNames, missingChannels, subscribeKeyboard } from "./membership.js";
 import { noteNewUser } from "./new-users.js";
 import { otaOnaBoshi, otaOnaUla } from "./ota-ona.js";
 import { loadSettings } from "./settings.js";
+import { whoIs } from "./who.js";
 
 const asset = (name: string) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/bot", name); // dist/ ichidan
 const LOGO_PATH = asset("logo.jpg");
@@ -57,7 +59,7 @@ async function sendLogin(ctx: Context, o: Options): Promise<void> {
   await sendSticker(ctx, account ? "again" : "welcome");
   if (account) {
     await ctx.reply(
-      `👋 <b>${esc(account.full_name)}</b>\n\n🔓 Tugma parolsiz kiritadi.\n⏳ U 15 daqiqa ishlaydi, boshqaga yubormang.`,
+      `👋 <b>${esc(account.full_name)}</b>\n${account.role === TUMAN_ROL ? `🏛 ${TUMAN_LAVOZIM}\n` : ""}\n🔓 Tugma parolsiz kiritadi.\n⏳ U 15 daqiqa ishlaydi, boshqaga yubormang.`,
       { parse_mode: "HTML", reply_markup: siteButton("🚀 Platformaga kirish", `/login?token=${createMagicToken(account)}`) }
     );
     await sendMainMenu(ctx, from.id, "Kerakli bo'limni tanlang 👇");
@@ -78,6 +80,12 @@ export function registerStart(bot: Bot, o: Options): void {
 
   bot.command("start", async (ctx) => {
     if (!ctx.from) return;
+    // Admin yuborgan rahbar havolasi: raqamini tasdiqlaydi. Allaqachon ulangan bo'lsa — odatdagi kirish
+    if (ctx.match.trim() === "tuman" && ctx.chat.type === "private" && (await whoIs(ctx.from.id))?.kind !== "tuman") {
+      await ctx.reply(`🏛 <b>${TUMAN_LAVOZIM}</b>\n\nKirish uchun pastdagi tugma bilan telefon raqamingizni tasdiqlang 👇`,
+        { parse_mode: "HTML", reply_markup: new Keyboard().requestContact(RAQAM_TUGMA).resized().oneTime() });
+      return;
+    }
     // Ota-ona sahifasidagi "Telegram botga ulash": /start ota_<havola kaliti>
     const kalit = /^ota_([\w-]+)$/.exec(ctx.match.trim())?.[1];
     if (kalit && !(await otaOnaUla(ctx, kalit))) return;
@@ -103,6 +111,18 @@ export function registerStart(bot: Bot, o: Options): void {
   });
   bot.callbackQuery(OLD_BUTTONS, (ctx) =>
     ctx.answerCallbackQuery({ text: "Bu tugma eskirgan. /start yuboring.", show_alert: true }));
-  bot.on("message:contact", (ctx) =>
-    ctx.reply("Telefon raqami kerak emas. /start yuboring va maktab bergan ID bilan kiring.", { reply_markup: { remove_keyboard: true } }));
+  bot.on("message:contact", async (ctx, next) => {
+    if (ctx.chat.type !== "private") return;
+    if (ctx.from.id === o.adminId) { await next(); return; } // admin panelida rahbar qo'shyapti
+    // Faqat odamning o'z raqami: birovning kontaktini yoki uzatilgan xabarni yuborib rol olib bo'lmaydi
+    const { contact } = ctx.message;
+    const oziniki = contact.user_id === ctx.from.id && !ctx.message.forward_origin;
+    const rahbar = oziniki ? await rahbarUla(contact.phone_number, ctx.from.id) : null;
+    if (!rahbar) {
+      await ctx.reply("Bu raqam ro'yxatda yo'q. Maktab bergan ID bilan kirish uchun /start yuboring.", { reply_markup: { remove_keyboard: true } });
+      return;
+    }
+    await sendLogin(ctx, o);
+    await sendToChat(o.adminId, `🏛 <b>${esc(rahbar.full_name)}</b> (${telefonMatni(rahbar.telefon)}) raqamini tasdiqladi va platformaga ulandi.\n\n${TUMAN_LAVOZIM}`);
+  });
 }

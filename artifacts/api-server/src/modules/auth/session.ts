@@ -171,6 +171,7 @@ export function schoolOf(user: Record<string, unknown> | null | undefined): numb
     const v = user["_viewMaktab"];
     return typeof v === "number" ? v : null;
   }
+  if (user["role"] === "tuman_rahbari") return -1; // hech bir maktabniki emas: faqat /tuman/... dan o'qiydi
   const m = user["maktab_id"];
   return typeof m === "number" ? m : 3;
 }

@@ -2,12 +2,14 @@
 import { InlineKeyboard, type Bot, type Context } from "grammy";
 import { query } from "../lib/db.js";
 import { esc, isRealTelegramId, sleep } from "../lib/tg-shared.js";
+import { rahbarBekor, rahbarlar, rahbarQosh, telefonMatni, type Rahbar } from "../modules/tuman/rahbarlar.js";
+import { Refusal } from "../lib/reply-error.js";
 import { B, siteButton } from "./menu.js";
 import { channelNames, subscribeKeyboard } from "./membership.js";
 import { createSessionStore } from "./session-store.js";
 import { addChannel, loadSettings, removeChannel, setWelcomeMessage } from "./settings.js";
 
-type State = { type: "idle" } | { type: "channel" } | { type: "message" };
+type State = { type: "idle" } | { type: "channel" } | { type: "message" } | { type: "tuman" };
 
 const states = createSessionStore<State>("bot_admin", { type: "idle" });
 void states.loadAll();
@@ -21,6 +23,7 @@ const panelMenu = () => new InlineKeyboard()
   .text("📋 Kanallar sozlamasi", "admin_channels").row()
   .text("✏️ Xabar matnini tahrirlash", "admin_edit_msg").row()
   .text("👁 Xabarni ko'rish", "admin_preview").row()
+  .text("🏛 Xalq ta'limi bo'limi rahbari", "admin_tuman").row()
   .text("🔙 Yopish", "admin_close");
 
 function channelsText(): string {
@@ -93,13 +96,77 @@ export function registerAdminPanel(bot: Bot, o: { isAdmin: (id: number) => boole
   });
   button("remind_go", sendMembershipReminder);
 
+  // Xalq ta'limi bo'limi rahbari: maktablarni faqat ko'radi
+  const tumanOyna = async () => {
+    const list = await rahbarlar(true);
+    const kb = new InlineKeyboard();
+    for (const r of list) kb.text(`❌ ${r.full_name}`.slice(0, 60), `tuman_ol:${r.id}`).row();
+    kb.text("➕ Rahbar qo'shish", "tuman_qosh").row().text("🔙 Orqaga", "admin_panel");
+    const qatorlar = list.map((r) => `• <b>${esc(r.full_name)}</b>, ${telefonMatni(r.telefon)}: ${r.ulandi ? "✅ ulangan" : "⏳ hali kirmagan"}`);
+    return {
+      text: "🏛 <b>Xalq ta'limi bo'limi rahbari</b>\n\nU tumandagi maktablarni faqat ko'radi, hech narsani o'zgartira olmaydi.\n\n" +
+        (qatorlar.length ? `${qatorlar.join("\n")}\n\nRuxsatini olish uchun ismini bosing.` : "Hali hech kim qo'shilmagan."),
+      other: { parse_mode: "HTML" as const, reply_markup: kb },
+    };
+  };
+  button("admin_tuman", async (ctx) => {
+    resetAdminPanel(ctx.from!.id);
+    const { text, other } = await tumanOyna();
+    await ctx.editMessageText(text, other);
+  });
+  button("tuman_qosh", async (ctx) => {
+    states.set(ctx.from!.id, { type: "tuman" });
+    await ctx.editMessageText(
+      "➕ <b>Rahbar qo'shish</b>\n\nIkki yo'lidan birini tanlang:\n\n" +
+      "1. Rahbarning <b>kontaktini</b> shu yerga ulashing (📎 → Kontakt). Shunda u /start bosishi bilan kiradi.\n\n" +
+      "2. Yoki ismi va Telegram raqamini yozing:\n<code>Karimov Alisher +998901234567</code>",
+      { parse_mode: "HTML", reply_markup: new InlineKeyboard().text("❌ Bekor qilish", "admin_tuman") });
+  });
+  button(/^tuman_ol:([\w-]+)$/, async (ctx) => {
+    const r = (await rahbarlar(true)).find((x) => x.id === ctx.match[1]);
+    if (!r) return;
+    await ctx.editMessageText(`<b>${esc(r.full_name)}</b> ruxsati olinsinmi?\n\nU platformaga boshqa kira olmaydi.`, {
+      parse_mode: "HTML", reply_markup: new InlineKeyboard().text("Ha, olinsin", `tuman_ha:${r.id}`).row().text("🔙 Orqaga", "admin_tuman"),
+    });
+  });
+  button(/^tuman_ha:([\w-]+)$/, async (ctx) => {
+    await rahbarBekor(ctx.match[1]!).catch((err: unknown) => { if (!(err instanceof Refusal)) throw err; });
+    const { text, other } = await tumanOyna();
+    await ctx.editMessageText(text, other);
+  });
+  bot.on("message:contact", async (ctx) => {
+    if (!o.isAdmin(ctx.from.id) || states.get(ctx.from.id)?.type !== "tuman") return;
+    const c = ctx.message.contact;
+    await saveRahbar(ctx, [c.first_name, c.last_name].filter(Boolean).join(" "), c.phone_number, c.user_id ?? null);
+  });
+
   bot.on("message:text", async (ctx, next) => {
     const state = states.get(ctx.from.id) ?? { type: "idle" };
     if (!o.isAdmin(ctx.from.id)) await next();
     else if (state.type === "channel") await saveChannel(ctx, ctx.message.text.trim());
     else if (state.type === "message") await saveWelcome(ctx, ctx.message.text.trim(), welcomeButton());
+    else if (state.type === "tuman") {
+      const m = /^(.*?)\s*(\+?\d[\d\s()-]*)$/s.exec(ctx.message.text.trim());
+      await saveRahbar(ctx, m?.[1] ?? "", m?.[2] ?? "", null);
+    }
     else await next();
   });
+}
+
+async function saveRahbar(ctx: Context, ism: string, telefon: string, tgId: number | null): Promise<void> {
+  let r: Rahbar;
+  try { r = await rahbarQosh(ism, telefon, tgId); }
+  catch (err) {
+    if (!(err instanceof Refusal)) throw err;
+    await ctx.reply(`❌ ${err.message}.`, { reply_markup: new InlineKeyboard().text("❌ Bekor qilish", "admin_tuman") });
+    return;
+  }
+  resetAdminPanel(ctx.from!.id);
+  const havola = `https://t.me/${ctx.me.username}?start=tuman`;
+  await ctx.reply(
+    `✅ <b>${esc(r.full_name)}</b> qo'shildi.\n\nUnga shu havolani yuboring:\n${havola}\n\n` +
+    (tgId ? "START bosishi bilan kirish tugmasi chiqadi." : "START bosib, raqamini tasdiqlaydi va kirish tugmasi chiqadi."),
+    { parse_mode: "HTML", link_preview_options: { is_disabled: true }, reply_markup: new InlineKeyboard().text("🏛 Ro'yxat", "admin_tuman") });
 }
 
 async function saveChannel(ctx: Context, input: string): Promise<void> {

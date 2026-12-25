@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { SeasonProvider } from "@/lib/season";
 import { SahifaXatosi } from "@/components/sahifa-xatosi";
 import { WinterScene } from "@/components/winter-scene";
-import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -51,6 +51,9 @@ const RozilikPage = lazy(() => import("@/modules/faceid/consent-form-page"));
 const Kutubxona = lazy(() => import("@/modules/library/library-page"));
 
 const AdminResetPage = lazy(() => import("@/modules/admin/reset-page"));
+const TumanRahbariPage = lazy(() => import("@/modules/admin/tuman-rahbari-page"));
+const TumanUmumiy = lazy(() => import("@/modules/tuman/tuman-dashboard"));
+const TumanMaktab = lazy(() => import("@/modules/tuman/maktab-page"));
 const MaktablarPage = lazy(() => import("@/modules/admin/schools-page"));
 const ReytingPage = lazy(() => import("@/modules/rating/rating-page"));
 const QollanmalarPage = lazy(() => import("@/modules/courses/guide-videos-page"));
@@ -92,7 +95,13 @@ const queryClient = new QueryClient({
   },
 });
 
+/** Tuman rahbariga ochiq sahifalar. Qolgan hammasidan bosh sahifaga qaytariladi */
+const TUMAN_SAHIFA = /^\/(dashboard|tuman(\/maktab\/\d+)?)\/?$/;
+
 function ProtectedRoute({ component: Component, roles, faceLock, oyin }: { component: React.ComponentType; roles?: string[]; faceLock?: boolean; oyin?: OyinId }) {
+  const { user } = useAuth();
+  const [yol] = useLocation();
+  if (user?.role === "tuman_rahbari" && !TUMAN_SAHIFA.test(yol)) return <Redirect to="/dashboard" />;
   const inner = (
     <SahifaXatosi>
       <Suspense fallback={<SkeletonPage />}>
@@ -190,6 +199,9 @@ function Router() {
       <Route path="/admin/reset"><ProtectedRoute component={AdminResetPage} roles={["admin"]} /></Route>
       <Route path="/admin/kuzatuv"><Redirect to="/admin/maktablar" /></Route>
       <Route path="/admin/maktablar"><ProtectedRoute component={MaktablarPage} roles={["admin"]} /></Route>
+      <Route path="/admin/tuman-rahbari"><ProtectedRoute component={TumanRahbariPage} roles={["admin"]} /></Route>
+      <Route path="/tuman/maktab/:id"><ProtectedRoute component={TumanMaktab} roles={["admin","tuman_rahbari"]} /></Route>
+      <Route path="/tuman"><ProtectedRoute component={TumanUmumiy} roles={["admin","tuman_rahbari"]} /></Route>
       <Route path="/reyting"><ProtectedRoute component={ReytingPage} /></Route>
       <Route path="/tanga"><ProtectedRoute component={TangaPage} /></Route>
 

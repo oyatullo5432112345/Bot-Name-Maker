@@ -74,11 +74,16 @@ import otaOnaHavolaRouter from "../modules/ota-ona/havola.routes.js";
 import orinbosarRouter from "../modules/orinbosar/orinbosar.routes.js";
 import chorakRouter from "../modules/chorak/chorak.routes.js";
 import uyVazifaRouter from "../modules/uy-vazifa/uy-vazifa.routes.js";
+import tumanRouter from "../modules/tuman/tuman.routes.js";
+import { tumanChegarasi } from "../modules/tuman/chegara.js";
 import courseReportRouter from "../modules/courses/report.routes.js";
 // 🔴 YANGI: login sahifasi uchun ochiq (public) ma'lumotlar
 import publicRouter from "../modules/auth/public-lists.routes.js";
 
 const router: IRouter = Router();
+
+// Tuman rahbari faqat ko'radi: ruxsat berilmagan so'rov hech bir bo'limga yetib bormaydi
+router.use(tumanChegarasi);
 
 // Faollik kuzatuvi — barcha route'lardan oldin (autentifikatsiyalangan so'rovlarni yozadi)
 router.use(activityMiddleware);
@@ -150,6 +155,7 @@ router.use(faceHolidaysRouter);
 router.use(labRouter);
 router.use(journeyRouter);
 router.use(schoolsRouter);
+router.use(tumanRouter);
 router.use(directorRouter);
 router.use(analyticsRouter);
 router.use(confirmRouter);
