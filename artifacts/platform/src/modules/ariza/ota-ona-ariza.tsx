@@ -19,8 +19,8 @@ const SABABLAR = [["kasal", "Kasal"], ["marosim", "To'y, marosim"], ["dafn", "O'
 interface Javob { boshi?: string; oxiri?: string; avto: boolean; bosqich: "sinf" | "rahbar"; tekshiruv: Ariza["tekshiruv"] }
 /** Yuborilgach nima bo'lishi */
 const keyin = (j: Javob) => j.avto ? "Chek qabul qilindi, kasallik ochildi. Davomatda sababli bo'ladi."
-  : j.tekshiruv === "rasm" ? "QR kod o'qilmadi, hujjatni sinf rahbari o'zi ko'radi."
-  : j.tekshiruv ? "Hujjatni sinf rahbari ko'rib chiqadi."
+  : j.tekshiruv === "rasm" ? "QR kod o'qilmadi, suratni maktab rahbariyati ko'radi."
+  : j.tekshiruv ? "Arizani sinf rahbari ko'rib chiqadi."
   : j.bosqich === "sinf" ? "Avval sinf rahbari, keyin maktab rahbariyati ko'radi." : "Maktab rahbariyati ko'rib chiqadi.";
 
 async function yubor(kalit: string, yol: string, body: object = {}): Promise<Javob> {
@@ -49,7 +49,7 @@ export function OtaOnaAriza({ kalit, ism, arizalar, bot, yangila }: { kalit: str
     try {
       const j = await yubor(kalit, "/dmed", { pdf: await pdfOl(f) }), kun = kunlar({ boshi: j.boshi!, oxiri: j.oxiri! });
       await yangila();
-      toast(j.avto ? { title: "Ma'lumotnoma qabul qilindi", description: `${kun}: davomatda sababli bo'ladi.` } : { title: "Ma'lumotnoma yuborildi", description: "Hujjatni sinf rahbari ko'rib chiqadi." });
+      toast(j.avto ? { title: "Ma'lumotnoma qabul qilindi", description: `${kun}: davomatda sababli bo'ladi.` } : { title: "Ma'lumotnoma yuborildi", description: "Arizani sinf rahbari ko'rib chiqadi." });
     } catch (e) { toast({ variant: "destructive", title: "Ma'lumotnoma olinmadi", description: (e as Error).message }); }
     finally { setBekor(""); if (pdf.current) pdf.current.value = ""; }
   }
@@ -153,7 +153,7 @@ function Oyna({ kalit, ism, yop, yangila }: { kalit: string; ism: string; yop: (
                   <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label="Rasmni olib tashlash" onClick={() => setRasm("")}><X className="h-5 w-5" /></Button>
                 </div>
               ) : <Button type="button" variant="outline" className="h-12 w-full" disabled={oqilmoqda} onClick={() => input.current?.click()}>{oqilmoqda ? <Loader2 className="h-5 w-5 animate-spin" /> : <Camera className="h-5 w-5" />} Suratga olish yoki tanlash</Button>}
-              <p className="text-sm text-muted-foreground">Chekdagi QR kod to'liq ko'rinsin: sanasi to'g'ri kelsa, kasallik o'zi ochiladi (3 kungacha). Hujjatni faqat sinf rahbari va rahbariyat ko'radi. Hali yo'q bo'lsa, keyin qo'shsangiz ham bo'ladi.</p>
+              <p className="text-sm text-muted-foreground">Chekdagi QR kod to'liq ko'rinsin: sanasi to'g'ri kelsa, kasallik o'zi ochiladi (3 kungacha). Chekni sinf rahbari ham ko'radi, tashxis yozilgan ma'lumotnomani faqat rahbariyat ko'radi. Hali yo'q bo'lsa, keyin qo'shsangiz ham bo'ladi.</p>
             </div>
           )}
           {tur !== "" && (

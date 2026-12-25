@@ -55,7 +55,7 @@ router.post("/ota-ona/ariza/:id/bekor", async (req, res): Promise<void> => {
   } catch (err) { replyError(res, err); }
 });
 
-interface Qator { id: string; sinf: string; bosqich: "sinf" | "rahbar"; holat: string; qaror_kim: string; hujjat_bor: boolean; rahbarsiz: boolean; kutdi: boolean }
+interface Qator { id: string; sinf: string; bosqich: "sinf" | "rahbar"; holat: string; qaror_kim: string; hujjat_bor: boolean; tekshiruv: string; rahbarsiz: boolean; kutdi: boolean }
 
 /** Kim nima qila oladi. Sinf rahbari kasallikni hujjati bo'lsa o'zi yopadi, qolganini rahbariyatga o'tkazadi.
  *  Rahbariyat sinf rahbaridan keyin javob beradi; sinfning rahbari yo'q bo'lsa yoki bir kun javob bermasa, o'zi hal qiladi. */
@@ -63,9 +63,13 @@ function huquq(u: AuthUser, a: Qator): "yakun" | "otkaz" | "tekshir" | null {
   const oz = !!u.class_name && u.class_name === a.sinf, rahbar = isManager(u);
   if (a.holat === "tasdiqlandi" && (a.qaror_kim === AVTO || a.qaror_kim === DMED_PDF)) return "tekshir";
   if (a.holat !== "kutilmoqda") return null;
-  if (rahbar) return a.bosqich === "rahbar" || oz || a.rahbarsiz || a.kutdi ? "yakun" : null;
+  // Tashxisi bor hujjatni faqat rahbariyat ko'ra oladi, shuning uchun sinf rahbarini kutmasdan javob bersa ham bo'ladi
+  if (rahbar) return a.bosqich === "rahbar" || ["qr", "rasm", "dmed"].includes(a.tekshiruv) || oz || a.rahbarsiz || a.kutdi ? "yakun" : null;
   return a.bosqich === "sinf" && oz ? (a.hujjat_bor ? "yakun" : "otkaz") : null;
 }
+/** Tashxis sinf rahbaridan yashirin: unga faqat dorixona chekining surati va soliq havolasi ochiladi. DMED havolasi va
+ *  chek ekani aniqlanmagan suratlarni (ma'lumotnoma bo'lishi mumkin) faqat rahbariyat ko'radi. */
+const korinadi = (u: AuthUser) => (isManager(u) ? "TRUE" : "a.tekshiruv IN ('chek', 'takror')");
 const HOLATI = `a.bosqich, a.holat, a.qaror_kim, a.tekshiruv <> '' AS hujjat_bor, a.yuborildi < NOW() - INTERVAL '24 hours' AS kutdi,
   NOT EXISTS (SELECT 1 FROM classes c JOIN staff s ON ${IS_HEAD} WHERE c.maktab_id = a.maktab_id AND c.name = o.class_name) AS rahbarsiz`;
 const sinfi = (u: AuthUser) => (isManager(u) ? null : String(u.class_name ?? ""));
@@ -74,7 +78,7 @@ const sinfi = (u: AuthUser) => (isManager(u) ? null : String(u.class_name ?? "")
 router.get("/arizalar", allow(CLASS_AND_MANAGE, async (u) => {
   await arizaTayyor;
   const qatorlar = await query<Qator>(
-    `SELECT a.id, o.full_name AS ism, o.class_name AS sinf, ${KUN}, a.sabab, a.javob, a.tur, a.tekshiruv, a.qr, a.sinf_kim, a.hujjat IS NOT NULL AS rasm, ${HOLATI}
+    `SELECT a.id, o.full_name AS ism, o.class_name AS sinf, ${KUN}, a.sabab, a.javob, a.tur, a.tekshiruv, CASE WHEN ${korinadi(u)} THEN a.qr ELSE '' END AS qr, a.sinf_kim, a.hujjat IS NOT NULL AND ${korinadi(u)} AS rasm, ${HOLATI}
        FROM kelmaslik_arizalari a JOIN users o ON o.login = a.login
       WHERE a.maktab_id = $1 AND o.maktab_id = $1 AND ($2::text IS NULL OR o.class_name = $2)
         AND (a.holat = 'kutilmoqda' OR (a.holat <> 'bekor' AND a.qaror_vaqti > NOW() - INTERVAL '14 days'))
@@ -89,12 +93,12 @@ router.post("/arizalar/dmed", allow(CLASS_AND_MANAGE, async (u, req) => {
   return dmedHujjatXodimdan(pdf, { login: u.login, ism: nameOf(u), maktab: chosenSchool(u), sinf: sinfi(u) });
 }));
 
-// GET /arizalar/:id/rasm — hujjat rasmi: faqat shu sinf rahbari va rahbariyat
+// GET /arizalar/:id/rasm — hujjat rasmi: rahbariyatga hammasi, sinf rahbariga faqat dorixona cheki
 router.get("/arizalar/:id/rasm", allow(CLASS_AND_MANAGE, async (u, req, res) => {
   await arizaTayyor;
   const r = await queryOne<{ hujjat: Buffer }>(
     `SELECT a.hujjat FROM kelmaslik_arizalari a JOIN users o ON o.login = a.login
-      WHERE a.id::text = $1 AND a.maktab_id = $2 AND o.maktab_id = $2 AND a.hujjat IS NOT NULL AND ($3::text IS NULL OR o.class_name = $3)`, [req.params["id"], chosenSchool(u), sinfi(u)]);
+      WHERE a.id::text = $1 AND a.maktab_id = $2 AND o.maktab_id = $2 AND a.hujjat IS NOT NULL AND ${korinadi(u)} AND ($3::text IS NULL OR o.class_name = $3)`, [req.params["id"], chosenSchool(u), sinfi(u)]);
   if (!r) throw new Refusal(404, "Rasm topilmadi");
   res.set({ "Content-Type": "image/jpeg", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" }).send(r.hujjat);
 }));
@@ -105,7 +109,7 @@ router.post("/arizalar/:id/qaror", allow(CLASS_AND_MANAGE, async (u, req) => {
   await arizaTayyor;
   const { a, nima } = await inTransaction(async (tx) => {
     const [a] = await tx<Qator & { login: string; full_name: string; class_name: string; maktab_id: number; boshi: string; oxiri: string; sabab: string }>(
-      `SELECT a.id, a.login, o.full_name, o.class_name, o.class_name AS sinf, a.maktab_id, ${KUN}, a.sabab, ${HOLATI}
+      `SELECT a.id, a.login, o.full_name, o.class_name, o.class_name AS sinf, a.maktab_id, ${KUN}, a.sabab, a.tekshiruv, ${HOLATI}
          FROM kelmaslik_arizalari a JOIN users o ON o.login = a.login
         WHERE a.id::text = $1 AND a.maktab_id = $2 AND o.maktab_id = $2 AND ($3::text IS NULL OR o.class_name = $3) FOR UPDATE OF a`, [req.params["id"], mid, sinfi(u)]);
     const h = a && huquq(u, a);
