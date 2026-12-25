@@ -16,6 +16,7 @@ import { AuthGuard } from "@/components/auth-guard";
 import { AppLayout, FaceLockGuard } from "@/components/layout";
 import { SkeletonPage } from "@/components/skeleton-page";
 import { TasdiqOyna } from "@/lib/tasdiq";
+import { OyinDarvozasi, type OyinId } from "@/modules/games/oyin-qulfi";
 
 captureTelegramLink();
 
@@ -92,11 +93,11 @@ const queryClient = new QueryClient({
   },
 });
 
-function ProtectedRoute({ component: Component, roles, faceLock }: { component: React.ComponentType; roles?: string[]; faceLock?: boolean }) {
+function ProtectedRoute({ component: Component, roles, faceLock, oyin }: { component: React.ComponentType; roles?: string[]; faceLock?: boolean; oyin?: OyinId }) {
   const inner = (
     <SahifaXatosi>
       <Suspense fallback={<SkeletonPage />}>
-        <Component />
+        {oyin ? <OyinDarvozasi id={oyin}><Component /></OyinDarvozasi> : <Component />}
       </Suspense>
     </SahifaXatosi>
   );
@@ -210,11 +211,11 @@ function Router() {
       <Route path="/admin/login-ids"><ProtectedRoute component={LoginIdsPage} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/chat"><ProtectedRoute component={ChatPage} /></Route>
 
-      <Route path="/games/board/new"><ProtectedRoute component={BoardGameNew} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
-      <Route path="/games/board/:id"><ProtectedRoute component={BoardGamePlay} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
-      <Route path="/games/board"><ProtectedRoute component={BoardGameList} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
-      <Route path="/games/wheel/:id"><ProtectedRoute component={WheelSpin} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
-      <Route path="/games/wheel"><ProtectedRoute component={WheelList} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
+      <Route path="/games/board/new"><ProtectedRoute oyin="jamoa" component={BoardGameNew} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
+      <Route path="/games/board/:id"><ProtectedRoute oyin="jamoa" component={BoardGamePlay} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
+      <Route path="/games/board"><ProtectedRoute oyin="jamoa" component={BoardGameList} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
+      <Route path="/games/wheel/:id"><ProtectedRoute oyin="charx" component={WheelSpin} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
+      <Route path="/games/wheel"><ProtectedRoute oyin="charx" component={WheelList} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/sayohat/admin/savollar"><ProtectedRoute component={SayohatAdminQuestions} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
       <Route path="/sayohat/admin"><ProtectedRoute component={SayohatAdmin} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
       <Route path="/sayohat/:region"><ProtectedRoute component={SayohatPlay} /></Route>
@@ -222,8 +223,8 @@ function Router() {
       <Route path="/pro"><ProtectedRoute component={ProPage} /></Route>
       <Route path="/intellektual/:game"><ProtectedRoute component={BrainPlay} /></Route>
       <Route path="/intellektual"><ProtectedRoute component={Intellektual} /></Route>
-      <Route path="/oyin/merge"><ProtectedRoute component={MergeGame} /></Route>
-      <Route path="/oyin"><ProtectedRoute component={MaktabOlami} /></Route>
+      <Route path="/oyin/merge"><ProtectedRoute oyin="hunar" component={MergeGame} /></Route>
+      <Route path="/oyin"><ProtectedRoute oyin="olam" component={MaktabOlami} /></Route>
       <Route path="/games"><Redirect to="/intellektual" /></Route>
 
       <Route><Suspense fallback={<LoadingSpinner />}><NotFound /></Suspense></Route>
