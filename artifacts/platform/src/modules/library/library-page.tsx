@@ -1,4 +1,4 @@
-// Kutubxona (/kutubxona): kitoblar ro'yxati yoki 3D javon va oynalar
+// Kutubxona (/kutubxona): kitoblar ro'yxati yoki 3D xona va oynalar
 import { useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { Loader2, Trophy, Plus, Send, MessageSquare, Lock, Clock, BookMarked, History, Building2, Box, LayoutGrid, CheckCircle2, Search, type LucideIcon } from "lucide-react";
 import { useLocation } from "wouter";
@@ -14,7 +14,7 @@ import { Muqova, canBorrow, foizi, type Book, type BooksResp } from "./library-s
 import { QuizDialog } from "./quiz-dialog";
 import { LeaderboardDialog, MessageDialog, MyHistoryDialog } from "./reader-dialogs";
 
-const BookShelf3D = lazy(() => import("./book-shelf-3d"));
+const Xona3D = lazy(() => import("./xona-3d"));
 
 type DialogName = "leaderboard" | "add" | "message" | "inbox" | "mine" | "readers" | "overview";
 type Tugma = { nom: string; icon: LucideIcon; oyna: DialogName };
@@ -132,7 +132,7 @@ export default function Kutubxona() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold">{books.length} ta kitob</h2>
             <div className="flex gap-1 rounded-xl bg-muted p-1">
-              {([[false, "Ro'yxat", LayoutGrid], [true, "3D javon", Box]] as const).map(([v, nom, Icon]) => (
+              {([[false, "Ro'yxat", LayoutGrid], [true, "3D xona", Box]] as const).map(([v, nom, Icon]) => (
                 <button key={nom} onClick={() => setUse3D(v)} aria-pressed={use3D === v}
                   className={`flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium ${use3D === v ? "bg-background shadow-sm" : "text-muted-foreground"}`}><Icon className="h-4 w-4" /> {nom}</button>
               ))}
@@ -151,7 +151,8 @@ export default function Kutubxona() {
           )}
           {korinadi.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Bunday kitob topilmadi</p> : use3D ? (
             <Suspense fallback={<div className="flex h-[62vh] min-h-[400px] items-center justify-center rounded-2xl border"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}>
-              <div className="h-[62vh] min-h-[400px] overflow-hidden rounded-2xl border"><BookShelf3D books={korinadi} onSelect={(b) => setOpenId(b.id)} /></div>
+              <Xona3D books={korinadi} davom={davom} onSelect={(b) => setOpenId(b.id)} onDavom={() => davom && git(`/kutubxona/oqish/${davom.id}`)}
+                onXato={() => { setUse3D(false); toast({ title: "Bu qurilmada 3D ishlamadi", description: "Kitoblar ro'yxatda ochildi" }); }} />
             </Suspense>
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
