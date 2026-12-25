@@ -12,10 +12,11 @@ import { holati, kunlar, pdfOl, type Ariza } from "./shared";
 
 /** huquq: yakun — o'zi hal qiladi, otkaz — rahbariyatga o'tkazadi, tekshir — chek bilan o'zi ochilgan, ko'rib chiqish kerak */
 type Qator = Ariza & { ism: string; sinf: string; qaror_kim: string; sinf_kim: string; qr: string; rasm: boolean; huquq: "yakun" | "otkaz" | "tekshir" | null };
+const YOPIQ = "Hujjatda tashxis bor, uni ota-onasi va rahbariyat ko'radi. Shubha bo'lsa, rahbariyatga ayting.";
 const TEKSHIRUV: Record<Ariza["tekshiruv"], string> = {
   "": "", chek: "Chekdagi sana mos. Chekning o'zini soliq saytida ko'ring.", takror: "Diqqat: bu chek boshqa o'quvchida ham ishlatilgan.",
-  qr: "Hujjatda rasmiy QR kod bor, uni ochib ko'ring.", rasm: "QR kod o'qilmadi, rasmni o'zingiz ko'ring.",
-  dmed: "DMED'da ochib, ismi va kunlarini solishtiring.",
+  qr: YOPIQ, rasm: "Suratdagi chek o'qilmadi. Tashxis bo'lishi mumkin, uni rahbariyat ko'radi. Shubha bo'lsa, rahbariyatga ayting.",
+  dmed: YOPIQ,
 };
 const KEY = ["arizalar"];
 const useArizalar = () => useQuery<{ arizalar: Qator[] }, Error>({ queryKey: KEY, queryFn: () => api("/arizalar"), refetchInterval: 2 * 60_000, retry: false });
@@ -89,16 +90,16 @@ export function Arizalar() {
             <p className="break-words text-muted-foreground">{a.sabab}</p>
             {a.sinf_kim && a.holat === "kutilmoqda" && <p className="text-sm text-muted-foreground">Sinf rahbari tasdiqlagan: {a.sinf_kim}</p>}
             {a.huquq === "tekshir" && <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300">{a.tekshiruv === "dmed" ? "DMED ma'lumotnomasi bilan ochildi" : "Chek bilan avtomatik ochildi"}</p>}
-            {a.huquq && a.tekshiruv && <p className={`text-sm ${a.tekshiruv === "takror" ? "font-semibold text-rose-700 dark:text-rose-300" : "text-muted-foreground"}`}>{TEKSHIRUV[a.tekshiruv]}</p>}
+            {a.huquq && a.tekshiruv && <p className={`text-sm ${a.tekshiruv === "takror" ? "font-semibold text-rose-700 dark:text-rose-300" : "text-muted-foreground"}`}>{(a.rasm || a.qr) && ["qr", "rasm", "dmed"].includes(a.tekshiruv) ? "Hujjatni ochib, ismi va kunlarini solishtiring." : TEKSHIRUV[a.tekshiruv]}</p>}
             {(a.rasm || a.qr) && (
               <div className="mt-2 flex flex-wrap gap-2">
                 {a.rasm && <Button variant="outline" className="h-11" onClick={() => setOchiq(a)}><Rasm className="h-4 w-4" /> Rasmi</Button>}
-                {a.qr && <Button asChild variant="outline" className="h-11"><a href={a.qr} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> {a.tekshiruv === "dmed" ? "DMED'da ochish" : a.tekshiruv === "qr" ? "QR havolasi" : "Soliq saytida"}</a></Button>}
+                {a.qr && <Button asChild variant="outline" className="h-11"><a href={a.qr} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> {a.tekshiruv === "dmed" ? "DMED asl hujjati" : a.tekshiruv === "qr" ? "QR havolasi" : "Soliq saytida"}</a></Button>}
               </div>
             )}
             {a.huquq ? (
               <div className="mt-2 grid grid-cols-2 gap-2">
-                <Button className="h-11 px-2" disabled={band === a.id} onClick={() => void qaror(a, true)}><Check className="h-4 w-4" /> {a.huquq === "otkaz" ? "Rahbariyatga" : a.huquq === "tekshir" ? (a.tekshiruv === "dmed" ? "Hujjat to'g'ri" : "Chek to'g'ri") : "Tasdiqlash"}</Button>
+                <Button className="h-11 px-2" disabled={band === a.id} onClick={() => void qaror(a, true)}><Check className="h-4 w-4" /> {a.huquq === "otkaz" ? "Rahbariyatga" : a.huquq === "tekshir" ? (a.tekshiruv === "dmed" ? "To'g'ri" : "Chek to'g'ri") : "Tasdiqlash"}</Button>
                 <Button variant="outline" className="h-11 px-2" disabled={band === a.id} onClick={() => void qaror(a, false)}><X className="h-4 w-4" /> {a.huquq === "tekshir" ? "Bekor qilish" : "Rad etish"}</Button>
               </div>
             ) : <p className={`text-sm font-semibold ${holati(a).rang}`}>{holati(a).nom}{a.qaror_kim && `, ${a.qaror_kim}`}</p>}

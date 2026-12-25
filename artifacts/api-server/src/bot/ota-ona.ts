@@ -19,8 +19,8 @@ const TUGMA: Record<Tur, string> = { kasal: "🤒 Kasal", marosim: "🎉 To'y yo
 const holati = (a: Ariza) => a.holat === "tasdiqlandi" ? "✅ Tasdiqlandi" : a.holat === "rad" ? "❌ Rad etildi, sababsiz" : a.bosqich === "sinf" ? "⏳ Sinf rahbari ko'ryapti" : "⏳ Rahbariyat javobini kutyapti";
 /** Yuborilgach nima bo'lishi */
 const keyin = (y: Yuborildi) => y.avto ? "🩺 Chek qabul qilindi, kasallik ochildi. Davomatda sababli bo'ladi. Chek to'g'ri kelmasa, sinf rahbari bekor qilishi mumkin."
-  : y.tekshiruv === "rasm" ? "Rasmdagi QR kod o'qilmadi, hujjatni sinf rahbari o'zi ko'radi. Javobi shu yerga keladi."
-  : y.tekshiruv ? "Hujjatni sinf rahbari ko'rib chiqadi. Javobi shu yerga keladi."
+  : y.tekshiruv === "rasm" ? "QR kod o'qilmadi, suratni maktab rahbariyati ko'radi. Javobi shu yerga keladi."
+  : y.tekshiruv ? "Arizani sinf rahbari ko'rib chiqadi. Javobi shu yerga keladi."
   : y.bosqich === "sinf" ? "Avval sinf rahbari, keyin maktab rahbariyati ko'radi. Javobi shu yerga keladi." : "Maktab rahbariyati ko'radi. Javobi shu yerga keladi.";
 const RASM_SORA = "📷 Dorixona chekini suratga olib yoki DMED ma'lumotnomasini PDF fayl qilib, shu yerga yuboring.\n\nDMED ma'lumotnomasida kunlar o'zi olinadi.\nChekdagi QR kod aniq va to'liq ko'rinsin: sanasi to'g'ri kelsa, kasallik o'zi ochiladi (3 kungacha).";
 const HAFTA = ["Yak", "Du", "Se", "Chor", "Pay", "Ju", "Shan"];
@@ -234,7 +234,7 @@ export function registerOtaOna(priv: Composer<Context>): void {
       }
       if (!y) throw xato!;
       setF(ctx.from.id, { type: "idle" });
-      await ctx.reply(`🩺 <b>${esc(kimniki)}</b>\n📅 ${oraliq(y.boshi, y.oxiri)}\n\n${y.avto ? "✅ DMED ma'lumotnomasi qabul qilindi. Davomatda sababli bo'ladi." : "Ma'lumotnomani sinf rahbari ko'rib chiqadi. Javobi shu yerga keladi."}`, HTML);
+      await ctx.reply(`🩺 <b>${esc(kimniki)}</b>\n📅 ${oraliq(y.boshi, y.oxiri)}\n\n${y.avto ? "✅ DMED ma'lumotnomasi qabul qilindi. Davomatda sababli bo'ladi." : "Sinf rahbari ko'rib chiqadi, tashxisni faqat rahbariyat ko'radi. Javobi shu yerga keladi."}`, HTML);
     } catch (err) {
       if (!(err instanceof Refusal)) throw err;
       await ctx.reply(`❌ ${esc(err.message)}`, HTML);

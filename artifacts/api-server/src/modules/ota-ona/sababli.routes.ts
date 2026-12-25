@@ -63,7 +63,8 @@ router.get("/sababli", ochiq(async (k, req, res) => {
 const DMED_HUJJAT = /^https:\/\/docs\.dmed\.uz\/el-docs\/[\w-]+$/;
 const ASOS: Record<string, string> = { dmed: "DMED ma'lumotnomasi", chek: "Dorixona cheki", takror: "Dorixona cheki", qr: "Shifokor hujjati (QR kodli)", rasm: "Hujjat surati", qolda: "Maktab rahbariyati qarori" };
 
-function varaq(d: Davr, m: { nom: string; tuman: string }): VaraqMalumoti {
+/** asl — DMED hujjati raqami ham yozilsinmi: u bilan tashxisi bor asl hujjat ochiladi, sinf rahbariga berilmaydi */
+function varaq(d: Davr, m: { nom: string; tuman: string }, asl: boolean): VaraqMalumoti {
   const tur = Object.hasOwn(TURLAR, d.tur) ? d.tur : "boshqa", nom = { kasal: "Kasallik", marosim: "To'y yoki marosim", dafn: "O'lim, dafn", boshqa: "Boshqa sabab" }[tur];
   const dmed = /^https:\/\/docs\.dmed\.uz\//.test(d.havola) || /DMED/.test(d.kim);
   const izoh = d.sabab.replace(/^(Kasal|To'y yoki marosim|O'lim, dafn)\s*(:\s*)?/i, "").trim().replace(/^\((.*)\)$/, "$1");
@@ -82,7 +83,7 @@ function varaq(d: Davr, m: { nom: string; tuman: string }): VaraqMalumoti {
     izoh: [
       `${d.ism} ${yakka ? `${sana(d.boshi)} kuni` : `${sana(d.boshi)} dan ${sana(d.oxiri)} gacha`} darslarga sababli kelmagan deb hisoblanadi.`,
       `Varaqa "Ta'lim" platformasida maktab davomati asosida tuzilgan.${tur === "kasal" ? " Tibbiy hujjat o'rnini bosmaydi." : ""}`,
-      ...(DMED_HUJJAT.test(d.havola) ? [`DMED hujjat ID: ${d.havola.split("/").pop()}`] : []),
+      ...(asl && DMED_HUJJAT.test(d.havola) ? [`DMED hujjat ID: ${d.havola.split("/").pop()}`] : []),
     ],
     imzolar: ["Sinf rahbari", "Maktab direktori"],
   };
@@ -94,9 +95,10 @@ router.get("/sababli/:id/varaq", ochiq(async (k, req, res) => {
   const [d] = await query<Davr>(`${DAVRLAR} WHERE h.id = $4`, [k.maktab, k.login, k.sinf, req.params["id"]]);
   if (!d) throw new Refusal(404, "Varaqa topilmadi");
   const m = await queryOne<{ nom: string; tuman: string }>("SELECT nom, tuman FROM maktablar WHERE id = $1", [k.maktab]);
-  const rasm = await varaqRasmi(varaq(d, m ?? { nom: "Maktab", tuman: "" }));
-  // DMED bergan asl hujjat manzili: oynada "DMED asl hujjati" tugmasi shundan ochiladi
-  if (DMED_HUJJAT.test(d.havola)) res.set("X-Dmed-Hujjat", d.havola);
+  const asl = k.sinf === null; // o'zi, ota-onasi yoki rahbariyat
+  const rasm = await varaqRasmi(varaq(d, m ?? { nom: "Maktab", tuman: "" }, asl));
+  // DMED bergan asl hujjat manzili: "DMED asl hujjati" tugmasi. Unda tashxis bor, sinf rahbariga yuborilmaydi
+  if (asl && DMED_HUJJAT.test(d.havola)) res.set("X-Dmed-Hujjat", d.havola);
   res.set("X-Content-Type-Options", "nosniff");
   if (req.query["tur"] === "rasm") { res.type("image/jpeg").send(rasm); return; }
   res.set("Content-Disposition", `attachment; filename="sababli_${d.boshi}_${d.oxiri}.pdf"`).type("application/pdf").send(await rasmdanPdf(rasm));

@@ -1,5 +1,5 @@
 // DMED'ning "Ta'lim olayotgan shaxslar uchun mehnatga layoqatsizlik ma'lumotnomasi" (PDF): kimga, qaysi maktabga va qaysi kundan qaysi
-// kungacha berilgani hujjatning o'zidan olinadi. PDF saqlanmaydi: unda tashxis va JShShIR bor. Faqat kunlar va DMED'dagi havolasi qoladi.
+// kungacha berilgani hujjatning o'zidan olinadi. PDF saqlanmaydi: unda tashxis va JShShIR bor. Faqat kunlar va DMED'dagi havolasi qoladi, havolani o'quvchi, ota-onasi va rahbariyat ko'radi.
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
@@ -109,7 +109,7 @@ export async function dmedHujjatYoz(b: Bola, h: DmedHujjat, xodim?: string): Pro
       [b.login, b.maktab_id, h.boshi, h.oxiri, SABAB, rahbar ? "sinf" : "rahbar", `https://docs.dmed.uz/el-docs/${h.id}`, kalit, avto ? "tasdiqlandi" : "kutilmoqda", avto ? kim : ""]);
     if (avto) await sababliQil(tx, { login: b.login, maktab_id: b.maktab_id, boshi: h.boshi, oxiri: h.oxiri, sabab: SABAB }, kim);
   });
-  if (!xodim) void notifyUser(rahbar?.telegram_id, `🩺 DMED ma'lumotnomasi keldi: ${toza(b.full_name)}, ${b.class_name}, ${oraliq(h.boshi, h.oxiri)}.\n${avto ? "Davomatda sababli bo'ldi. " : "Ismi, maktabi yoki muddati aniq mos kelmadi. "}Saytda Face ID → So'rovlar bo'limida hujjatni DMED'da ochib ko'ring.`)
+  if (!xodim) void notifyUser(rahbar?.telegram_id, `🩺 DMED ma'lumotnomasi keldi: ${toza(b.full_name)}, ${b.class_name}, ${oraliq(h.boshi, h.oxiri)}.\n${avto ? "Davomatda sababli bo'ldi. " : "Ismi, maktabi yoki muddati aniq mos kelmadi. "}Saytda Face ID → So'rovlar bo'limida ko'rib chiqing.`)
     .catch((err) => logger.warn({ err }, "Ma'lumotnoma haqida xabar ketmadi"));
   return { avto, bosqich: rahbar ? "sinf" : "rahbar", tekshiruv: "dmed", boshi: h.boshi, oxiri: h.oxiri };
 }
