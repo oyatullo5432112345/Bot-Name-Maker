@@ -245,6 +245,7 @@ POST /faceid/today-archive  -
 POST /grades  -
 POST /kurs/modullar/:id/bosqich  -
 POST /kurs/modullar/:id/javob  -
+POST /kurs/modullar/:id/vaqt  -
 POST /kurs/modullar/:id/yakun  -
 POST /kurs/qayta-ruxsat  -
 POST /kurs/tatillar  -

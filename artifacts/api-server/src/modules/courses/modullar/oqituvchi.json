@@ -3,7 +3,7 @@
   "id": "oqituvchi-hisob",
   "nom": "Hisob xavfsizligi",
   "rasm": "qulf",
-  "daqiqa": 8,
+  "daqiqa": 10,
   "video": null,
   "maqsad": [
    "ID va parolni to'g'ri saqlash",
@@ -15,41 +15,151 @@
     "sarlavha": "Sizning hisobingiz",
     "matn": "Siz ID raqam va parol bilan kirasiz. Tizimdagi har bir baho sizning nomingiz bilan yoziladi.",
     "rasm": "qulf",
-    "audio": "/audio/kurs/oqituvchi-hisob-1-bfa3a3fe.mp3",
-    "vaqt": [
-     0.0,
-     3.41
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-1-ayol-bfa3a3fe.mp3",
+      "vaqt": [0.0, 3.41]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-1-erkak-f6410577.mp3",
+      "vaqt": [0.0, 3.22]
+     }
+    }
+   },
+   {
+    "sarlavha": "Nega bu muhim",
+    "matn": "Hisobingiz ochiq qolsa, begona odam baho qo'yishi yoki izoh yozishi mumkin. Tizim buni siz qilgan deb biladi. Shuning uchun hisobni himoya qilish bahoni himoya qilish degani.",
+    "rasm": "baho",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-2-ayol-34c69510.mp3",
+      "vaqt": [0.0, 6.01, 8.9]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-2-erkak-c24f0176.mp3",
+      "vaqt": [0.0, 5.5, 8.13]
+     }
+    }
    },
    {
     "sarlavha": "Kuchli parol",
     "matn": "Tug'ilgan yil yoki telefon raqamini parol qilmang. Harf va raqam aralash, boshqa joyda ishlatilmagan parol tanlang.",
     "rasm": "monitoring",
-    "audio": "/audio/kurs/oqituvchi-hisob-2-2f1ca0f3.mp3",
-    "vaqt": [
-     0.0,
-     4.03
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-3-ayol-2f1ca0f3.mp3",
+      "vaqt": [0.0, 4.03]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-3-erkak-12a24238.mp3",
+      "vaqt": [0.0, 3.69]
+     }
+    }
+   },
+   {
+    "sarlavha": "Parolni qanday tuzasiz",
+    "matn": "Esda qoladigan ikki so'z va raqam oling. Masalan, sevimli gulingiz bilan daraxtingiz nomini qo'shib yozing. Ism, fan nomi yoki maktab raqami yaramaydi: ularni topish oson.",
+    "rasm": "qulf",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-4-ayol-6dfb411a.mp3",
+      "vaqt": [0.0, 3.52, 8.53]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-4-erkak-7cab10fb.mp3",
+      "vaqt": [0.0, 3.26, 7.87]
+     }
+    }
+   },
+   {
+    "sarlavha": "Parolni qayerda saqlaysiz",
+    "matn": "Parolni doska yoniga, monitorga yoki daftar muqovasiga yozmang. Yodda saqlang. Yozib qo'yish shart bo'lsa, qog'ozni uyda qulflanadigan joyda tuting.",
+    "rasm": "xodim",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-5-ayol-d4e2773b.mp3",
+      "vaqt": [0.0, 5.59, 7.49]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-5-erkak-aa1b16dc.mp3",
+      "vaqt": [0.0, 5.16, 6.97]
+     }
+    }
    },
    {
     "sarlavha": "Umumiy kompyuter",
     "matn": "Sinfdagi kompyuterda ishlab bo'lgach, Chiqish tugmasini bosing. Oynani yopishning o'zi yetarli emas.",
     "rasm": "video",
-    "audio": "/audio/kurs/oqituvchi-hisob-3-d47b0879.mp3",
-    "vaqt": [
-     0.0,
-     4.74
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-6-ayol-d47b0879.mp3",
+      "vaqt": [0.0, 4.74]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-6-erkak-50b39baa.mp3",
+      "vaqt": [0.0, 4.38]
+     }
+    }
+   },
+   {
+    "sarlavha": "Telefonni qulflang",
+    "matn": "Platforma telefoningizda ochiq turadi. Shuning uchun telefonga ham ekran qulfi qo'ying. Telefonni o'quvchiga berganda platformadan chiqib qo'ying.",
+    "rasm": "faceid",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-7-ayol-f2229df5.mp3",
+      "vaqt": [0.0, 3.28, 6.89]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-7-erkak-61d124c4.mp3",
+      "vaqt": [0.0, 3.04, 6.35]
+     }
+    }
    },
    {
     "sarlavha": "Shubha bo'lsa",
     "matn": "Hisobingizga begona kirgan deb o'ylasangiz, parolni almashtiring va ma'muriyatga ayting. Kutmang.",
     "rasm": "xabar",
-    "audio": "/audio/kurs/oqituvchi-hisob-4-d38f9be1.mp3",
-    "vaqt": [
-     0.0,
-     6.04
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-8-ayol-d38f9be1.mp3",
+      "vaqt": [0.0, 6.04]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-8-erkak-30b189dd.mp3",
+      "vaqt": [0.0, 5.73]
+     }
+    }
+   },
+   {
+    "sarlavha": "Parol so'ragan odam",
+    "matn": "Kimdir qo'ng'iroq qilib, o'zini texnik xodim deb tanishtirishi mumkin. Haqiqiy xodim parolingizni so'ramaydi. Gapni to'xtating va ma'muriyatdan so'rab tekshiring.",
+    "rasm": "elon",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-9-ayol-517bef26.mp3",
+      "vaqt": [0.0, 4.72, 8.06]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-9-erkak-9c0c59dd.mp3",
+      "vaqt": [0.0, 4.34, 7.43]
+     }
+    }
+   },
+   {
+    "sarlavha": "Eslab qoling",
+    "matn": "Parolni hech kimga aytmang, ish tugagach hisobdan chiqing va telefonga qulf qo'ying. Shubha tug'ilsa, avval parolni almashtiring, keyin ma'muriyatga xabar bering.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-10-ayol-bd5e3da2.mp3",
+      "vaqt": [0.0, 6.09]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-hisob-10-erkak-58d8017e.mp3",
+      "vaqt": [0.0, 5.53]
+     }
+    }
    }
   ],
   "misol": {
@@ -98,6 +208,63 @@
      {
       "matn": "Bir kunga beraman",
       "izoh": "Bir kunda ham hamma baho o'zgarishi mumkin."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "savol": "Telefoningizni o'quvchi taqdimot ko'rsatish uchun so'radi. Platforma ochiq turibdi. Nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Avval platformadan chiqib, keyin beraman",
+      "izoh": "To'g'ri. Shunda baholar ochilib qolmaydi.",
+      "togri": true
+     },
+     {
+      "matn": "Shundoq beraveraman",
+      "izoh": "O'quvchi bexosdan yoki ataylab bahoni o'zgartirishi mumkin."
+     },
+     {
+      "matn": "Platforma oynasini orqaga o'tkazaman",
+      "izoh": "Oyna bir bosishda qayta ochiladi. Hisobdan chiqing."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "savol": "\"Men texnik yordamdanman, parolingizni ayting\" deb qo'ng'iroq qilishdi. Nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Aytmayman va ma'muriyatdan so'rab tekshiraman",
+      "izoh": "To'g'ri. Haqiqiy xodim parolni so'ramaydi.",
+      "togri": true
+     },
+     {
+      "matn": "Aytaman, keyin almashtiraman",
+      "izoh": "Almashtirguningizcha begona odam ishini qilib oladi."
+     },
+     {
+      "matn": "Parolning yarmini aytaman",
+      "izoh": "Yarmi ham yordam beradi: qolganini topish osonlashadi."
+     }
+    ]
+   },
+   {
+    "id": "o5",
+    "savol": "Quyidagilardan qaysi biri parolga yaramaydi?",
+    "variantlar": [
+     {
+      "matn": "Maktab raqami va fan nomi",
+      "izoh": "To'g'ri, bu yaramaydi. Uni sizni tanigan har kim topadi.",
+      "togri": true
+     },
+     {
+      "matn": "Aloqasi yo'q ikki so'z va raqam",
+      "izoh": "Bunday parol yaxshi: uni topish qiyin."
+     },
+     {
+      "matn": "Boshqa joyda ishlatilmagan uzun parol",
+      "izoh": "Bunday parol yaxshi. Savolda yaramaydigani so'ralgan."
      }
     ]
    }
@@ -223,7 +390,7 @@
   "id": "oqituvchi-baho",
   "nom": "Aniq baho va foydali izoh",
   "rasm": "baho",
-  "daqiqa": 9,
+  "daqiqa": 10,
   "video": null,
   "maqsad": [
    "Bahoni o'z vaqtida va to'g'ri kiritish",
@@ -235,41 +402,151 @@
     "sarlavha": "Baho qo'yish",
     "matn": "Baholash bo'limida sinf va fanni tanlang, keyin o'quvchiga birdan beshgacha baho qo'ying. Iloji bo'lsa, shu kunning o'zida.",
     "rasm": "baho",
-    "audio": "/audio/kurs/oqituvchi-baho-1-586ac1ee.mp3",
-    "vaqt": [
-     0.0,
-     6.39
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-baho-1-ayol-586ac1ee.mp3",
+      "vaqt": [0.0, 6.39]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-baho-1-erkak-a6cfbe90.mp3",
+      "vaqt": [0.0, 5.97]
+     }
+    }
+   },
+   {
+    "sarlavha": "Saqlashdan oldin tekshiring",
+    "matn": "Ismi o'xshash o'quvchilar ko'p bo'ladi. Bahoni saqlashdan oldin uch narsaga qarang: sinf, ism va fan. Besh soniyalik tekshiruv keyingi tushunmovchilikning oldini oladi.",
+    "rasm": "monitoring",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-baho-2-ayol-bc5da4cf.mp3",
+      "vaqt": [0.0, 3.18, 8.67]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-baho-2-erkak-6b6d457f.mp3",
+      "vaqt": [0.0, 2.92, 8.1]
+     }
+    }
+   },
+   {
+    "sarlavha": "Baho mezoni",
+    "matn": "Nazorat ishidan oldin baho nimaga qarab qo'yilishini sinfga ayting. Masalan: besh misoldan beshtasi to'g'ri bo'lsa, besh. Mezon ma'lum bo'lsa, e'tiroz kamayadi.",
+    "rasm": "sinflar",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-baho-3-ayol-8e1a5e55.mp3",
+      "vaqt": [0.0, 5.13, 9.45]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-baho-3-erkak-6bd7fde6.mp3",
+      "vaqt": [0.0, 4.65, 8.63]
+     }
+    }
    },
    {
     "sarlavha": "Izoh yozish",
     "matn": "Yaxshi izoh ikki narsani aytadi: nima yaxshi va nimani takrorlash kerak. Bir gap yetadi.",
     "rasm": "xabar",
-    "audio": "/audio/kurs/oqituvchi-baho-2-631f38c9.mp3",
-    "vaqt": [
-     0.0,
-     5.91
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-baho-4-ayol-631f38c9.mp3",
+      "vaqt": [0.0, 5.91]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-baho-4-erkak-4f2108f8.mp3",
+      "vaqt": [0.0, 5.43]
+     }
+    }
+   },
+   {
+    "sarlavha": "Izohning uch namunasi",
+    "matn": "Matematika: hisob to'g'ri, birliklarni ham yozing. Ona tili: fikr yaxshi, vergullarni takrorlang. Ingliz tili: talaffuz ravon, o'n beshta yangi so'z yodlang.",
+    "rasm": "baho",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-baho-5-ayol-3970450e.mp3",
+      "vaqt": [0.0, 4.42, 8.54]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-baho-5-erkak-d74029e1.mp3",
+      "vaqt": [0.0, 4.13, 8.23]
+     }
+    }
+   },
+   {
+    "sarlavha": "Qanday izoh yordam bermaydi",
+    "matn": "Yomon, bo'lmaydi, harakat qiling degan so'zlar yo'l ko'rsatmaydi. O'quvchi nima qilishni tushunmaydi. Har safar bitta aniq ish yozing: qaysi mavzu yoki qaysi mashq.",
+    "rasm": "xabar",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-baho-6-ayol-55dd6420.mp3",
+      "vaqt": [0.0, 5.29, 8.09]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-baho-6-erkak-4e7430fc.mp3",
+      "vaqt": [0.0, 4.98, 7.63]
+     }
+    }
    },
    {
     "sarlavha": "Xatoni tuzatish",
     "matn": "Xato qo'yilgan bahoni o'zingiz tahrirlaysiz. Boshqa o'qituvchining bahosini o'zgartira olmaysiz.",
     "rasm": "xodim",
-    "audio": "/audio/kurs/oqituvchi-baho-3-bc3e8737.mp3",
-    "vaqt": [
-     0.0,
-     3.83
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-baho-7-ayol-bc3e8737.mp3",
+      "vaqt": [0.0, 3.83]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-baho-7-erkak-8d69e572.mp3",
+      "vaqt": [0.0, 3.6]
+     }
+    }
+   },
+   {
+    "sarlavha": "E'tiroz kelsa",
+    "matn": "Avval o'quvchini oxirigacha tinglang. Keyin ishni birga ko'rib chiqing. Xato sizda bo'lsa, tuzating va ayting. Bu obro'ni tushirmaydi, aksincha ishonchni oshiradi.",
+    "rasm": "xabar",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-baho-8-ayol-35d3267b.mp3",
+      "vaqt": [0.0, 3.16, 5.87, 9.15]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-baho-8-erkak-edb0bba4.mp3",
+      "vaqt": [0.0, 2.91, 5.38, 8.44]
+     }
+    }
    },
    {
     "sarlavha": "Maxfiylik",
     "matn": "Baho o'quvchining shaxsiy ma'lumoti. Uni butun sinf oldida muhokama qilmang va ochiq guruhga joylamang.",
     "rasm": "oquvchi",
-    "audio": "/audio/kurs/oqituvchi-baho-4-c41f7886.mp3",
-    "vaqt": [
-     0.0,
-     3.22
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-baho-9-ayol-c41f7886.mp3",
+      "vaqt": [0.0, 3.22]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-baho-9-erkak-6b3ba451.mp3",
+      "vaqt": [0.0, 3.04]
+     }
+    }
+   },
+   {
+    "sarlavha": "Eslab qoling",
+    "matn": "Bahoni shu kunning o'zida qo'ying, saqlashdan oldin tekshiring va bitta aniq maslahat yozing. Xatoni darrov tuzating. Baho haqida faqat o'quvchi yoki ota-onasi bilan gaplashing.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-baho-10-ayol-46067dde.mp3",
+      "vaqt": [0.0, 6.86, 9.3]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-baho-10-erkak-3dfa4208.mp3",
+      "vaqt": [0.0, 6.29, 8.52]
+     }
+    }
    }
   ],
   "misol": {
@@ -318,6 +595,63 @@
      {
       "matn": "Hamkasbimdan tuzatishni so'rayman",
       "izoh": "Har kim faqat o'z bahosini tahrirlaydi."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "savol": "Sinfda ikkita Karimov bor. Bahoni saqlashdan oldin nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "To'liq ism, sinf va fanni tekshiraman",
+      "izoh": "To'g'ri. Bir qarash adashishning oldini oladi.",
+      "togri": true
+     },
+     {
+      "matn": "Birinchisiga qo'yaveraman",
+      "izoh": "Baho boshqa bolaga tushib qolishi mumkin."
+     },
+     {
+      "matn": "Ikkalasiga bir xil baho qo'yaman",
+      "izoh": "Har kim o'z ishi uchun baho oladi."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "savol": "O'quvchi bahosiga e'tiroz bildirdi. Birinchi ish nima?",
+    "variantlar": [
+     {
+      "matn": "Tinglab, ishni birga ko'rib chiqaman",
+      "izoh": "To'g'ri. Dalil ustida gaplashish oson.",
+      "togri": true
+     },
+     {
+      "matn": "Darhol bahoni ko'taraman",
+      "izoh": "Avval ishni ko'ring. Asossiz o'zgartirish boshqalarga adolatsiz bo'ladi."
+     },
+     {
+      "matn": "Gapni qisqa qilib, rad etaman",
+      "izoh": "O'quvchi sababini bilmay qoladi va e'tiroz takrorlanadi."
+     }
+    ]
+   },
+   {
+    "id": "o5",
+    "savol": "Quyidagi izohlardan qaysi biri yo'l ko'rsatmaydi?",
+    "variantlar": [
+     {
+      "matn": "\"Harakat qiling\"",
+      "izoh": "To'g'ri, u yo'l ko'rsatmaydi. Nima qilish kerakligi aytilmagan.",
+      "togri": true
+     },
+     {
+      "matn": "\"Vergullarni takrorlang, 12-mashq\"",
+      "izoh": "Bu yaxshi izoh: aniq ish aytilgan."
+     },
+     {
+      "matn": "\"Birliklarni ham yozing\"",
+      "izoh": "Bu yaxshi izoh. Savolda yo'l ko'rsatmaydigani so'ralgan."
      }
     ]
    }
@@ -443,7 +777,7 @@
   "id": "oqituvchi-oyin",
   "nom": "O'yin bilan dars o'tish",
   "rasm": "sinflar",
-  "daqiqa": 8,
+  "daqiqa": 10,
   "video": null,
   "maqsad": [
    "Doska o'yinini tayyorlash",
@@ -455,41 +789,151 @@
     "sarlavha": "Nega o'yin",
     "matn": "O'yin o'tilgan mavzuni mustahkamlaydi. Yangi mavzuni tushuntirishning o'rnini esa bosmaydi.",
     "rasm": "sinflar",
-    "audio": "/audio/kurs/oqituvchi-oyin-1-fba9a2e8.mp3",
-    "vaqt": [
-     0.0,
-     3.44
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-1-ayol-fba9a2e8.mp3",
+      "vaqt": [0.0, 3.44]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-1-erkak-f90c26a0.mp3",
+      "vaqt": [0.0, 3.22]
+     }
+    }
+   },
+   {
+    "sarlavha": "Qaysi mavzuga mos",
+    "matn": "O'yin qisqa javobli savollarga juda mos: sana, atama, formula, tarjima. Uzoq fikrlash kerak bo'lgan masalani o'yinga solmang. Uni oddiy topshiriq qilib bering.",
+    "rasm": "kutubxona",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-2-ayol-87fb7c75.mp3",
+      "vaqt": [0.0, 6.33, 10.41]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-2-erkak-7080db7a.mp3",
+      "vaqt": [0.0, 5.92, 9.76]
+     }
+    }
    },
    {
     "sarlavha": "Oldindan tayyorlang",
     "matn": "O'yinlar bo'limida jamoalar sonini va kataklarni tanlang, savollarni kiriting. Buni darsdan oldin qiling.",
     "rasm": "monitoring",
-    "audio": "/audio/kurs/oqituvchi-oyin-2-b870cc46.mp3",
-    "vaqt": [
-     0.0,
-     5.92
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-3-ayol-b870cc46.mp3",
+      "vaqt": [0.0, 5.92]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-3-erkak-0b6168fe.mp3",
+      "vaqt": [0.0, 5.49]
+     }
+    }
+   },
+   {
+    "sarlavha": "Yaxshi savol qanday bo'ladi",
+    "matn": "Savol bitta gapdan oshmasin. Javobi ham bitta bo'lsin. Savollarni osondan qiyinga tering. Shunda o'yin boshida hamma ishonch bilan qatnashadi.",
+    "rasm": "baho",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-4-ayol-fac44abf.mp3",
+      "vaqt": [0.0, 2.97, 5.52, 8.6]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-4-erkak-23025c83.mp3",
+      "vaqt": [0.0, 2.77, 5.15, 8.02]
+     }
+    }
+   },
+   {
+    "sarlavha": "Oldin sinab ko'ring",
+    "matn": "Darsdan bir kun oldin o'yinni o'zingiz ochib ko'ring. Ekranda savollar o'qiladimi, ovoz va internet ishlaydimi, shuni tekshiring. Besh daqiqa sarflab, darsda o'n daqiqani tejaysiz.",
+    "rasm": "video",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-5-ayol-aaaed5f7.mp3",
+      "vaqt": [0.0, 4.09, 10.07]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-5-erkak-f3b086cc.mp3",
+      "vaqt": [0.0, 3.69, 9.24]
+     }
+    }
    },
    {
     "sarlavha": "Jamoalar",
     "matn": "Kuchli va qiynalayotgan o'quvchilarni aralash joylang. Har safar boshqa o'quvchi javob bersin.",
     "rasm": "oquvchi",
-    "audio": "/audio/kurs/oqituvchi-oyin-3-9f54ab26.mp3",
-    "vaqt": [
-     0.0,
-     4.17
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-6-ayol-9f54ab26.mp3",
+      "vaqt": [0.0, 4.17]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-6-erkak-5b02a9b5.mp3",
+      "vaqt": [0.0, 3.86]
+     }
+    }
+   },
+   {
+    "sarlavha": "Qoidani ayting",
+    "matn": "O'yindan oldin uchta qoida yetadi. Javobni navbatdagi o'quvchi beradi. Jamoa maslahatlashishga o'ttiz soniya oladi. Boshqa jamoaning xatosiga kulinmaydi.",
+    "rasm": "elon",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-7-ayol-fb10c9d0.mp3",
+      "vaqt": [0.0, 3.23, 6.51, 10.17]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-7-erkak-bbdf1349.mp3",
+      "vaqt": [0.0, 2.98, 6.0, 9.43]
+     }
+    }
+   },
+   {
+    "sarlavha": "Vaqtni boshqaring",
+    "matn": "O'yinga o'n besh daqiqadan ko'p ajratmang. Vaqt tugasa, kataklar qolgan bo'lsa ham to'xtating. Qolgan savollar keyingi darsning boshiga yaxshi takrorlash bo'ladi.",
+    "rasm": "jadval",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-8-ayol-343d4144.mp3",
+      "vaqt": [0.0, 3.33, 7.48]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-8-erkak-d8c53934.mp3",
+      "vaqt": [0.0, 3.12, 6.99]
+     }
+    }
    },
    {
     "sarlavha": "Yakun",
     "matn": "Oxirgi besh daqiqada eng ko'p xato qilingan savolni birga ko'rib chiqing. Bilim shu yerda mustahkamlanadi.",
     "rasm": "olimpiada",
-    "audio": "/audio/kurs/oqituvchi-oyin-4-91d88194.mp3",
-    "vaqt": [
-     0.0,
-     5.47
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-9-ayol-91d88194.mp3",
+      "vaqt": [0.0, 5.47]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-9-erkak-ccd6b21b.mp3",
+      "vaqt": [0.0, 5.11]
+     }
+    }
+   },
+   {
+    "sarlavha": "Eslab qoling",
+    "matn": "Mavzu o'tilgach o'ynang, savollarni oldindan tayyorlang, jamoalarni aralash tuzing. Oxirida eng qiyin savolni birga ko'rib chiqing. O'yin maqsad emas, o'rganish yo'li.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-10-ayol-f93e4b89.mp3",
+      "vaqt": [0.0, 6.5, 10.36]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oqituvchi-oyin-10-erkak-7db9770f.mp3",
+      "vaqt": [0.0, 5.95, 9.47]
+     }
+    }
    }
   ],
   "misol": {
@@ -538,6 +982,63 @@
      {
       "matn": "Uni o'yindan chiqaraman",
       "izoh": "Faollik uchun jazolash noto'g'ri. Qoida hammaga teng bo'lsin."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "savol": "Qaysi savol o'yinga ko'proq mos?",
+    "variantlar": [
+     {
+      "matn": "\"Amir Temur qachon tug'ilgan?\"",
+      "izoh": "To'g'ri. Javobi qisqa va bitta.",
+      "togri": true
+     },
+     {
+      "matn": "\"Asar qahramoniga keng tavsif bering\"",
+      "izoh": "Bu yaxshi topshiriq, lekin javobi uzun. Yozma ishga mos."
+     },
+     {
+      "matn": "\"Hayotingiz haqida so'zlab bering\"",
+      "izoh": "Bunda aniq to'g'ri javob yo'q."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "savol": "Darsning 15 daqiqasi o'tdi, ikki katak qoldi. Nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "O'yinni to'xtatib, xatolarni ko'rib chiqaman",
+      "izoh": "To'g'ri. Qolgan savollar keyingi darsga takrorlash bo'ladi.",
+      "togri": true
+     },
+     {
+      "matn": "Dars tugaguncha o'ynataman",
+      "izoh": "Mustahkamlashga vaqt qolmaydi."
+     },
+     {
+      "matn": "Tanaffusni ham olaman",
+      "izoh": "Bolalarga dam kerak. O'yinni vaqtida to'xtating."
+     }
+    ]
+   },
+   {
+    "id": "o5",
+    "savol": "O'yinni darsdan oldin sinab ko'rish nimaga kerak?",
+    "variantlar": [
+     {
+      "matn": "Ekran, internet va savollar ishlashini bilish uchun",
+      "izoh": "To'g'ri. Nosozlik darsda emas, oldinroq chiqadi.",
+      "togri": true
+     },
+     {
+      "matn": "O'quvchilarga javobini aytib qo'yish uchun",
+      "izoh": "Unda o'yin bilimni ko'rsatmaydi."
+     },
+     {
+      "matn": "Ball yig'ib olish uchun",
+      "izoh": "Ballni darsda jamoalar yig'adi."
      }
     ]
    }

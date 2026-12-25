@@ -3,7 +3,7 @@
   "id": "rahbar-id",
   "nom": "ID raqamlarni xavfsiz tarqatish",
   "rasm": "qulf",
-  "daqiqa": 8,
+  "daqiqa": 10,
   "video": null,
   "maqsad": [
    "Har bir o'quvchiga o'z raqamini berish",
@@ -15,39 +15,151 @@
     "sarlavha": "Raqamlar qayerda",
     "matn": "Kirish IDlari bo'limida sinfingizdagi har bir o'quvchining to'rt xonali raqami turadi.",
     "rasm": "oquvchi",
-    "audio": "/audio/kurs/rahbar-id-1-1bc7d179.mp3",
-    "vaqt": [
-     0.0
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-id-1-ayol-1bc7d179.mp3",
+      "vaqt": [0.0]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-id-1-erkak-30314c4c.mp3",
+      "vaqt": [0.0]
+     }
+    }
+   },
+   {
+    "sarlavha": "Raqam nimani ochadi",
+    "matn": "Shu to'rtta raqam bilan bolaning baholari, tangasi va yozishmalari ochiladi. Begona odam kirsa, bola nomidan ish qiladi. Shuning uchun raqamga uy kalitidek qarang.",
+    "rasm": "baho",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-id-2-ayol-98a37dac.mp3",
+      "vaqt": [0.0, 5.67, 9.47]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-id-2-erkak-84629d16.mp3",
+      "vaqt": [0.0, 5.19, 8.87]
+     }
+    }
    },
    {
     "sarlavha": "Qanday tarqatiladi",
     "matn": "Har bir o'quvchiga faqat o'zinikini bering. Chop etilgan varaqni kesib, alohida qog'ozda tarqating.",
     "rasm": "xabar",
-    "audio": "/audio/kurs/rahbar-id-2-ff1cb7e4.mp3",
-    "vaqt": [
-     0.0,
-     3.42
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-id-3-ayol-ff1cb7e4.mp3",
+      "vaqt": [0.0, 3.42]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-id-3-erkak-8360c68c.mp3",
+      "vaqt": [0.0, 3.16]
+     }
+    }
+   },
+   {
+    "sarlavha": "Tarqatishdan oldin",
+    "matn": "Avval ro'yxatni sinf jurnali bilan solishtiring. Ism va familiya to'g'rimi, hamma bola bormi, shuni tekshiring. Yetishmagan bola bo'lsa, tarqatishdan oldin ma'muriyatga ayting.",
+    "rasm": "monitoring",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-id-4-ayol-de9e8df5.mp3",
+      "vaqt": [0.0, 3.7, 8.44]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-id-4-erkak-72561612.mp3",
+      "vaqt": [0.0, 3.45, 7.94]
+     }
+    }
+   },
+   {
+    "sarlavha": "Bolalarga nima deysiz",
+    "matn": "Raqamni berayotib uch gapni ayting. Buni yodlab oling. Hech kimga, hatto do'stingizga ham aytmang. Unutsangiz yoki yo'qotsangiz, darrov mening oldimga keling.",
+    "rasm": "oquvchi",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-id-5-ayol-6459b623.mp3",
+      "vaqt": [0.0, 3.23, 5.27, 9.02]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-id-5-erkak-b59a01ca.mp3",
+      "vaqt": [0.0, 2.98, 4.85, 8.3]
+     }
+    }
    },
    {
     "sarlavha": "Nima qilmaslik kerak",
     "matn": "Umumiy ro'yxatni devorga ilmang, sinf guruhiga yubormang va o'quvchiga tarqattirmang.",
     "rasm": "elon",
-    "audio": "/audio/kurs/rahbar-id-3-d6f17538.mp3",
-    "vaqt": [
-     0.0
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-id-6-ayol-d6f17538.mp3",
+      "vaqt": [0.0]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-id-6-erkak-29dcb531.mp3",
+      "vaqt": [0.0]
+     }
+    }
+   },
+   {
+    "sarlavha": "Kelmagan bola",
+    "matn": "Darsga kelmagan bolaning qog'ozini sinfdoshidan berib yubormang. O'zingizda saqlab turing. Bola kelganda bering yoki ota-onasining o'ziga shaxsan ayting.",
+    "rasm": "oquvchi",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-id-7-ayol-c6e7fc6c.mp3",
+      "vaqt": [0.0, 4.7, 7.0]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-id-7-erkak-c72d449d.mp3",
+      "vaqt": [0.0, 4.38, 6.56]
+     }
+    }
    },
    {
     "sarlavha": "Raqam bilinib qolsa",
     "matn": "O'sha o'quvchiga yangi raqam bering. Eskisi ishlamay qoladi.",
     "rasm": "qulf",
-    "audio": "/audio/kurs/rahbar-id-4-c77ff576.mp3",
-    "vaqt": [
-     0.0,
-     2.92
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-id-8-ayol-c77ff576.mp3",
+      "vaqt": [0.0, 2.92]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-id-8-erkak-da2916e5.mp3",
+      "vaqt": [0.0, 2.71]
+     }
+    }
+   },
+   {
+    "sarlavha": "Birinchi hafta",
+    "matn": "Tarqatgandan keyin bir hafta o'tgach so'rang: kim kira olmadi. Ko'pincha ikki yoki uch bola qiynaladi. Ularga alohida yordam bersangiz, butun sinf platformadan foydalanadi.",
+    "rasm": "faollik",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-id-9-ayol-b7b1005a.mp3",
+      "vaqt": [0.0, 4.83, 8.25]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-id-9-erkak-2c7f961f.mp3",
+      "vaqt": [0.0, 4.54, 7.73]
+     }
+    }
+   },
+   {
+    "sarlavha": "Eslab qoling",
+    "matn": "Har kimga faqat o'z raqami beriladi. Ro'yxat devorga ilinmaydi va guruhga yuborilmaydi. Raqam bilinib qolsa, shu kuniyoq yangisi beriladi.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-id-10-ayol-f08fee95.mp3",
+      "vaqt": [0.0, 3.29, 7.89]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-id-10-erkak-2254570f.mp3",
+      "vaqt": [0.0, 3.03, 7.27]
+     }
+    }
    }
   ],
   "misol": {
@@ -96,6 +208,63 @@
      {
       "matn": "E'tibor bermayman",
       "izoh": "Boshqa nomdan kirish va tangani sarflash mumkin."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "savol": "Tarqatishdan oldin ro'yxatda bitta bola yo'qligini ko'rdingiz. Nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Ma'muriyatga aytib, qo'shtiraman",
+      "izoh": "To'g'ri. Shunda u ham o'z raqamini oladi.",
+      "togri": true
+     },
+     {
+      "matn": "Boshqa bolaning raqamini beraman",
+      "izoh": "Ikki bola bitta hisobda ishlab, baholari aralashadi."
+     },
+     {
+      "matn": "O'zi topib olar deb qo'yaveraman",
+      "izoh": "Bola o'zi hisob ocha olmaydi. Uni ma'muriyat qo'shadi."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "savol": "Sinf sardori: \"Raqamlarni men tarqatib beray\" dedi. Nima deysiz?",
+    "variantlar": [
+     {
+      "matn": "Rahmat, buni o'zim qilaman",
+      "izoh": "To'g'ri. Shunda bir bola hammaning raqamini bilib olmaydi.",
+      "togri": true
+     },
+     {
+      "matn": "Mayli, ro'yxatni ol",
+      "izoh": "Sardor butun sinfning raqamini ko'radi."
+     },
+     {
+      "matn": "Yarmini sen tarqat",
+      "izoh": "Yarim sinfning raqami baribir oshkor bo'ladi."
+     }
+    ]
+   },
+   {
+    "id": "o5",
+    "savol": "Bir hafta o'tdi. Uch bola hali platformaga kirmagan. Nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Alohida so'rab, kirishiga yordam beraman",
+      "izoh": "To'g'ri. Ko'pincha raqam unutilgan yoki telefon yo'q bo'ladi.",
+      "togri": true
+     },
+     {
+      "matn": "Guruhda ismlarini yozib tanbeh beraman",
+      "izoh": "Bola uyalib, sababini aytmaydi."
+     },
+     {
+      "matn": "Raqamlarini guruhga qayta yozaman",
+      "izoh": "Raqam hammaga ma'lum bo'lib qoladi."
      }
     ]
    }
@@ -221,7 +390,7 @@
   "id": "rahbar-davomat",
   "nom": "Davomat va Face ID",
   "rasm": "jadval",
-  "daqiqa": 9,
+  "daqiqa": 10,
   "video": null,
   "maqsad": [
    "Rozilik olish tartibini bilish",
@@ -232,42 +401,152 @@
    {
     "sarlavha": "Avval rozilik",
     "matn": "Yuzni ro'yxatdan o'tkazishdan oldin ota-onaning yozma roziligi olinadi. Roziliksiz bola ham maktabga bemalol keladi, davomati qo'lda belgilanadi.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-davomat-1-ayol-1a735104.mp3",
+      "vaqt": [0.0, 5.77]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-davomat-1-erkak-513bfc74.mp3",
+      "vaqt": [0.0, 5.29]
+     }
+    }
+   },
+   {
+    "sarlavha": "Rozilik suhbati",
+    "matn": "Ota-onaga oddiy tilda tushuntiring. Yuz faqat maktabga kelganini belgilash uchun ishlatiladi. Rozi bo'lmasa, majburlamang: davomat qo'lda belgilanadi va bolaga hech qanday farq bo'lmaydi.",
     "rasm": "xabar",
-    "audio": "/audio/kurs/rahbar-davomat-1-1a735104.mp3",
-    "vaqt": [
-     0.0,
-     5.77
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-davomat-2-ayol-c1dcaf49.mp3",
+      "vaqt": [0.0, 3.1, 7.53]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-davomat-2-erkak-28e13444.mp3",
+      "vaqt": [0.0, 2.89, 6.99]
+     }
+    }
    },
    {
     "sarlavha": "Yaxshi surat",
     "matn": "Bola yorug' joyda tursin, kameraga to'g'ri qarasin. Niqob, qora ko'zoynak va bosh kiyim soyasi xalaqit beradi.",
     "rasm": "oquvchi",
-    "audio": "/audio/kurs/rahbar-davomat-2-afdc5a83.mp3",
-    "vaqt": [
-     0.0,
-     4.25
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-davomat-3-ayol-afdc5a83.mp3",
+      "vaqt": [0.0, 4.25]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-davomat-3-erkak-0fdc99c5.mp3",
+      "vaqt": [0.0, 3.98]
+     }
+    }
+   },
+   {
+    "sarlavha": "Suratga olish joyi",
+    "matn": "Bolani derazaga qaratib turg'izing, orqasida deraza bo'lmasin. Kamera yuz balandligida tursin. Sochi ko'zini yopmasin. Ko'zoynak taqib yuradigan bola ko'zoynagida olinsin.",
+    "rasm": "faceid",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-davomat-4-ayol-8ba1c34c.mp3",
+      "vaqt": [0.0, 4.89, 7.77, 10.22]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-davomat-4-erkak-1a257710.mp3",
+      "vaqt": [0.0, 4.54, 7.21, 9.42]
+     }
+    }
+   },
+   {
+    "sarlavha": "Kiosk tanimasa",
+    "matn": "Avval kioskning oynasini arting, keyin yorug'likni tekshiring. Bola yana tanilmasa, suratini ko'ring. Eski yoki xira bo'lsa, qayta ro'yxatdan o'tkazing. Ungacha davomatini qo'lda belgilating.",
+    "rasm": "monitoring",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-davomat-5-ayol-1fa6d385.mp3",
+      "vaqt": [0.0, 4.94, 8.5, 12.5]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-davomat-5-erkak-4bb45d68.mp3",
+      "vaqt": [0.0, 4.54, 7.85, 11.54]
+     }
+    }
    },
    {
     "sarlavha": "Har kuni tekshirish",
     "matn": "Face ID bo'limida bugun kelmagan va kechikkanlar ko'rinadi. Birinchi soatdan keyin ro'yxatni ko'rib chiqing.",
+    "rasm": "faceid",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-davomat-6-ayol-365bde54.mp3",
+      "vaqt": [0.0, 4.78]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-davomat-6-erkak-7914275d.mp3",
+      "vaqt": [0.0, 4.47]
+     }
+    }
+   },
+   {
+    "sarlavha": "Kechikish va kelmaslik",
+    "matn": "Bu ikkisi boshqa-boshqa narsa. Kechikkan bola maktabda, kelmagan bola esa qayerdaligi noma'lum. Shuning uchun avval kelmaganlardan boshlang.",
     "rasm": "jadval",
-    "audio": "/audio/kurs/rahbar-davomat-3-365bde54.mp3",
-    "vaqt": [
-     0.0,
-     4.78
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-davomat-7-ayol-bd76dcbd.mp3",
+      "vaqt": [0.0, 2.88, 8.42]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-davomat-7-erkak-42744982.mp3",
+      "vaqt": [0.0, 2.7, 7.78]
+     }
+    }
    },
    {
     "sarlavha": "Sababini so'rash",
     "matn": "Kelmagan bolaning ota-onasiga o'sha kuni bog'laning. Sababini yozib qo'ying: hisobot shunda to'g'ri chiqadi.",
+    "rasm": "xabar",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-davomat-8-ayol-2e08bdd5.mp3",
+      "vaqt": [0.0, 4.2]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-davomat-8-erkak-5cfe09b5.mp3",
+      "vaqt": [0.0, 3.81]
+     }
+    }
+   },
+   {
+    "sarlavha": "Takrorlanayotgan ismlar",
+    "matn": "Hafta oxirida ro'yxatga yana qarang. Bitta ism uch marta chiqqan bo'lsa, bu tasodif emas. Bola bilan yolg'iz gaplashing, keyin ota-onasi bilan sababini toping.",
     "rasm": "faollik",
-    "audio": "/audio/kurs/rahbar-davomat-4-2e08bdd5.mp3",
-    "vaqt": [
-     0.0,
-     4.2
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-davomat-9-ayol-43b46850.mp3",
+      "vaqt": [0.0, 3.05, 7.43]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-davomat-9-erkak-30ab3247.mp3",
+      "vaqt": [0.0, 2.85, 7.12]
+     }
+    }
+   },
+   {
+    "sarlavha": "Eslab qoling",
+    "matn": "Avval rozilik, keyin yorug' joyda surat. Har kuni birinchi soatdan keyin ro'yxatga qarang. Kelmagan bolaning ota-onasiga shu kuniyoq qo'ng'iroq qiling va sababini yozing.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-davomat-10-ayol-cacb2b1e.mp3",
+      "vaqt": [0.0, 3.68, 7.35]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-davomat-10-erkak-3f1801ff.mp3",
+      "vaqt": [0.0, 3.55, 6.97]
+     }
+    }
    }
   ],
   "misol": {
@@ -316,6 +595,63 @@
      {
       "matn": "Yarim qorong'i yo'lak",
       "izoh": "Surat xira bo'ladi, kiosk keyin tanimaydi."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "savol": "Ro'yxatda uch kechikkan va bir kelmagan bola bor. Kimdan boshlaysiz?",
+    "variantlar": [
+     {
+      "matn": "Kelmagan boladan",
+      "izoh": "To'g'ri. Kechikkanlar maktabda, uning qayerdaligi esa noma'lum.",
+      "togri": true
+     },
+     {
+      "matn": "Kechikkanlardan",
+      "izoh": "Ular allaqachon maktabda. Avval kelmagan bolani aniqlang."
+     },
+     {
+      "matn": "Hammasini juma kuniga qoldiraman",
+      "izoh": "Kelmagan bola haqida shu kuniyoq bilish kerak."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "savol": "Bola doim ko'zoynak taqadi. Suratni qanday olasiz?",
+    "variantlar": [
+     {
+      "matn": "Ko'zoynagi bilan",
+      "izoh": "To'g'ri. Kiosk uni har kuni shu ko'rinishda ko'radi.",
+      "togri": true
+     },
+     {
+      "matn": "Qora ko'zoynakda",
+      "izoh": "Qora ko'zoynak ko'zni yopadi, tanish qiyinlashadi."
+     },
+     {
+      "matn": "Yon tomondan",
+      "izoh": "Yuz kameraga to'g'ri qarashi kerak."
+     }
+    ]
+   },
+   {
+    "id": "o5",
+    "savol": "Bir bola bir haftada uch marta kechikdi. Birinchi ish nima?",
+    "variantlar": [
+     {
+      "matn": "Bola bilan yolg'iz gaplashaman",
+      "izoh": "To'g'ri. Sababni ko'pincha bolaning o'zi aytadi.",
+      "togri": true
+     },
+     {
+      "matn": "Sinf oldida tanbeh beraman",
+      "izoh": "Bola uyaladi va sababini yashiradi."
+     },
+     {
+      "matn": "E'tibor bermayman",
+      "izoh": "Uch marta takrorlansa, bu odatga aylanyapti."
      }
     ]
    }
@@ -441,7 +777,7 @@
   "id": "rahbar-otaona",
   "nom": "Ota-ona bilan suhbat",
   "rasm": "xabar",
-  "daqiqa": 8,
+  "daqiqa": 10,
   "video": null,
   "maqsad": [
    "Suhbatga dalil bilan tayyorlanish",
@@ -453,40 +789,151 @@
     "sarlavha": "O'z vaqtida",
     "matn": "Baho tushsa yoki davomat yomonlashsa, chorak oxirini kutmang. O'sha haftada bog'laning.",
     "rasm": "jadval",
-    "audio": "/audio/kurs/rahbar-otaona-1-d901db60.mp3",
-    "vaqt": [
-     0.0,
-     5.18
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-otaona-1-ayol-d901db60.mp3",
+      "vaqt": [0.0, 5.18]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-otaona-1-erkak-110e13ff.mp3",
+      "vaqt": [0.0, 4.8]
+     }
+    }
+   },
+   {
+    "sarlavha": "Birinchi tanishuv",
+    "matn": "Muammo chiqmasidan oldin tanishib oling. Yil boshida har bir ota-onaga bitta yaxshi gap ayting. Shunda keyingi qo'ng'irog'ingizni ular xavotirsiz ko'taradi.",
+    "rasm": "oquvchi",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-otaona-2-ayol-c8a59c6c.mp3",
+      "vaqt": [0.0, 3.37, 7.75]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-otaona-2-erkak-009b7c11.mp3",
+      "vaqt": [0.0, 3.08, 7.0]
+     }
+    }
+   },
+   {
+    "sarlavha": "Qo'ng'iroqmi yoki xabar",
+    "matn": "Oddiy ma'lumotni xabar qilib yozing. Nozik mavzuni esa qo'ng'iroqda yoki uchrashuvda ayting. Yozilgan gapning ohangi bilinmaydi va u qo'polroq tuyulishi mumkin.",
+    "rasm": "video",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-otaona-3-ayol-0453b7e1.mp3",
+      "vaqt": [0.0, 3.08, 7.46]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-otaona-3-erkak-934efe53.mp3",
+      "vaqt": [0.0, 2.88, 6.93]
+     }
+    }
    },
    {
     "sarlavha": "Dalil bilan",
     "matn": "Suhbatdan oldin baholar va davomatni ochib qo'ying. Qaysi kun, qaysi fan ekanini ayting.",
     "rasm": "baho",
-    "audio": "/audio/kurs/rahbar-otaona-2-88b548f6.mp3",
-    "vaqt": [
-     0.0,
-     4.29
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-otaona-4-ayol-88b548f6.mp3",
+      "vaqt": [0.0, 4.29]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-otaona-4-erkak-66fe19b3.mp3",
+      "vaqt": [0.0, 3.99]
+     }
+    }
+   },
+   {
+    "sarlavha": "Suhbat rejasi",
+    "matn": "Qo'ng'iroqdan oldin to'rtta narsani yozib oling. Bitta yaxshi gap, bitta aniq dalil, bitta savol va bitta taklif. Besh daqiqalik suhbatga shu yetadi.",
+    "rasm": "monitoring",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-otaona-5-ayol-21add828.mp3",
+      "vaqt": [0.0, 3.65, 9.3]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-otaona-5-erkak-e146593e.mp3",
+      "vaqt": [0.0, 3.4, 8.8]
+     }
+    }
    },
    {
     "sarlavha": "Ohang",
     "matn": "Avval bolaning yaxshi tomonini ayting. Boshqa bolalar bilan solishtirmang.",
     "rasm": "elon",
-    "audio": "/audio/kurs/rahbar-otaona-3-f5d2208c.mp3",
-    "vaqt": [
-     0.0,
-     3.17
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-otaona-6-ayol-f5d2208c.mp3",
+      "vaqt": [0.0, 3.17]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-otaona-6-erkak-ebb79c79.mp3",
+      "vaqt": [0.0, 2.9]
+     }
+    }
+   },
+   {
+    "sarlavha": "Savol bering",
+    "matn": "Siz bolani maktabda ko'rasiz, ota-ona esa uyda. Shuning uchun so'rang: uyda dars qilish qanday o'tyapti. Ko'pincha asosiy sabab shu savoldan keyin ochiladi.",
+    "rasm": "xabar",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-otaona-7-ayol-576b1f63.mp3",
+      "vaqt": [0.0, 4.28, 8.54]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-otaona-7-erkak-c2fd93ff.mp3",
+      "vaqt": [0.0, 3.98, 7.94]
+     }
+    }
+   },
+   {
+    "sarlavha": "Jahl bilan gapirsa",
+    "matn": "Ovozingizni ko'tarmang va gapini bo'lmang. Shunday deng: sizni tushundim, keling, birga ko'rib chiqamiz. Suhbat baribir cho'zilsa, uni ertaga qoldirishni taklif qiling.",
+    "rasm": "qulf",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-otaona-8-ayol-6100f88e.mp3",
+      "vaqt": [0.0, 3.73, 8.32]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-otaona-8-erkak-617a9716.mp3",
+      "vaqt": [0.0, 3.42, 7.73]
+     }
+    }
    },
    {
     "sarlavha": "Reja",
     "matn": "Suhbat oxirida kim nima qilishini va qachon qayta gaplashishni kelishib oling.",
     "rasm": "monitoring",
-    "audio": "/audio/kurs/rahbar-otaona-4-b4ff5b02.mp3",
-    "vaqt": [
-     0.0
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-otaona-9-ayol-b4ff5b02.mp3",
+      "vaqt": [0.0]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-otaona-9-erkak-ef5815af.mp3",
+      "vaqt": [0.0]
+     }
+    }
+   },
+   {
+    "sarlavha": "Eslab qoling",
+    "matn": "Vaqtida bog'laning, dalil bilan gapiring va boshqa bolalar bilan solishtirmang. Suhbatni aniq kelishuv bilan tugating. Natija yaxshi bo'lsa, buni ham albatta ayting.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbar-otaona-10-ayol-efe0b5e6.mp3",
+      "vaqt": [0.0, 5.61, 8.87]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbar-otaona-10-erkak-eb496244.mp3",
+      "vaqt": [0.0, 5.38, 8.45]
+     }
+    }
    }
   ],
   "misol": {
@@ -535,6 +982,63 @@
      {
       "matn": "Go'shakni qo'yaman",
       "izoh": "Muammo qoladi, ishonch yo'qoladi. Kerak bo'lsa, boshqa vaqt taklif qiling."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "savol": "Bola sinfdoshi bilan urishib qoldi. Ota-onasiga qanday xabar berasiz?",
+    "variantlar": [
+     {
+      "matn": "Qo'ng'iroq qilib, xotirjam tushuntiraman",
+      "izoh": "To'g'ri. Nozik mavzuda ohang muhim.",
+      "togri": true
+     },
+     {
+      "matn": "Sinf guruhiga yozaman",
+      "izoh": "Hamma o'qiydi, ikkala oila ham uyaladi."
+     },
+     {
+      "matn": "Bir haftadan keyin aytaman",
+      "izoh": "Ota-ona buni boshqadan eshitib, xafa bo'ladi."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "savol": "Quyidagi gaplardan qaysi biri suhbatni ochadi?",
+    "variantlar": [
+     {
+      "matn": "\"Uyda dars qilish qanday o'tyapti?\"",
+      "izoh": "To'g'ri. Savol ota-onani gapirishga undaydi.",
+      "togri": true
+     },
+     {
+      "matn": "\"Nega bolangizga qaramaysiz?\"",
+      "izoh": "Bu ayblov. Ota-ona o'zini himoya qila boshlaydi."
+     },
+     {
+      "matn": "\"Boshqalar yaxshi o'qiyapti\"",
+      "izoh": "Solishtirish xafa qiladi, yordam bermaydi."
+     }
+    ]
+   },
+   {
+    "id": "o5",
+    "savol": "Kelishuvdan keyin bolaning bahosi ko'tarildi. Nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Ota-onasiga yaxshi xabarni aytaman",
+      "izoh": "To'g'ri. Maqtov ishonchni mustahkamlaydi.",
+      "togri": true
+     },
+     {
+      "matn": "Hech narsa demayman",
+      "izoh": "Ota-ona harakati foyda berganini bilmay qoladi."
+     },
+     {
+      "matn": "Yana yangi kamchilik qidiraman",
+      "izoh": "Avval yutuqni ayting."
      }
     ]
    }

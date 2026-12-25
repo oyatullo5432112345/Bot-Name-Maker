@@ -3,7 +3,7 @@
   "id": "rahbariyat-boshlash",
   "nom": "Maktabni ishga tushirish",
   "rasm": "maktablar",
-  "daqiqa": 9,
+  "daqiqa": 10,
   "video": null,
   "maqsad": [
    "Ma'lumotni to'g'ri tartibda kiritish",
@@ -15,41 +15,151 @@
     "sarlavha": "Tartib",
     "matn": "Avval sinflar, keyin o'quvchilar, so'ng xodimlar kiritiladi. Shunda har bir o'quvchi o'z sinfiga tushadi.",
     "rasm": "sinflar",
-    "audio": "/audio/kurs/rahbariyat-boshlash-1-ca343d9a.mp3",
-    "vaqt": [
-     0.0,
-     5.02
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-1-ayol-ca343d9a.mp3",
+      "vaqt": [0.0, 5.02]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-1-erkak-48ea15f7.mp3",
+      "vaqt": [0.0, 4.78]
+     }
+    }
+   },
+   {
+    "sarlavha": "Bitta mas'ul",
+    "matn": "Ma'lumotni kim kiritishini oldindan belgilang. Bir ishni uch kishi qilsa, bitta bola ikki marta kiritilib qoladi. Bitta mas'ul va bitta tekshiruvchi yetadi.",
+    "rasm": "xodim",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-2-ayol-a314716b.mp3",
+      "vaqt": [0.0, 3.67, 8.54]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-2-erkak-46859da1.mp3",
+      "vaqt": [0.0, 3.34, 7.96]
+     }
+    }
+   },
+   {
+    "sarlavha": "Sinf nomlari",
+    "matn": "Sinf nomini hamma joyda bir xil yozing. Besh A bilan besh chiziqcha A kompyuter uchun ikki xil sinf. Boshlashdan oldin yozish qoidasini kelishib oling.",
+    "rasm": "jadval",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-3-ayol-bb61c17b.mp3",
+      "vaqt": [0.0, 3.58, 7.97]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-3-erkak-4902bb3f.mp3",
+      "vaqt": [0.0, 3.27, 7.33]
+     }
+    }
    },
    {
     "sarlavha": "Ro'yxatdan yuklash",
     "matn": "Ko'p odamni ro'yxatdan birdaniga qo'shing. Yuklashdan oldin ism va sinflarni ko'zdan kechiring.",
     "rasm": "oquvchi",
-    "audio": "/audio/kurs/rahbariyat-boshlash-2-dc039052.mp3",
-    "vaqt": [
-     0.0,
-     3.32
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-4-ayol-dc039052.mp3",
+      "vaqt": [0.0, 3.32]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-4-erkak-e4bfcf86.mp3",
+      "vaqt": [0.0, 3.08]
+     }
+    }
+   },
+   {
+    "sarlavha": "Ro'yxatni tayyorlash",
+    "matn": "Yuklashdan oldin uch narsani tekshiring. Ism va familiya to'liqmi, takrorlangan bola yo'qmi, sinf nomi to'g'rimi. Xatoni jadvalda tuzatish tizimda tuzatishdan osonroq.",
+    "rasm": "monitoring",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-5-ayol-59009b0b.mp3",
+      "vaqt": [0.0, 3.34, 9.05]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-5-erkak-671ac350.mp3",
+      "vaqt": [0.0, 3.11, 8.54]
+     }
+    }
    },
    {
     "sarlavha": "Lavozim va huquq",
     "matn": "Xodim ko'radigan bo'limlar lavozimiga bog'liq. Har kim faqat o'z ishiga kerakli narsani ko'rsin.",
     "rasm": "xodim",
-    "audio": "/audio/kurs/rahbariyat-boshlash-3-e08b1d61.mp3",
-    "vaqt": [
-     0.0,
-     3.66
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-6-ayol-e08b1d61.mp3",
+      "vaqt": [0.0, 3.66]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-6-erkak-9c7667a9.mp3",
+      "vaqt": [0.0, 3.42]
+     }
+    }
+   },
+   {
+    "sarlavha": "Xodimlarni kiritish",
+    "matn": "Avval rahbariyat, keyin sinf rahbarlari, so'ng fan o'qituvchilari kiritiladi. Har biriga lavozimi va fani belgilanadi. Kirish ma'lumotini har kimga shaxsan bering.",
+    "rasm": "oquvchi",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-7-ayol-8a1f3ba7.mp3",
+      "vaqt": [0.0, 5.91, 9.5]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-7-erkak-a4d04431.mp3",
+      "vaqt": [0.0, 5.56, 8.97]
+     }
+    }
    },
    {
     "sarlavha": "Hisoblar",
     "matn": "Bitta hisobni ikki kishi ishlatmasin. Ishdan ketgan xodimning hisobini o'sha kuni yoping.",
     "rasm": "xabar",
-    "audio": "/audio/kurs/rahbariyat-boshlash-4-1493f179.mp3",
-    "vaqt": [
-     0.0,
-     3.18
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-8-ayol-1493f179.mp3",
+      "vaqt": [0.0, 3.18]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-8-erkak-d0b78b0d.mp3",
+      "vaqt": [0.0, 2.95]
+     }
+    }
+   },
+   {
+    "sarlavha": "Birinchi hafta",
+    "matn": "Birinchi haftada har kuni besh daqiqa ajrating. Qaysi xodim hali kirmagan, qaysi sinf bo'sh turibdi, shuni ko'ring. Kichik muammo shu hafta hal bo'lsa, keyin takrorlanmaydi.",
+    "rasm": "faollik",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-9-ayol-337daad7.mp3",
+      "vaqt": [0.0, 3.84, 8.96]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-9-erkak-65890d90.mp3",
+      "vaqt": [0.0, 3.59, 8.36]
+     }
+    }
+   },
+   {
+    "sarlavha": "Eslab qoling",
+    "matn": "Tartib shunday: sinflar, o'quvchilar, xodimlar. Avval bitta sinfda sinab ko'ring. Har kimning o'z hisobi bo'lsin va ketgan xodimning hisobi shu kuni yopilsin.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-10-ayol-23a8aa4a.mp3",
+      "vaqt": [0.0, 4.17, 7.03]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-boshlash-10-erkak-e78b3f25.mp3",
+      "vaqt": [0.0, 3.93, 6.59]
+     }
+    }
    }
   ],
   "misol": {
@@ -98,6 +208,63 @@
      {
       "matn": "Parolni stolga yozib qo'yaman",
       "izoh": "Parolni xonaga kirgan har kim ko'radi."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "savol": "Ro'yxatda bir sinf \"5A\", \"5-A\" va \"5 a\" deb yozilgan. Nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Hammasini bir xil yozib, keyin yuklayman",
+      "izoh": "To'g'ri. Aks holda uchta alohida sinf paydo bo'ladi.",
+      "togri": true
+     },
+     {
+      "matn": "Shundoq yuklayveraman",
+      "izoh": "Bitta sinf uchga bo'linib qoladi."
+     },
+     {
+      "matn": "Uchta sinf ochaman",
+      "izoh": "Bolalar aslida bitta sinfda o'qiydi."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "savol": "Ma'lumotni uch xodim bir vaqtda kirityapti. Qanday xavf bor?",
+    "variantlar": [
+     {
+      "matn": "Bitta bola ikki marta kiritiladi",
+      "izoh": "To'g'ri. Shuning uchun bitta mas'ul belgilanadi.",
+      "togri": true
+     },
+     {
+      "matn": "Hech qanday xavf yo'q",
+      "izoh": "Bir ro'yxatni uch kishi kiritsa, takror yozuvlar chiqadi."
+     },
+     {
+      "matn": "Internet tezlashadi",
+      "izoh": "Bu internetga bog'liq emas."
+     }
+    ]
+   },
+   {
+    "id": "o5",
+    "savol": "Xodimlarning kirish ma'lumotini qanday berasiz?",
+    "variantlar": [
+     {
+      "matn": "Har kimga shaxsan",
+      "izoh": "To'g'ri. Shunda parol begonaga tushmaydi.",
+      "togri": true
+     },
+     {
+      "matn": "O'qituvchilar guruhiga bitta ro'yxat qilib",
+      "izoh": "Hamma bir-birining hisobiga kira oladi."
+     },
+     {
+      "matn": "Xodimlar xonasi devoriga ilib",
+      "izoh": "Uni o'quvchi ham, mehmon ham ko'radi."
      }
     ]
    }
@@ -223,7 +390,7 @@
   "id": "rahbariyat-davomat",
   "nom": "Davomat hisobotini o'qish",
   "rasm": "faollik",
-  "daqiqa": 9,
+  "daqiqa": 10,
   "video": null,
   "maqsad": [
    "Hisobotdagi asosiy raqamlarni tushunish",
@@ -235,40 +402,151 @@
     "sarlavha": "Uch raqam",
     "matn": "Hisobotda avval uch narsaga qarang: sababsiz kelmaganlar, kechikkanlar va takrorlanayotgan ismlar.",
     "rasm": "faollik",
-    "audio": "/audio/kurs/rahbariyat-davomat-1-6b2d883d.mp3",
-    "vaqt": [
-     0.0
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-1-ayol-6b2d883d.mp3",
+      "vaqt": [0.0]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-1-erkak-64662870.mp3",
+      "vaqt": [0.0]
+     }
+    }
+   },
+   {
+    "sarlavha": "Sababli va sababsiz",
+    "matn": "Kasal bola sababli hisoblanadi, sababi yozib qo'yiladi. Xabarsiz kelmagan bola sababsiz bo'ladi. Shu ikkisi aralashsa, hisobot noto'g'ri xulosaga olib boradi.",
+    "rasm": "xabar",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-2-ayol-d2b046ef.mp3",
+      "vaqt": [0.0, 4.68, 8.21]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-2-erkak-073a9f42.mp3",
+      "vaqt": [0.0, 4.32, 7.49]
+     }
+    }
+   },
+   {
+    "sarlavha": "Foizga aldanmang",
+    "matn": "Yuz foiz bilan to'qson foiz orasida o'nta bola bo'lishi mumkin. Foizni ko'rgach, albatta ismlarni oching. Yordam foizga emas, aniq bolaga beriladi.",
+    "rasm": "monitoring",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-3-ayol-9b3eef8e.mp3",
+      "vaqt": [0.0, 4.7, 8.64]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-3-erkak-4a45903c.mp3",
+      "vaqt": [0.0, 4.33, 7.99]
+     }
+    }
    },
    {
     "sarlavha": "Bayram kunlari",
     "matn": "Bayram va ta'til kunlari belgilansa, Face ID o'sha kunni kelmagan deb hisoblamaydi. Buni oldindan qiling.",
     "rasm": "jadval",
-    "audio": "/audio/kurs/rahbariyat-davomat-2-d14f2c36.mp3",
-    "vaqt": [
-     0.0,
-     6.5
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-4-ayol-d14f2c36.mp3",
+      "vaqt": [0.0, 6.5]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-4-erkak-d1b16dcc.mp3",
+      "vaqt": [0.0, 5.92]
+     }
+    }
+   },
+   {
+    "sarlavha": "Sinflarni solishtirish",
+    "matn": "Bitta sinf boshqalardan keskin ajralsa, avval sababini so'rang. Balki kiosk navbati uzun, balki birinchi dars ko'p almashtirilgan. Ayblashdan oldin jadvalga qarang.",
+    "rasm": "sinflar",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-5-ayol-8ce913e5.mp3",
+      "vaqt": [0.0, 5.11, 10.35]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-5-erkak-8240d97b.mp3",
+      "vaqt": [0.0, 4.78, 9.75]
+     }
+    }
    },
    {
     "sarlavha": "Haftalik odat",
     "matn": "Har dushanba o'n daqiqa ajratib, o'tgan haftani ko'rib chiqing. Oy oxirida yig'ilgan muammo kattaroq bo'ladi.",
     "rasm": "monitoring",
-    "audio": "/audio/kurs/rahbariyat-davomat-3-570a1735.mp3",
-    "vaqt": [
-     0.0,
-     4.79
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-6-ayol-570a1735.mp3",
+      "vaqt": [0.0, 4.79]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-6-erkak-c307ebf3.mp3",
+      "vaqt": [0.0, 4.41]
+     }
+    }
+   },
+   {
+    "sarlavha": "Birdan tushib ketsa",
+    "matn": "Bir kunda davomat keskin tushsa, avval texnikani tekshiring. Kiosk yoniqmi, internet bormi. Sinflar to'la bo'lsa, muammo bolalarda emas, qurilmada.",
+    "rasm": "faceid",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-7-ayol-22b17b67.mp3",
+      "vaqt": [0.0, 4.86, 8.09]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-7-erkak-5d75a69a.mp3",
+      "vaqt": [0.0, 4.53, 7.58]
+     }
+    }
    },
    {
     "sarlavha": "Qaror",
     "matn": "Raqam jazo uchun emas. U qaysi sinf yoki bolaga yordam kerakligini ko'rsatadi.",
     "rasm": "sinflar",
-    "audio": "/audio/kurs/rahbariyat-davomat-4-f5ff1f15.mp3",
-    "vaqt": [
-     0.0,
-     2.48
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-8-ayol-f5ff1f15.mp3",
+      "vaqt": [0.0, 2.48]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-8-erkak-f1703369.mp3",
+      "vaqt": [0.0, 2.29]
+     }
+    }
+   },
+   {
+    "sarlavha": "Yig'ilishda ko'rsatish",
+    "matn": "Umumiy yig'ilishda sinf va raqamlarni ko'rsating, bolalarning ismini emas. Alohida bola haqida faqat sinf rahbari bilan gaplashing. Shunda maxfiylik ham, hurmat ham saqlanadi.",
+    "rasm": "video",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-9-ayol-7f3be7ce.mp3",
+      "vaqt": [0.0, 5.65, 9.94]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-9-erkak-2a6345b8.mp3",
+      "vaqt": [0.0, 5.26, 9.2]
+     }
+    }
+   },
+   {
+    "sarlavha": "Eslab qoling",
+    "matn": "Bayramlarni oldindan belgilang, hisobotni har dushanba ko'ring va foizdan keyin ismlarni oching. Keskin o'zgarishda avval texnikani tekshiring. Raqam yordam uchun kerak.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-10-ayol-562668b8.mp3",
+      "vaqt": [0.0, 7.2, 11.13]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-davomat-10-erkak-8aff75ff.mp3",
+      "vaqt": [0.0, 6.61, 10.31]
+     }
+    }
    }
   ],
   "misol": {
@@ -317,6 +595,63 @@
      {
       "matn": "Baholar o'chadi",
       "izoh": "Bayram kuni bahoga ta'sir qilmaydi. U davomatga ta'sir qiladi."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "savol": "Bola kasal, ota-onasi xabar berdi. Uni qanday belgilaysiz?",
+    "variantlar": [
+     {
+      "matn": "Sababli, sababini yozib",
+      "izoh": "To'g'ri. Hisobot shunda aniq chiqadi.",
+      "togri": true
+     },
+     {
+      "matn": "Sababsiz",
+      "izoh": "Xabar berilgan, demak sababi bor."
+     },
+     {
+      "matn": "Umuman belgilamayman",
+      "izoh": "Belgilanmagan kun hisobotda noaniq bo'lib qoladi."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "savol": "Pedagoglar yig'ilishida davomatni ko'rsatmoqchisiz. Ekranda nima bo'ladi?",
+    "variantlar": [
+     {
+      "matn": "Sinflar va umumiy raqamlar",
+      "izoh": "To'g'ri. Alohida bolalar haqida sinf rahbari bilan gaplashiladi.",
+      "togri": true
+     },
+     {
+      "matn": "Kelmagan bolalarning ismlari",
+      "izoh": "Bu shaxsiy ma'lumot. Uni hammaga ko'rsatmang."
+     },
+     {
+      "matn": "Ota-onalarning telefon raqamlari",
+      "izoh": "Raqamlar yig'ilishga kerak emas va oshkor qilinmaydi."
+     }
+    ]
+   },
+   {
+    "id": "o5",
+    "savol": "Davomat 93 foiz. Keyingi qadam nima?",
+    "variantlar": [
+     {
+      "matn": "Kelmaganlarning ismlarini ochib ko'raman",
+      "izoh": "To'g'ri. Yordam aniq bolaga kerak.",
+      "togri": true
+     },
+     {
+      "matn": "Yaxshi natija, hisobotni yopaman",
+      "izoh": "Yetti foiz orqasida aniq bolalar bor."
+     },
+     {
+      "matn": "Hamma sinf rahbariga tanbeh beraman",
+      "izoh": "Avval sababini bilib oling."
      }
     ]
    }
@@ -454,40 +789,151 @@
     "sarlavha": "Turniket nima qiladi",
     "matn": "Turniket o'tgan odam haqida platformaga xabar yuboradi. Platforma turniketni ochmaydi va yopmaydi, faqat xabarni qabul qiladi.",
     "rasm": "maktablar",
-    "audio": "/audio/kurs/rahbariyat-turniket-1-4b6440aa.mp3",
-    "vaqt": [
-     0.0,
-     4.55
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-1-ayol-4b6440aa.mp3",
+      "vaqt": [0.0, 4.55]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-1-erkak-4c37e5d3.mp3",
+      "vaqt": [0.0, 4.33]
+     }
+    }
+   },
+   {
+    "sarlavha": "Kiosk va turniket farqi",
+    "matn": "Kiosk planshetda ishlaydi va yuzni platformaning o'zi taniydi. Turniketda esa yuzni qurilma taniydi, platformaga faqat natija keladi. Nosozlikda avval qaysi biri ekanini ayting.",
+    "rasm": "faceid",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-2-ayol-177ef889.mp3",
+      "vaqt": [0.0, 5.14, 10.89]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-2-erkak-c2d6729b.mp3",
+      "vaqt": [0.0, 4.78, 10.14]
+     }
+    }
+   },
+   {
+    "sarlavha": "O'rnatishdan oldin",
+    "matn": "Uch narsani tayyorlang: doimiy tok, ishonchli internet va mas'ul odam. Turniket yonida rozetka va tarmoq simi bo'lsin. Bularsiz mutaxassis kelsa ham ish bitmaydi.",
+    "rasm": "monitoring",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-3-ayol-c908aaf4.mp3",
+      "vaqt": [0.0, 6.0, 9.98]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-3-erkak-8f289b09.mp3",
+      "vaqt": [0.0, 5.59, 9.27]
+     }
+    }
    },
    {
     "sarlavha": "Maxfiy manzil",
     "matn": "Har bir turniketga alohida manzil beriladi. Ichida kalit bor, shuning uchun uni faqat o'rnatuvchi mutaxassisga bering.",
     "rasm": "xabar",
-    "audio": "/audio/kurs/rahbariyat-turniket-2-f089efd0.mp3",
-    "vaqt": [
-     0.0,
-     3.72
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-4-ayol-f089efd0.mp3",
+      "vaqt": [0.0, 3.72]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-4-erkak-863089e2.mp3",
+      "vaqt": [0.0, 3.42]
+     }
+    }
+   },
+   {
+    "sarlavha": "Yangi manzil olinganda",
+    "matn": "Yangi manzil olinsa, eskisi shu zahoti ishlamay qoladi. Shuning uchun uni faqat kerak bo'lganda yangilang va shu kuniyoq qurilmaga yozdiring. Aks holda xabar kelmay qoladi.",
+    "rasm": "qulf",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-5-ayol-d521cdd2.mp3",
+      "vaqt": [0.0, 4.64, 10.5]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-5-erkak-292474ed.mp3",
+      "vaqt": [0.0, 4.33, 9.76]
+     }
+    }
    },
    {
     "sarlavha": "Aloqa belgisi",
     "matn": "Turniket oynasida Aloqada degan yozuv bo'lsa, qurilma so'nggi o'n daqiqada xabar yuborgan.",
     "rasm": "faollik",
-    "audio": "/audio/kurs/rahbariyat-turniket-3-65399ecf.mp3",
-    "vaqt": [
-     0.0
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-6-ayol-65399ecf.mp3",
+      "vaqt": [0.0]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-6-erkak-fc6160bd.mp3",
+      "vaqt": [0.0]
+     }
+    }
+   },
+   {
+    "sarlavha": "Ertalabki tekshiruv",
+    "matn": "Navbatchi har kuni dars boshlanishidan yigirma daqiqa oldin turniket oynasiga qarasin. Aloqada yozuvi bo'lsa, hammasi joyida. Bo'lmasa, tuzatishga vaqt yetadi.",
+    "rasm": "jadval",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-7-ayol-e4fffa74.mp3",
+      "vaqt": [0.0, 6.43, 9.86]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-7-erkak-8f6c0a66.mp3",
+      "vaqt": [0.0, 5.92, 9.09]
+     }
+    }
    },
    {
     "sarlavha": "Nosozlik tartibi",
     "matn": "Avval tok, keyin internet, keyin manzil tekshiriladi. Shu tartib ko'p vaqtni tejaydi.",
     "rasm": "monitoring",
-    "audio": "/audio/kurs/rahbariyat-turniket-4-ca314e7c.mp3",
-    "vaqt": [
-     0.0,
-     4.76
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-8-ayol-ca314e7c.mp3",
+      "vaqt": [0.0, 4.76]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-8-erkak-e91b4e4f.mp3",
+      "vaqt": [0.0, 4.39]
+     }
+    }
+   },
+   {
+    "sarlavha": "Mutaxassisga nima deysiz",
+    "matn": "Ishlamayapti degan gap yetarli emas. Uch narsani ayting: qaysi eshik, soat nechadan beri va oynada qanday yozuv turibdi. Shunda muammo telefonda ham hal bo'lishi mumkin.",
+    "rasm": "xabar",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-9-ayol-36283d5b.mp3",
+      "vaqt": [0.0, 3.41, 10.31]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-9-erkak-dfb20d4a.mp3",
+      "vaqt": [0.0, 3.18, 9.4]
+     }
+    }
+   },
+   {
+    "sarlavha": "Eslab qoling",
+    "matn": "Platforma turniketni ochmaydi, faqat xabar oladi. Manzil maxfiy. Nosozlikda tok, internet, manzil tartibida tekshiring. Qurilma tuzalguncha davomatni qo'lda yuriting.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-10-ayol-63d88331.mp3",
+      "vaqt": [0.0, 4.23, 6.18, 10.95]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/rahbariyat-turniket-10-erkak-cb6b88a9.mp3",
+      "vaqt": [0.0, 3.9, 5.72, 10.15]
+     }
+    }
    }
   ],
   "misol": {
@@ -536,6 +982,63 @@
      {
       "matn": "Ko'rinadigan joyga yozib qo'yaman",
       "izoh": "Manzil parol kabi saqlanadi."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "savol": "Mutaxassisga qaysi xabar ko'proq yordam beradi?",
+    "variantlar": [
+     {
+      "matn": "\"2-eshik, 07:40 dan beri xabar yo'q, oynada 401\"",
+      "izoh": "To'g'ri. Joy, vaqt va yozuv aniq aytilgan.",
+      "togri": true
+     },
+     {
+      "matn": "\"Turniket ishlamayapti\"",
+      "izoh": "Qaysi eshik va qachondan beri ekani noma'lum."
+     },
+     {
+      "matn": "\"Tezroq keling\"",
+      "izoh": "Mutaxassis nimaga tayyorlanib kelishini bilmaydi."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "savol": "Turniket buzildi, ustasi ertaga keladi. Bugungi davomatni nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Qo'lda belgilatamiz",
+      "izoh": "To'g'ri. Hisobot to'liq qoladi.",
+      "togri": true
+     },
+     {
+      "matn": "Hammani kelmagan deb qoldiramiz",
+      "izoh": "Hisobot noto'g'ri bo'ladi, ota-onalar bekorga xavotir oladi."
+     },
+     {
+      "matn": "Bolalarni uyga jo'natamiz",
+      "izoh": "Dars turniketga bog'liq emas."
+     }
+    ]
+   },
+   {
+    "id": "o5",
+    "savol": "Navbatchi turniketni qachon tekshirgani ma'qul?",
+    "variantlar": [
+     {
+      "matn": "Dars boshlanishidan 20 daqiqa oldin",
+      "izoh": "To'g'ri. Nosozlik bo'lsa, tuzatishga vaqt bor.",
+      "togri": true
+     },
+     {
+      "matn": "Hamma kirib bo'lgach",
+      "izoh": "Unda ertalabki kirishlar yozilmay qoladi."
+     },
+     {
+      "matn": "Oyda bir marta",
+      "izoh": "Nosozlik haftalab bilinmay qolishi mumkin."
      }
     ]
    }

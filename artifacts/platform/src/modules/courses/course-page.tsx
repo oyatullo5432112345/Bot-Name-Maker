@@ -135,7 +135,7 @@ export default function KursPage() {
   const boshlashMumkin = !holat.otdi && (holat.ochiq_urinish_id !== null || holat.qolgan_urinish > 0);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-5xl space-y-4">
       <BolimSarlavha rasm="kurs" nom={tr(holat.kurs_nomi)} izoh={tr("Eshiting, mashq qiling, sertifikat oling")} />
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap gap-2">

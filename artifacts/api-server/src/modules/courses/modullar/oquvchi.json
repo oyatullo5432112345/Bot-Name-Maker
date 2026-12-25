@@ -3,7 +3,7 @@
   "id": "oquvchi-kirish",
   "nom": "Xavfsiz kirish",
   "rasm": "qulf",
-  "daqiqa": 8,
+  "daqiqa": 10,
   "video": null,
   "maqsad": [
    "ID raqam bilan to'g'ri kirish",
@@ -15,43 +15,151 @@
     "sarlavha": "Sizning kalitingiz",
     "matn": "Platformaga to'rt xonali ID raqam bilan kirasiz. Bu raqam uy kalitiga o'xshaydi. U faqat sizniki.",
     "rasm": "qulf",
-    "audio": "/audio/kurs/oquvchi-kirish-1-d6466585.mp3",
-    "vaqt": [
-     0.0,
-     3.99,
-     6.89
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kirish-1-ayol-d6466585.mp3",
+      "vaqt": [0.0, 3.99, 6.89]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kirish-1-erkak-606bf4bb.mp3",
+      "vaqt": [0.0, 3.74, 6.44]
+     }
+    }
    },
    {
     "sarlavha": "Qanday kiriladi",
     "matn": "Avval maktabingizni, keyin sinfingizni tanlang. Ro'yxatdan o'z ismingizni toping va ID raqamni yozing.",
     "rasm": "maktablar",
-    "audio": "/audio/kurs/oquvchi-kirish-2-9dedb631.mp3",
-    "vaqt": [
-     0.0,
-     4.04
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kirish-2-ayol-9dedb631.mp3",
+      "vaqt": [0.0, 4.04]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kirish-2-erkak-6740348f.mp3",
+      "vaqt": [0.0, 3.75]
+     }
+    }
+   },
+   {
+    "sarlavha": "Kirishning uch qadami",
+    "matn": "Birinchi qadam: maktabingizni tanlang. Ikkinchi qadam: sinfingizni va ismingizni toping. Uchinchi qadam: to'rtta raqamni yozing. Hammasi yarim daqiqada bitadi.",
+    "rasm": "oquvchi",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kirish-3-ayol-1f252a0a.mp3",
+      "vaqt": [0.0, 3.35, 7.51, 10.95]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kirish-3-erkak-1a8575be.mp3",
+      "vaqt": [0.0, 3.14, 7.08, 10.31]
+     }
+    }
+   },
+   {
+    "sarlavha": "Raqamni qanday eslab qolasiz",
+    "matn": "Raqamni ikkiga bo'lib yodlang. Masalan, avval birinchi ikkitasini, keyin qolgan ikkitasini ayting. Kechqurun va ertalab bir martadan takrorlasangiz, uch kunda esda qoladi.",
+    "rasm": "kutubxona",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kirish-4-ayol-3d72e9eb.mp3",
+      "vaqt": [0.0, 2.72, 8.05]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kirish-4-erkak-d891b43d.mp3",
+      "vaqt": [0.0, 2.55, 7.52]
+     }
+    }
    },
    {
     "sarlavha": "Hech kimga aytmang",
     "matn": "Raqamni do'stingiz ham so'rashi mumkin. Unga ham aytmang. Raqamni bilgan odam sizning nomingizdan kirib oladi.",
+    "rasm": "qulf",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kirish-5-ayol-9b9aaf88.mp3",
+      "vaqt": [0.0, 3.17, 5.16]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kirish-5-erkak-4993761f.mp3",
+      "vaqt": [0.0, 2.93, 4.76]
+     }
+    }
+   },
+   {
+    "sarlavha": "Boshqa odamning telefoni",
+    "matn": "Ba'zan do'stingiz yoki qarindoshingiz telefonidan kirasiz. Ishingiz bitgach, menyudan Chiqish tugmasini bosing. Aks holda keyingi odam sizning sahifangizni ko'radi.",
     "rasm": "xabar",
-    "audio": "/audio/kurs/oquvchi-kirish-3-9b9aaf88.mp3",
-    "vaqt": [
-     0.0,
-     3.17,
-     5.16
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kirish-6-ayol-8d4521c9.mp3",
+      "vaqt": [0.0, 4.68, 8.77]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kirish-6-erkak-1275b839.mp3",
+      "vaqt": [0.0, 4.35, 8.15]
+     }
+    }
+   },
+   {
+    "sarlavha": "Aldovchi xabarlar",
+    "matn": "Notanish odam sovg'a yoki tanga va'da qilib, raqamingizni so'rashi mumkin. Bu aldov. Maktab xodimlari raqamingizni yozishmada hech qachon so'ramaydi.",
+    "rasm": "elon",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kirish-7-ayol-43ef3044.mp3",
+      "vaqt": [0.0, 5.69, 7.41]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kirish-7-erkak-d12466ce.mp3",
+      "vaqt": [0.0, 5.1, 6.67]
+     }
+    }
    },
    {
     "sarlavha": "Raqam esdan chiqsa",
     "matn": "Xavotir olmang. Sinf rahbaringizga ayting, u raqamni topib beradi yoki yangisini qilib beradi.",
     "rasm": "oquvchi",
-    "audio": "/audio/kurs/oquvchi-kirish-4-49aa24d0.mp3",
-    "vaqt": [
-     0.0,
-     1.84
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kirish-8-ayol-49aa24d0.mp3",
+      "vaqt": [0.0, 1.84]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kirish-8-erkak-125e6848.mp3",
+      "vaqt": [0.0, 1.7]
+     }
+    }
+   },
+   {
+    "sarlavha": "Raqam bir necha marta xato bo'lsa",
+    "matn": "Raqamni shoshmasdan yozing. Ko'p marta xato yozilsa, kirish bir muddat yopilib turadi. Bu begona odam raqamingizni topib olmasligi uchun kerak.",
+    "rasm": "qulf",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kirish-9-ayol-2302e916.mp3",
+      "vaqt": [0.0, 2.63, 7.06]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kirish-9-erkak-4b7a0e01.mp3",
+      "vaqt": [0.0, 2.47, 6.63]
+     }
+    }
+   },
+   {
+    "sarlavha": "Eslab qoling",
+    "matn": "Raqamni yodlang, hech kimga aytmang va begona telefonda hisobdan chiqing. Raqam bilinib qolsa, shu kuniyoq sinf rahbaringizga ayting. Shu uch odat sahifangizni himoya qiladi.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kirish-10-ayol-4deff7b8.mp3",
+      "vaqt": [0.0, 5.61, 10.05]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kirish-10-erkak-672f56da.mp3",
+      "vaqt": [0.0, 5.4, 9.49]
+     }
+    }
    }
   ],
   "misol": {
@@ -100,6 +208,63 @@
      {
       "matn": "Kitobni",
       "izoh": "Kutubxona ham kirgandan keyin ochiladi. Avval maktab va sinf tanlanadi."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "savol": "Amakingizning telefonidan platformaga kirdingiz. Ishingiz bitdi. Endi nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Menyudan Chiqish tugmasini bosaman",
+      "izoh": "To'g'ri. Shunda keyingi odam sahifangizga kira olmaydi.",
+      "togri": true
+     },
+     {
+      "matn": "Telefonni shundoq qaytaraman",
+      "izoh": "Sahifangiz ochiq qoladi va uni boshqa odam ko'radi."
+     },
+     {
+      "matn": "Faqat ekranni o'chiraman",
+      "izoh": "Ekran yoqilsa, sahifangiz yana ochiladi. Hisobdan chiqish kerak."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "savol": "Raqamni yodlashning qaysi yo'li xavfsiz?",
+    "variantlar": [
+     {
+      "matn": "Ikkiga bo'lib, ichimda takrorlayman",
+      "izoh": "To'g'ri. Raqam faqat sizning xotirangizda turadi.",
+      "togri": true
+     },
+     {
+      "matn": "Partaga yozib qo'yaman",
+      "izoh": "Partani butun sinf ko'radi."
+     },
+     {
+      "matn": "Sinf guruhiga yozib qo'yaman",
+      "izoh": "Guruhdagi hamma raqamingizni bilib oladi."
+     }
+    ]
+   },
+   {
+    "id": "o5",
+    "savol": "Raqamni bir necha marta xato yozdingiz va kirish yopildi. Nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Biroz kutaman, esimga kelmasa sinf rahbariga aytaman",
+      "izoh": "To'g'ri. Kirish vaqtincha yopiladi, raqamni esa sinf rahbari topib beradi.",
+      "togri": true
+     },
+     {
+      "matn": "Do'stimning raqami bilan kiraman",
+      "izoh": "Bu birovning hisobi. Unga ham, sizga ham muammo bo'ladi."
+     },
+     {
+      "matn": "Tasodifiy raqamlarni yozaveraman",
+      "izoh": "Bunda kirish yana yopiladi. Raqamni sinf rahbaridan so'rang."
      }
     ]
    }
@@ -225,7 +390,7 @@
   "id": "oquvchi-baho",
   "nom": "Baho, jadval va tanga",
   "rasm": "baho",
-  "daqiqa": 8,
+  "daqiqa": 10,
   "video": null,
   "maqsad": [
    "Baholarni va dars jadvalini topish",
@@ -237,43 +402,151 @@
     "sarlavha": "Baholaringiz",
     "matn": "Baholash bo'limida o'qituvchilar qo'ygan baholar turadi. Baho birdan beshgacha bo'ladi. Izohini ham o'qing.",
     "rasm": "baho",
-    "audio": "/audio/kurs/oquvchi-baho-1-7e8f6b1f.mp3",
-    "vaqt": [
-     0.0,
-     4.23,
-     7.07
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-baho-1-ayol-7e8f6b1f.mp3",
+      "vaqt": [0.0, 4.23, 7.07]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-baho-1-erkak-ba65c702.mp3",
+      "vaqt": [0.0, 3.92, 6.58]
+     }
+    }
+   },
+   {
+    "sarlavha": "Izohdan foyda oling",
+    "matn": "Baho yonidagi izoh o'qituvchining maslahati. Unda qaysi mavzuni takrorlash kerakligi yoziladi. Izohni daftaringizga ko'chirib, shu mavzudan ikkita misol yeching.",
+    "rasm": "xabar",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-baho-2-ayol-9e954380.mp3",
+      "vaqt": [0.0, 3.96, 8.08]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-baho-2-erkak-ad2068ae.mp3",
+      "vaqt": [0.0, 3.7, 7.55]
+     }
+    }
+   },
+   {
+    "sarlavha": "Bahoni o'zingiz kuzating",
+    "matn": "Haftada bir marta baholaringizni ko'rib chiqing. Qaysi fanda baho pasayganini belgilang. O'sha fanga keyingi hafta har kuni o'n besh daqiqa ko'proq vaqt ajrating.",
+    "rasm": "faollik",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-baho-3-ayol-0ce689c2.mp3",
+      "vaqt": [0.0, 3.54, 6.97]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-baho-3-erkak-26931146.mp3",
+      "vaqt": [0.0, 3.26, 6.43]
+     }
+    }
    },
    {
     "sarlavha": "Dars jadvali",
     "matn": "Dars jadvali bo'limida haftalik darslaringiz bor. Kechqurun ertangi kunni ko'rib, sumkangizni tayyorlang.",
     "rasm": "jadval",
-    "audio": "/audio/kurs/oquvchi-baho-2-e6eeac5f.mp3",
-    "vaqt": [
-     0.0,
-     3.88
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-baho-4-ayol-e6eeac5f.mp3",
+      "vaqt": [0.0, 3.88]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-baho-4-erkak-3b8a1b16.mp3",
+      "vaqt": [0.0, 3.61]
+     }
+    }
+   },
+   {
+    "sarlavha": "Kechqurungi tayyorgarlik",
+    "matn": "Jadvalga qarab uchta ishni qiling. Kerakli kitob va daftarlarni soling. Uy vazifasini tekshiring. Birinchi dars soat nechada boshlanishini bilib oling.",
+    "rasm": "kutubxona",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-baho-5-ayol-7ea19c0d.mp3",
+      "vaqt": [0.0, 2.93, 6.19, 8.57]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-baho-5-erkak-48fff58d.mp3",
+      "vaqt": [0.0, 2.71, 5.75, 7.97]
+     }
+    }
    },
    {
     "sarlavha": "Baho xato bo'lsa",
     "matn": "Shu fan o'qituvchisiga tinch va aniq ayting. Bahoni faqat uni qo'ygan o'qituvchi tuzatadi.",
     "rasm": "xodim",
-    "audio": "/audio/kurs/oquvchi-baho-3-51eda03c.mp3",
-    "vaqt": [
-     0.0,
-     3.67
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-baho-6-ayol-51eda03c.mp3",
+      "vaqt": [0.0, 3.67]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-baho-6-erkak-a863469f.mp3",
+      "vaqt": [0.0, 3.39]
+     }
+    }
+   },
+   {
+    "sarlavha": "Gapni qanday boshlaysiz",
+    "matn": "O'qituvchiga tanaffusda yaqinlashing. Shunday deng: ustoz, daftarimda to'rt turibdi, platformada esa uch ko'rinyapti, bir qarab bera olasizmi. Xotirjam aytilgan gap tez hal bo'ladi.",
+    "rasm": "oquvchi",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-baho-7-ayol-b6399620.mp3",
+      "vaqt": [0.0, 3.01, 10.89]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-baho-7-erkak-28a9d85e.mp3",
+      "vaqt": [0.0, 2.73, 10.12]
+     }
+    }
    },
    {
     "sarlavha": "Tanga",
     "matn": "Yaxshi baho, har kungi kirish va darsni qoldirmaslik uchun tanga beriladi. Tangaga do'kondan bezak olasiz. Tanga pul emas.",
     "rasm": "tanga",
-    "audio": "/audio/kurs/oquvchi-baho-4-7de7023d.mp3",
-    "vaqt": [
-     0.0,
-     5.77,
-     8.75
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-baho-8-ayol-7de7023d.mp3",
+      "vaqt": [0.0, 5.77, 8.75]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-baho-8-erkak-881e4161.mp3",
+      "vaqt": [0.0, 5.38, 8.21]
+     }
+    }
+   },
+   {
+    "sarlavha": "Tanga qanday yig'iladi",
+    "matn": "Eng ishonchli yo'l oddiy: har kuni kiring va darsni qoldirmang. Bir kunda ko'p yig'ishga urinmang. Oz-ozdan yig'ilgan tanga oy oxirida katta bo'ladi.",
+    "rasm": "tanga",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-baho-9-ayol-2038c626.mp3",
+      "vaqt": [0.0, 5.02, 7.89]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-baho-9-erkak-0e2051fb.mp3",
+      "vaqt": [0.0, 4.6, 7.24]
+     }
+    }
+   },
+   {
+    "sarlavha": "Eslab qoling",
+    "matn": "Baho yordam beradi, jazolamaydi. Izohni o'qing, jadvalga qarab tayyorlaning, xato bo'lsa o'qituvchining o'ziga ayting. Tanga esa yaxshi odatlaringiz uchun sovg'a.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-baho-10-ayol-c787da60.mp3",
+      "vaqt": [0.0, 3.36, 9.69]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-baho-10-erkak-767af391.mp3",
+      "vaqt": [0.0, 3.11, 8.81]
+     }
+    }
    }
   ],
   "misol": {
@@ -322,6 +595,63 @@
      {
       "matn": "Do'stga sotishga",
       "izoh": "Tanga pul emas, uni sotib ham, sotib olib ham bo'lmaydi."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "savol": "Bahongiz yonida \"Kasrlarni takrorlang\" deb yozilgan. Nima qilasiz?",
+    "variantlar": [
+     {
+      "matn": "Kasrlardan bir nechta misol yechaman",
+      "izoh": "To'g'ri. Izoh aynan nimani takrorlashni aytadi.",
+      "togri": true
+     },
+     {
+      "matn": "Izohni o'chirishni so'rayman",
+      "izoh": "Izoh sizga yordam berish uchun yozilgan."
+     },
+     {
+      "matn": "Hamma mavzuni boshidan o'qiyman",
+      "izoh": "Bu juda ko'p vaqt oladi. Avval izohda aytilgan mavzudan boshlang."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "savol": "O'qituvchiga baho haqida qanday aytgan ma'qul?",
+    "variantlar": [
+     {
+      "matn": "Tanaffusda, daftarimni ko'rsatib",
+      "izoh": "To'g'ri. Xotirjam va dalil bilan aytilgan gap tez hal bo'ladi.",
+      "togri": true
+     },
+     {
+      "matn": "Dars paytida baland ovozda",
+      "izoh": "Bu darsni bo'ladi va gap bahsga aylanadi."
+     },
+     {
+      "matn": "Sinf guruhida hammaga yozib",
+      "izoh": "Bu ikkingiz orangizdagi masala. O'ziga ayting."
+     }
+    ]
+   },
+   {
+    "id": "o5",
+    "savol": "Ertaga sumkaga nima solishni qayerdan bilasiz?",
+    "variantlar": [
+     {
+      "matn": "Dars jadvalidan",
+      "izoh": "To'g'ri. Jadvalda ertangi hamma dars bor.",
+      "togri": true
+     },
+     {
+      "matn": "Tanga bo'limidan",
+      "izoh": "U yerda faqat tangalaringiz turadi."
+     },
+     {
+      "matn": "Reytingdan",
+      "izoh": "Reytingda darslar ko'rsatilmaydi."
      }
     ]
    }
@@ -447,7 +777,7 @@
   "id": "oquvchi-kutubxona",
   "nom": "Kutubxona va testlar",
   "rasm": "kutubxona",
-  "daqiqa": 7,
+  "daqiqa": 10,
   "video": null,
   "maqsad": [
    "Kitob olish va muddatini bilish",
@@ -459,42 +789,151 @@
     "sarlavha": "Kitob tanlash",
     "matn": "Kutubxonadan o'zingizga yoqqan kitobni oling. Bir vaqtda bitta kitob olinadi.",
     "rasm": "kutubxona",
-    "audio": "/audio/kurs/oquvchi-kutubxona-1-38aca986.mp3",
-    "vaqt": [
-     0.0,
-     3.67
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-1-ayol-38aca986.mp3",
+      "vaqt": [0.0, 3.67]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-1-erkak-b14a87e5.mp3",
+      "vaqt": [0.0, 3.34]
+     }
+    }
+   },
+   {
+    "sarlavha": "Kitobni qanday tanlaysiz",
+    "matn": "Avval kitobning qisqa mazmunini o'qing. Keyin birinchi betini ochib ko'ring. Qiziq bo'lsa oling, zerikarli bo'lsa boshqasini tanlang. O'zingizga yoqqan kitob tez o'qiladi.",
+    "rasm": "oquvchi",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-2-ayol-e86e8afc.mp3",
+      "vaqt": [0.0, 3.25, 5.99, 10.29]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-2-erkak-26d4f817.mp3",
+      "vaqt": [0.0, 3.01, 5.52, 9.48]
+     }
+    }
    },
    {
     "sarlavha": "O'n kun",
     "matn": "Kitobni o'qishga o'n kun beriladi. Har kuni ozdan o'qisangiz, bemalol ulgurasiz.",
     "rasm": "jadval",
-    "audio": "/audio/kurs/oquvchi-kutubxona-2-8412559d.mp3",
-    "vaqt": [
-     0.0,
-     3.03
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-3-ayol-8412559d.mp3",
+      "vaqt": [0.0, 3.03]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-3-erkak-038449d7.mp3",
+      "vaqt": [0.0, 2.82]
+     }
+    }
+   },
+   {
+    "sarlavha": "Kunlik betni hisoblang",
+    "matn": "Kitob necha betligini o'nga bo'ling. Masalan, sakson betlik kitobdan kuniga sakkiz bet o'qiysiz. Bu taxminan yigirma daqiqa. Shunda oxirgi kuni shoshib qolmaysiz.",
+    "rasm": "faollik",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-4-ayol-03ccf2c0.mp3",
+      "vaqt": [0.0, 2.93, 7.78, 10.58]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-4-erkak-d5824014.mp3",
+      "vaqt": [0.0, 2.7, 7.28, 9.9]
+     }
+    }
+   },
+   {
+    "sarlavha": "O'qigan daftari",
+    "matn": "Yoningizda kichik daftar tursin. Har bobdan keyin bitta gap yozing: kim nima qildi. Test oldidan shu gaplarni o'qib chiqsangiz, butun kitob esga keladi.",
+    "rasm": "baho",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-5-ayol-956b6461.mp3",
+      "vaqt": [0.0, 3.0, 7.37]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-5-erkak-ea1fd509.mp3",
+      "vaqt": [0.0, 2.84, 6.9]
+     }
+    }
    },
    {
     "sarlavha": "Kitobdan test",
     "matn": "O'qib bo'lgach test topshirasiz. Savollar kitob mazmunidan bo'ladi. Shoshilmang, savolni oxirigacha o'qing.",
     "rasm": "monitoring",
-    "audio": "/audio/kurs/oquvchi-kutubxona-3-c7a129b4.mp3",
-    "vaqt": [
-     0.0,
-     2.81,
-     5.92
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-6-ayol-c7a129b4.mp3",
+      "vaqt": [0.0, 2.81, 5.92]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-6-erkak-c43c1f21.mp3",
+      "vaqt": [0.0, 2.66, 5.54]
+     }
+    }
+   },
+   {
+    "sarlavha": "Savolni to'g'ri o'qish",
+    "matn": "Test savolida bitta so'z hammasini o'zgartirishi mumkin. Masalan: qaysi biri noto'g'ri. Avval savolni, keyin hamma javobni oxirigacha o'qing. Shundan keyingina belgilang.",
+    "rasm": "video",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-7-ayol-567d0911.mp3",
+      "vaqt": [0.0, 4.28, 7.31, 11.83]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-7-erkak-353c0d87.mp3",
+      "vaqt": [0.0, 4.0, 6.84, 11.03]
+     }
+    }
+   },
+   {
+    "sarlavha": "Javobni bilmasangiz",
+    "matn": "Avval aniq noto'g'ri javoblarni chiqarib tashlang. Qolganlaridan kitob voqeasiga mosini tanlang. Test tugagach, shu joyni kitobdan topib, qayta o'qib qo'ying.",
+    "rasm": "xabar",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-8-ayol-49241716.mp3",
+      "vaqt": [0.0, 3.82, 7.63]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-8-erkak-01b6fae5.mp3",
+      "vaqt": [0.0, 3.54, 7.08]
+     }
+    }
    },
    {
     "sarlavha": "Halol natija",
     "matn": "Testni o'zingiz yeching. Maqsad ball emas, kitobni tushunganingizni bilish.",
     "rasm": "olimpiada",
-    "audio": "/audio/kurs/oquvchi-kutubxona-4-4826a754.mp3",
-    "vaqt": [
-     0.0,
-     2.38
-    ]
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-9-ayol-4826a754.mp3",
+      "vaqt": [0.0, 2.38]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-9-erkak-29e42687.mp3",
+      "vaqt": [0.0, 2.18]
+     }
+    }
+   },
+   {
+    "sarlavha": "Eslab qoling",
+    "matn": "Qiziq kitob tanlang, kuniga ozdan o'qing va asosiy voqeani yozib boring. Testni o'zingiz yeching. Shunda natija haqiqiy bo'ladi va kitob uzoq esda qoladi.",
+    "rasm": "sertifikat",
+    "ovozlar": {
+     "ayol": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-10-ayol-017e35dd.mp3",
+      "vaqt": [0.0, 5.73, 8.1]
+     },
+     "erkak": {
+      "fayl": "/audio/kurs/oquvchi-kutubxona-10-erkak-387d6071.mp3",
+      "vaqt": [0.0, 5.3, 7.48]
+     }
+    }
    }
   ],
   "misol": {
@@ -543,6 +982,63 @@
      {
       "matn": "Do'stimdan javobni so'rayman",
       "izoh": "Unda test sizning emas, do'stingizning bilimini ko'rsatadi."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "savol": "80 betlik kitob oldingiz, muddat 10 kun. Kuniga necha bet o'qiysiz?",
+    "variantlar": [
+     {
+      "matn": "8 bet",
+      "izoh": "To'g'ri. 80 ni 10 ga bo'lsak, 8 chiqadi.",
+      "togri": true
+     },
+     {
+      "matn": "18 bet",
+      "izoh": "18 bet ko'p. 80 ni 10 ga bo'lib ko'ring."
+     },
+     {
+      "matn": "2 bet",
+      "izoh": "10 kunda faqat 20 bet o'qiysiz, kitob tugamaydi."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "savol": "Test savolida \"qaysi biri noto'g'ri\" deb yozilgan. Nimani belgilaysiz?",
+    "variantlar": [
+     {
+      "matn": "Kitobga to'g'ri kelmaydigan javobni",
+      "izoh": "To'g'ri. Savolda aynan noto'g'risi so'ralyapti.",
+      "togri": true
+     },
+     {
+      "matn": "Kitobga mos birinchi javobni",
+      "izoh": "Savolni qayta o'qing: unda noto'g'ri javob so'ralgan."
+     },
+     {
+      "matn": "Eng uzun javobni",
+      "izoh": "Javobning uzunligi hech narsani bildirmaydi."
+     }
+    ]
+   },
+   {
+    "id": "o5",
+    "savol": "Kitobni yaxshi eslab qolish uchun nima yordam beradi?",
+    "variantlar": [
+     {
+      "matn": "Har bobdan keyin bitta gap yozish",
+      "izoh": "To'g'ri. Yozilgan gap voqeani esga soladi.",
+      "togri": true
+     },
+     {
+      "matn": "Faqat oxirgi bobni o'qish",
+      "izoh": "Oldingi voqealarni bilmay qolasiz."
+     },
+     {
+      "matn": "Rasmlarini ko'rib chiqish",
+      "izoh": "Rasmda voqeaning hammasi bo'lmaydi."
      }
     ]
    }

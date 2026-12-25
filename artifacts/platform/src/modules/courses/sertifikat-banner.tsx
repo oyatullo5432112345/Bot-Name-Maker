@@ -10,7 +10,7 @@ export function SertifikatBanner() {
   if (olingan === data.modullar.length) return null;
   return (
     <Yolak href="/kurs" rang="siyoh" nom="Sertifikat oling"
-      izoh={olingan ? `${data.modullar.length} moduldan ${olingan} tasi tugadi` : "Qisqa dars va 5 bosqich"}
+      izoh={olingan ? `${data.modullar.length} moduldan ${olingan} tasi tugadi` : "Har modul 10 daqiqa"}
       rasm={<img src={bolimRasmi("sertifikat")} alt="" className="h-full w-full object-contain" />} />
   );
 }

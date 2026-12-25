@@ -9,6 +9,7 @@ import rahbariyat from "./modullar/rahbariyat.json" with { type: "json" };
 export const BOSQICHLAR = 5;
 /** Yakuniy tekshiruvda 5 tadan nechtasi to'g'ri bo'lishi kerak. O'quvchilarga yengilroq */
 export const otishBali = (rol: CourseRole) => (rol === "oquvchi" ? 3 : 4);
+export const KERAK_SONIYA = 600; // sertifikat uchun modulda kamida shuncha soniya qatnashiladi
 export const URINISH_SONI = 3; // shuncha marta o'ta olmasa, 1 kun qulflanadi
 
 export interface Variant { matn: string; izoh: string; togri?: boolean }
@@ -18,8 +19,8 @@ export interface Modul {
   /** Tayyor dars videosi manzili (MP4 yoki HLS). Bo'lmasa slaydlar ovozli o'qiladi */
   video: string | null;
   maqsad: string[];
-  /** audio: slaydning tayyor ovoz fayli, vaqt: har gap boshlanadigan soniya. Ikkalasini scripts/kurs-ovozi/yarat.py yozadi */
-  slaydlar: { sarlavha: string; matn: string; rasm: string; audio?: string; vaqt?: number[] }[];
+  /** ovozlar: slaydning tayyor ovoz fayllari, vaqt: har gap boshlanadigan soniya. scripts/kurs-ovozi/yarat.py yozadi */
+  slaydlar: { sarlavha: string; matn: string; rasm: string; ovozlar?: Record<"ayol" | "erkak", { fayl: string; vaqt: number[] }> }[];
   misol: { vaziyat: string; qadamlar: string[]; xato: string; togri: string };
   oqitish: Savol[];
   keys: { nom: string; holat: string; dalil: string; bosqichlar: Savol[] };
