@@ -43,6 +43,7 @@ import {
   Menu,
   Landmark,
   CreditCard,
+  FileCheck,
 } from "lucide-react";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { MenyuTili } from "@/components/til-tanlash";
@@ -413,7 +414,7 @@ export function FaceLockGuard({ children }: { children: React.ReactNode }) {
 }
 
 /** To'lov muddati tugagan o'quvchiga ham ochiq sahifalar */
-const TOLOVSIZ = /^\/(tolov|monitoring|chat|announcements)(\/|$)/;
+const TOLOVSIZ = /^\/(tolov|sababli|monitoring|chat|announcements)(\/|$)/;
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, logout: authLogout } = useAuth();
@@ -526,6 +527,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {canViewStaff && <NavLink href="/orinbosar" icon={UserRoundCheck} label="O'rinbosar o'qituvchi" kalit="almashtirish kelmagan ustoz bosh dars" active={isActive("/orinbosar")} />}
             {(canViewStaff || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role)) && <NavLink href="/etibor" icon={HeartHandshake} label="E'tibor kerak" kalit="xavf kelmayotgan davomat baho tushgan" active={isActive("/etibor")} />}
             {(canViewStaff || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role)) && <NavLink href="/chorak" icon={FileSpreadsheet} label="Chorak hisoboti" kalit="excel pdf baho davomat" active={isActive("/chorak")} />}
+            {(isStudent || canViewStaff || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role)) && <NavLink href="/sababli" icon={FileCheck} label="Sababli kunlar" kalit="kasallik varaqasi ma'lumotnoma to'y pdf kelmagan" active={isActive("/sababli")} />}
             {canUseFaceId && <NavLink href={(user.role === "sinf_rahbari" || user.role === "boshlangich_oqituvchi") ? "/faceid/enroll" : "/faceid"} icon={ScanFace} label="Face ID" kalit="davomat yuz" active={isActive("/faceid")} />}
             {canSeeLoginIds && <NavLink href="/admin/login-ids" icon={KeyRound} label="Kirish IDlari" kalit="parol login raqam ota-ona havola qr" active={isActive("/admin/login-ids")} />}
             {(!isAdminRole || adminInSchool) && <NavLink href="/dars-jadvali" icon={CalendarDays} label="Dars jadvali" kalit="soat" active={isActive("/dars-jadvali")} />}

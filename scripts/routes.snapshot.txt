@@ -168,6 +168,8 @@ GET /ota-ona/dmed/qayt  -
 GET /ota-ona/havolalar  requireRole
 GET /rasm/:kalit  -
 GET /rasmlar  requireAuth
+GET /sababli  -
+GET /sababli/:id/varaq  -
 GET /savollar-banki/:tur  requireRole
 GET /sayohat/admin/questions  -
 GET /sayohat/admin/regions  -
@@ -477,6 +479,7 @@ GET /students/public  <  /students/:id
 /sayohat/:region  <ProtectedRoute component={SayohatPlay} />
 /sayohat  <ProtectedRoute component={SayohatIndex} />
 /pro  <Redirect to="/dashboard" />
+/sababli  <ProtectedRoute component={SababliSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /tolov  <ProtectedRoute component={TolovSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /admin/tolov  <ProtectedRoute component={TolovBoshqaruv} roles={["admin"]} />
 /intellektual/:game  <ProtectedRoute component={BrainPlay} />
