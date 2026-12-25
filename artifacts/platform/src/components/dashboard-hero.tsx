@@ -14,10 +14,10 @@ function yangiYilgacha() {
 
 /** Archa o'yinchoqlari: rang, ip uzunligi, yozuv rangi */
 const SHARLAR = [
-  ["kun", "#ff8f97,#d3202f_48%,#7d0a18", "h-3", "text-white"],
-  ["soat", "#fff0b8,#f0b429_48%,#a86a06", "h-6", "text-[#3d2500]"],
-  ["daqiqa", "#8fe0b0,#168a50_48%,#07472a", "h-2", "text-white"],
-  ["soniya", "#a9d4ff,#2b77e0_48%,#0f3a86", "h-5", "text-white"],
+  ["kun", "#ff8f97,#d3202f_48%,#7d0a18", "h-1.5", "text-white"],
+  ["soat", "#fff0b8,#f0b429_48%,#a86a06", "h-3", "text-[#3d2500]"],
+  ["daqiqa", "#8fe0b0,#168a50_48%,#07472a", "h-1", "text-white"],
+  ["soniya", "#a9d4ff,#2b77e0_48%,#0f3a86", "h-2.5", "text-white"],
 ] as const;
 
 function OrqaSanoq() {
@@ -28,17 +28,17 @@ function OrqaSanoq() {
   }, []);
   if (vaqt[0] > 61) return null; // Bayramgacha uzoq bo'lsa sanalmaydi
   return (
-    <div className="mt-6 sm:max-w-sm md:mt-3">
-      <h2 className="text-sm font-semibold text-blue-100">Yangi yilgacha</h2>
-      <div className="grid mt-1 grid-cols-4 gap-4 border-t border-white/25 sm:gap-3">
+    <div className="mt-3 flex items-center gap-3">
+      <h2 className="w-14 shrink-0 text-[13px] font-semibold leading-tight text-blue-100">Yangi yilgacha</h2>
+      <div className="grid max-w-60 flex-1 grid-cols-4 gap-2 border-t border-white/25">
         {SHARLAR.map(([nom, rang, ip, yozuv], i) => (
           <div key={nom} className="flex flex-col items-center">
             <i aria-hidden className={`w-px bg-white/45 ${ip}`} />
-            <i aria-hidden className="h-1.5 w-3 rounded-t-sm bg-[linear-gradient(90deg,#8a6a1c,#ffe9a3,#8a6a1c)]" />
+            <i aria-hidden className="h-1 w-2.5 rounded-t-sm bg-[linear-gradient(90deg,#8a6a1c,#ffe9a3,#8a6a1c)]" />
             <div className={`grid aspect-square w-full place-content-center rounded-full text-center leading-none shadow-[inset_-5px_-7px_12px_rgba(0,0,0,.28),0_6px_12px_rgba(3,10,35,.45)] ${yozuv}`}
               style={{ backgroundImage: `radial-gradient(circle at 32% 24%,${rang.replaceAll("_", " ")})` }}>
-              <b className="text-2xl font-extrabold leading-none tabular-nums sm:text-3xl">{vaqt[i]}</b>
-              <span className="mt-0.5 text-[11px] font-semibold sm:text-xs">{nom}</span>
+              <b className="text-lg font-extrabold leading-none tabular-nums">{vaqt[i]}</b>
+              <span className="text-[11px] font-semibold leading-tight">{nom}</span>
             </div>
           </div>
         ))}
@@ -65,15 +65,15 @@ export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) 
       {foto && <img src={surat.src} alt="" className="absolute right-0 top-0 -z-20 h-48 w-full object-cover object-top [mask-image:linear-gradient(#000_60%,transparent)] md:h-full md:w-3/5 md:[mask-image:linear-gradient(90deg,transparent,#000_35%)]" />}
       {foto && <div aria-hidden className="absolute inset-0 -z-20 hidden md:block md:bg-[linear-gradient(90deg,#0f2966_40%,rgba(15,41,102,.35)_60%,transparent_80%)]" />}
 
-      <div className={`flex flex-col px-5 pb-7 pt-5 sm:p-6 md:min-h-64 md:max-w-[56%] md:pb-7 md:pt-6 ${foto ? "pt-36" : ""} ${winter ? "" : "min-h-52"}`}>
+      <div className={`flex flex-col px-5 pb-5 pt-5 sm:p-6 md:min-h-48 md:max-w-[56%] md:justify-center md:py-5 ${foto ? "pt-36" : ""} ${winter ? "" : "min-h-44"}`}>
         <div className="flex items-center gap-4">
-        <ProfilRasmi className="h-16 w-16 rounded-full border-[3px] border-white/80 bg-[#2b77e0] text-2xl text-white shadow-lg sm:h-20 sm:w-20" />
+        <ProfilRasmi className="h-16 w-16 rounded-full border-[3px] border-white/80 bg-[#2b77e0] text-2xl text-white shadow-lg" />
         <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-blue-100 [text-shadow:0_1px_6px_#0a1a47]">{uzDayText()}</p>
-        <h1 className="mt-1 break-words pr-9 text-xl font-extrabold leading-[1.15] [text-shadow:0_2px_10px_#0a1a47] min-[360px]:text-[1.4rem] min-[400px]:text-2xl md:pr-0 md:text-3xl">{greeting}</h1>
+        <h1 className="mt-1 break-words pr-9 text-xl font-extrabold leading-[1.15] [text-shadow:0_2px_10px_#0a1a47] min-[360px]:text-[1.4rem] min-[400px]:text-2xl md:pr-0">{greeting}</h1>
         </div>
         </div>
-        {badge && <span className="mt-4 self-start md:mt-2 rounded-full bg-white/20 px-3 py-1 text-sm font-semibold backdrop-blur-sm">{badge}</span>}
+        {badge && <span className="mt-3 self-start rounded-full bg-white/20 px-3 py-1 text-sm font-semibold backdrop-blur-sm">{badge}</span>}
         {winter && <OrqaSanoq />}
       </div>
 
@@ -86,7 +86,7 @@ export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) 
         </button>
       </div>
 
-      {surat?.stiker && <img src={surat.src} alt="" className={`absolute bottom-3 right-4 -z-10 h-28 w-auto md:bottom-5 md:right-10 md:h-44 lg:h-52 ${winter ? "hidden md:block" : ""}`} />}
+      {surat?.stiker && <img src={surat.src} alt="" className={`absolute bottom-3 right-4 -z-10 h-28 w-auto md:bottom-4 md:right-16 md:h-40 ${winter ? "hidden md:block" : ""}`} />}
     </section>
   );
 }

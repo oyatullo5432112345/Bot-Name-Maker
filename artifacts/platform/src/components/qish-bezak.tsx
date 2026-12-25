@@ -17,7 +17,7 @@ export function Guirlanda({ className = "" }: { className?: string }) {
 }
 
 // Bosh sahifada yo'q, o'yin, test va suhbat paytida ham chalg'itmaydi
-const YOQ = /^\/($|intellektual\/|oyin|monitoring\/(?!admin|analytics)|games\/|sayohat\/(?!admin)|chat|qollanmalar)/;
+const YOQ = /^\/(dashboard$|intellektual\/|oyin|monitoring\/(?!admin|analytics)|games\/|sayohat\/(?!admin)|chat|qollanmalar)/;
 
 export function Archazor({ path }: { path: string }) {
   const { winter } = useSeason();

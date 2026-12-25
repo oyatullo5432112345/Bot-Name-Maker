@@ -10,13 +10,13 @@ const RANG = {
 
 export function Yolak({ href, nom, izoh, rasm, rang }: { href: string; nom: string; izoh: string; rasm: ReactNode; rang: keyof typeof RANG }) {
   return (
-    <Link href={href} className={`relative flex min-h-28 min-w-0 shrink grow basis-full items-center overflow-hidden rounded-3xl bg-gradient-to-br pl-5 pr-3 text-white shadow-lg shadow-blue-950/20 transition hover:brightness-110 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-32 md:basis-[40%] lg:basis-[20%] ${RANG[rang]}`}>
+    <Link href={href} className={`relative flex min-h-[4.5rem] min-w-0 shrink grow basis-full items-center overflow-hidden rounded-2xl bg-gradient-to-br pl-4 pr-3 text-white shadow-lg shadow-blue-950/20 transition hover:brightness-110 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:basis-[40%] lg:basis-[20%] ${RANG[rang]}`}>
       <span aria-hidden className="absolute -right-6 top-1/2 h-40 w-40 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,.35),transparent)]" />
-      <span className="min-w-0 flex-1 py-3">
-        <span className="block text-lg font-extrabold leading-tight">{nom}</span>
-        <span className="mt-1 block text-sm leading-snug text-white/90">{izoh}</span>
+      <span className="min-w-0 flex-1 py-2.5">
+        <span className="block text-base font-extrabold leading-tight">{nom}</span>
+        <span className="mt-0.5 block text-[13px] leading-snug text-white/90">{izoh}</span>
       </span>
-      <span className="relative h-24 w-24 shrink-0 drop-shadow-[0_8px_8px_rgba(0,0,0,.3)]">{rasm}</span>
+      <span className="relative h-16 w-16 shrink-0 drop-shadow-[0_8px_8px_rgba(0,0,0,.3)]">{rasm}</span>
     </Link>
   );
 }

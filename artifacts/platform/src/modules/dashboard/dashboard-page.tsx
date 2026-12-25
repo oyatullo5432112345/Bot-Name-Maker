@@ -147,7 +147,7 @@ export default function Dashboard() {
   const canUseFaceId = ["admin", "director", "zam_direktor", "zavuch", "sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role);
 
   return (
-    <div className="space-y-6 md:space-y-4">
+    <div className="space-y-4">
       {isStudent && <GiftSpot place="top" />}
       <DashboardHero
         greeting={getMorningGreeting((user.full_name ?? "").split(/\s+/).slice(0, 2).join(" "))}
@@ -155,7 +155,7 @@ export default function Dashboard() {
         burchak={user.role === "admin" && <SuratTugma />}
       />
 
-      <div className="flex flex-wrap gap-4 md:gap-3">
+      <div className="flex flex-wrap gap-2.5">
         {isStudent && <CoinCard login={user.login} />}
         {winter && <Sovgalarim className={`grow basis-full ${isStudent ? "md:basis-[42%]" : "lg:basis-[42%]"}`} />}
         {canUseFaceId && (
