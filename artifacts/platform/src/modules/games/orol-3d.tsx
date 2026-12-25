@@ -97,6 +97,8 @@ function qur(el: HTMLElement, belgilar: HTMLElement, boshJoy: string, hodisa: { 
   let siljidi = 0, oraliq = 0;
   const birlik = () => (2 * Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2)) * uzoqlik()) / Math.max(1, d.clientHeight); // bir pikselga to'g'ri keladigan orol birligi
   const uzoqlik = () => { const eni = kamera.aspect < 1 ? 10.5 + kamera.aspect * 2 : 22; return Math.min(60, eni / (2 * Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2)) * Math.max(kamera.aspect, 0.4))) / zoom; };
+  // Kamera bolaning biroz orqasiga, binoga qaraydi. Past ekranda kamroq: bola pastdagi oyna ortida qolmasin
+  const orqa = () => THREE.MathUtils.clamp(((d.clientHeight / 2 - 215) * birlik()) / Math.sin(QIYA), 0, 2.2);
   const chegara = () => { siljish.x = THREE.MathUtils.clamp(maqsad.x + siljish.x, -15, 15) - maqsad.x; siljish.y = THREE.MathUtils.clamp(maqsad.z + siljish.y, -13, 12) - maqsad.z; };
   const nur = new THREE.Raycaster(), yer = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const bosildi = (e: PointerEvent) => { d.setPointerCapture(e.pointerId); barmoq.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (barmoq.size === 1) siljidi = 0; oraliq = 0; };
@@ -167,7 +169,7 @@ function qur(el: HTMLElement, belgilar: HTMLElement, boshJoy: string, hodisa: { 
     if (!tinch) for (const [q, yon] of [[0.3, 0.42], [0.55, -0.42], [0.84, 0.4]] as const) { const o = bola(yasa, soya); o.g.scale.setScalar(1.08); sahna.add(o.g); yolovchi.push({ b: o, s: q * L, yon, dam: 0 }); }
     bosh = b;
     s = nishon = toxtash.get(manzil) ?? 0;
-    const p = nuqta(s); maqsad.set(p.x, 0, p.z - 2.2); qarash.copy(maqsad);
+    const p = nuqta(s); maqsad.set(p.x, 0, p.z - orqa()); qarash.copy(maqsad);
     hodisa.tayyor();
   }).catch(() => { if (tirik) hodisa.xato(); });
 
@@ -219,7 +221,7 @@ function qur(el: HTMLElement, belgilar: HTMLElement, boshJoy: string, hodisa: { 
       let f = burilish - qahramon.g.rotation.y; f = Math.atan2(Math.sin(f), Math.cos(f));
       qahramon.g.rotation.y += f * Math.min(1, dt * 10);
       qahramon.yur(yuradi, dt); qahramon.g.position.x = p.x; qahramon.g.position.z = p.z;
-      maqsad.set(p.x, 0, p.z - 2.2);
+      maqsad.set(p.x, 0, p.z - orqa());
       for (const y of yolovchi) {
         const L = masofa[masofa.length - 1]!;
         if (y.dam > 0) y.dam -= dt; else { y.s = (y.s + dt * 1.15) % L; if (Math.random() < dt * 0.06) y.dam = 2 + Math.random() * 3; }
