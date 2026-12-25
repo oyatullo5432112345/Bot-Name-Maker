@@ -435,10 +435,10 @@ GET /orinbosar/mening  <  /orinbosar/:ustoz
 GET /students/public  <  /students/:id
 
 ## Sahifalar (tartibi bilan)
-/login  {user ? <Redirect to="/dashboard" /> : ( <Suspense fallback={<LoadingSpinner />}><Login /></Suspense> )}
-/markaz  <Suspense fallback={<LoadingSpinner />}><MarkazPanel /></Suspense>
-/ota-ona  <Suspense fallback={<LoadingSpinner />}><OtaOnaSahifa /></Suspense>
-/tekshir/:kod  <Suspense fallback={<LoadingSpinner />}><SertifikatTekshir /></Suspense>
+/login  {user ? <Redirect to="/dashboard" /> : ( <Ochiq sahifa={Login} /> )}
+/markaz  <Ochiq sahifa={MarkazPanel} />
+/ota-ona  <Ochiq sahifa={OtaOnaSahifa} />
+/tekshir/:kod  <Ochiq sahifa={SertifikatTekshir} />
 /register  <Redirect to={user ? "/dashboard" : "/login?register=1"} />
 /  {user ? (user.role === "mudir" ? <Redirect to="/olimpiada" /> : <Redirect to="/dashboard" />) : <Redirect to="/login" />}
 /dashboard  {user?.role === "mudir" ? <Redirect to="/olimpiada" /> : <ProtectedRoute component={Dashboard} />}

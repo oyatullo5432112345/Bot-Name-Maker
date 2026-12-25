@@ -19,6 +19,14 @@ function birMartaYukla(): boolean {
   return true;
 }
 
+/** Bezak yuklanmasa yoki buzilsa faqat o'zi ko'rinmaydi, sahifa ishlayveradi */
+export class BezakHimoyasi extends Component<{ children: ReactNode }, { buzildi: boolean }> {
+  override state = { buzildi: false };
+  static getDerivedStateFromError() { return { buzildi: true }; }
+  override componentDidCatch(xato: unknown) { if (!eskiVersiya(xato)) Sentry.captureException(xato); }
+  override render() { return this.state.buzildi ? null : this.props.children; }
+}
+
 export class SahifaXatosi extends Component<{ children: ReactNode }, { xato: unknown; yuklanyapti: boolean }> {
   override state = { xato: null as unknown, yuklanyapti: false };
   static getDerivedStateFromError(xato: unknown) { return { xato: xato ?? new Error("Noma'lum xato") }; }
