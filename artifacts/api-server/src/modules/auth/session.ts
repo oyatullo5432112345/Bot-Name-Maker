@@ -157,6 +157,10 @@ const bekor = new Set<string>();
 export const bekorQil = (ids: string[]): void => ids.forEach((id) => bekor.add(id));
 export const qaytaOch = (id: string): void => { bekor.delete(id); };
 
+// Boshqa sinfga ko'chirilganlar: tokenda eski sinf nomi yozilgan, qayta kirmasdan yangisi bilan ishlaydi (modules/sinf-kochirish)
+const yangiSinf = new Map<string, { nom: string; ms: number }>();
+export const sinfiOzgardi = (id: string, nom: string, ms: number): void => { yangiSinf.set(id, { nom, ms }); };
+
 // Yangi o'quv yiliga o'tgan maktab: undan oldingi tokenda eski sinf nomi yozilgan, shuning uchun qayta kiriladi (rahbariyatga tegmaydi)
 const maktabVaqti = new Map<number, number>();
 export const eskiTokenlarniYop = (mid: number, ms: number): void => { maktabVaqti.set(mid, ms); };
@@ -166,7 +170,9 @@ const eskirgan = (u: Record<string, unknown>): boolean =>
 export function getAuthUser(authHeader: string | undefined): Record<string, unknown> | null {
   if (!authHeader?.startsWith("Bearer ")) return null;
   const user = parseToken(authHeader.slice(7));
-  return user && (bekor.has(String(user["id"])) || eskirgan(user)) ? null : user;
+  if (!user || bekor.has(String(user["id"])) || eskirgan(user)) return null;
+  const s = yangiSinf.get(String(user["id"]));
+  return s && Number(user["_issuedAt"] ?? 0) < s.ms ? { ...user, class_name: s.nom || null } : user;
 }
 
 // ─── KO'P MAKTABLI IZOLYATSIYA ───────────────────────────────────────────────
