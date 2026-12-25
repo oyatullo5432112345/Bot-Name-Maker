@@ -3,7 +3,7 @@ import { createSessionStore } from "../session-store.js";
 import type { MathLevel } from "./questions.js";
 
 export interface GameWho {
-  kind: "student" | "staff" | "admin" | "guest"; // guest — platformada yo'q guruh admini
+  kind: "student" | "staff" | "admin" | "tuman" | "guest"; // guest — platformada yo'q guruh admini
   tgId: number;
   full_name?: string;
   login?: string;

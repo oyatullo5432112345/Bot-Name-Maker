@@ -54,7 +54,7 @@ export function activityMiddleware(req: Request, _res: Response, next: NextFunct
   try {
     const u = getAuthUser(req.headers.authorization);
     const login = u?.["login"];
-    if (typeof login === "string" && login) {
+    if (typeof login === "string" && login && u?.["role"] !== "tuman_rahbari") {
       const now = Date.now();
       const prev = lastWrite.get(login) ?? 0;
       if (now - prev > THROTTLE_MS) {

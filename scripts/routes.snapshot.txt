@@ -35,6 +35,7 @@ DELETE /uy-vazifa/:id  -
 DELETE /wheel-games/:id  requireRole
 GET /admin/reset/counts  -
 GET /admin/staff-ids  requireRole
+GET /admin/tuman-rahbarlari  -
 GET /analytics/activity  -
 GET /analytics/confirm  -
 GET /announcements  requireAuth
@@ -172,6 +173,8 @@ GET /tanga/my  requireRole
 GET /tanga/shop  requireAuth
 GET /teacher-subjects  requireAuth
 GET /timetable  requireAuth
+GET /tuman/maktab/:id  requireRole
+GET /tuman/umumiy  requireRole
 GET /uy-vazifa  -
 GET /uy-vazifa/:id/bajarganlar  -
 GET /uy-vazifa/tanlov  -
@@ -196,6 +199,8 @@ POST /admin/grant-pro  -
 POST /admin/reset/:category  -
 POST /admin/staff-ids/regenerate  requireRole
 POST /admin/staff-ids/regenerate-all  requireRole
+POST /admin/tuman-rahbarlari  -
+POST /admin/tuman-rahbarlari/:id/bekor  -
 POST /announcements  requireAuth
 POST /arizalar/:id/qaror  -
 POST /auth/face-login  -
@@ -378,6 +383,9 @@ GET /students/public  <  /students/:id
 /admin/reset  <ProtectedRoute component={AdminResetPage} roles={["admin"]} />
 /admin/kuzatuv  <Redirect to="/admin/maktablar" />
 /admin/maktablar  <ProtectedRoute component={MaktablarPage} roles={["admin"]} />
+/admin/tuman-rahbari  <ProtectedRoute component={TumanRahbariPage} roles={["admin"]} />
+/tuman/maktab/:id  <ProtectedRoute component={TumanMaktab} roles={["admin","tuman_rahbari"]} />
+/tuman  <ProtectedRoute component={TumanUmumiy} roles={["admin","tuman_rahbari"]} />
 /reyting  <ProtectedRoute component={ReytingPage} />
 /tanga  <ProtectedRoute component={TangaPage} />
 /monitoring/analytics  <ProtectedRoute component={MonitoringAnalytics} roles={["admin","director","zam_direktor","zavuch"]} />

@@ -43,6 +43,7 @@ router.get("/maktablar/mine", async (req, res): Promise<void> => {
       res.json({ id: null, nom: "Barcha maktablar", tuman: "Toshloq", is_admin: true });
       return;
     }
+    if (u["role"] === "tuman_rahbari") { res.json({ id: null, nom: "Toshloq tumani", is_admin: false }); return; }
     // maktab_id tokendan; bo'lmasa login bo'yicha qidiramiz; bo'lmasa 3
     let mid = typeof u["maktab_id"] === "number" ? (u["maktab_id"] as number) : null;
     if (mid === null && typeof u["login"] === "string") {

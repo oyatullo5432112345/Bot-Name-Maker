@@ -4,6 +4,7 @@ import { query } from "../lib/db.js";
 import { siteUrl } from "../lib/site-url.js";
 import { esc } from "../lib/tg-shared.js";
 import { ulanmaganlar } from "../modules/students/guruh-ulash.js";
+import { kutilayotganBor } from "../modules/tuman/rahbarlar.js";
 import { farzandlar } from "../modules/ota-ona/telegram.js";
 import { isRootAdmin, menuRole, staffName, whoIs, type MenuRole, type Who } from "./who.js";
 
@@ -38,6 +39,8 @@ export const B = {
   ariza: "✍️ Ariza yuborish",
   register: "📝 Ro'yxatdan o'tish",
 } as const;
+/** Admin raqami bilan qo'shgan rahbar o'zini shu tugma bilan tasdiqlaydi */
+export const RAQAM_TUGMA = "📱 Raqamim bilan kirish";
 export const MENU_BUTTONS = new Set<string>(Object.values(B));
 
 /** Maktab tugmalari (bosh admin uchun): bitta ro'yxatga hamma maktab sinflari sig'maydi */
@@ -58,11 +61,13 @@ const MENUS: Record<MenuRole, string[][]> = {
   head: [[B.tClass, B.tAttendance], [B.tSchedule, B.tMessage], [B.game, B.news], [B.help, B.app]],
   staff: [[B.news, B.help], [B.app]],
   boss: [[B.mToday, B.mStaff], [B.mPost, B.mChats], [B.help, B.app]],
+  tuman: [[B.help, B.app]],
   admin: [[B.mToday, B.mPost], [B.inbox, B.mChats], [B.app]],
 };
 
-function menuFor(role: MenuRole, root: boolean, otaOna: boolean, guruhsiz: boolean): Keyboard {
+function menuFor(role: MenuRole, root: boolean, otaOna: boolean, guruhsiz: boolean, raqam: boolean): Keyboard {
   const kb = new Keyboard();
+  if (raqam) kb.requestContact(RAQAM_TUGMA).row();
   if (guruhsiz) kb.text(B.ulash).row();
   if (otaOna) kb.text(B.ariza).row();
   const rows = root ? [...MENUS[role].slice(0, -1), [B.settings, ...MENUS[role].at(-1)!]] : MENUS[role];
@@ -90,7 +95,7 @@ export async function sendMainMenu(ctx: Context, tgId: number, text?: string): P
       : `👨‍🏫 <b>${esc(staffName(who))}</b>`;
   await ctx.reply(text ?? `${title}\n\nKerakli bo'limni tanlang 👇`, {
     parse_mode: "HTML",
-    reply_markup: menuFor(role, isRootAdmin(tgId), otaOna, guruhsiz),
+    reply_markup: menuFor(role, isRootAdmin(tgId), otaOna, guruhsiz, role === "guest" && !otaOna && await kutilayotganBor()),
   });
 }
 
@@ -126,6 +131,7 @@ const HELP: Record<MenuRole, string> = {
     APP_HELP,
     `\n/davomat — davomat belgilash\n/xabar — sinfga xabar\n/kanal — maktab kanalini ulash`,
   ].join("\n"),
+  tuman: `${B.app} — tumandagi maktablar: davomat, sinflar va faollik`,
   admin: "Hamma bo'lim menyuda. Qo'shimcha buyruqlar chatdagi / ro'yxatida.",
 };
 export const helpText = (role: MenuRole): string => `❓ <b>Yordam</b>\n\n${HELP[role]}\n\nSavolingiz bo'lsa, pastdagi tugmani bosing.`;

@@ -13,7 +13,7 @@ export interface Attendance {
 
 const pct = (n: number, total: number) => (total ? Math.min(100, Math.round((n / total) * 100)) : 0);
 
-export function AttendanceCard({ data, students }: { data: Attendance; students: number }) {
+export function AttendanceCard({ data, students, hisobot = true }: { data: Attendance; students: number; /** Hisobot sahifasiga havola */ hisobot?: boolean }) {
   const { days, today, holiday } = data;
   const [picked, setPicked] = useState<string | null>(null);
   const day = days.find((d) => d.date === picked) ?? days.at(-1);
@@ -28,7 +28,7 @@ export function AttendanceCard({ data, students }: { data: Attendance; students:
           </div>
           {holiday
             ? <span className="rounded-full bg-amber-500/15 px-3 py-1 text-sm font-medium text-amber-700 dark:text-amber-300">Bugun ta'til</span>
-            : <Link href="/faceid/hisobot" className="-my-2 inline-flex min-h-11 items-center px-1 text-sm font-medium text-primary hover:underline">Hisobot</Link>}
+            : hisobot && <Link href="/faceid/hisobot" className="-my-2 inline-flex min-h-11 items-center px-1 text-sm font-medium text-primary hover:underline">Hisobot</Link>}
         </div>
 
         {!day ? (

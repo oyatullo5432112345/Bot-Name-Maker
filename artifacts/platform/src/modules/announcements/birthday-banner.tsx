@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
+import { useAuth } from "@/lib/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
@@ -82,6 +83,7 @@ export function BirthdayBanner() {
     sessionStorage.getItem("birthday_dismissed") === new Date().toDateString()
   );
 
+  const { user } = useAuth();
   const { data: people = [] } = useQuery<BirthdayPerson[]>({
     queryKey: ["birthdays-today"],
     queryFn: async () => {
@@ -93,6 +95,7 @@ export function BirthdayBanner() {
       if (!r.ok) return [];
       return r.json() as Promise<BirthdayPerson[]>;
     },
+    enabled: !!user && user.role !== "tuman_rahbari",
     staleTime: 60 * 60 * 1000,
   });
 

@@ -19,6 +19,7 @@ import { StudentDashboard } from "./student-dashboard";
 import { TeacherDashboard } from "./teacher-dashboard";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { Yolak } from "./yolak";
+import TumanDashboard from "@/modules/tuman/tuman-dashboard";
 
 function getMorningGreeting(name: string): string {
   const h = new Date().getHours();
@@ -138,6 +139,12 @@ export default function Dashboard() {
   const { user } = useAuth();
   const { winter } = useSeason();
   if (!user) return null;
+  if (user.role === "tuman_rahbari") return (
+    <div className="space-y-4">
+      <DashboardHero greeting={getMorningGreeting(user.full_name.split(/\s+/).slice(0, 2).join(" "))} badge="Toshloq tumani" />
+      <TumanDashboard />
+    </div>
+  );
 
   const isAdminOrDir = ["admin", "director", "zam_direktor", "zavuch"].includes(user.role);
   const isTeacher = ["teacher", "sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role);

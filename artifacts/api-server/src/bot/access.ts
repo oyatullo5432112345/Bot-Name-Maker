@@ -40,6 +40,7 @@ const COMMANDS: Record<MenuRole, Command[]> = {
   head: TEACHER,
   staff: ["menu", "sertifikat", ...GUEST],
   boss: BOSS,
+  tuman: ["menu", ...GUEST],
   admin: ["menu", "davomat", "xabar", "guruh", "oyin", "reyting", "kanal", "majburiy", ...GUEST],
 };
 const ROOT_COMMANDS: Command[] = ["majburiy_yubor", "admin"];
@@ -63,6 +64,7 @@ const BUTTONS: Record<MenuRole, string[]> = {
   head: WORK,
   staff: [B.news],
   boss: [...WORK, B.mToday, B.mPost, B.mChats, B.mStaff],
+  tuman: [],
   admin: [...WORK, B.mToday, B.mPost, B.mChats, B.inbox],
 };
 

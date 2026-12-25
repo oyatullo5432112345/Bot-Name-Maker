@@ -10,13 +10,13 @@ import { getAuthUser, MANAGE_ROLES, requireRole, schoolOf, SELF_SIGNUP_ROLES } f
 const router: IRouter = Router();
 
 /** Shundan kam o'quvchi o'tgan kun — kamera sinab ko'rilgan yoki yarim ishlagan kun, grafikka kirmaydi */
-const FULL_DAY = 0.3;
+export const FULL_DAY = 0.3;
 const DAYS = 10;
 
 interface Day { date: string; arrived: number; late: number }
 interface ClassDay { class_name: string; total: number; arrived: number }
 
-async function attendance(mid: number, students: number) {
+export async function attendance(mid: number, students: number) {
   const today = uzToday();
   const [holiday, rows] = await Promise.all([
     isHoliday(mid),

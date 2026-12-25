@@ -35,6 +35,7 @@ import {
   Activity,
   Palette,
   Menu,
+  Landmark,
 } from "lucide-react";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { PastkiQator } from "@/components/pastki-qator";
@@ -113,10 +114,10 @@ const roleDisplay: Record<string, string> = {
   zam_direktor: "MMTB", zavuch: "O'quv ishlari mudiri",
   teacher: "Fan o'qituvchisi", sinf_rahbari: "Sinf rahbari",
   boshlangich_oqituvchi: "Boshlang'ich sinf o'qituvchisi",
-  student: "O'quvchi", kutubxonachi: "Kutubxonachi",
+  student: "O'quvchi", kutubxonachi: "Kutubxonachi", tuman_rahbari: "Xalq ta'limi bo'limi rahbari",
 };
 
-function useUnreadAnnouncements() {
+function useUnreadAnnouncements(enabled: boolean) {
   const { data } = useQuery<{ count: number }>({
     queryKey: ["announcements-unread-count"],
     queryFn: async () => {
@@ -130,6 +131,7 @@ function useUnreadAnnouncements() {
       const unread = items.filter(a => !a.mine && new Date(a.created_at).getTime() > Number(lastSeen));
       return { count: unread.length };
     },
+    enabled,
     staleTime: 60_000,
   });
   return data?.count ?? 0;
@@ -138,7 +140,7 @@ function useUnreadAnnouncements() {
 interface TangaInfo {
   look?: Look; total: number; unvon: { title: string; emoji: string; color: string } }
 
-function useSupportUnread() {
+function useSupportUnread(enabled: boolean) {
   const { data } = useQuery<{ count: number }>({
     queryKey: ["support-unread-count"],
     queryFn: async () => {
@@ -149,6 +151,7 @@ function useSupportUnread() {
       if (!r.ok) return { count: 0 };
       return r.json() as Promise<{ count: number }>;
     },
+    enabled,
     staleTime: 30_000,
     refetchInterval: 30_000,
   });
@@ -439,8 +442,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { theme, toggleTheme, cycleSkin } = useTheme();
   const logoutMutation = useLogout();
-  const unreadCount = useUnreadAnnouncements();
-  const supportUnread = useSupportUnread();
+  const isTuman = user?.role === "tuman_rahbari"; // faqat tuman sahifalarini ko'radi
+  const unreadCount = useUnreadAnnouncements(!isTuman);
+  const supportUnread = useSupportUnread(!isTuman);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [qidiruv, setQidiruv] = useState("");
   const [quickSheetOpen, setQuickSheetOpen] = useState(false);
@@ -526,6 +530,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <Input type="search" className="h-11 pl-9" placeholder="Bo'lim qidirish" aria-label="Bo'lim qidirish" value={qidiruv} onChange={(e) => setQidiruv(e.target.value)} />
         </label>
         <p className="px-3 py-4 text-center text-sm text-muted-foreground group-has-[a]/menyu:hidden">Bunday bo'lim topilmadi</p>
+        {isTuman && <NavSection><NavLink href="/dashboard" icon={LayoutDashboard} label="Tuman maktablari" active={onHome || isActive("/tuman")} /></NavSection>}
+        {!isTuman && <>
         <NavSection>
           {!isMudir && <NavLink href="/dashboard" icon={LayoutDashboard} label="Bosh sahifa" active={isActive("/dashboard")} />}
           <NavLink href="/monitoring" icon={ClipboardCheck} label="Monitoring" kalit="test" active={isActive("/monitoring")} />
@@ -569,6 +575,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {!isMudir && user.role === "admin" && (
           <NavSection label="Tuman boshqaruvi">
             <NavLink href="/admin/maktablar" icon={Building2} label="Maktablar" active={isActive("/admin/maktablar")} />
+            <NavLink href="/admin/tuman-rahbari" icon={Landmark} label="Tuman rahbari" kalit="xalq talimi bolimi mudir telegram" active={isActive("/admin/tuman-rahbari")} />
             <NavLink href="/admin/reset" icon={AlertTriangle} label="Xavfli zona" active={isActive("/admin/reset")} />
           </NavSection>
         )}
@@ -589,6 +596,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {canViewStaff && <NavLink faqatQidiruvda href="/students/new" icon={GraduationCap} label="O'quvchi qo'shish" active={false} />}
           {canViewStaff && <NavLink faqatQidiruvda href="/staff/new" icon={Users} label="Xodim qo'shish" kalit="oqituvchi" active={false} />}
         </NavSection>
+        </>}
       </div>
       </NavQidiruv.Provider>
 

@@ -443,7 +443,7 @@ components:
           type: string
         role:
           type: string
-          enum: [admin, director, mudir, zam_direktor, zavuch, teacher, sinf_rahbari, kutubxonachi, boshlangich_oqituvchi, student]
+          enum: [admin, director, mudir, zam_direktor, zavuch, teacher, sinf_rahbari, kutubxonachi, boshlangich_oqituvchi, student, tuman_rahbari]
         full_name:
           type: string
         login:

@@ -44,6 +44,7 @@ function Flake({ size = 24, opacity = 0.9 }: { size?: number; opacity?: number }
 
 export function WinterScene() {
   const { winter } = useSeason();
+  const { user } = useAuth();
   const [path] = useLocation();
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
@@ -74,7 +75,7 @@ export function WinterScene() {
           </div>
         ))}
       </div>
-      {path === "/dashboard" && <Suspense fallback={null}><Qorbobo /></Suspense>}
+      {path === "/dashboard" && user?.role !== "tuman_rahbari" && <Suspense fallback={null}><Qorbobo /></Suspense>}
       <GiftSurprise />
     </>
   );
@@ -98,7 +99,7 @@ export function GiftSurprise() {
   useEffect(() => {
     const onGift = () => setOpen(true);
     window.addEventListener("talim:gift", onGift);
-    if (user && user.role !== "student") openGift(false); // o'quvchining sovg'asi bosh sahifada ochiladi
+    if (user && !["student", "tuman_rahbari"].includes(user.role)) openGift(false); // o'quvchining sovg'asi bosh sahifada ochiladi
     return () => window.removeEventListener("talim:gift", onGift);
   }, [user?.role]);
   if (!open || !user) return null;
