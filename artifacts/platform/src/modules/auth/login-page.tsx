@@ -12,7 +12,7 @@ import { Guirlanda } from "@/components/qish-bezak";
 import { MaktabLavhalari } from "./maktab-lavhalari";
 import { LoginFace } from "./login-face";
 import { StaffSignup } from "./staff-signup";
-import { CheckCircle2, ChevronLeft, ChevronRight, X, GraduationCap, Loader2, Hash, Eye, EyeOff, Presentation, ScanFace, Search, UserPlus, UsersRound } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, X, Loader2, Hash, Eye, EyeOff, ScanFace, Search, UserPlus, UsersRound } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const QADAM: StStep[] = ["school", "class", "student", "pin"];
@@ -179,8 +179,8 @@ export default function Login() {
           <p role="status" className="mb-3 rounded-xl bg-white px-4 py-3 text-sm font-medium text-[#14307f]">{linkNotice}</p>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <KimKarta onClick={() => openSheet("student")} label="O‘quvchi" izoh="4 xonali ID bilan" Belgi={GraduationCap} />
-          <KimKarta onClick={() => openSheet("teacher")} label="O‘qituvchi" izoh="ID va parol bilan" Belgi={Presentation} />
+          <KimKarta onClick={() => openSheet("student")} label="O‘quvchi" izoh="4 xonali ID bilan" rasm="kim-oquvchi" />
+          <KimKarta onClick={() => openSheet("teacher")} label="O‘qituvchi" izoh="ID va parol bilan" rasm="kim-ustoz" />
         </div>
         <div className="mt-3 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/15 bg-white/[.06]">
           <Qator onClick={() => openSheet("register")} label="Ro‘yxatdan o‘tish" izoh="Birinchi marta kirayotganlar uchun" Belgi={UserPlus} />
@@ -312,12 +312,15 @@ export default function Login() {
   );
 }
 
-function KimKarta({ onClick, label, izoh, Belgi }: { onClick: () => void; label: string; izoh: string; Belgi: typeof UserPlus }) {
+function KimKarta({ onClick, label, izoh, rasm }: { onClick: () => void; label: string; izoh: string; rasm: string }) {
   return (
     <button onClick={onClick} aria-label={label}
-      className="flex items-center gap-2.5 rounded-2xl bg-white p-3 text-left min-[400px]:gap-3 min-[400px]:p-4 text-[#0f1930] shadow-lg shadow-black/30 transition hover:bg-blue-50 active:scale-[.98]">
-      <Belgi className="h-8 w-8 shrink-0 text-[#1d4ed8]" strokeWidth={1.75} />
-      <span className="min-w-0"><span className="block text-base font-bold leading-tight min-[400px]:text-lg">{label}</span><span className="mt-0.5 block text-xs leading-snug text-slate-600 min-[400px]:text-sm">{izoh}</span></span>
+      className="group overflow-hidden rounded-2xl bg-white text-left text-[#0f1930] shadow-lg shadow-black/30 transition active:scale-[.98]">
+      <img src={`${import.meta.env.BASE_URL}imagine/foto/${rasm}.webp`} alt="" width={544} height={320} className="aspect-[17/10] w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
+      <span className="flex items-center gap-1 px-3 py-2.5 min-[400px]:px-4 min-[400px]:py-3">
+        <span className="min-w-0 flex-1"><span className="block text-lg font-bold leading-tight">{label}</span><span className="mt-0.5 block text-xs leading-snug text-slate-600 min-[400px]:text-sm">{izoh}</span></span>
+        <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-[#1d4ed8]" />
+      </span>
     </button>
   );
 }

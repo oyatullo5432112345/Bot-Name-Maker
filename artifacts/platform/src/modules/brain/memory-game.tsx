@@ -9,8 +9,8 @@ type Card = { pair: number; face: string; img?: string };
 
 /** Rasmli juftlar: public/imagine/oyin/m-*.webp va ko'zi ojizlar uchun nomi */
 const PICTURES: Record<string, string> = {
-  keks: "keks", qoziqorin: "qo'ziqorin", sabzi: "sabzi", olma: "olma", qovoq: "qovoq", banan: "banan", poyga: "poyga mashinasi", otochar: "o't o'chirish mashinasi",
-  taksi: "taksi", archa: "archa", choynak: "choynak", radio: "radio", osimlik: "xona o'simligi", leyka: "suv sepgich", quti: "pochta qutisi", ayiqcha: "ayiqcha",
+  keks: "keks", qoziqorin: "qo'ziqorin", sabzi: "sabzi", olma: "olma", qovoq: "qovoq", banan: "banan", mashina: "mashina", televizor: "televizor",
+  taksi: "taksi", archa: "archa", choynak: "choynak", quloqchin: "quloqchin", osimlik: "xona o'simligi", mushuk: "mushukcha", apelsin: "apelsin", ayiqcha: "ayiqcha",
   ordak: "o'rdakcha", soat: "soat", kitob: "kitoblar", kaktus: "kaktus", guldon: "guldon", chiroq: "stol chirog'i",
 };
 
@@ -77,7 +77,7 @@ export function MemoryGame({ level, onDone }: PlayProps) {
               <span aria-hidden className={`relative block h-full transition-transform duration-300 [transform-style:preserve-3d] motion-reduce:transition-none ${up ? "[transform:rotateY(180deg)]" : ""}`}>
                 <span className="absolute inset-0 [backface-visibility:hidden]" style={{ background: `url(${rasm("orqa")}) center / 100% 100%` }} />
                 <span className={`absolute inset-0 flex items-center justify-center rounded-lg font-extrabold text-[#1c2140] [backface-visibility:hidden] [transform:rotateY(180deg)] ${math ? "text-xl tabular-nums" : "text-4xl"} ${done ? "ring-3 ring-emerald-500" : ""}`}
-                  style={{ background: `url(${rasm("old")}) center / 100% 100%` }}>{c.img ? <img src={rasm(c.img)} alt="" className="h-4/5 w-4/5 object-contain" /> : c.face}</span>
+                  style={{ background: `url(${rasm("old")}) center / 100% 100%` }}>{c.img ? <img src={rasm(c.img)} alt="" className="h-full w-full rounded-lg object-cover ring-1 ring-inset ring-black/10" /> : c.face}</span>
               </span>
             </button>
           );

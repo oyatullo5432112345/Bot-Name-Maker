@@ -57,7 +57,7 @@ export function QorboboSovgalari() {
           <ul className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
             {ICHIDA.map(([rasm, nom], i) => ochilgan[i] ? (
               <li key={nom} className="relative flex min-w-0 flex-col items-center rounded-2xl bg-white/5 px-1 pb-2 pt-1.5 text-center">
-                <img src={`${RASM}${rasm}.webp`} alt="" className="h-12 w-12 object-contain" />
+                <img src={`${RASM}${rasm}.webp`} alt="" className="h-14 w-14 rounded-xl object-cover" />
                 <span className="mt-1 text-xs leading-tight text-slate-200">{nom}</span>
                 {ochilgan[i]! > 1 && <b className="absolute right-1 top-1 rounded-full bg-amber-400 px-1.5 text-xs text-slate-950">×{ochilgan[i]}</b>}
               </li>
