@@ -11,7 +11,12 @@ export function MaktablarXaritasi({ list, belgila }: { list: M[]; belgila?: (id:
   const m = bor.find((x) => x.id === tanlangan);
   return (
     <div className="space-y-3">
-      {bor.length > 0 && <Xarita nom="Maktablar xaritasi" balandlik={360} belgilar={bor.map((x) => ({ id: x.id, lat: x.lat, lng: x.lng, matn: x.nom, tus: x.id === tanlangan ? "bg-rose-700" : undefined, bos: () => setTanlangan(x.id) }))} />}
+      {bor.length > 0 && <Xarita nom="Maktablar xaritasi" balandlik={360} markaz={m} belgilar={[...bor].sort((a, b) => Number(a.id === tanlangan) - Number(b.id === tanlangan)).map((x) => ({ id: x.id, lat: x.lat, lng: x.lng, matn: x.id === tanlangan ? x.nom : x.nom.replace(/-maktab$/, ""), tus: x.id === tanlangan ? "bg-rose-700" : undefined, bos: () => setTanlangan(x.id) }))} />}
+      {bor.length > 1 && (
+        <div role="group" aria-label="Maktabni tanlash" className="flex flex-wrap gap-2">
+          {bor.map((x) => <button key={x.id} type="button" aria-pressed={x.id === tanlangan} onClick={() => setTanlangan(x.id === tanlangan ? null : x.id)} className={`min-h-11 rounded-xl border px-3 text-sm font-medium ${x.id === tanlangan ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>{x.nom}</button>)}
+        </div>
+      )}
       {m ? (
         <div className="space-y-3 rounded-2xl border bg-card p-4">
           <p className="font-semibold">{m.nom}{m.direktor && <span className="block text-sm font-normal text-muted-foreground">{m.direktor}</span>}</p>
