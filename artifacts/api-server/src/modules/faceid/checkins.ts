@@ -7,6 +7,7 @@ import { postClassGroup } from "./class-posts.js";
 import { uzTime } from "./clock.js";
 import { approvedExit } from "./excuses.js";
 import { classStarts, isTwoShift, lessonsEnd, outFrom } from "./lessons.js";
+import { otaOnaga } from "./ota-ona-xabar.js";
 import type { FacePerson } from "./people.js";
 import { STAFF_LOG, staffIn, staffOut } from "./staff-checkins.js";
 import { classSmena, messagingAllowed, type FaceSettings } from "./settings.js";
@@ -30,16 +31,21 @@ export async function settingsFor(p: FacePerson): Promise<FaceSettings> {
 
 const timestamp = (day: string, time?: string | null) => (time ? `${day}T${time}:00+05:00` : null); // Toshkent = UTC+5
 
-function tell(p: FacePerson, s: FaceSettings, kind: "in" | "out", text: string): void {
-  if (messagingAllowed(s) && s.notify && isRealTelegramId(p.telegram_id)) {
-    void sendTrackedMessage(p.telegram_id!, text, { login: p.login, date: uzDateStr(), kind });
-  }
+/** Odamning o'ziga va botga ulangan ota-onasiga. Ota-ona bolaning Telegramidan foydalansa, bitta xabar boradi */
+function tell(p: FacePerson, s: FaceSettings, kind: "in" | "out", text: string, otaOnaUchun: Parameters<typeof otaOnaga>[2]): void {
+  if (!messagingAllowed(s) || !s.notify) return;
+  void (async () => {
+    const ketdi = p.kind === "student" ? await otaOnaga(p.login, kind, otaOnaUchun).catch((err) => { logger.warn({ err }, "Ota-onaga keldi-ketdi xabari ketmadi"); return []; }) : [];
+    if (isRealTelegramId(p.telegram_id) && !ketdi.includes(Number(p.telegram_id))) await sendTrackedMessage(p.telegram_id!, text, { login: p.login, date: uzDateStr(), kind });
+  })();
 }
 
 const tellIn = (p: FacePerson, s: FaceSettings, time: string, status: string, startsAt: string) =>
   tell(p, s, "in", status === "late"
     ? `⏰ Maktabga keldingiz: ${time} (kechikish — dars ${startsAt} da boshlanadi)`
-    : `✅ Maktabga keldingiz: ${time}. Xayrli kun!`);
+    : `✅ Maktabga keldingiz: ${time}. Xayrli kun!`, (l, ism) => status === "late"
+    ? l(`⏰ ${ism} maktabga kechikib keldi: ${time}. Dars ${startsAt} da boshlangan.`, `⏰ ${ism}: опоздание, в школе с ${time}. Урок начался в ${startsAt}.`)
+    : l(`✅ ${ism} maktabga keldi: ${time}`, `✅ ${ism}: в школе с ${time}`));
 
 /** Sinf jurnali: faqat o'quvchilar. "Kelmagan" yozuvi "keldi"ga aylanadi, o'qituvchining boshqa belgisi qoladi. */
 async function writeAttendance(p: FacePerson, day: string, status: string, note: string): Promise<void> {
@@ -110,7 +116,8 @@ export async function markOut(p: FacePerson, s: FaceSettings, o: MarkOptions): P
     ).catch((err) => logger.warn({ err }, "Face ID: davomat izohi yozilmadi"));
   }
   const note = excused ? " (ruxsat bilan)" : early ? ` (darslar ${end} da tugaydi)` : "";
-  tell(p, s, "out", `🏠 Maktabdan chiqdingiz: ${time}${note}. Yaxshi dam oling!`);
+  tell(p, s, "out", `🏠 Maktabdan chiqdingiz: ${time}${note}. Yaxshi dam oling!`, (l, ism) => l(`🏠 ${ism} maktabdan chiqdi: ${time}`, `🏠 ${ism}: ушёл(а) из школы в ${time}`)
+    + (excused ? l(". Ruxsat bilan.", ". С разрешения.") : early ? l(`. Darslar ${end} da tugaydi, sababini sinf rahbaridan so'rang.`, `. Уроки заканчиваются в ${end}, уточните причину у классного руководителя.`) : ""));
   if (messagingAllowed(s) && s.notify_group) void postClassGroup(p, "out", time, { early, excused, manualBy: o.manualBy });
   return { time, early, excused, lessons_end: end };
 }

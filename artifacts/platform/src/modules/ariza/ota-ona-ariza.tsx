@@ -69,7 +69,7 @@ export function OtaOnaAriza({ kalit, ism, arizalar, bot, yangila }: { kalit: str
       {bot && (
         <>
           <Button asChild variant="outline" className="mt-2 h-12 w-full text-base"><a href={`https://t.me/${bot}?start=ota_${kalit}`} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" /> Telegram botga ulash</a></Button>
-          <p className="mt-2 text-sm text-muted-foreground">Bir marta ulasangiz, har shanba haftalik xulosa keladi. Arizani ham botdan yuborasiz.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Bir marta ulasangiz, farzandingiz maktabga kelgani va ketgani, har shanba haftalik xulosa keladi. Arizani ham botdan yuborasiz.</p>
         </>
       )}
       {arizalar.length > 0 && (

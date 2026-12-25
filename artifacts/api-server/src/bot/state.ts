@@ -1,5 +1,6 @@
 // Shaxsiy chatdagi yozib tugatilmagan ish (davomat, sinfga xabar) — bazada saqlanadi.
 import type { Tur } from "../modules/ota-ona/ariza.js";
+import type { Kim } from "../modules/ota-ona/sorov.js";
 import { createSessionStore } from "./session-store.js";
 
 export type FState =
@@ -18,6 +19,8 @@ export type FState =
     }
   | { type: "cmsg"; classId: string; className: string }
   | { type: "cmsg_confirm"; classId: string; className: string; messageId: number }
+  // Ota-ona QR orqali ulanyapti: sinf tanlanadi, ism yoziladi, kimligi va telefoni so'raladi. kirish — kanalga a'zo bo'lgach davom etadigan QR
+  | { type: "ulash"; kirish?: string; sinf?: string; login?: string; kim?: Kim }
   // Ota-ona arizasi: farzand (havola), kunlar, sabab turi. yozadi — keyingi matn izoh, rasm — keyingi rasm hujjat bo'ladi.
   // qosh — yuborilgan arizaga hujjat qo'shilyapti (ariza raqami)
   | { type: "ariza"; havola: string; boshi?: string; oxiri?: string; tur?: Tur; izoh?: string; yozadi?: boolean; rasm?: boolean; fayl?: string; qosh?: string };

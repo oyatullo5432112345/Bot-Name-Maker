@@ -4,6 +4,7 @@ import { esc, getClassChats, sleep, uzDateStr } from "../../lib/tg-shared.js";
 import { tilda } from "../../lib/til.js";
 import { foiz, korsatkichlar, rasmiyXabar, rasmiyYubor } from "../../lib/xabar.js";
 import { uzTime } from "./clock.js";
+import { kelmadiXabari } from "./ota-ona-xabar.js";
 import { classRecipients, dailyAttendanceChats, mgmtRecipients, schoolName } from "./recipients.js";
 import { rosterByClass } from "./roster.js";
 import { WHOLE_SCHOOL, type ShiftRun } from "../timetable/shifts.js";
@@ -135,6 +136,7 @@ export async function sendUnexcused(mid: number, run: ShiftRun = WHOLE_SCHOOL): 
       "Sababli bo'lsa, platformada \"Sababli\" deb belgilang: ro'yxatdan chiqadi.");
     const to = await classRecipients(c.name, mid);
     for (const id of to) { if (await rasmiyYubor(id, null, text)) recipients++; await sleep(60); }
+    await kelmadiXabari(c);
   }
 
   // Rahbariyatga (direktor, MMTB, zavuch) — umumiy xulosa

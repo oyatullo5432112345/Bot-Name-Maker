@@ -91,7 +91,8 @@ export function taklifTugmalari(botNomi: string, til: Til = "uz"): InlineKeyboar
   const kb = new InlineKeyboard();
   const sayt = siteUrl();
   if (sayt) kb.url(tilda(til)("🚀 Platformaga kirish", "🚀 Войти на платформу"), `${sayt}/login`).row();
-  return kb.url(tilda(til)("🤖 Botga ulanish", "🤖 Подключиться к боту"), `https://t.me/${botNomi}?start=sinf`);
+  return kb.url(tilda(til)("🤖 Botga ulanish", "🤖 Подключиться к боту"), `https://t.me/${botNomi}?start=sinf`)
+    .url(tilda(til)("👨‍👩‍👧 Ota-onalar", "👨‍👩‍👧 Родителям"), `https://t.me/${botNomi}?start=oo`);
 }
 
 /** Rus sinf guruhiga ruscha matn bilan boradi, o'zbekchasi pastidan alohida (rasm va video izohiga ikkalasi sig'maydi).

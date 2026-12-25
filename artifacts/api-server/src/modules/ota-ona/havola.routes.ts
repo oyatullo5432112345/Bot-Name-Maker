@@ -17,8 +17,9 @@ router.get("/ota-ona/havolalar", guard, async (req, res): Promise<void> => {
   if (!s) return;
   try {
     await tayyor;
-    const rows = await query<{ login: string; full_name: string; id: string | null; oxirgi_kirish: string | null }>(
-      `SELECT u.login, u.full_name, h.id, to_char(h.oxirgi_kirish AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS oxirgi_kirish
+    const rows = await query<{ login: string; full_name: string; id: string | null; oxirgi_kirish: string | null; botda: number }>(
+      `SELECT u.login, u.full_name, h.id, to_char(h.oxirgi_kirish AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS oxirgi_kirish,
+              (SELECT COUNT(*)::int FROM ota_ona_telegram t WHERE t.havola_id = h.id) AS botda
          FROM users u LEFT JOIN ota_ona_havolalar h ON h.login = u.login AND h.bekor IS NULL
         WHERE u.maktab_id = $1 AND u.class_name = $2 ORDER BY u.full_name`, [s.mid, s.cls]);
     res.set("Cache-Control", "no-store").json({

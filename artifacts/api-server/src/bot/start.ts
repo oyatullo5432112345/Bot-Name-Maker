@@ -14,6 +14,7 @@ import { B, RAQAM_TUGMA, sendMainMenu, siteButton } from "./menu.js";
 import { channelNames, missingChannels, subscribeKeyboard } from "./membership.js";
 import { noteNewUser } from "./new-users.js";
 import { otaOnaBoshi, otaOnaUla } from "./ota-ona.js";
+import { ulashDavomi, ulashKirish } from "./ota-ona-ulash.js";
 import { loadSettings } from "./settings.js";
 import { whoIs } from "./who.js";
 
@@ -86,6 +87,13 @@ export function registerStart(bot: Bot, o: Options): void {
         { parse_mode: "HTML", reply_markup: new Keyboard().requestContact(RAQAM_TUGMA).resized().oneTime() });
       return;
     }
+    // Maktab eshigidagi yoki sinf guruhidagi umumiy QR: ota-ona farzandini topadi
+    if (ctx.chat.type === "private" && /^oo(s_|c_|$)/.test(ctx.match.trim())) {
+      const missing = ctx.from.id === o.adminId ? [] : await missingChannels(ctx, ctx.from.id);
+      if (missing.length > 0) await askToSubscribe(ctx, missing);
+      await ulashKirish(ctx, ctx.match.trim(), missing.length > 0);
+      return;
+    }
     // Ota-ona sahifasidagi "Telegram botga ulash": /start ota_<havola kaliti>
     const kalit = /^ota_([\w-]+)$/.exec(ctx.match.trim())?.[1];
     if (kalit && !(await otaOnaUla(ctx, kalit))) return;
@@ -107,7 +115,7 @@ export function registerStart(bot: Bot, o: Options): void {
     }
     await ctx.answerCallbackQuery({ text: "Rahmat! 🎉" });
     await ctx.editMessageReplyMarkup().catch(() => {}); // tugmalar ishini bajardi
-    await sendLogin(ctx, o);
+    if (!(await ulashDavomi(ctx))) await sendLogin(ctx, o);
   });
   bot.callbackQuery(OLD_BUTTONS, (ctx) =>
     ctx.answerCallbackQuery({ text: "Bu tugma eskirgan. /start yuboring.", show_alert: true }));

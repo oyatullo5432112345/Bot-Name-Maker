@@ -112,12 +112,12 @@ export default function LoginIdsPage() {
   const { user } = useAuth();
   const isManager = MANAGERS.includes(user?.role ?? "");
   const hasStudents = isManager || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user?.role ?? "") || (user?.role === "teacher" && !!user.class_name);
-  const [tab, setTab] = useState<"students" | "parents" | "staff">("students");
+  const [tab, setTab] = useState<"students" | "parents" | "staff">(() => (new URLSearchParams(window.location.search).get("bolim") === "ota-ona" ? "parents" : "students"));
   const active = hasStudents ? tab : "staff";
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 pb-12">
-      <BolimSarlavha rasm={active === "staff" ? "xodim" : "oquvchi"} nom="Kirish IDlari" izoh={active === "students" ? "O'quvchilar 4 xonali ID bilan kiradi" : active === "parents" ? "Ota-onalar havola yoki QR kod bilan kiradi" : "Xodimlar 5 xonali ID va parol bilan kiradi"} />
+      <BolimSarlavha rasm={active === "staff" ? "xodim" : "oquvchi"} nom="Kirish IDlari" izoh={active === "students" ? "O'quvchilar 4 xonali ID bilan kiradi" : active === "parents" ? "Ota-onalar QR kod orqali botga ulanadi" : "Xodimlar 5 xonali ID va parol bilan kiradi"} />
       {hasStudents && (
         <Tanlov nom="Kimlarniki" qiymat={active} tanla={(v) => setTab(v)} variantlar={[["students", "O'quvchilar"], ["parents", "Ota-onalar"], ["staff", isManager ? "Xodimlar" : "Mening ID raqamim"]]} />
       )}

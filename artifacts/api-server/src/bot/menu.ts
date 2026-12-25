@@ -38,6 +38,7 @@ export const B = {
   settings: "⚙️ Sozlamalar",
   ariza: "✍️ Ariza yuborish",
   register: "📝 Ro'yxatdan o'tish",
+  ota: "👨‍👩‍👧 Men ota-onaman",
 } as const;
 /** Admin raqami bilan qo'shgan rahbar o'zini shu tugma bilan tasdiqlaydi */
 export const RAQAM_TUGMA = "📱 Raqamim bilan kirish";
@@ -55,7 +56,7 @@ export async function schoolsKeyboard(prefix: string): Promise<InlineKeyboard> {
 
 // Har rolning menyusi, qatorma-qator. Ruxsatlar access.ts da
 const MENUS: Record<MenuRole, string[][]> = {
-  guest: [[B.register], [B.help]],
+  guest: [[B.register], [B.ota], [B.help]],
   student: [[B.lessons, B.grades], [B.att, B.games], [B.help, B.app]],
   teacher: [[B.tSchedule, B.tAttendance], [B.tMessage, B.game], [B.news, B.help], [B.app]],
   head: [[B.tClass, B.tAttendance], [B.tSchedule, B.tMessage], [B.game, B.news], [B.help, B.app]],
@@ -70,7 +71,7 @@ function menuFor(role: MenuRole, root: boolean, otaOna: boolean, guruhsiz: boole
   if (raqam) kb.requestContact(RAQAM_TUGMA).row();
   if (guruhsiz) kb.text(B.ulash).row();
   if (otaOna) kb.text(B.ariza).row();
-  const rows = root ? [...MENUS[role].slice(0, -1), [B.settings, ...MENUS[role].at(-1)!]] : MENUS[role];
+  const rows = otaOna ? MENUS[role].filter(([b]) => b !== B.ota) : root ? [...MENUS[role].slice(0, -1), [B.settings, ...MENUS[role].at(-1)!]] : MENUS[role];
   for (const row of rows) {
     for (const label of row) {
       if (label === B.app && WEBSITE_URL.startsWith("https://")) kb.webApp(label, WEBSITE_URL);
@@ -112,7 +113,7 @@ const TEACHER_HELP = [
   APP_HELP,
 ];
 const HELP: Record<MenuRole, string> = {
-  guest: `Botdan foydalanish uchun "${B.register}" tugmasini bosing va maktab bergan ID bilan kiring.\n\nID yo'qmi? Sinf rahbaringizdan so'rang.`,
+  guest: `Botdan foydalanish uchun "${B.register}" tugmasini bosing va maktab bergan ID bilan kiring.\n\nID yo'qmi? Sinf rahbaringizdan so'rang.\n\nOta-ona bo'lsangiz, "${B.ota}" tugmasini bosing: ID kerak emas.`,
   student: [
     `${B.lessons} — bugungi va ertangi darslar`,
     `${B.grades} — oxirgi baholar va o'rtacha`,

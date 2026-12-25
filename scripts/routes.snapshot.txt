@@ -170,9 +170,11 @@ GET /orinbosar  -
 GET /orinbosar/:ustoz  -
 GET /orinbosar/mening  -
 GET /ota-ona  -
+GET /ota-ona/botga  requireRole
 GET /ota-ona/dmed/qayt  -
 GET /ota-ona/havolalar  requireRole
 GET /ota-ona/kurslar  -
+GET /ota-ona/sorovlar  requireRole
 GET /rasm/:kalit  -
 GET /rasmlar  requireAuth
 GET /sababli  -
@@ -354,12 +356,14 @@ POST /ota-ona/ariza  -
 POST /ota-ona/ariza/:id/bekor  -
 POST /ota-ona/ariza/:id/hujjat  -
 POST /ota-ona/ariza/dmed  -
+POST /ota-ona/botga/guruhga  requireRole
 POST /ota-ona/dmed/boshla  -
 POST /ota-ona/dmed/uz  -
 POST /ota-ona/havolalar  requireRole
 POST /ota-ona/havolalar/almashtir  requireRole
 POST /ota-ona/kurslar  -
 POST /ota-ona/kurslar/:id/bekor  -
+POST /ota-ona/sorovlar/:id/qaror  requireRole
 POST /sayohat/admin/questions  -
 POST /sayohat/admin/regions/:id  -
 POST /sayohat/progress  -

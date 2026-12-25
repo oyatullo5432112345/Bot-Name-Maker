@@ -5,6 +5,7 @@ import { Megaphone, Pin, ChevronRight, Trophy } from "lucide-react";
 import { Link } from "wouter";
 import { EtiborKartasi } from "@/modules/etibor/etibor";
 import { ArizalarKartasi } from "@/modules/ariza/arizalar";
+import { OtaOnaKartasi } from "@/modules/ota-ona/botga-ulash";
 import { BirthdayBanner } from "@/modules/announcements/birthday-banner";
 import { SertifikatBanner } from "@/modules/courses/sertifikat-banner";
 import { DashboardHero } from "@/components/dashboard-hero";
@@ -180,6 +181,7 @@ export default function Dashboard() {
 
       <BolimTugmalar role={user.role} />
       {canUseFaceId && <ArizalarKartasi />}
+      {canUseFaceId && <OtaOnaKartasi />}
       {canUseFaceId && <EtiborKartasi />}
 
       <BirthdayBanner />
