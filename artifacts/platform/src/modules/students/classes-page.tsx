@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { GuruhHolati, useGuruhlar } from "./guruh-holati";
 import { BulkImportSection } from "./bulk-import-section";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
@@ -93,6 +94,8 @@ export default function ClassesList() {
     query: { queryKey: getListStaffQueryKey() }
   });
 
+  const guruhlar = useGuruhlar();
+
   const createMutation = useCreateClass();
   const deleteMutation = useDeleteClass();
   const assignMutation = useAssignTeacher();
@@ -113,10 +116,12 @@ export default function ClassesList() {
 
   // Ko'p sinfli maktab uchun qulay filtr: bo'lim (boshlang'ich/yuqori) + smena (2 smenali bo'lsa)
   const [bolimSel, setBolimSel] = useState("all");
+  const [guruhSel, setGuruhSel] = useState("all");
   const [smenaSel, setSmenaSel] = useState("all");
   const classMatchesFilter = (cls: { id: string; name: string }): boolean => {
     if (bolimSel === "boshlangich" && !(gradeOf(cls.name) >= 1 && gradeOf(cls.name) <= 4)) return false;
     if (bolimSel === "yuqori" && gradeOf(cls.name) < 5) return false;
+    if (guruhSel !== "all" && !!guruhlar?.some((g) => g.class_id === cls.id) !== (guruhSel === "bor")) return false;
     return true;
   };
 
@@ -401,6 +406,16 @@ export default function ClassesList() {
         </div>
         {isAdmin && (
           <>
+            {guruhlar && (
+              <Select value={guruhSel} onValueChange={setGuruhSel}>
+                <SelectTrigger className="w-[170px]" aria-label="Telegram guruhi"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Guruhi: hammasi</SelectItem>
+                  <SelectItem value="bor">Guruhi bor</SelectItem>
+                  <SelectItem value="yoq">Guruhi yo'q</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
             {isTwoShift && (
               <Select value={smenaSel} onValueChange={setSmenaSel}>
                 <SelectTrigger className="w-[150px]" aria-label="Smena"><SelectValue placeholder="Smena" /></SelectTrigger>
@@ -453,6 +468,7 @@ export default function ClassesList() {
               <span className={`block break-words font-semibold leading-snug ${cls.teacher_name ? "" : "text-amber-700 dark:text-amber-400"}`}>{cls.teacher_name || "Rahbar biriktirilmagan"}</span>
               <span className="mt-1 block text-sm text-muted-foreground tabular-nums">{cls.student_count || 0} o'quvchi</span>
             </Link>
+            {guruhlar && <GuruhHolati sinf={cls.name} soni={cls.student_count || 0} guruhlar={guruhlar.filter((g) => g.class_id === cls.id)} />}
             {isTwoShift && (isAdmin
               ? <Button variant="outline" size="sm" className="mt-2" title="Smenani almashtirish" onClick={() => void cycleSmena(cls.id)}>{sec.shift}-smena</Button>
               : <p className="text-sm text-muted-foreground">{sec.shift}-smena</p>)}

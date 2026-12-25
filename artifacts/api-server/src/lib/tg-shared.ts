@@ -161,13 +161,19 @@ export async function updateChatSettings(chatId: number, patch: ChatSettings): P
   ]);
 }
 
+/** Oddiy guruh supergroup'ga aylandi: raqami o'zgaradi, ID ro'yxati yuborilgani esa eslab qolinadi */
+export async function chatKochdi(eski: number, yangi: number): Promise<void> {
+  await query("UPDATE tg_chats SET chat_id = $2, chat_type = 'supergroup' WHERE chat_id = $1", [eski, yangi]).catch(() => {});
+  await query("UPDATE guruh_idlar SET chat_id = $2 WHERE chat_id = $1", [eski, yangi]).catch(() => {});
+}
+
 // Chat ID o'zgarsa (guruh supergroup'ga aylansa) yoki bot chiqarib yuborilsa
 // — bazani tozalaymiz, qolgan chatlarga yuborish davom etadi.
 async function handleSendError(chatId: number, err: unknown): Promise<void> {
   const e = err as { error_code?: number; description?: string; parameters?: { migrate_to_chat_id?: number } };
   const newId = e.parameters?.migrate_to_chat_id;
   if (newId) {
-    await query("UPDATE tg_chats SET chat_id = $2, chat_type = 'supergroup' WHERE chat_id = $1", [chatId, newId]).catch(() => {});
+    await chatKochdi(chatId, newId);
     return;
   }
   if (e.error_code === 403 || /chat not found|kicked|not a member/i.test(e.description ?? "")) {

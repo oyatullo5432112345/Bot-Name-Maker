@@ -13,6 +13,7 @@ import { registerGameGroup } from "./games/group.js";
 import { registerGameSetup } from "./games/private.js";
 import { resetGameSetup } from "./games/state.js";
 import { registerGroup } from "./groups.js";
+import { eskiGuruhlarga } from "../modules/students/guruh-idlar.js";
 import { GUEST_COMMANDS } from "./access.js";
 import { B, helpText, MENU_BUTTONS, sendMainMenu, siteButton, WEBSITE_URL } from "./menu.js";
 import { registerOtaOna } from "./ota-ona.js";
@@ -64,6 +65,8 @@ export function registerTelegramFeatures(bot: Bot, opts: { adminId: number }): v
   registerGameSetup(priv);
   registerGameGroup(group);
   startScheduler();
+  // Eski guruhlarga o'quvchilar ID ro'yxati (bir marta). Server to'liq ishga tushib, eski nusxasi o'chgach
+  setTimeout(() => void eskiGuruhlarga(opts.adminId).catch((err) => logger.error({ err }, "Eski guruhlarga ID yuborishda xato")), 20_000).unref();
   void setBotCommands(bot);
 }
 
