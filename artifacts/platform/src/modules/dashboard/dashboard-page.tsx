@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Megaphone, Pin, ChevronRight, Trophy } from "lucide-react";
 import { Link } from "wouter";
-import { ConfirmCard } from "@/modules/activity/confirm-card";
 import { ArizalarKartasi } from "@/modules/ariza/arizalar";
 import { BirthdayBanner } from "@/modules/announcements/birthday-banner";
 import { SertifikatBanner } from "@/modules/courses/sertifikat-banner";
@@ -15,6 +14,7 @@ import { SuratTugma } from "./surat-tugma";
 import { BolimTugmalar } from "./bolim-tugmalar";
 import { CoinCard } from "./coin-card";
 import { API_BASE } from "./dashboard-shared";
+import { Iqtiboslar } from "./iqtiboslar";
 import { GiftSpot } from "./gift-spot";
 import { StudentDashboard } from "./student-dashboard";
 import { TeacherDashboard } from "./teacher-dashboard";
@@ -143,6 +143,7 @@ export default function Dashboard() {
   if (user.role === "tuman_rahbari") return (
     <div className="space-y-4">
       <DashboardHero greeting={getMorningGreeting(user.full_name.split(/\s+/).slice(0, 2).join(" "))} badge="Toshloq tumani" />
+      <Iqtiboslar />
       <TumanDashboard />
     </div>
   );
@@ -163,6 +164,8 @@ export default function Dashboard() {
         burchak={user.role === "admin" && <SuratTugma />}
       />
 
+      <Iqtiboslar />
+
       <div className="flex flex-wrap gap-2.5">
         {isStudent && <CoinCard />}
         {winter && <Sovgalarim className={`grow basis-full ${isStudent ? "md:basis-[42%]" : "lg:basis-[42%]"}`} />}
@@ -177,8 +180,6 @@ export default function Dashboard() {
       <BolimTugmalar role={user.role} />
       {isClassTeacher && <ArizalarKartasi />}
 
-      {/* Oylik "o'zimman" tasdiqlash — bosilgach yo'qoladi */}
-      <ConfirmCard />
 
       <BirthdayBanner />
       <OlimpiyadaBanner />

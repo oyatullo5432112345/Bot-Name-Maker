@@ -7,7 +7,6 @@ import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/face";
-import { ConfirmPluses } from "./confirm-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -91,6 +90,9 @@ export default function AnalyticsPage() {
   const data = q.data;
   const isAdmin = data?.scope === "tuman";
 
+  // Bitta tuman bo'lsa, tuman tanlanmaydi: birdan maktablar chiqadi
+  const birTuman = useMemo(() => new Set((data?.people ?? []).filter((p) => p.maktab_id != null).map((p) => p.tuman ?? "—")).size <= 1, [data]);
+
   const totals = useMemo(() => {
     const p = data?.people ?? [];
     return {
@@ -115,8 +117,8 @@ export default function AnalyticsPage() {
     const match = (label: string) => !q2 || label.toLowerCase().includes(q2);
 
     let level: "tuman" | "maktab" | "class" | "user";
-    if (isAdmin && !tuman) level = "tuman";
-    else if (isAdmin && tuman && maktab == null) level = "maktab";
+    if (isAdmin && !tuman && !birTuman) level = "tuman";
+    else if (isAdmin && maktab == null) level = "maktab";
     else if (cls == null) level = "class";
     else level = "user";
 
@@ -131,11 +133,12 @@ export default function AnalyticsPage() {
       return { level, groups: keys.map((k) => ({ key: k, label: k, ...agg(people.filter((p) => (p.tuman ?? "—") === k)) })), ctxMaktab };
     }
     if (level === "maktab") {
-      const ids = Array.from(new Set(pool.map((p) => p.maktab_id)));
+      const ids = Array.from(new Set(pool.map((p) => p.maktab_id))).filter((id) => id != null);
       const groups = ids.map((id) => {
         const rows = pool.filter((p) => p.maktab_id === id);
-        return { key: String(id), label: rows[0]?.maktab_nom ?? `${id}-maktab`, id, ...agg(rows) };
-      }).filter((g) => match(g.label)).sort((a, b) => a.label.localeCompare(b.label, "uz"));
+        return { key: String(id), label: rows[0]?.maktab_nom ?? `${id}-maktab`, id, ...agg(rows),
+          faol: rows.filter((r) => r.role === "student").length, total: data.registered.reduce((n, x) => n + (x.maktab_id === id ? x.total : 0), 0) };
+      }).filter((g) => match(g.label)).sort((a, b) => a.label.localeCompare(b.label, "uz", { numeric: true }));
       return { level, groups, ctxMaktab };
     }
     if (level === "class") {
@@ -154,7 +157,7 @@ export default function AnalyticsPage() {
     }
     const users = [...pool].filter((p) => match(p.full_name)).sort((a, b) => Number(a.ago_sec) - Number(b.ago_sec));
     return { level, users, ctxMaktab };
-  }, [data, isAdmin, tuman, maktab, cls, search]);
+  }, [data, isAdmin, birTuman, tuman, maktab, cls, search]);
 
   const resetTo = (lvl: "root" | "tuman" | "maktab") => {
     if (lvl === "root") { setTuman(null); setMaktab(null); setCls(null); }
@@ -163,8 +166,8 @@ export default function AnalyticsPage() {
   };
 
   const crumbs = [
-    { label: isAdmin ? "Barcha tumanlar" : "Sinflar", on: () => resetTo("root"), show: true },
-    { label: tuman ?? "", on: () => resetTo("tuman"), show: isAdmin && !!tuman },
+    { label: !isAdmin ? "Sinflar" : birTuman ? "Maktablar" : "Barcha tumanlar", on: () => resetTo("root"), show: true },
+    { label: tuman ?? "", on: () => resetTo("tuman"), show: isAdmin && !birTuman && !!tuman },
     { label: data?.people.find((p) => p.maktab_id === maktab)?.maktab_nom ?? `${maktab}-maktab`, on: () => resetTo("maktab"), show: isAdmin && maktab != null },
     { label: cls ?? "", on: null as null | (() => void), show: cls != null },
   ].filter((c) => c.show);
@@ -256,7 +259,8 @@ export default function AnalyticsPage() {
               else setCls(g.key);
             };
             const total = (g as { total?: number }).total;
-            const pct = total ? Math.round((g.active / total) * 100) : null;
+            const faol = (g as { faol?: number }).faol ?? g.active;
+            const pct = total ? Math.round((faol / total) * 100) : null;
             return (
               <button
                 key={g.key}
@@ -280,7 +284,7 @@ export default function AnalyticsPage() {
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
                       <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-violet-500" style={{ width: `${Math.min(100, pct)}%` }} />
                     </div>
-                    <div className="text-xs text-muted-foreground mt-1">{pct}% ro'yxatdagilardan faol</div>
+                    <div className="text-xs text-muted-foreground mt-1">{total} o'quvchidan {faol} tasi kirgan</div>
                   </div>
                 )}
               </button>
@@ -295,10 +299,8 @@ export default function AnalyticsPage() {
         </div>
       )}
 
-      <ConfirmPluses />
-
       <p className="text-xs text-muted-foreground">
-        "Faol" — foydalanuvchi saytga kirib, biror amal bajargani. Har foydalanuvchi uchun 2 daqiqada bir marta qayd etiladi.
+        Faollik o'zi hisoblanadi: kim saytga kirsa, shu yerda ko'rinadi.
       </p>
     </div>
   );
