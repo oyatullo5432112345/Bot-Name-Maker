@@ -8,6 +8,7 @@ import { addDays, dotDate } from "../faceid/clock.js";
 import { isMsgPaused } from "../faceid/settings.js";
 import { sinfVazifalari } from "../uy-vazifa/vazifalar.js";
 import { ISH_NOMI, haftaBallari } from "../mezon/hisob.js";
+import { holati } from "../tolov/hisob.js";
 import { bolaDavomati } from "./davomat.js";
 import { kalitYasa } from "./kalit.js";
 import { tayyor } from "./schema.js";
@@ -17,13 +18,14 @@ const haftaKuni = (d: string, til: Til) => (til === "ru" ? DAY_NAMES_RU : DAY_NA
 
 /** Bitta farzandning haftasi; aytadigan gap bo'lmasa null */
 async function bolaHaftasi(b: Farzand, dan: string, gacha: string): Promise<string | null> {
+  const { yopiq } = await holati(b.login);
   const [davomat, baholar, vazifalar, ballar] = await Promise.all([
     bolaDavomati(b, dan, gacha),
-    query<{ fan: string; baholar: string }>(
+    yopiq ? [] : query<{ fan: string; baholar: string }>(
       `SELECT subject AS fan, string_agg(grade::text, ', ' ORDER BY created_at) AS baholar FROM grades
         WHERE student_login = $1 AND (created_at AT TIME ZONE 'Asia/Tashkent')::date BETWEEN $2::date AND $3::date GROUP BY subject ORDER BY subject`, [b.login, dan, gacha]),
-    sinfVazifalari(b).then((l) => l.filter((v) => v.muddat >= dan && v.muddat <= gacha)),
-    haftaBallari(b.login, dan, gacha),
+    sinfVazifalari(b).then((l) => l.filter((v) => !yopiq && v.muddat >= dan && v.muddat <= gacha)),
+    yopiq ? [] : haftaBallari(b.login, dan, gacha),
   ]);
   const L = tilda(b.til), kun = (d: string) => haftaKuni(d, b.til);
   const kunlar = [...davomat].reverse(), qatorlar: string[] = [];

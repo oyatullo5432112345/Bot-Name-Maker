@@ -1,6 +1,6 @@
 // Bitta maktab kartasi: holati, sonlari, ichiga kirish tugmalari va "Boshqarish" menyusi.
 import {
-  CalendarDays, CalendarOff, Camera, ChevronRight, CreditCard, DoorOpen, Loader2, Lock, Pencil, ScanFace, School as SchoolIcon,
+  CalendarDays, CalendarOff, Camera, ChevronRight, DoorOpen, Loader2, Pencil, ScanFace, School as SchoolIcon,
   SlidersHorizontal, Tablet, TabletSmartphone, Trash2, UserRound, Users, type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -13,7 +13,7 @@ import { son, type School } from "./school-types";
 
 export interface SchoolActions {
   enter: (path: string) => void;
-  edit: () => void; surat: () => void; director: () => void; subscription: () => void;
+  edit: () => void; surat: () => void; director: () => void;
   toggleActive: () => void; toggleSmena: () => void; turniket: () => void; remove: () => void;
 }
 
@@ -25,7 +25,6 @@ const DOORS: [string, LucideIcon, string][] = [
 ];
 
 const TONE = {
-  red: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
   amber: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
   green: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
   gray: "bg-muted text-muted-foreground",
@@ -35,7 +34,6 @@ function Tag({ tone, icon: Icon, children }: { tone: keyof typeof TONE; icon?: L
 }
 
 export function SchoolCard({ s, busy, on, kiosklar }: { s: School; busy: boolean; on: SchoolActions; kiosklar: JonliMaktab["kiosklar"] | undefined }) {
-  const sub = s.sub;
   return (
     <article className={`min-w-0 rounded-2xl border bg-card p-4 ${s.is_active ? "" : "border-dashed"}`}>
       <div className="flex items-start gap-3">
@@ -60,7 +58,6 @@ export function SchoolCard({ s, busy, on, kiosklar }: { s: School; busy: boolean
             <DropdownMenuItem onSelect={on.edit}><Pencil /> Ma'lumotini tahrirlash</DropdownMenuItem>
             <DropdownMenuItem onSelect={on.surat}><Camera /> Maktab surati</DropdownMenuItem>
             <DropdownMenuItem onSelect={on.director}><UserRound /> Direktor</DropdownMenuItem>
-            <DropdownMenuItem onSelect={on.subscription}><CreditCard /> Obuna</DropdownMenuItem>
             <DropdownMenuItem onSelect={on.turniket}><TabletSmartphone /> Qurilmalar</DropdownMenuItem>
             <DropdownMenuSeparator className="!min-h-0" />
             <DropdownMenuCheckboxItem checked={!!s.ikki_smena} onCheckedChange={on.toggleSmena}>Ikki smenali</DropdownMenuCheckboxItem>
@@ -88,9 +85,6 @@ export function SchoolCard({ s, busy, on, kiosklar }: { s: School; busy: boolean
         {s.turniket_bor && <Tag tone="green" icon={DoorOpen}>Turniket bor</Tag>}
         {s.planshet_bor && <Tag tone="green" icon={Tablet}>Planshet bor</Tag>}
         {!s.turniket_bor && !s.planshet_bor && <Tag tone="gray">Qurilma yo'q</Tag>}
-        {sub && (!sub.active ? <Tag tone="red" icon={Lock}>Obuna tugagan, qulflangan</Tag>
-          : sub.pro_until === null ? <Tag tone="gray">Obuna cheksiz</Tag>
-          : <Tag tone={sub.warn ? "amber" : "gray"} icon={CreditCard}>Obuna: {sub.days_left} kun</Tag>)}
       </div>
 
       <div className="mt-3 border-t pt-3"><JonliQator school={s} kiosklar={kiosklar} /></div>

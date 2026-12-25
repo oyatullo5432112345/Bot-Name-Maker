@@ -12,14 +12,14 @@ import { HolidayManager } from "@/modules/faceid/holiday-manager";
 import { useJonliMaktablar } from "@/modules/faceid/watch/jonli-qator";
 import { WatchLog } from "@/modules/faceid/watch/watch-log";
 import { SchoolCard } from "./school-card";
-import { DirectorDialog, SchoolForm, SubscriptionDialog } from "./school-dialogs";
+import { DirectorDialog, SchoolForm } from "./school-dialogs";
 import { SuratOynasi } from "./surat-oynasi";
 import { TurniketDialog } from "./turniket-dialog";
 import { post, showError, son, type School } from "./school-types";
 import { tasdiqla } from "@/lib/tasdiq";
 
 interface Archived { id: number; nom: string; tuman: string; purge_in_days: number }
-type Oyna = { tur: "yangi" } | { tur: "tahrir" | "surat" | "obuna" | "direktor" | "turniket"; school: School };
+type Oyna = { tur: "yangi" } | { tur: "tahrir" | "surat" | "direktor" | "turniket"; school: School };
 
 export default function MaktablarPage() {
   const [list, setList] = useState<School[]>([]);
@@ -67,7 +67,6 @@ export default function MaktablarPage() {
     edit: () => setOyna({ tur: "tahrir", school: s }),
     surat: () => setOyna({ tur: "surat", school: s }),
     director: () => setOyna({ tur: "direktor", school: s }),
-    subscription: () => setOyna({ tur: "obuna", school: s }),
     turniket: () => setOyna({ tur: "turniket", school: s }),
     toggleActive: () => void act(s.id, () => api(`/maktablar/${s.id}`, { method: "PUT", body: JSON.stringify({ is_active: !s.is_active }) }),
       s.is_active ? `${s.nom} kirish sahifasidan yashirildi` : `${s.nom} kirish sahifasida ko'rinadi`),
@@ -162,10 +161,6 @@ export default function MaktablarPage() {
       {oyna?.tur === "yangi" && <SchoolForm onClose={yop} onSaved={refresh} />}
       {oyna?.tur === "tahrir" && <SchoolForm school={oyna.school} onClose={yop} onSaved={refresh} />}
       {oyna?.tur === "surat" && <SuratOynasi school={oyna.school} onClose={yop} />}
-      {oyna?.tur === "obuna" && (
-        <SubscriptionDialog school={oyna.school} onClose={yop}
-          onPick={(body) => void act(oyna.school.id, () => api(`/maktablar/${oyna.school.id}/subscription`, post(body)), "Obuna yangilandi")} />
-      )}
       {oyna?.tur === "turniket" && <TurniketDialog school={oyna.school} onClose={yop} onSaved={refresh} />}
       {oyna?.tur === "direktor" && (
         <DirectorDialog school={oyna.school} onClose={yop} onSaved={refresh} openStaff={() => void enterSchool(oyna.school.id, "/staff")} />

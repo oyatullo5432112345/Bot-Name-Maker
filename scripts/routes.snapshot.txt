@@ -197,6 +197,12 @@ GET /tanga/shop  requireAuth
 GET /teacher-subjects  requireAuth
 GET /til  requireAuth
 GET /timetable  requireAuth
+GET /tolov  -
+GET /tolov/boshqaruv  -
+GET /tolov/buyurtma/:id  -
+GET /tolov/sinf  -
+GET /tolov/sinflar  -
+GET /tolov/tarix  -
 GET /tuman/maktab/:id  requireRole
 GET /tuman/umumiy  requireRole
 GET /uy-vazifa  -
@@ -224,7 +230,6 @@ PATCH /olimpiada/zakovat/teams/:id  requireRole
 PATCH /staff/:id  requireRole
 PATCH /students/:id  requireRole
 PATCH /turniketlar/:id  -
-POST /admin/grant-pro  -
 POST /admin/reset/:category  -
 POST /admin/staff-ids/regenerate  requireRole
 POST /admin/staff-ids/regenerate-all  requireRole
@@ -304,7 +309,6 @@ POST /maktablar/:id/director  -
 POST /maktablar/:id/planshet  -
 POST /maktablar/:id/restore  -
 POST /maktablar/:id/smena  -
-POST /maktablar/:id/subscription  -
 POST /maktablar/:id/turniket  -
 POST /maktablar/:id/turniket-davomat  -
 POST /maktablar/:id/turniket-raqamlar  -
@@ -365,6 +369,11 @@ POST /timetable  requireRole
 POST /timetable/bulk/commit  -
 POST /timetable/bulk/preview  -
 POST /timetable/import  -
+POST /tolov/boshla  -
+POST /tolov/buyurtma  -
+POST /tolov/buyurtma/:id/sinov  -
+POST /tolov/payme  -
+POST /tolov/toxtat  -
 POST /turniket/hodisa  -
 POST /turniket/hodisa/:token  -
 POST /turniketlar/:id/kalit  -
@@ -391,6 +400,7 @@ PUT /rasmlar/men  requireAuth
 PUT /rasmlar/sinf/:id  requireAuth
 PUT /sayohat/admin/questions/:id  -
 PUT /timetable/:id  requireRole
+PUT /tolov/narx  -
 PUT /uy-vazifa/:id  -
 PUT /varaqa/ish  requireAuth
 
@@ -464,7 +474,9 @@ GET /students/public  <  /students/:id
 /sayohat/admin  <ProtectedRoute component={SayohatAdmin} roles={["admin","director","zam_direktor","zavuch"]} />
 /sayohat/:region  <ProtectedRoute component={SayohatPlay} />
 /sayohat  <ProtectedRoute component={SayohatIndex} />
-/pro  <ProtectedRoute component={ProPage} />
+/pro  <Redirect to="/dashboard" />
+/tolov  <ProtectedRoute component={TolovSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
+/admin/tolov  <ProtectedRoute component={TolovBoshqaruv} roles={["admin"]} />
 /intellektual/:game  <ProtectedRoute component={BrainPlay} />
 /intellektual  <ProtectedRoute component={Intellektual} />
 /oyin/merge  <ProtectedRoute oyin="hunar" component={MergeGame} />

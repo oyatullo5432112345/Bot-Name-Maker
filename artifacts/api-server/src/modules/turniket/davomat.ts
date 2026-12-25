@@ -8,7 +8,7 @@ import { uzMoment } from "../faceid/clock.js";
 import { lessonsEnd } from "../faceid/lessons.js";
 import { findPerson, type FacePerson } from "../faceid/people.js";
 import { STAFF_LOG } from "../faceid/staff-checkins.js";
-import { schoolActive } from "../admin/subscription.js";
+import { schoolActive } from "../admin/maktab-ochiq.js";
 import type { Tur } from "./adapter.js";
 import { tayyor } from "./schema.js";
 

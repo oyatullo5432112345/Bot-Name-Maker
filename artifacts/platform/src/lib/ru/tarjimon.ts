@@ -8,6 +8,7 @@ import oyin from "./oyin.txt?raw";
 import davomat from "./davomat.txt?raw";
 import mezon from "./mezon.txt?raw";
 import ariza from "./ariza.txt?raw";
+import tolov from "./tolov.txt?raw";
 
 interface Qolip { re: RegExp; kalit: string; ru: string; uzunlik: number }
 const aniq = new Map<string, string>();
@@ -16,7 +17,7 @@ const qoliplar: Qolip[] = [];
 
 const tekis = (s: string) => s.replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, " ").trim();
 
-for (const qator of [asosiy, dars, fanlar, server, oyin, davomat, mezon, ariza].join("\n").split("\n")) {
+for (const qator of [asosiy, dars, fanlar, server, oyin, davomat, mezon, ariza, tolov].join("\n").split("\n")) {
   const i = qator.indexOf(" => ");
   if (qator.startsWith("#") || i < 0) continue;
   const uz = tekis(qator.slice(0, i)), ru = qator.slice(i + 4);

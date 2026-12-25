@@ -83,6 +83,9 @@ import otaOnaHavolaRouter from "../modules/ota-ona/havola.routes.js";
 import orinbosarRouter from "../modules/orinbosar/orinbosar.routes.js";
 import mezonRouter from "../modules/mezon/mezon.routes.js";
 import chorakRouter from "../modules/chorak/chorak.routes.js";
+import tolovRouter from "../modules/tolov/tolov.routes.js";
+import paymeRouter from "../modules/tolov/payme.routes.js";
+import { tolovChegarasi } from "../modules/tolov/chegara.js";
 import uyVazifaRouter from "../modules/uy-vazifa/uy-vazifa.routes.js";
 import tumanRouter from "../modules/tuman/tuman.routes.js";
 import { tumanChegarasi } from "../modules/tuman/chegara.js";
@@ -94,6 +97,8 @@ const router: IRouter = Router();
 
 // Tuman rahbari faqat ko'radi: ruxsat berilmagan so'rov hech bir bo'limga yetib bormaydi
 router.use(tumanChegarasi);
+// To'lov muddati tugagan o'quvchining kabineti yopiladi (to'lov boshlanmaguncha hech kimga ta'sir qilmaydi)
+router.use(tolovChegarasi);
 
 // Faollik kuzatuvi — barcha route'lardan oldin (autentifikatsiyalangan so'rovlarni yozadi)
 router.use(activityMiddleware);
@@ -110,6 +115,8 @@ router.use(otaOnaRouter);
 router.use(otaOnaHavolaRouter);
 router.use(arizaRouter);
 router.use(dmedRouter);
+router.use(tolovRouter);
+router.use(paymeRouter);
 router.use(authRouter);
 router.use(studentLoginRouter);
 router.use(staffSignupRouter);

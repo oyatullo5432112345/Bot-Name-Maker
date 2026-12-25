@@ -1,4 +1,4 @@
-// "Xavfli zona": TANLANGAN MAKTABNING ma'lumotini toifa bo'yicha tozalash, va foydalanuvchiga Pro berish.
+// "Xavfli zona": TANLANGAN MAKTABNING ma'lumotini toifa bo'yicha tozalash.
 import { Router, type IRouter, type Request } from "express";
 import { z } from "zod";
 import { inTransaction, query, queryOne } from "../../lib/db.js";
@@ -46,24 +46,6 @@ router.post("/admin/reset/:category", adminOnly(async (req) => {
     for (const p of parts) await db(`DELETE FROM ${p.table} WHERE maktab_id = $1 ${p.where ?? ""}`, [school]);
   });
   return { ok: true };
-}));
-
-// POST /admin/grant-pro — foydalanuvchiga Pro versiyani qo'lda berish
-const GrantProBody = z.object({
-  login: z.string().trim().min(1),
-  is_student: z.boolean(),
-  months: z.number().int().min(1).max(24).default(12),
-});
-router.post("/admin/grant-pro", adminOnly(async (req) => {
-  const parsed = GrantProBody.safeParse(req.body);
-  if (!parsed.success) throw new Refusal(400, "Login yoki muddat noto'g'ri");
-  const { login, is_student, months } = parsed.data;
-  const [row] = await query<{ pro_expires_at: string }>(
-    `UPDATE ${is_student ? "users" : "staff"} SET pro_expires_at = NOW() + make_interval(days => $1)
-     WHERE LOWER(login) = LOWER($2) RETURNING ${isoUtc("pro_expires_at")} AS pro_expires_at`,
-    [months * 30, login]);
-  if (!row) throw new Refusal(404, "Bunday login topilmadi");
-  return { ok: true, pro_expires_at: row.pro_expires_at };
 }));
 
 export default router;
