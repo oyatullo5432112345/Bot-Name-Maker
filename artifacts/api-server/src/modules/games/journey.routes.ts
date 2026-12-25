@@ -320,6 +320,13 @@ function requireMgmt(req: { headers: { authorization?: string } }, res: { status
   return user;
 }
 
+/** Savol va viloyatlar hamma maktab uchun bitta: ularni faqat admin o'zgartiradi */
+const requireAdmin: typeof requireMgmt = (req, res) => {
+  const user = requireMgmt(req, res);
+  if (user && user["role"] !== "admin") { res.status(403).json({ error: "Buni faqat admin o'zgartira oladi" }); return null; }
+  return user;
+};
+
 // GET /sayohat/admin/regions — barcha viloyatlar + savol soni (boshqaruv)
 router.get("/sayohat/admin/regions", async (req, res): Promise<void> => {
   const user = requireMgmt(req, res); if (!user) return;
@@ -349,7 +356,7 @@ const RegionUpdate = z.object({
   is_active: z.boolean().optional(),
 });
 router.post("/sayohat/admin/regions/:id", async (req, res): Promise<void> => {
-  const user = requireMgmt(req, res); if (!user) return;
+  const user = requireAdmin(req, res); if (!user) return;
   const id = String(req.params["id"]);
   const parsed = RegionUpdate.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
@@ -382,7 +389,7 @@ router.post("/sayohat/admin/regions/:id", async (req, res): Promise<void> => {
 
 // GET /sayohat/admin/questions?region_id= — savollar (JAVOBI bilan — faqat admin)
 router.get("/sayohat/admin/questions", async (req, res): Promise<void> => {
-  const user = requireMgmt(req, res); if (!user) return;
+  const user = requireAdmin(req, res); if (!user) return;
   const region_id = String(req.query["region_id"] ?? "");
   if (!region_id) { res.status(400).json({ error: "region_id kerak" }); return; }
   try {
@@ -412,7 +419,7 @@ const QuestionBody = z.object({
 
 // POST /sayohat/admin/questions — qo'shish
 router.post("/sayohat/admin/questions", async (req, res): Promise<void> => {
-  const user = requireMgmt(req, res); if (!user) return;
+  const user = requireAdmin(req, res); if (!user) return;
   const parsed = QuestionBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
   const q = parsed.data;
@@ -438,7 +445,7 @@ router.post("/sayohat/admin/questions", async (req, res): Promise<void> => {
 
 // PUT /sayohat/admin/questions/:id — tahrirlash
 router.put("/sayohat/admin/questions/:id", async (req, res): Promise<void> => {
-  const user = requireMgmt(req, res); if (!user) return;
+  const user = requireAdmin(req, res); if (!user) return;
   const id = Number(req.params["id"]);
   if (!Number.isInteger(id)) { res.status(400).json({ error: "Noto'g'ri id" }); return; }
   const parsed = QuestionBody.safeParse(req.body);
@@ -466,7 +473,7 @@ router.put("/sayohat/admin/questions/:id", async (req, res): Promise<void> => {
 
 // DELETE /sayohat/admin/questions/:id
 router.delete("/sayohat/admin/questions/:id", async (req, res): Promise<void> => {
-  const user = requireMgmt(req, res); if (!user) return;
+  const user = requireAdmin(req, res); if (!user) return;
   const id = Number(req.params["id"]);
   if (!Number.isInteger(id)) { res.status(400).json({ error: "Noto'g'ri id" }); return; }
   try {

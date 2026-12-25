@@ -148,7 +148,7 @@ export default function SayohatIndex() {
               onClick={() => { playSound("click"); setLocation("/sayohat/admin"); }}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold cursor-pointer active:scale-95 transition-all"
             >
-              <CalendarClock className="w-4 h-4" /> <span className="hidden sm:inline">Boshqaruv</span>
+              <CalendarClock className="w-4 h-4" /> <span className="hidden sm:inline">{user?.role === "admin" ? "Boshqaruv" : "Natijalar"}</span>
             </button>
           )}
           <button

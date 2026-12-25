@@ -502,7 +502,7 @@ GET /students/public  <  /students/:id
 /games/board  <ProtectedRoute oyin="jamoa" component={BoardGameList} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
 /games/wheel/:id  <ProtectedRoute oyin="charx" component={WheelSpin} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
 /games/wheel  <ProtectedRoute oyin="charx" component={WheelList} roles={["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
-/sayohat/admin/savollar  <ProtectedRoute component={SayohatAdminQuestions} roles={["admin","director","zam_direktor","zavuch"]} />
+/sayohat/admin/savollar  <ProtectedRoute component={SayohatAdminQuestions} roles={["admin"]} />
 /sayohat/admin  <ProtectedRoute component={SayohatAdmin} roles={["admin","director","zam_direktor","zavuch"]} />
 /sayohat/:region  <ProtectedRoute component={SayohatPlay} />
 /sayohat  <ProtectedRoute component={SayohatIndex} />
