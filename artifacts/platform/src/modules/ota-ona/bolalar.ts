@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 export interface SaqlanganBola { kalit: string; ism: string }
 const JOY = "talim_ota_ona";
 
+const YOQ = "talim_ota_ona_yoq";
+const chiqarilgan = (): string[] => { try { const v: unknown = JSON.parse(localStorage.getItem(YOQ) ?? "[]"); return Array.isArray(v) ? v.map(String) : []; } catch { return []; } };
+
 const oqi = (): SaqlanganBola[] => {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(JOY) ?? "[]");
@@ -38,7 +41,19 @@ export function useBolalar() {
   return {
     ...holat,
     tanla: (kalit: string) => setHolat({ ...holat, tanlangan: kalit }),
-    ismla: (kalit: string, ism: string) => almashtir(holat.bolalar.map((b) => (b.kalit === kalit ? { ...b, ism } : b)), holat.tanlangan),
-    olibTashla: (kalit: string) => { const q = holat.bolalar.filter((b) => b.kalit !== kalit); almashtir(q, q[0]?.kalit ?? null); },
+    ismla: (kalit: string, ism: string) => setHolat((h) => {
+      const bolalar = h.bolalar.map((b) => (b.kalit === kalit ? { ...b, ism } : b));
+      yoz(bolalar);
+      return { ...h, bolalar };
+    }),
+    /** Tasdiqlangan aka-uka va opa-singillar. Telefondan ataylab olib tashlangani qayta qo'shilmaydi */
+    qosh: (yangilar: SaqlanganBola[]) => setHolat((h) => {
+      const q = yangilar.filter((y) => !h.bolalar.some((b) => b.kalit === y.kalit) && !chiqarilgan().includes(y.kalit));
+      if (!q.length) return h;
+      const bolalar = [...h.bolalar, ...q.map(({ kalit, ism }) => ({ kalit, ism }))];
+      yoz(bolalar);
+      return { ...h, bolalar };
+    }),
+    olibTashla: (kalit: string) => { try { localStorage.setItem(YOQ, JSON.stringify([...chiqarilgan(), kalit])); } catch { /* xotira yopiq */ } const q = holat.bolalar.filter((b) => b.kalit !== kalit); almashtir(q, q[0]?.kalit ?? null); },
   };
 }

@@ -1,10 +1,11 @@
 // Ota-ona havolasining kaliti: havola raqami + server imzosi. Bazani ko'rgan odam ham kalitni yasay olmaydi.
 import crypto from "node:crypto";
 import type { Request } from "express";
-import { queryOne } from "../../lib/db.js";
+import { query, queryOne } from "../../lib/db.js";
 import { isRateLimited } from "../../lib/rate-limit.js";
 import { Refusal } from "../../lib/reply-error.js";
 import { sohaImzosi } from "../auth/session.js";
+import { tayyor as oilaTayyor } from "../oila/ombor.js";
 import { tayyor } from "./schema.js";
 
 const imzo = (id: string) => sohaImzosi("ota-ona", id).slice(0, 22);
@@ -33,4 +34,19 @@ export async function bolaniTop(req: Request): Promise<Bola> {
   if (bola) return bola;
   if (isRateLimited(`ota-ona:${ip}`, 60, 15 * 60_000)) throw new Refusal(429, "Juda ko'p urinish. 15 daqiqadan keyin qayta oching.");
   throw new Refusal(404, "Bu havola ishlamaydi. Sinf rahbaridan yangisini so'rang.");
+}
+
+/** Shu bolaning aka-uka va opa-singillari (oilasi tasdiqlangan): ota-ona bitta havola bilan hammasini ko'radi */
+export async function oilaHavolalari(login: string): Promise<{ kalit: string; ism: string }[]> {
+  await oilaTayyor;
+  const rows = await query<{ login: string; full_name: string; id: string | null }>(
+    `SELECT u.login, u.full_name, h.id::text AS id FROM oila_azolari men JOIN users m ON m.id = men.shaxs AND m.login = $1
+       JOIN oila_azolari a ON a.oila = men.oila AND a.tur = 'oquvchi' AND a.ochirildi IS NULL JOIN users u ON u.id = a.shaxs AND u.login <> $1
+       LEFT JOIN ota_ona_havolalar h ON h.login = u.login AND h.bekor IS NULL
+      WHERE men.ochirildi IS NULL ORDER BY u.class_name`, [login]);
+  return Promise.all(rows.map(async (r) => {
+    const id = r.id ?? (await queryOne<{ id: string }>(
+      "INSERT INTO ota_ona_havolalar (login, yaratdi) VALUES ($1, 'Oila') ON CONFLICT (login) WHERE bekor IS NULL DO UPDATE SET login = EXCLUDED.login RETURNING id::text AS id", [r.login]))!.id;
+    return { kalit: kalitYasa(id), ism: r.full_name };
+  }));
 }

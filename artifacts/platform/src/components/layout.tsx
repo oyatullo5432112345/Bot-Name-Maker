@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
+import { hisobgaOt, useOila } from "@/modules/oila/oila-bolimi";
 import { ProfilRasmi } from "@/components/profil-rasmi";
 import { currentViewMaktab } from "@/lib/view-school";
 import { useAuth } from "@/lib/use-auth";
@@ -27,6 +28,7 @@ import {
   X,
   Search,
   Archive,
+  UsersRound,
   IdCard,
   ChevronRight,
   AlertTriangle,
@@ -450,6 +452,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [qidiruv, setQidiruv] = useState("");
   const [quickSheetOpen, setQuickSheetOpen] = useState(false);
   const isStudent = user?.role === "student";
+  const { data: oila } = useOila("", !!user && !isTuman && user.role !== "admin");
   const tanga = useTangaInfo(isStudent ?? false);
   useDailyRewards(isStudent ? user?.login : null);
   const subState = useSubscription();
@@ -630,6 +633,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {user.class_name && <p className="text-xs text-muted-foreground">{user.class_name} sinf</p>}
           </div>
         </div>
+        {oila?.azolar.filter((a) => a.kirish).map((a) => (
+          <Button key={a.id} variant="ghost" size="sm" className="min-h-10 w-full justify-start" onClick={() => void hisobgaOt(a)}>
+            <UsersRound className="mr-2 h-3.5 w-3.5 shrink-0 text-primary" /><span className="truncate">{a.ism}</span><span className="ml-auto text-xs text-muted-foreground">{a.izoh}</span>
+          </Button>
+        ))}
         <Button
           variant="ghost" size="sm"
           className="w-full justify-start text-muted-foreground"

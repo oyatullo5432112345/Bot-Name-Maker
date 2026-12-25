@@ -16,6 +16,7 @@ import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { useRasmlar } from "@/lib/rasmlar";
 import { Yashirin, YashirinId } from "@/modules/students/yashirin-id";
+import { OilaBolimi } from "@/modules/oila/oila-bolimi";
 import { Hujjatlar } from "./hujjatlar";
 import { IdKarta } from "./id-karta";
 import { LAVOZIM } from "./lavozim";
@@ -112,6 +113,7 @@ export default function VaraqaSahifa() {
       </section>
 
       <Hujjatlar key={sorov} v={v} sorov={sorov} />
+      <OilaBolimi sorov={sorov} />
 
       {oquvchi && !v.arxiv && (
         <Fold icon={<IdCard className="h-5 w-5" />} title="ID karta" hint="Chop etish uchun">

@@ -10,12 +10,12 @@ import { addDays, uzDayText, uzKun, uzWeekday } from "@/lib/uz-date";
 import { muddatMatni, type OquvchiVazifa } from "@/modules/uy-vazifa/shared";
 import { OtaOnaAriza } from "@/modules/ariza/ota-ona-ariza";
 import type { Ariza } from "@/modules/ariza/shared";
-import { useBolalar } from "./bolalar";
+import { useBolalar, type SaqlanganBola } from "./bolalar";
 
 interface Kun { sana: string; holat: string; keldi: string | null; ketdi: string | null }
 interface Baho { fan: string; baho: number; izoh: string; ustoz: string; sana: string }
 interface Dars { kun: number; dars: number; fan: string; ustoz: string; vaqt: string }
-interface Malumot { ism: string; sinf: string; maktab: string; bugun: string; davomat: Kun[]; baholar: Baho[]; vazifalar: Omit<OquvchiVazifa, "id">[]; arizalar: Ariza[]; bot: string | null; jadval: Dars[] }
+interface Malumot { ism: string; sinf: string; maktab: string; bugun: string; davomat: Kun[]; baholar: Baho[]; vazifalar: Omit<OquvchiVazifa, "id">[]; arizalar: Ariza[]; oila?: SaqlanganBola[]; bot: string | null; jadval: Dars[] }
 
 const KUNLAR = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
 const birinchiIsm = (ism: string) => ism.trim().split(/\s+/)[1] ?? ism.trim();
@@ -41,7 +41,7 @@ const bahoRang = (b: number) => (b >= 5 ? "bg-emerald-600" : b === 4 ? "bg-blue-
 class Yaroqsiz extends Error {}
 
 export default function OtaOnaSahifa() {
-  const { bolalar, tanlangan, tanla, ismla, olibTashla } = useBolalar();
+  const { bolalar, tanlangan, tanla, ismla, qosh, olibTashla } = useBolalar();
   const [chiqish, setChiqish] = useState(false);
   const { data, error, isLoading, refetch } = useQuery<Malumot, Error>({
     queryKey: ["ota-ona", tanlangan], enabled: !!tanlangan, refetchInterval: 2 * 60_000,
@@ -55,6 +55,8 @@ export default function OtaOnaSahifa() {
     },
   });
   const ism = data?.ism;
+  const oila = data?.oila;
+  useEffect(() => { if (oila?.length) qosh(oila); }, [oila]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (tanlangan && ism && bolalar.find((b) => b.kalit === tanlangan)?.ism !== ism) ismla(tanlangan, ism); }, [ism, tanlangan]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
