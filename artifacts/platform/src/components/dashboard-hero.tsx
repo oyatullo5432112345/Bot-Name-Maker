@@ -1,119 +1,100 @@
-import { useState, useEffect, type ReactNode } from "react";
-import { Link } from "wouter";
-import { ChevronRight, ScanFace } from "lucide-react";
+// Bosh sahifaning yuqorisi: bitta yaxlit manzara. Salomlashuv, maktab, qishda archazor, Yangi yilgacha vaqt va telefonda sovg'alar tugmasi.
+import { useEffect, useState, type ReactNode } from "react";
+import { Snowflake } from "lucide-react";
 import { Sovgalarim } from "@/components/sovgalarim";
-import { useSeason } from "@/lib/season";
 import { useMaktabimSurati } from "@/lib/maktab-surati";
+import { useSeason } from "@/lib/season";
 import { uzDayText } from "@/lib/uz-date";
 
-const A = "/imagine/";
-const ikki = (n: number) => String(n).padStart(2, "0");
+const A = `${import.meta.env.BASE_URL}imagine/`;
 
-// Yangi yilgacha jonli orqama-sanoq (Kun, Soat, Daqiqa, Soniya)
-function useNewYearCountdown() {
-  const getDiff = () => {
-    const now = new Date();
-    const ny = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
-    const diff = Math.max(0, ny.getTime() - now.getTime());
-    return {
-      days: Math.floor(diff / 86400000),
-      hours: Math.floor((diff % 86400000) / 3600000),
-      minutes: Math.floor((diff % 3600000) / 60000),
-      seconds: Math.floor((diff % 60000) / 1000),
-    };
-  };
+function yangiYilgacha() {
+  const now = new Date();
+  const ms = Math.max(0, new Date(now.getFullYear() + 1, 0, 1).getTime() - now.getTime());
+  return [Math.floor(ms / 86_400_000), Math.floor(ms / 3_600_000) % 24, Math.floor(ms / 60_000) % 60, Math.floor(ms / 1000) % 60] as const;
+}
 
-  const [time, setTime] = useState(getDiff);
+/** Archa o'yinchoqlari: rang, ip uzunligi, yozuv rangi */
+const SHARLAR = [
+  ["kun", "#ff8f97,#d3202f_48%,#7d0a18", "h-3", "text-white"],
+  ["soat", "#fff0b8,#f0b429_48%,#a86a06", "h-6", "text-[#3d2500]"],
+  ["daqiqa", "#8fe0b0,#168a50_48%,#07472a", "h-2", "text-white"],
+  ["soniya", "#a9d4ff,#2b77e0_48%,#0f3a86", "h-5", "text-white"],
+] as const;
 
+function OrqaSanoq() {
+  const [vaqt, setVaqt] = useState(yangiYilgacha);
   useEffect(() => {
-    const timer = setInterval(() => setTime(getDiff()), 1000);
-    return () => clearInterval(timer);
+    const t = setInterval(() => setVaqt(yangiYilgacha()), 1000);
+    return () => clearInterval(t);
   }, []);
-
-  return time;
+  if (vaqt[0] > 61) return null; // Bayramgacha uzoq bo'lsa sanalmaydi
+  return (
+    <div className="mt-3 max-w-xs sm:max-w-sm">
+      <h2 className="text-sm font-semibold text-blue-100">Yangi yilgacha</h2>
+      <div className="grid grid-cols-4 gap-2 border-t border-white/25 sm:gap-3">
+        {SHARLAR.map(([nom, rang, ip, yozuv], i) => (
+          <div key={nom} className="flex flex-col items-center">
+            <i aria-hidden className={`w-px bg-white/45 ${ip}`} />
+            <i aria-hidden className="h-1.5 w-3 rounded-t-sm bg-[linear-gradient(90deg,#8a6a1c,#ffe9a3,#8a6a1c)]" />
+            <div className={`grid aspect-square w-full place-content-center rounded-full text-center leading-none shadow-[inset_-5px_-7px_12px_rgba(0,0,0,.28),0_6px_12px_rgba(3,10,35,.45)] ${yozuv}`}
+              style={{ backgroundImage: `radial-gradient(circle at 32% 24%,${rang.replaceAll("_", " ")})` }}>
+              <b className="text-2xl font-extrabold leading-none tabular-nums sm:text-3xl">{vaqt[i]}</b>
+              <span className="mt-0.5 text-[11px] font-semibold sm:text-xs">{nom}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export interface DashboardHeroProps {
   greeting: string;
-  canUseFaceId: boolean;
-  faceIdHref: string;
-  faceIdSub: string;
-  /** Suratning burchagidagi tugma (admin maktab ichida turganda) */
+  /** Yuqori burchakdagi qo'shimcha tugma (admin maktab ichida turganda: surat qo'yish) */
   burchak?: ReactNode;
-  /** Ism ostidagi yorliq: sinf yoki maktab */
+  /** Ism ostidagi yorliq: sinf */
   badge?: string | null;
-  /** Salomlashuv ostida: o'quvchida tanga kartasi */
-  aside?: ReactNode;
 }
 
-export function DashboardHero({
-  greeting,
-  badge,
-  burchak,
-  canUseFaceId,
-  faceIdHref,
-  faceIdSub,
-  aside,
-}: DashboardHeroProps) {
+export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) {
   const { winter, setWinter } = useSeason();
   const surat = useMaktabimSurati();
-  const { days, hours, minutes, seconds } = useNewYearCountdown();
+  const foto = surat && !surat.stiker;
 
   return (
-    <div className="relative space-y-3.5 overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-[#0f1f42] via-[#091226] to-[#070d1d] p-3.5 sm:p-4 shadow-xl">
-      {/* Salomlashuv va maktab rasmi */}
-      <div className="relative isolate z-[2] flex min-h-32 items-center gap-1 overflow-hidden rounded-[18px] bg-[#0f2a66] py-2 pl-4 pr-1 [text-shadow:0_1px_8px_rgba(8,20,60,.8)] sm:min-h-48 sm:pl-6">
-        {surat && !surat.stiker && (
-          <>
-            <img src={surat.src} alt="" className="absolute inset-y-0 right-0 -z-10 h-full w-[68%] object-cover object-right-top [mask-image:linear-gradient(90deg,transparent,#000_45%)] sm:w-1/2" />
-            <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0f2a66_32%,rgba(15,42,102,.4)_60%,transparent_78%)] sm:bg-[linear-gradient(90deg,#0f2a66_50%,rgba(15,42,102,.4)_66%,transparent_80%)]" />
-          </>
-        )}
-        <div className="min-w-0 flex-1 py-2">
-          <p className="text-sm font-medium text-blue-100">{uzDayText()}</p>
-          <h1 className="mt-1 break-words text-base font-extrabold leading-tight text-white min-[360px]:text-xl sm:text-3xl">{greeting}</h1>
-          {badge && <span className="mt-2 inline-block rounded-full bg-white/20 px-3 py-1 text-sm font-semibold text-white">{badge}</span>}
-        </div>
-        {surat?.stiker && <img src={surat.src} alt="" className="mb-1 h-14 w-auto shrink-0 self-end min-[400px]:h-20 sm:mb-2 sm:mr-4 sm:h-36" />}
-        {winter && <img src={A + "qish/archa.webp"} alt="" className="-mr-5 h-20 w-auto shrink-0 self-end min-[400px]:-mr-7 min-[400px]:h-24 sm:h-36" />}
-        {burchak}
-      </div>
-      {/* Kartalar ro'yxati */}
-      <div className="relative z-[2] grid grid-cols-1 gap-3 md:grid-cols-2 lg:auto-cols-fr lg:grid-cols-none lg:grid-flow-col max-lg:md:[&>*:last-child:nth-child(odd)]:col-span-2">
-        {aside}
-        {/* Yangi yilgacha qolgan vaqt va qishki bezakni yoqish-o'chirish */}
-        <section className="relative isolate flex min-h-40 flex-col justify-between overflow-hidden rounded-2xl bg-[linear-gradient(160deg,#132a63,#24509c_60%,#5d8fd0)] p-4 text-white">
-          <div aria-hidden className="absolute -right-6 -top-8 -z-10 h-44 w-44 rounded-full bg-[radial-gradient(closest-side,#fffbe8_0_44%,rgba(255,246,214,.35)_46%,transparent)] sm:right-4" />
-          <div aria-hidden className="absolute -bottom-12 -left-[40%] -z-10 h-[11rem] w-[180%] md:h-[6.5rem] rounded-[50%] bg-[linear-gradient(#fff,#dbe9fb)]" />
-          <div className="min-w-0 pr-32">
-            <h2 className="whitespace-nowrap text-sm font-semibold text-blue-100">Yangi yilgacha</h2>
-            <p className="mt-0.5 whitespace-nowrap font-extrabold leading-none tabular-nums"><span className="text-4xl">{days}</span> <span className="text-xl">kun</span></p>
-            <p className="mt-1.5 whitespace-nowrap text-sm font-semibold tabular-nums text-blue-50">{hours} soat {ikki(minutes)}:{ikki(seconds)}</p>
-          </div>
-          {winter && (
-            <button type="button" onClick={() => window.dispatchEvent(new Event("talim:qorbobo"))} aria-label="Qorboboni chaqirish"
-              className="absolute right-2 top-5 w-36 transition-transform active:scale-95 min-[400px]:w-40 sm:right-6">
-              <img src={A + "qorbobo.webp"} alt="" className="w-full drop-shadow-[0_6px_8px_rgba(8,20,60,.45)]" />
-            </button>
-          )}
-          {winter && <div className="mt-7 md:hidden"><Sovgalarim /></div>}
-          <button type="button" onClick={() => setWinter(!winter)} className="-mb-3.5 mt-1 min-h-11 md:mt-3 self-start text-sm font-semibold text-[#173a7a]">
-            {winter ? "Qishki bezakni o‘chirish" : "Qishki bezakni yoqish"}
-          </button>
-        </section>
-        {winter && <Sovgalarim karta />}
+    <section className="relative isolate overflow-hidden rounded-3xl bg-[linear-gradient(175deg,#0a1a47,#173a86_55%,#4d80cf)] text-white shadow-xl shadow-blue-950/30">
+      {foto && <img src={surat.src} alt="" className="absolute right-0 top-0 -z-20 h-48 w-full object-cover object-top [mask-image:linear-gradient(#000_60%,transparent)] md:h-full md:w-3/5 md:[mask-image:linear-gradient(90deg,transparent,#000_35%)]" />}
+      {foto && <div aria-hidden className="absolute inset-0 -z-20 hidden md:block md:bg-[linear-gradient(90deg,#0f2966_40%,rgba(15,41,102,.35)_60%,transparent_80%)]" />}
+      {!foto && winter && <div aria-hidden className="absolute -z-20 hidden rounded-full md:block bg-[radial-gradient(closest-side,#fffbe8_0_40%,rgba(255,246,214,.3)_43%,transparent)] right-16 top-0 h-56 w-56" />}
 
-        {canUseFaceId && (
-          <Link href={faceIdHref} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.06] p-4 text-white transition-colors hover:border-sky-400/60">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(145deg,#38bdf8,#2563eb)] shadow-lg shadow-blue-950/40"><ScanFace className="h-8 w-8" strokeWidth={1.8} /></span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-lg font-bold leading-tight">Face ID</span>
-              <span className="mt-0.5 block text-sm leading-snug text-slate-300">{faceIdSub}</span>
-            </span>
-            <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" />
-          </Link>
-        )}
+      <div className={`flex flex-col p-4 sm:p-6 md:min-h-72 md:max-w-[56%] md:pb-10 md:pt-6 ${foto ? "pt-36" : ""} ${winter ? "" : "min-h-52"}`}>
+        <p className="text-sm font-medium text-blue-100 [text-shadow:0_1px_6px_#0a1a47]">{uzDayText()}</p>
+        <h1 className="mt-1 break-words pr-12 text-2xl font-extrabold leading-[1.15] [text-shadow:0_2px_10px_#0a1a47] min-[400px]:text-[1.75rem] md:pr-0 md:text-4xl">{greeting}</h1>
+        {badge && <span className="mt-2 self-start rounded-full bg-white/20 px-3 py-1 text-sm font-semibold backdrop-blur-sm">{badge}</span>}
+        {winter && <OrqaSanoq />}
       </div>
-    </div>
+
+      {/* Suratdagi maktab nomini yopmasin: surat bo'lsa tugmalar pastroqda */}
+      <div className={`absolute right-2 flex gap-1.5 ${foto ? "top-[8.25rem] md:bottom-2 md:top-auto" : "top-2"}`}>
+        {burchak}
+        <button type="button" aria-pressed={winter} onClick={() => setWinter(!winter)} title={winter ? "Qishki bezakni o'chirish" : "Qishki bezakni yoqish"} aria-label="Qishki bezak"
+          className={`grid h-11 w-11 place-items-center rounded-full ring-1 ring-white/30 transition active:scale-95 ${winter ? "bg-white text-[#1c4ba8]" : "bg-[#0f2a66]/85 text-white"}`}>
+          <Snowflake className="h-5 w-5" />
+        </button>
+      </div>
+
+      {winter ? (
+        <>
+          <div aria-hidden className="absolute -bottom-12 -left-[10%] -z-10 hidden h-20 w-[120%] rounded-[50%] bg-[#d5dfe9] md:block" />
+          <div aria-hidden className="relative -z-10 -mt-3 md:absolute md:bottom-0 md:right-0 md:mt-0 md:w-[54%] md:[mask-image:linear-gradient(90deg,transparent,#000_16%)]">
+            <div className="absolute left-[4%] top-0 -z-10 h-24 w-24 rounded-full bg-[radial-gradient(closest-side,#fffbe8_0_40%,rgba(255,246,214,.3)_43%,transparent)] md:hidden" />
+            <img src={`${A}qish/manzara.webp`} alt="" width={1100} height={514} className="block w-full" />
+            {surat?.stiker && <img src={surat.src} alt="" className="absolute bottom-[14%] right-[7%] h-[52%] w-auto" />}
+          </div>
+          <div className="-mt-px bg-[linear-gradient(#d3dadf,#bfd3ee)] px-3 pb-3 md:hidden"><Sovgalarim /></div>
+        </>
+      ) : surat?.stiker && <img src={surat.src} alt="" className="absolute bottom-3 right-4 -z-10 h-28 w-auto md:right-12 md:h-52" />}
+    </section>
   );
 }

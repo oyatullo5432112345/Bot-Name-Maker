@@ -29,7 +29,7 @@ function gapText(list: Leader[], me: Leader): string {
 export function CoinCard({ login }: { login: string }) {
   const { data: mine } = useQuery<MyCoins>({ queryKey: ["tanga-my"], queryFn: () => api("/tanga/my") });
   const { data: list } = useQuery<Leader[]>({ queryKey: ["tanga-leaderboard"], queryFn: () => api("/tanga/leaderboard") });
-  if (!mine || !list) return <div className="h-36 animate-pulse rounded-2xl bg-white/5" />;
+  if (!mine || !list) return <div className="h-36 grow basis-full animate-pulse rounded-2xl bg-card md:basis-[42%]" />;
 
   const today = uzToday();
   const daily = mine.history.find((h) => h.source === "daily_login" && uzDate(h.created_at) === today);
@@ -37,7 +37,7 @@ export function CoinCard({ login }: { login: string }) {
   const top = list.filter((e) => e.rank <= 3).sort((a, b) => a.rank - b.rank);
 
   return (
-    <Link href="/reyting" className="block rounded-2xl border border-amber-300/30 bg-[#0b1530]/80 px-3 py-2 text-white">
+    <Link href="/reyting" className="block min-w-0 grow basis-full rounded-2xl border border-amber-300/40 bg-[linear-gradient(135deg,#3a2a08,#17130c_70%)] px-3.5 py-3 text-white shadow-lg shadow-black/20 md:basis-[42%]">
       <div className="flex items-center justify-between gap-2 text-xs font-bold text-amber-300">
         <span>{daily ? `Bugun +${daily.amount} tanga` : "Tanga va reyting"}</span>
         <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
