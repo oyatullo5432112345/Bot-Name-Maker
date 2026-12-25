@@ -1,12 +1,10 @@
-// Bosh sahifaning yuqorisi: bitta yaxlit manzara. Salomlashuv, maktab, qishda archazor, Yangi yilgacha vaqt. Telefonda ekranning chetidan chetigacha turadi va archazorsiz, sharlar tagida tugaydi.
+// Bosh sahifaning yuqorisi: salomlashuv, maktab va qishda Yangi yilgacha vaqt. Telefonda ekranning chetidan chetigacha turadi.
 import { useEffect, useState, type ReactNode } from "react";
 import { Snowflake } from "lucide-react";
 import { ProfilRasmi } from "@/components/profil-rasmi";
 import { useMaktabimSurati } from "@/lib/maktab-surati";
 import { useSeason } from "@/lib/season";
 import { uzDayText } from "@/lib/uz-date";
-
-const A = `${import.meta.env.BASE_URL}imagine/`;
 
 function yangiYilgacha() {
   const now = new Date();
@@ -66,9 +64,8 @@ export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) 
     <section className="relative isolate -mx-4 -mt-4 overflow-hidden rounded-b-[2rem] bg-[linear-gradient(175deg,#0a1a47,#173a86_55%,#4d80cf)] text-white shadow-xl shadow-blue-950/30 md:mx-0 md:mt-0 md:rounded-3xl">
       {foto && <img src={surat.src} alt="" className="absolute right-0 top-0 -z-20 h-48 w-full object-cover object-top [mask-image:linear-gradient(#000_60%,transparent)] md:h-full md:w-3/5 md:[mask-image:linear-gradient(90deg,transparent,#000_35%)]" />}
       {foto && <div aria-hidden className="absolute inset-0 -z-20 hidden md:block md:bg-[linear-gradient(90deg,#0f2966_40%,rgba(15,41,102,.35)_60%,transparent_80%)]" />}
-      {!foto && winter && <div aria-hidden className="absolute -z-20 hidden rounded-full md:block bg-[radial-gradient(closest-side,#fffbe8_0_40%,rgba(255,246,214,.3)_43%,transparent)] right-16 top-0 h-56 w-56" />}
 
-      <div className={`flex flex-col px-5 pb-7 pt-5 sm:p-6 md:min-h-72 md:max-w-[56%] md:pb-10 md:pt-6 ${foto ? "pt-36" : ""} ${winter ? "" : "min-h-52"}`}>
+      <div className={`flex flex-col px-5 pb-7 pt-5 sm:p-6 md:min-h-64 md:max-w-[56%] md:pb-7 md:pt-6 ${foto ? "pt-36" : ""} ${winter ? "" : "min-h-52"}`}>
         <div className="flex items-center gap-4">
         <ProfilRasmi className="h-16 w-16 rounded-full border-[3px] border-white/80 bg-[#2b77e0] text-2xl text-white shadow-lg sm:h-20 sm:w-20" />
         <div className="min-w-0 flex-1">
@@ -89,15 +86,7 @@ export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) 
         </button>
       </div>
 
-      {winter ? (
-        <>
-          <div aria-hidden className="absolute -bottom-12 -left-[10%] -z-10 hidden h-20 w-[120%] rounded-[50%] bg-[#d5dfe9] md:block" />
-          <div aria-hidden className="absolute bottom-0 right-0 -z-10 hidden w-[54%] [mask-image:linear-gradient(90deg,transparent,#000_16%)] md:block">
-            <img src={`${A}qish/manzara.webp`} alt="" width={1100} height={514} className="block w-full" />
-            {surat?.stiker && <img src={surat.src} alt="" className="absolute bottom-[13%] right-[3%] h-[46%] w-auto" />}
-          </div>
-        </>
-      ) : surat?.stiker && <img src={surat.src} alt="" className="absolute bottom-3 right-4 -z-10 h-28 w-auto md:right-12 md:h-52" />}
+      {surat?.stiker && <img src={surat.src} alt="" className={`absolute bottom-3 right-4 -z-10 h-28 w-auto md:bottom-5 md:right-10 md:h-44 lg:h-52 ${winter ? "hidden md:block" : ""}`} />}
     </section>
   );
 }
