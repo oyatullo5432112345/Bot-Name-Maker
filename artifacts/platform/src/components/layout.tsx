@@ -38,7 +38,6 @@ import {
   Menu,
 } from "lucide-react";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
-import { BolimTugmalar } from "@/modules/dashboard/bolim-tugmalar";
 import { Archazor, Guirlanda } from "@/components/qish-bezak";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -273,7 +272,6 @@ function QuickSheet({
   onOpenSidebar,
   user,
   tanga,
-  unreadCount,
   handleLogout,
   logoutPending,
   onSkin,
@@ -283,7 +281,6 @@ function QuickSheet({
   onOpenSidebar: () => void;
   user: { full_name?: string | null; role: string; class_name?: string | null; login?: string | null } | null;
   tanga: TangaInfo | null;
-  unreadCount: number;
   handleLogout: () => void;
   logoutPending: boolean;
   onSkin: () => void;
@@ -333,8 +330,6 @@ function QuickSheet({
               </div>
             )}
           </div>
-
-          <BolimTugmalar role={user?.role ?? ""} elon={unreadCount} />
 
           <button
             onClick={() => { onClose(); onOpenSidebar(); }}
@@ -691,7 +686,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         onOpenSidebar={() => setDrawerOpen(true)}
         user={user}
         tanga={tanga}
-        unreadCount={unreadCount}
         handleLogout={handleLogout}
         logoutPending={logoutMutation.isPending}
         onSkin={cycleSkin}
