@@ -29,6 +29,10 @@ export function WatchView({ school, kiosk, onClose }: { school: { id: number; no
   const video = useRef<HTMLVideoElement>(null);
   const sound = useRef<HTMLAudioElement>(null);
 
+  // Tugma pastda bosilgan bo'lishi mumkin: tasvir to'liq ko'rinadigan joyga suriladi
+  const quti = useRef<HTMLElement>(null);
+  useEffect(() => quti.current?.scrollIntoView({ block: "start", behavior: "smooth" }), []);
+
   const endCall = () => {
     setCall("yoq");
     stopStream(mic.current);
@@ -96,11 +100,11 @@ export function WatchView({ school, kiosk, onClose }: { school: { id: number; no
     : !live ? "Ulanmoqda…" : !camera ? "Kioskda kamera hali yoqilmagan" : null;
 
   return (
-    <section className="overflow-hidden rounded-2xl border bg-card" aria-label={`${school.nom}: jonli ko'rish`}>
+    <section ref={quti} className="scroll-mt-20 overflow-hidden rounded-2xl border bg-card" aria-label={`${school.nom}: jonli ko'rish`}>
       <header className="flex items-center gap-3 p-3 pl-4">
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-lg font-bold">{school.nom}</h2>
-          <p className="truncate text-sm text-muted-foreground">{joined ? `Navbatchi: ${duty ?? "belgilanmagan"}` : " "}</p>
+          <p className="text-sm text-muted-foreground">{joined ? `Navbatchi: ${duty ?? "belgilanmagan"}` : " "}</p>
         </div>
         <Button variant="outline" className="h-11 shrink-0" onClick={onClose}><X className="h-4 w-4" /> Yopish</Button>
       </header>

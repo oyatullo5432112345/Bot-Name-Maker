@@ -12,7 +12,7 @@ export const useJonliMaktablar = (yoq: boolean) => useQuery<JonliMaktab[]>({
   queryKey: ["kuzatuv-maktablar"], queryFn: () => api<JonliMaktab[]>("/kuzatuv/maktablar"), refetchInterval: 10_000, enabled: yoq,
 });
 
-export function JonliQator({ school, kiosklar }: { school: { id: number; nom: string }; /** undefined: hali yuklanmagan */ kiosklar: JonliMaktab["kiosklar"] | undefined }) {
+export function JonliQator({ school, kiosklar, nomi = "Jonli kuzatuv" }: { school: { id: number; nom: string }; /** Ro'yxatda maktab nomi yoziladi */ nomi?: string; /** undefined: hali yuklanmagan */ kiosklar: JonliMaktab["kiosklar"] | undefined }) {
   const qc = useQueryClient();
   const [ochiq, setOchiq] = useState<string | null>(null);
   const yop = () => {
@@ -26,7 +26,7 @@ export function JonliQator({ school, kiosklar }: { school: { id: number; nom: st
     <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2">
       <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${bor ? "bg-emerald-500" : "bg-muted-foreground/40"}`} />
       <p className="min-w-0 flex-1 text-sm">
-        Jonli kuzatuv <span className="block text-muted-foreground">{!kiosklar ? "Tekshirilmoqda…" : bor ? (kiosklar.some((k) => k.kamera) ? "Kamera ochiq" : "Kiosk ulangan, kamera yopiq") : "Kiosk ulanmagan"}</span>
+        {nomi} <span className="block text-muted-foreground">{!kiosklar ? "Tekshirilmoqda…" : bor ? (kiosklar.some((k) => k.kamera) ? "Kamera ochiq" : "Kiosk ulangan, kamera yopiq") : "Kiosk ulanmagan"}</span>
       </p>
       {kiosklar?.map((k, i) => (
         <Button key={k.id} className="h-11 shrink-0" disabled={k.band} onClick={() => setOchiq(k.id)}>

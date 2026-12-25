@@ -104,7 +104,7 @@ export function registerAdminPanel(bot: Bot, o: { isAdmin: (id: number) => boole
     kb.text("➕ Rahbar qo'shish", "tuman_qosh").row().text("🔙 Orqaga", "admin_panel");
     const qatorlar = list.map((r) => `• <b>${esc(r.full_name)}</b>, ${telefonMatni(r.telefon)}: ${r.ulandi ? "✅ ulangan" : "⏳ hali kirmagan"}`);
     return {
-      text: "🏛 <b>Xalq ta'limi bo'limi rahbari</b>\n\nU tumandagi maktablarni faqat ko'radi, hech narsani o'zgartira olmaydi.\n\n" +
+      text: "🏛 <b>Xalq ta'limi bo'limi rahbari</b>\n\nU tumandagi maktablarni va Face ID ekranini jonli ko'radi, navbatchini chaqira oladi. Ma'lumotni o'zgartira olmaydi.\n\n" +
         (qatorlar.length ? `${qatorlar.join("\n")}\n\nRuxsatini olish uchun ismini bosing.` : "Hali hech kim qo'shilmagan."),
       other: { parse_mode: "HTML" as const, reply_markup: kb },
     };

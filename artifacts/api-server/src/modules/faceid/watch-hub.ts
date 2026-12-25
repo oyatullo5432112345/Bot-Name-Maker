@@ -7,11 +7,12 @@ import { query } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 import { isRealTelegramId, sendToChat } from "../../lib/tg-shared.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
+import { rahbarFaol, TUMAN_ROL } from "../tuman/rahbarlar.js";
 import { MANAGE, nameOf, type AuthUser } from "./access.js";
 import { dutyOf, logAnswer, logCall, openLog, touchLog, type Answer } from "./watch-log.js";
 
 /** Kim masofadan ko'ra oladi */
-export const WATCHERS = ["admin"];
+export const WATCHERS = ["admin", TUMAN_ROL];
 
 const PATH = "/api/kuzatuv/ws";
 const HELLO_MS = 10_000; // ulangan zahoti o'zini tanitmasa, uziladi
@@ -82,6 +83,10 @@ function fromKiosk(k: Kiosk, msg: Msg): void {
   if (msg.t === "tamom") hangUp(w);
 }
 
+/** Tuman rahbarining ruxsati olingan bo'lsa, tokeni eskirmagan bo'lsa ham ko'ra olmaydi */
+const hanuzRuxsatli = async (u: AuthUser): Promise<boolean> =>
+  u.role !== TUMAN_ROL || rahbarFaol(String(u["id"])).catch((err: unknown) => { logger.error({ err }, "tuman rahbari tekshiruvi"); return false; });
+
 // ── Kuzatuvchi ───────────────────────────────────────────────────────────────
 async function joinWatcher(ws: WebSocket, msg: Msg): Promise<Watch | null> {
   const u = userOf(msg);
@@ -90,6 +95,8 @@ async function joinWatcher(ws: WebSocket, msg: Msg): Promise<Watch | null> {
     refuse(ws, "Jonli ko'rishga ruxsatingiz yo'q");
     return null;
   }
+  if (!(await hanuzRuxsatli(u))) { refuse(ws, "Ruxsatingiz bekor qilingan"); return null; }
+  if (ws.readyState !== ws.OPEN) return null; // tekshirguncha uzilib ketdi: kiosk band bo'lib qolmasin
   const mid = Number(msg["maktab_id"]);
   const kiosk = kiosks.get(`${mid}:${String(msg["kiosk"] ?? "")}`);
   if (!kiosk) { refuse(ws, "Kiosk ulanmagan. Maktabda Face ID sahifasi ochiq bo'lishi kerak"); return null; }
@@ -112,7 +119,10 @@ async function joinWatcher(ws: WebSocket, msg: Msg): Promise<Watch | null> {
   }
   if (kiosk.watch !== w) { touchLog(w.logId); return null; } // shu orada uzildi
   w.timers = [
-    setInterval(() => touchLog(w.logId), LOG_MS),
+    setInterval(() => {
+      touchLog(w.logId);
+      void hanuzRuxsatli(u).then((ha) => { if (!ha) stop(w, "Ruxsatingiz bekor qilingan"); });
+    }, LOG_MS),
     setTimeout(() => stop(w, "30 daqiqa bo'ldi, kuzatuv to'xtadi. Kerak bo'lsa, qayta oching"), MAX_WATCH_MS),
   ];
   const ice = iceServers();
