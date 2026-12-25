@@ -17,8 +17,8 @@ export function Sovgalarim({ className = "" }: { className?: string }) {
     : "Qorboboni ushlab qoling!";
   return (
     <div className={`relative ${className}`}>
-      <Link href="/reyting?tab=sovgalar" className="flex h-full min-h-32 flex-col justify-center rounded-2xl bg-[radial-gradient(circle_at_85%_0%,#f0475d,transparent_60%),linear-gradient(135deg,#c3192f,#8d0f24)] py-3 pl-4 pr-32 text-white shadow-lg shadow-red-950/30 transition hover:brightness-110 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 min-[350px]:pr-36 min-[400px]:pr-44 md:pl-5 md:pr-52">
-        <span className="flex items-center gap-0.5 whitespace-nowrap text-xl font-extrabold leading-tight md:text-2xl">Sovg'alarim <ChevronRight className="hidden h-5 w-5 shrink-0 min-[350px]:block" /></span>
+      <Link href="/reyting?tab=sovgalar" className="flex h-full min-h-[6.25rem] flex-col justify-center rounded-2xl bg-[radial-gradient(circle_at_85%_0%,#f0475d,transparent_60%),linear-gradient(135deg,#c3192f,#8d0f24)] py-3 pl-4 pr-32 text-white shadow-lg shadow-red-950/30 transition hover:brightness-110 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 min-[350px]:pr-36 min-[400px]:pr-44 md:pl-5 md:pr-52">
+        <span className="flex items-center gap-0.5 whitespace-nowrap text-lg font-extrabold leading-tight ">Sovg'alarim <ChevronRight className="hidden h-5 w-5 shrink-0 min-[350px]:block" /></span>
         <span className="mt-1 max-w-32 text-sm leading-snug text-red-50 md:max-w-none">{izoh}</span>
       </Link>
       <button type="button" onClick={() => window.dispatchEvent(new Event("talim:qorbobo"))} aria-label="Qorboboni chaqirish"
