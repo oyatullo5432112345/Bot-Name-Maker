@@ -5,6 +5,7 @@ import { Link, useParams } from "wouter";
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { Card, CardContent } from "@/components/ui/card";
 import { AttendanceCard, ClassRanking, type Attendance } from "@/modules/dashboard/attendance-card";
+import { Xarita, XaritadaOchish } from "@/components/xarita";
 import { api } from "@/lib/face";
 import { useAuth } from "@/lib/use-auth";
 import { son, SonlarKartasi, type TumanMaktab } from "./tuman-types";
@@ -34,6 +35,13 @@ export default function TumanMaktabPage() {
       />
       <AttendanceCard data={m.davomat} students={m.oquvchi} hisobot={false} />
       <ClassRanking data={m.davomat} />
+      <Card>
+        <CardContent className="space-y-3 p-4">
+          <h2 className="font-semibold">Joylashuvi</h2>
+          {m.lat !== null && m.lng !== null ? <><Xarita nom={`${m.nom} xaritada`} balandlik={240} belgilar={[{ id: m.id, lat: m.lat, lng: m.lng, matn: m.nom }]} /><XaritadaOchish joy={{ lat: m.lat, lng: m.lng }} /></>
+            : <p className="text-sm text-muted-foreground">Maktab joyi hali belgilanmagan. Uni direktor yoki admin belgilaydi.</p>}
+        </CardContent>
+      </Card>
       <Card>
         <CardContent className="p-4">
           <h2 className="font-semibold">Sinflar</h2>

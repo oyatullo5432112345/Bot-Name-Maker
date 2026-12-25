@@ -5,6 +5,7 @@ import { bolimRasmi } from "@/components/bolim-sarlavha";
 export interface TumanMaktab {
   id: number; nom: string; direktor: string; ikki_smena: boolean; tatil: boolean;
   oquvchi: number; xodim: number; sinf: number; guruh: number; oquvchi_faol: number; xodim_faol: number;
+  lat: number | null; lng: number | null;
   davomat: { sana: string; keldi: number; kechikdi: number } | null;
 }
 

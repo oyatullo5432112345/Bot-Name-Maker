@@ -1,7 +1,7 @@
 // Maktablar — bosh admin uchun: maktablar ro'yxati, jonli kuzatuv va hamma maktab uchun ta'til.
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useEffect, useState } from "react";
-import { Archive, Building2, CalendarOff, Eye, Loader2, Plus, Search, ShieldCheck } from "lucide-react";
+import { Archive, Building2, CalendarOff, Eye, Loader2, MapPinned, Plus, Search, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,9 +17,12 @@ import { SuratOynasi } from "./surat-oynasi";
 import { TurniketDialog } from "./turniket-dialog";
 import { post, showError, son, type School } from "./school-types";
 import { tasdiqla } from "@/lib/tasdiq";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { MaktabJoyi } from "@/modules/joylashuv/maktab-joyi";
+import { MaktablarXaritasi } from "@/modules/joylashuv/maktablar-xaritasi";
 
 interface Archived { id: number; nom: string; tuman: string; purge_in_days: number }
-type Oyna = { tur: "yangi" } | { tur: "tahrir" | "surat" | "direktor" | "turniket"; school: School };
+type Oyna = { tur: "yangi" } | { tur: "tahrir" | "surat" | "direktor" | "turniket" | "joy"; school: School };
 
 export default function MaktablarPage() {
   const [list, setList] = useState<School[]>([]);
@@ -68,6 +71,7 @@ export default function MaktablarPage() {
     surat: () => setOyna({ tur: "surat", school: s }),
     director: () => setOyna({ tur: "direktor", school: s }),
     turniket: () => setOyna({ tur: "turniket", school: s }),
+    joy: () => setOyna({ tur: "joy", school: s }),
     toggleActive: () => void act(s.id, () => api(`/maktablar/${s.id}`, { method: "PUT", body: JSON.stringify({ is_active: !s.is_active }) }),
       s.is_active ? `${s.nom} kirish sahifasidan yashirildi` : `${s.nom} kirish sahifasida ko'rinadi`),
     toggleSmena: () => void act(s.id, () => api(`/maktablar/${s.id}/smena`, post({ ikki_smena: !s.ikki_smena })),
@@ -87,9 +91,10 @@ export default function MaktablarPage() {
       <BolimSarlavha rasm="maktablar" nom="Maktablar" izoh={!loading && `${list.length} maktab, ${son(jami.o)} o'quvchi, ${son(jami.x)} xodim`} />
       <Button className="h-11" onClick={() => setOyna({ tur: "yangi" })}><Plus className="h-4 w-4" /> Yangi maktab</Button>
 
-      <Tabs defaultValue={["tatil", "kuzatuv"].find((t) => t === new URLSearchParams(window.location.search).get("tab")) ?? "maktablar"}>
-        <TabsList className="grid h-12 w-full grid-cols-3 sm:w-[32rem]">
+      <Tabs defaultValue={["xarita", "tatil", "kuzatuv"].find((t) => t === new URLSearchParams(window.location.search).get("tab")) ?? "maktablar"}>
+        <TabsList className="grid h-12 w-full grid-cols-4 sm:w-[38rem] [&_svg]:hidden sm:[&_svg]:block">
           <TabsTrigger value="maktablar" className="h-full gap-2"><Building2 className="h-4 w-4" /> Ro'yxat</TabsTrigger>
+          <TabsTrigger value="xarita" className="h-full gap-2"><MapPinned className="h-4 w-4" /> Xarita</TabsTrigger>
           <TabsTrigger value="tatil" className="h-full gap-2"><CalendarOff className="h-4 w-4" /> Ta'til</TabsTrigger>
           <TabsTrigger value="kuzatuv" className="h-full gap-2"><Eye className="h-4 w-4" /> Jurnal</TabsTrigger>
         </TabsList>
@@ -142,6 +147,11 @@ export default function MaktablarPage() {
           )}
         </TabsContent>
 
+        <TabsContent value="xarita" className="mt-4">
+          {loading ? <Loader2 className="mx-auto my-16 h-6 w-6 animate-spin text-muted-foreground" />
+            : <MaktablarXaritasi list={list} belgila={(id) => { const school = list.find((s) => s.id === id); if (school) setOyna({ tur: "joy", school }); }} />}
+        </TabsContent>
+
         <TabsContent value="tatil" className="mt-4">
           <Card><CardContent className="space-y-3 p-4">
             <h2 className="font-semibold">Hamma maktab uchun ta'til</h2>
@@ -162,6 +172,14 @@ export default function MaktablarPage() {
       {oyna?.tur === "tahrir" && <SchoolForm school={oyna.school} onClose={yop} onSaved={refresh} />}
       {oyna?.tur === "surat" && <SuratOynasi school={oyna.school} onClose={yop} />}
       {oyna?.tur === "turniket" && <TurniketDialog school={oyna.school} onClose={yop} onSaved={refresh} />}
+      {oyna?.tur === "joy" && (
+        <Dialog open onOpenChange={(o) => { if (!o) { yop(); void refresh(); } }}>
+          <DialogContent className="max-h-[92dvh] overflow-y-auto [&>*]:min-w-0">
+            <DialogHeader><DialogTitle>{oyna.school.nom}: joylashuvi</DialogTitle><DialogDescription className="sr-only">Maktab va qurilmalar joyi</DialogDescription></DialogHeader>
+            <MaktabJoyi id={oyna.school.id} />
+          </DialogContent>
+        </Dialog>
+      )}
       {oyna?.tur === "direktor" && (
         <DirectorDialog school={oyna.school} onClose={yop} onSaved={refresh} openStaff={() => void enterSchool(oyna.school.id, "/staff")} />
       )}

@@ -54,6 +54,7 @@ const Kutubxona = lazy(() => import("@/modules/library/library-page"));
 const AdminResetPage = lazy(() => import("@/modules/admin/reset-page"));
 const TumanRahbariPage = lazy(() => import("@/modules/admin/tuman-rahbari-page"));
 const TumanUmumiy = lazy(() => import("@/modules/tuman/tuman-dashboard"));
+const MaktabJoyiPage = lazy(() => import("@/modules/joylashuv/maktab-joyi-page"));
 const TumanMaktab = lazy(() => import("@/modules/tuman/maktab-page"));
 const MaktablarPage = lazy(() => import("@/modules/admin/schools-page"));
 const ReytingPage = lazy(() => import("@/modules/rating/rating-page"));
@@ -220,6 +221,7 @@ function Router() {
 
       <Route path="/qollanmalar"><ProtectedRoute component={QollanmalarPage} /></Route>
       <Route path="/announcements"><ProtectedRoute component={AnnouncementsPage} /></Route>
+      <Route path="/maktab-joyi"><ProtectedRoute component={MaktabJoyiPage} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
       <Route path="/faceid/kiosk"><KioskRoute component={FaceKioskPage} roles={["admin","director","zam_direktor","zavuch"]} faceLock /></Route>
       <Route path="/faceid/enroll"><ProtectedRoute component={FaceEnrollPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} faceLock /></Route>
       <Route path="/faceid/today"><ProtectedRoute component={FaceTodayPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} faceLock /></Route>

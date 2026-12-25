@@ -7,12 +7,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CalendarOff, ChevronRight, GraduationCap, ListChecks, Loader2, ScanFace, Send } from "lucide-react";
+import { CalendarOff, ChevronRight, GraduationCap, ListChecks, Loader2, MapPin, ScanFace, Send } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { api } from "@/lib/face";
 import { uzDayText } from "@/lib/uz-date";
+import { useMaktabJoyi } from "@/modules/joylashuv/maktab-joyi";
+import { tokendagiMaktab } from "@/lib/view-school";
 import { SettingsPanel, type Settings } from "./settings-panel";
 import { tasdiqla } from "@/lib/tasdiq";
 
@@ -63,6 +65,10 @@ export default function FaceIdPage() {
     queryFn: () => api<Overview>("/faceid/overview"),
     refetchInterval: 30_000,
   });
+
+  const maktab = tokendagiMaktab();
+  const joy = useMaktabJoyi(maktab).data;
+  const joyHolati = joy && (joy.lat === null ? "Belgilanmagan" : joy.planshetlar.some((p) => p.holat === "uzoq") ? "Planshet boshqa joyda" : "Belgilangan");
 
   const [sending, setSending] = useState(false);
   const [summing, setSumming] = useState(false);
@@ -224,7 +230,16 @@ export default function FaceIdPage() {
         </TabsContent>
       )}
 
-      <TabsContent value="settings" className="mt-0"><SettingsPanel isAdmin={user?.role === "admin"} /></TabsContent>
+      <TabsContent value="settings" className="mt-0 space-y-4">
+        {joy && (
+          <Link href="/maktab-joyi" className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card p-4 shadow-sm hover:bg-muted/50">
+            <MapPin className="h-5 w-5 shrink-0 text-primary" />
+            <span className="min-w-0 flex-1"><b className="block font-semibold">Maktab joylashuvi</b><span className={`text-sm ${joyHolati === "Belgilangan" ? "text-muted-foreground" : "font-medium text-amber-700 dark:text-amber-300"}`}>{joyHolati}</span></span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          </Link>
+        )}
+        <SettingsPanel isAdmin={user?.role === "admin"} />
+      </TabsContent>
     </Tabs>
   );
 }
