@@ -698,7 +698,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
         <Guirlanda ustida={onHome} />
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 pb-28 lg:pb-20">
+        <main className="flex-1 overflow-y-auto p-4 pb-28 md:p-6 md:pb-28 lg:p-8 lg:pb-20">
           <div className="mx-auto max-w-6xl">
             {faceLockedForMgmt ? (
               <div className="mb-4 rounded-xl border border-rose-400/40 bg-rose-500/10 px-4 py-3 flex items-start gap-2.5">
