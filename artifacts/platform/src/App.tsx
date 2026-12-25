@@ -68,6 +68,7 @@ const OtaOnaSahifa = lazy(() => import("@/modules/ota-ona/ota-ona-page"));
 const AnnouncementsPage = lazy(() => import("@/modules/announcements/announcements-page"));
 const ChatPage = lazy(() => import("@/modules/announcements/support-chat-page"));
 const OquvYiliSahifa = lazy(() => import("@/modules/oquv-yili/oquv-yili-page"));
+const EtiborSahifa = lazy(() => import("@/modules/etibor/etibor"));
 const ArxivSahifa = lazy(() => import("@/modules/arxiv/arxiv-page"));
 const VaraqaSahifa = lazy(() => import("@/modules/varaqa/varaqa-page"));
 const TangaPage = lazy(() => import("@/modules/games/coins-page"));
@@ -186,6 +187,7 @@ function Router() {
       <Route path="/staff/:id/subjects"><ProtectedRoute component={StaffSubjectsPage} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
 
       <Route path="/orinbosar"><ProtectedRoute component={OrinbosarSahifa} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
+      <Route path="/etibor"><ProtectedRoute component={EtiborSahifa} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/chorak"><ProtectedRoute component={ChorakSahifa} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/uy-vazifa"><ProtectedRoute component={UyVazifaSahifa} roles={["student","admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/baholash"><ProtectedRoute component={BaholashPage} /></Route>

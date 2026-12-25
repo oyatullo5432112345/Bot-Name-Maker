@@ -8,8 +8,7 @@ import { isRateLimited } from "../../lib/rate-limit.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { studentByLogin, studentPayload } from "../auth/account.js";
 import { createSessionToken, requireAuth } from "../auth/session.js";
-import { IS_HEAD } from "../staff/class-teacher.js";
-import { egaTop, kim, rahbar, type Kim } from "../varaqa/ombor.js";
+import { boshqaradi, egaTop, kim, rahbar, type Kim } from "../varaqa/ombor.js";
 import { ALOQALAR, birlashtir, oilasi, takliflar, tayyor, type Shaxs, type ShaxsTuri } from "./ombor.js";
 
 const router: IRouter = Router();
@@ -17,26 +16,14 @@ const amal = (fn: (req: Request, k: Kim) => Promise<unknown>): RequestHandler =>
   try { await tayyor; res.setHeader("Cache-Control", "no-store"); res.json(await fn(req, kim(req))); } catch (err) { replyError(res, err); }
 };
 
-/** Kim bog'lay oladi: rahbariyat butun maktabda, sinf rahbari o'z sinfi qatnashgan oilada */
-async function huquq(k: Kim): Promise<{ mid: number; sinf: string | null }> {
-  if (rahbar(k)) {
-    if (k.maktab === null) throw new Refusal(400, "Avval maktabni tanlang");
-    return { mid: k.maktab, sinf: null };
-  }
-  const c = k.rol === "student" ? null : await queryOne<{ name: string; maktab_id: number }>(
-    `SELECT c.name, c.maktab_id FROM staff s JOIN classes c ON ${IS_HEAD} WHERE s.id::text = $1 LIMIT 1`, [k.id]);
-  if (!c) throw new Refusal(403, "Ruxsat yo'q");
-  return { mid: c.maktab_id, sinf: c.name };
-}
-
 router.get("/oila/takliflar", requireAuth, amal(async (_req, k) => {
-  const h = await huquq(k);
+  const h = await boshqaradi(k);
   return (await takliflar(h.mid)).filter((t) => !h.sinf || t.azolar.some((a) => a.tur === "oquvchi" && a.izoh === h.sinf));
 }));
 
 /** Taklif kaliti orqali olinadi: mijoz yuborgan ro'yxatga ishonilmaydi */
 async function taklifTop(k: Kim, kalit: unknown) {
-  const h = await huquq(k);
+  const h = await boshqaradi(k);
   const t = (await takliflar(h.mid)).find((x) => x.kalit === kalit && (!h.sinf || x.azolar.some((a) => a.tur === "oquvchi" && a.izoh === h.sinf)));
   if (!t) throw new Refusal(404, "Bu taklif endi yo'q");
   return t;
@@ -69,7 +56,7 @@ router.get("/oila", requireAuth, amal(async (req, k) => {
 }));
 
 router.get("/oila/izla", requireAuth, amal(async (req, k) => {
-  const { mid } = await huquq(k);
+  const { mid } = await boshqaradi(k);
   const q = String(req.query["q"] ?? "").trim().toLowerCase().replace(/[%_\\]/g, "");
   if (q.length < 3) return [];
   return query(
@@ -81,7 +68,7 @@ router.get("/oila/izla", requireAuth, amal(async (req, k) => {
 router.post("/oila/azo", requireAuth, amal(async (req, k) => {
   const e = await egaTop(k, req.query);
   if (!tahrirlaydi(k, e)) throw new Refusal(403, "Qarindoshni sinf rahbari yoki rahbariyat qo'shadi");
-  const { mid } = await huquq(k);
+  const { mid } = await boshqaradi(k);
   const b = (req.body ?? {}) as Record<string, unknown>;
   const aloqa = String(b["aloqa"] ?? "");
   if (!ALOQALAR.includes(aloqa)) throw new Refusal(400, "Kim bo'lishini tanlang");

@@ -77,3 +77,15 @@ export async function egaTop(k: Kim, q: { o?: unknown; x?: unknown; a?: unknown 
     `SELECT 1 FROM staff s JOIN classes c ON ${IS_HEAD} WHERE s.id::text = $1 AND c.maktab_id = $2 AND c.name = $3`, [k.id, e.maktab_id, e.class_name])) return { ...e, ozi };
   throw new Refusal(404, "Varaqa topilmadi");
 }
+
+/** Kimning o'quvchilariga mas'ul: rahbariyat butun maktabga, sinf rahbari o'z sinfiga. Qolganlarga 403 */
+export async function boshqaradi(k: Kim): Promise<{ mid: number; sinf: string | null }> {
+  if (rahbar(k)) {
+    if (k.maktab === null) throw new Refusal(400, "Avval maktabni tanlang");
+    return { mid: k.maktab, sinf: null };
+  }
+  const c = k.rol === "student" ? null : await queryOne<{ name: string; maktab_id: number }>(
+    `SELECT c.name, c.maktab_id FROM staff s JOIN classes c ON ${IS_HEAD} WHERE s.id::text = $1 LIMIT 1`, [k.id]);
+  if (!c) throw new Refusal(403, "Ruxsat yo'q");
+  return { mid: c.maktab_id, sinf: c.name };
+}

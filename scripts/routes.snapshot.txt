@@ -77,6 +77,7 @@ GET /elib/messages  requireRole
 GET /elib/my-history  requireAuth
 GET /elib/overview  requireRole
 GET /elib/quiz/:book_id  requireAuth
+GET /etibor  requireAuth
 GET /faceid/archive  -
 GET /faceid/archive.xlsx  -
 GET /faceid/classes  -
@@ -252,6 +253,7 @@ POST /elib/borrow  requireAuth
 POST /elib/message  requireAuth
 POST /elib/quiz  requireAuth
 POST /elib/return  requireAuth
+POST /etibor/gaplashdim  requireAuth
 POST /faceid/absence-notice  -
 POST /faceid/checkin  -
 POST /faceid/chronic  -
@@ -401,6 +403,7 @@ GET /students/public  <  /students/:id
 /staff/bulk-new  <ProtectedRoute component={BulkNewStaff} roles={["admin","director","zam_direktor","zavuch"]} />
 /staff/:id/subjects  <ProtectedRoute component={StaffSubjectsPage} roles={["admin","director","zam_direktor","zavuch"]} />
 /orinbosar  <ProtectedRoute component={OrinbosarSahifa} roles={["admin","director","zam_direktor","zavuch"]} />
+/etibor  <ProtectedRoute component={EtiborSahifa} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /chorak  <ProtectedRoute component={ChorakSahifa} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /uy-vazifa  <ProtectedRoute component={UyVazifaSahifa} roles={["student","admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />
 /baholash  <ProtectedRoute component={BaholashPage} />
