@@ -17,7 +17,7 @@ export interface Variant { matn: string; izoh: string; togri?: boolean }
 export interface Savol { id: string; savol: string; variantlar: Variant[] }
 export interface Modul {
   id: string; nom: string; rasm: string; daqiqa: number;
-  /** Tayyor dars videosi manzili (MP4 yoki HLS). Bo'lmasa slaydlar ovozli o'qiladi */
+  /** Dars videosi (MP4), yonida shu nomli .webp muqova turadi. Bo'lmasa faqat ovozli slaydlar chiqadi */
   video: string | null;
   maqsad: string[];
   /** ovozlar: slaydning tayyor ovoz fayllari, vaqt: har gap boshlanadigan soniya. scripts/kurs-ovozi/yarat.py yozadi */

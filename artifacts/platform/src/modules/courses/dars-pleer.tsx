@@ -1,6 +1,6 @@
-// Ovozli dars pleyeri: video bo'lsa video, bo'lmasa ovozli slaydlar. Qismlar tartib bilan eshitiladi, to'xtagan joyi eslab qolinadi.
+// Ovozli dars pleyeri: ovozli slaydlar, videosi bor modulda avval video turadi (xohlagan odam slaydga o'tadi). Qismlar tartib bilan eshitiladi, to'xtagan joyi eslab qolinadi.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { FileText, Lock, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Volume2, VolumeX } from "lucide-react";
+import { Clapperboard, FileText, Headphones, Lock, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { kursSurati, type Slayd } from "./modul-turlari";
@@ -30,7 +30,8 @@ function saqlangan(kalit: string, jami: number): { slayd: number; eshitilgan: nu
 
 export function DarsPleer({ video, slaydlar, tr, kalit, erkin, korildi, yangradi }: Props) {
   const [bosh] = useState(() => saqlangan(kalit, slaydlar.length));
-  const [videoXato, setVideoXato] = useState(false);
+  const [videoda, setVideoda] = useState(!!video);
+  const korilgan = useRef(0); // videoning ko'rilgan joyi, soniya
   const [matnOchiq, setMatnOchiq] = useState(false);
   const [sozlash, setSozlash] = useState(false);
   const [joy, setJoy] = useState({ slayd: bosh.slayd, gap: 0 });
@@ -50,7 +51,7 @@ export function DarsPleer({ video, slaydlar, tr, kalit, erkin, korildi, yangradi
   const tayyor = soz.kim === "telefon" ? undefined : s.ovozlar?.[soz.kim];
   const fayl = tayyor && tayyor.fayl !== buzuq ? tayyor.fayl : null;
   const ochiq = (i: number) => i >= 0 && i < slaydlar.length && (erkin || i <= eshitilgan);
-  const foydalaniladi = !video || videoXato;
+  const foydalaniladi = !videoda;
 
   useEffect(() => { try { localStorage.setItem(kalit, JSON.stringify({ slayd: joy.slayd, eshitilgan })); } catch { /* saqlanmasa boshidan boshlanadi */ } }, [kalit, joy.slayd, eshitilgan]);
   useEffect(() => { if (foydalaniladi && eshitilgan >= slaydlar.length) korildi(); }, [eshitilgan, foydalaniladi]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -115,11 +116,28 @@ export function DarsPleer({ video, slaydlar, tr, kalit, erkin, korildi, yangradi
     </Button>
   );
 
-  if (!foydalaniladi) {
+  const tanlov = video && (
+    <div role="radiogroup" aria-label={tr("Dars turi")} className="grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1 sm:max-w-sm">
+      {([[true, "Video", Clapperboard], [false, "Ovozli dars", Headphones]] as const).map(([v, nom, Belgi]) => (
+        <button key={nom} type="button" role="radio" aria-checked={videoda === v} onClick={() => { setOynayapti(false); setVideoda(v); }}
+          className={`flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl text-base font-semibold ${videoda === v ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
+          <Belgi className="h-5 w-5" /> {tr(nom)}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (videoda) {
     return (
       <div className="space-y-3">
-        <video src={video!} controls playsInline preload="metadata" className="aspect-video w-full rounded-3xl bg-black" onPlay={() => yangradi(true)} onPause={() => yangradi(false)} onEnded={korildi} onError={() => setVideoXato(true)} />
-        <div className="flex flex-wrap gap-2">{matnTugma}<Button variant="ghost" className="h-11" onClick={korildi}>{tr("Ko'rib bo'ldim")}</Button></div>
+        {tanlov}
+        <video src={video!} poster={video!.replace(/\.mp4$/, ".webp")} controls controlsList="nodownload" playsInline preload="metadata"
+          className="mx-auto block aspect-[96/89] max-h-[60vh] w-full rounded-3xl bg-[#0a1c5c] object-contain"
+          onPlay={() => yangradi(true)} onPause={() => yangradi(false)} onEnded={() => { yangradi(false); korildi(); }} onError={() => setVideoda(false)}
+          // Birinchi ko'rishda oldinga sakrab bo'lmaydi, orqaga qaytish mumkin
+          onTimeUpdate={(e) => { const v = e.currentTarget; if (!v.seeking && v.currentTime < korilgan.current + 2) korilgan.current = Math.max(korilgan.current, v.currentTime); }}
+          onSeeking={(e) => { const v = e.currentTarget; if (!erkin && v.currentTime > korilgan.current + 1) v.currentTime = korilgan.current; }} />
+        {matnTugma}
         {skript}
       </div>
     );
@@ -127,6 +145,7 @@ export function DarsPleer({ video, slaydlar, tr, kalit, erkin, korildi, yangradi
 
   return (
     <div className="space-y-3">
+      {tanlov}
       <section aria-label={tr("Ovozli dars")} className="overflow-hidden rounded-3xl bg-[radial-gradient(120%_90%_at_50%_0%,#2a62dc,#12309a_55%,#0a1c5c)] text-white shadow-lg shadow-blue-950/30">
         <div className="flex items-center justify-between gap-2 px-4 pt-3">
           <span className="whitespace-nowrap text-sm font-medium tabular-nums text-white/85">{tr(`${joy.slayd + 1}/${slaydlar.length}-qism`)}</span>

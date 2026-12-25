@@ -125,7 +125,7 @@ function ModulIchi({ id }: { id: string }) {
         <>
           <DarsPleer video={m.dars.video} slaydlar={m.dars.slaydlar} tr={tr} kalit={`talim_dars_${user?.login ?? ""}_${m.id}`} erkin={m.bosqich >= 2}
             korildi={() => setKorildi(true)} yangradi={(ha) => { vaqt.yangraydi.current = ha; }} />
-          {!korildi && m.bosqich < 2 && <p className="text-center text-sm text-muted-foreground">{tr(m.amal ? "Hamma qismni eshiting, keyin ulash ochiladi." : "Hamma qismni eshiting, keyin misol ochiladi.")}</p>}
+          {!korildi && m.bosqich < 2 && <p className="text-center text-sm text-muted-foreground">{tr(m.dars.video ? "Videoni oxirigacha ko'ring yoki hamma qismni eshiting, keyin ulash ochiladi." : "Hamma qismni eshiting, keyin misol ochiladi.")}</p>}
           {davom(2, m.amal ? "Guruhni ulashga o'tish" : "Misolga o'tish", !korildi && m.bosqich < 2)}
         </>
       )}
