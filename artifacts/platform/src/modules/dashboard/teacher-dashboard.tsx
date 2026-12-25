@@ -70,7 +70,7 @@ export function TeacherDashboard() {
       {myClass && (
         <Card>
           <CardContent className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
-            <img src={`${import.meta.env.BASE_URL}imagine/bolim/sinflar.webp`} alt="" className="h-16 w-16 object-contain" />
+            <img src={`${import.meta.env.BASE_URL}imagine/foto/k/sinflar.webp`} alt="" className="h-16 w-16 rounded-2xl object-cover" />
             <div className="min-w-0 flex-1">
               <p className="text-sm text-muted-foreground">Rahbarlik sinfim</p>
               <p className="text-2xl font-bold">{myClass.class_name}</p>

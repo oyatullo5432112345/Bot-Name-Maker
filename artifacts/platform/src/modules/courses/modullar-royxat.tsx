@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Award, ChevronRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { bolimRasmi, type BolimRasm } from "@/components/bolim-sarlavha";
+import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { api } from "@/lib/face";
 import { uzSana } from "@/lib/uz-date";
 import { BOSQICHLAR, type Modullar, type Sertifikat } from "./modul-turlari";
@@ -12,7 +12,7 @@ import { SertifikatOyna } from "./sertifikat-oyna";
 
 export const useModullar = () => useQuery<Modullar>({ queryKey: ["kurs-modullar"], queryFn: () => api<Modullar>("/kurs/modullar"), staleTime: 0 });
 
-const rasm = (r: string) => (r === "oquvchi" ? `${import.meta.env.BASE_URL}imagine/kirish/sumka.webp` : bolimRasmi(r as BolimRasm));
+const rasm = (r: string) => bolimRasmi(r);
 
 export function ModullarRoyxat({ tr }: { tr: (s: string) => string }) {
   const { data, isError, refetch } = useModullar();
@@ -27,7 +27,7 @@ export function ModullarRoyxat({ tr }: { tr: (s: string) => string }) {
           return (
             <li key={m.id}>
               <Link href={`/kurs/modul/${m.id}`} className="flex items-center gap-3 rounded-3xl border bg-card p-4 shadow-sm transition-colors hover:border-primary">
-                <img src={rasm(m.rasm)} alt="" width={72} height={72} className="h-[72px] w-[72px] shrink-0 object-contain" />
+                <img src={rasm(m.rasm)} alt="" width={72} height={72} className="h-[72px] w-[72px] shrink-0 rounded-2xl object-cover" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-lg font-bold leading-tight">{tr(m.nom)}</span>
                   <span className="mt-0.5 block text-sm text-muted-foreground">{tr(tugadi ? "Tugatilgan, sertifikat olingan" : m.bosqich ? `Keyingisi: ${BOSQICHLAR[m.bosqich]!.toLowerCase()}` : `${m.daqiqa} daqiqa, 5 bosqich`)}</span>

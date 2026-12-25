@@ -2,12 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import { FileText, Pause, Play, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { bolimRasmi, type BolimRasm } from "@/components/bolim-sarlavha";
+import { bolimRasmi } from "@/components/bolim-sarlavha";
 import type { Slayd } from "./modul-turlari";
 import { gapOqi, gaplarga, useOvoz } from "./ovoz";
 
 const TEZLIK = [0.75, 1, 1.25, 1.5];
-const rasm = (r: string) => (r === "oquvchi" ? `${import.meta.env.BASE_URL}imagine/kirish/sumka.webp` : bolimRasmi(r as BolimRasm));
+const rasm = (r: string) => bolimRasmi(r);
 
 export function DarsPleer({ video, slaydlar, tr, korildi }: { video: string | null; slaydlar: Slayd[]; tr: (s: string) => string; korildi: () => void }) {
   const [videoXato, setVideoXato] = useState(false);
@@ -111,7 +111,7 @@ export function DarsPleer({ video, slaydlar, tr, korildi }: { video: string | nu
           ))}
         </div>
         <div key={joy.slayd} className="flex min-h-[21rem] flex-col items-center px-5 pb-4 pt-2 text-center motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 sm:min-h-80">
-          <img src={rasm(s.rasm)} alt="" className={`h-32 w-32 object-contain drop-shadow-[0_12px_14px_rgba(4,12,50,.4)] sm:h-40 sm:w-40 ${oynayapti ? "dars-rasm" : ""}`} />
+          <img src={rasm(s.rasm)} alt="" className={`h-32 w-32 rounded-3xl object-cover shadow-[0_12px_24px_-6px_rgba(4,12,50,.6)] sm:h-40 sm:w-40 ${oynayapti ? "dars-rasm" : ""}`} />
           <h2 className="mt-3 text-xl font-bold leading-tight">{tr(s.sarlavha)}</h2>
           <p aria-live="off" className="mt-2 flex min-h-20 max-w-prose items-center text-lg leading-snug text-white/95">{tr(gaplar[joy.gap] ?? "")}</p>
         </div>
