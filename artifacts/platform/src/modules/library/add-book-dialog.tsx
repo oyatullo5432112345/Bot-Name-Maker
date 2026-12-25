@@ -34,7 +34,7 @@ async function shrinkCover(file: File): Promise<string> {
 }
 
 interface QDraft { q: string; options: string[]; correct: number }
-export function AddBookDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+export function AddBookDialog({ onClose, onDone, hammaga }: { hammaga: boolean; onClose: () => void; onDone: () => void }) {
   const { toast } = useToast();
   const [f, setF] = useState({ title: "", author: "", cover_url: "", pdf_url: "", audio_url: "", excerpt: "", description: "" });
   const [coverData, setCoverData] = useState("");
@@ -86,6 +86,7 @@ export function AddBookDialog({ onClose, onDone }: { onClose: () => void; onDone
   );
   return (
     <Shell title="Yangi kitob" onClose={onClose} wide>
+      {hammaga && <p className="rounded-xl bg-primary/10 px-3 py-2 text-sm">Maktab tanlanmagan: kitob hamma maktabga ochiq bo'ladi.</p>}
       <Input className="h-11" placeholder="Kitob nomi *" value={f.title} onChange={(e) => set("title", e.target.value)} />
       <Input className="h-11" placeholder="Muallif" value={f.author} onChange={(e) => set("author", e.target.value)} />
       <div className="flex items-center gap-3">

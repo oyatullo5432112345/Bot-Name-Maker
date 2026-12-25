@@ -4,18 +4,27 @@ import { Router, type IRouter } from "express";
 import { query } from "../../lib/db.js";
 import { isoUtc } from "../../lib/iso-utc.js";
 import { replyError } from "../../lib/reply-error.js";
+import { nomla } from "./fond.js";
 import { currentReader, requireLibrarian } from "./library.js";
 
 const router: IRouter = Router();
 
 router.get("/elib/history", requireLibrarian, async (req, res): Promise<void> => {
   try {
-    res.json(await query(
-      `SELECT br.student_login, br.student_name, br.class_name, ${isoUtc("br.borrowed_at")} AS borrowed_at,
+    res.json(nomla(await query<{ book_id: string; title: string | null; author: string | null; question_count: number | null }>(
+      `SELECT * FROM (
+       SELECT br.book_id, NULL::int AS oqilgan, NULL::int AS sahifalar, NULL::int AS soniya, br.student_login, br.student_name, br.class_name, ${isoUtc("br.borrowed_at")} AS borrowed_at,
               ${isoUtc("br.returned_at")} AS returned_at, br.quiz_passed, br.quiz_score,
               jsonb_array_length(b.questions) AS question_count, b.title, b.author
-         FROM elib_borrows br JOIN elib_books b ON b.id = br.book_id
-        WHERE $1::int IS NULL OR br.maktab_id = $1 ORDER BY br.borrowed_at DESC LIMIT 300`, [currentReader(req).school]));
+         FROM elib_borrows br LEFT JOIN elib_books b ON b.id = br.book_id
+        WHERE $1::int IS NULL OR br.maktab_id = $1
+       UNION ALL -- platformada o'qiyotgan, hali olmagan yoki test topshirmaganlar
+       SELECT o.kitob_id, cardinality(o.oqilgan), o.sahifalar, o.soniya, o.login, COALESCE(u.full_name, ''), COALESCE(u.class_name, ''), ${isoUtc("o.yangilandi")},
+              NULL, FALSE, -1, jsonb_array_length(b.questions), b.title, b.author
+         FROM elib_oqish o JOIN users u ON u.login = o.login LEFT JOIN elib_books b ON b.id = o.kitob_id
+        WHERE cardinality(o.oqilgan) > 0 AND ($1::int IS NULL OR u.maktab_id = $1)
+          AND NOT EXISTS (SELECT 1 FROM elib_borrows x WHERE x.book_id = o.kitob_id AND x.student_login = o.login)
+       ) h ORDER BY borrowed_at DESC LIMIT 300`, [currentReader(req).school])));
   } catch (err) { replyError(res, err); }
 });
 
@@ -30,7 +39,7 @@ router.get("/elib/overview", requireLibrarian, async (req, res): Promise<void> =
   try {
     const [books, classes, names] = await Promise.all([
       query<{ maktab_id: number; cnt: number }>(
-        "SELECT maktab_id, COUNT(*)::int AS cnt FROM elib_books WHERE $1::int IS NULL OR maktab_id = $1 GROUP BY maktab_id", [school]),
+        "SELECT maktab_id, COUNT(*)::int AS cnt FROM elib_books WHERE maktab_id IS NOT NULL AND ($1::int IS NULL OR maktab_id = $1) GROUP BY maktab_id", [school]),
       query<ClassStat>(
         `SELECT maktab_id, COALESCE(NULLIF(class_name, ''), '—') AS class_name, COUNT(*)::int AS total,
                 COUNT(*) FILTER (WHERE quiz_passed)::int AS passed

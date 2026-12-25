@@ -1,6 +1,7 @@
 // Kutubxona (/kutubxona): kitoblar ro'yxati yoki 3D javon va oynalar
-import { useEffect, useState, lazy, Suspense } from "react";
-import { Loader2, Trophy, Plus, Send, MessageSquare, Lock, Clock, BookMarked, History, Building2, Box, LayoutGrid, CheckCircle2, type LucideIcon } from "lucide-react";
+import { useEffect, useMemo, useState, lazy, Suspense } from "react";
+import { Loader2, Trophy, Plus, Send, MessageSquare, Lock, Clock, BookMarked, History, Building2, Box, LayoutGrid, CheckCircle2, Search, type LucideIcon } from "lucide-react";
+import { useLocation } from "wouter";
 import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
 import { AmalMenyu } from "@/components/royxat";
 import { useToast } from "@/hooks/use-toast";
@@ -8,7 +9,8 @@ import { api } from "@/lib/face";
 import { AddBookDialog } from "./add-book-dialog";
 import { BookActions, BookDialog, type BookHandlers } from "./book-actions";
 import { InboxDialog, OverviewDialog, ReadersDialog } from "./librarian-dialogs";
-import { Muqova, canBorrow, type Book, type BooksResp } from "./library-shared";
+import { DavomEt, Seriya } from "./oqish-lavha";
+import { Muqova, canBorrow, foizi, type Book, type BooksResp } from "./library-shared";
 import { QuizDialog } from "./quiz-dialog";
 import { LeaderboardDialog, MessageDialog, MyHistoryDialog } from "./reader-dialogs";
 
@@ -20,12 +22,16 @@ const daysLeft = (due: string) => Math.ceil((new Date(due).getTime() - Date.now(
 
 export default function Kutubxona() {
   const { toast } = useToast();
+  const [, git] = useLocation();
   const [data, setData] = useState<BooksResp | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
   const [quizBook, setQuizBook] = useState<Book | null>(null);
   const [openId, setOpenId] = useState("");
   const [dialog, setDialog] = useState<DialogName | null>(null);
+  const [janr, setJanr] = useState("");
+  const [soz, setSoz] = useState("");
+  const [oxirgisi] = useState(() => { try { return localStorage.getItem("talim_oxirgi_kitob") ?? ""; } catch { return ""; } });
   const [use3D, setUse3D] = useState(false);
 
   const load = async () => { try { setData(await api<BooksResp>("/elib/books")); } catch (e) { toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message }); } finally { setLoading(false); } };
@@ -52,9 +58,13 @@ export default function Kutubxona() {
   };
 
   const close = () => setDialog(null);
-  const books = data?.books ?? [];
+  const books = useMemo(() => data?.books ?? [], [data]);
   const openBook = books.find((b) => b.id === openId);
-  const reading = books.filter((b) => b.my_borrow && !b.my_borrow.quiz_passed && !canBorrow(b));
+  const reading = books.filter((b) => !b.ochiq && b.my_borrow && !b.my_borrow.quiz_passed && !canBorrow(b));
+  const davom = books.find((b) => b.id === oxirgisi && b.ochiq && b.oqish && !b.oqish.tugatdi) ?? books.find((b) => b.ochiq && b.oqish && !b.oqish.tugatdi);
+  const janrlar = [...new Set(books.map((b) => b.janr).filter(Boolean))];
+  const qidir = soz.trim().toLowerCase();
+  const korinadi = useMemo(() => books.filter((b) => (!janr || b.janr === janr) && (!qidir || `${b.title} ${b.author}`.toLowerCase().includes(qidir))), [books, janr, qidir]);
   const handlers: Omit<BookHandlers, "data"> = {
     busy,
     onBorrow: (b) => void borrow(b),
@@ -74,7 +84,7 @@ export default function Kutubxona() {
 
   return (
     <div className="space-y-5 animate-fade-in-up">
-      <BolimSarlavha rasm="kutubxona" nom="Kutubxona" izoh={`Kitobni ${data?.borrow_days ?? 10} kunga bepul oling, o'qing va testdan o'ting`} />
+      <BolimSarlavha rasm="kutubxona" nom="Kutubxona" izoh="Kitob o'qing, testdan o'ting va tanga oling" />
 
       <div className={`grid grid-cols-3 gap-2 ${data?.can_manage ? "lg:grid-cols-6" : ""}`}>
         {tugmalar.map(({ nom, icon: Icon, oyna }) => (
@@ -90,6 +100,9 @@ export default function Kutubxona() {
           <Lock className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" /> Qo'lingizdagi kitobni tugatsangiz, yangisini olasiz.
         </p>
       )}
+
+      {davom && <DavomEt book={davom} />}
+      <Seriya />
 
       {data && reading.map((b) => {
         const kun = daysLeft(b.my_borrow!.due_at), testi = !!b.my_borrow!.returned_at;
@@ -125,24 +138,34 @@ export default function Kutubxona() {
               ))}
             </div>
           </div>
-          {use3D ? (
-            <div className="h-[60vh] min-h-[380px] overflow-hidden rounded-2xl border bg-[#0E1230]">
-              <Suspense fallback={<div className="flex h-full items-center justify-center gap-2 text-sm text-white"><Loader2 className="h-5 w-5 animate-spin" /> 3D javon yuklanmoqda</div>}>
-                <BookShelf3D books={books} onSelect={(b) => setOpenId(b.id)} />
-              </Suspense>
+          {books.length > 6 && (
+            <div className="space-y-2">
+              <label className="relative block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input value={soz} onChange={(e) => setSoz(e.target.value)} placeholder="Kitob yoki muallif" aria-label="Kitob qidirish" className="h-11 w-full rounded-xl border bg-card pl-9 pr-3 text-base sm:text-sm" /></label>
+              {janrlar.length > 1 && (
+                <div className="flex flex-wrap gap-2">
+                  {["", ...janrlar].map((j) => <button key={j} onClick={() => setJanr(j)} aria-pressed={janr === j} className={`min-h-9 rounded-full border px-3.5 text-sm font-medium ${janr === j ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>{j || "Hammasi"}</button>)}
+                </div>
+              )}
             </div>
+          )}
+          {korinadi.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Bunday kitob topilmadi</p> : use3D ? (
+            <Suspense fallback={<div className="flex h-[62vh] min-h-[400px] items-center justify-center rounded-2xl border"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}>
+              <div className="h-[62vh] min-h-[400px] overflow-hidden rounded-2xl border"><BookShelf3D books={korinadi} onSelect={(b) => setOpenId(b.id)} /></div>
+            </Suspense>
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
-              {books.map((b) => (
+              {korinadi.map((b) => (
                 <li key={b.id} className="relative min-w-0 rounded-2xl border bg-card p-2.5 shadow-sm">
                   <button onClick={() => setOpenId(b.id)} className="block w-full text-left">
                     <Muqova nom={b.title} url={b.cover_url} />
                     <span className="mt-2 block break-words font-bold leading-snug">{b.title}</span>
                     {b.author && <span className="block break-words text-sm text-muted-foreground">{b.author}</span>}
                     {b.my_borrow?.quiz_passed ? <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><CheckCircle2 className="h-4 w-4" /> O'qilgan</span>
+                      : b.ochiq && b.oqish ? <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: `${foizi(b)}%` }} /></span>
                       : reading.includes(b) && <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-amber-700 dark:text-amber-300"><Clock className="h-4 w-4" /> {b.my_borrow?.returned_at ? "Testi qolgan" : "O'qiyapsiz"}</span>}
                   </button>
-                  {data.can_manage && (
+                  {data.can_manage && !b.fond && (!b.ochiq || data.hammaga) && (
                     <span className="absolute right-3.5 top-3.5 rounded-xl bg-background/90 shadow">
                       <AmalMenyu kim={b.title} amallar={[]} ochirish={{ matn: `"${b.title}" va o'quvchilarning shu kitob bo'yicha natijalari o'chadi.`, bajar: () => void del(b) }} />
                     </span>
@@ -162,7 +185,7 @@ export default function Kutubxona() {
       {dialog === "overview" && <OverviewDialog onClose={close} />}
       {dialog === "readers" && <ReadersDialog onClose={close} />}
       {dialog === "inbox" && <InboxDialog onClose={close} />}
-      {dialog === "add" && <AddBookDialog onClose={close} onDone={() => { close(); void load(); }} />}
+      {dialog === "add" && <AddBookDialog hammaga={!!data?.hammaga} onClose={close} onDone={() => { close(); void load(); }} />}
     </div>
   );
 }
