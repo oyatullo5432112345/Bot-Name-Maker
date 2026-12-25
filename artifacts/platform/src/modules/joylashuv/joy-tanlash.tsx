@@ -72,10 +72,11 @@ export function JoyTanlash({ boshi, ozgardi, nom, gpsShart = false, avto = false
       <Button type="button" variant="outline" className="h-11 w-full" disabled={!!band} onClick={() => setBand("gps")}>{band === "gps" ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />} Hozir shu yerdaman</Button>
       {!gpsShart && yoq && <p role="alert" className="text-sm text-amber-700 dark:text-amber-300">Joylashuv yoqilmagan. Uni telefonda yoqing yoki xaritani siljitib belgilang.</p>}
       {!gpsShart && (
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); if (havola.trim()) void havoladan(); }}>
-          <Input className="h-11" aria-label="Xarita havolasi" placeholder="Google yoki Yandex havolasi" value={havola} onChange={(e) => setHavola(e.target.value)} />
-          <Button type="submit" variant="outline" className="h-11 shrink-0" aria-label="Havoladan topish" disabled={!!band || !havola.trim()}>{band === "havola" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />} Topish</Button>
-        </form>
+        <div className="flex gap-2">
+          <Input className="h-11" aria-label="Xarita havolasi" placeholder="Google yoki Yandex havolasi" value={havola} onChange={(e) => setHavola(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (havola.trim() && !band) void havoladan(); } }} />
+          <Button type="button" onClick={() => void havoladan()} variant="outline" className="h-11 shrink-0" aria-label="Havoladan topish" disabled={!!band || !havola.trim()}>{band === "havola" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />} Topish</Button>
+        </div>
       )}
     </div>
   );

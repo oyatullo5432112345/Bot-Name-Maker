@@ -103,11 +103,14 @@ export function Xarita({ belgilar = [], markaz, tanla, doira, balandlik = 300, n
 }
 
 const TUGMA = "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border bg-card px-3 text-sm font-semibold hover:bg-muted";
-/** Joyni telefondagi xarita ilovasida ochadi */
-export const XaritadaOchish = ({ joy }: { joy: Nuqta }) => (
-  <div className="flex gap-2">
-    <a className={TUGMA} target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${joy.lat},${joy.lng}`}><MapPin className="h-4 w-4 text-rose-600" /> Google Maps</a>
-    <a className={TUGMA} target="_blank" rel="noopener noreferrer" href={`https://yandex.uz/maps/?pt=${joy.lng},${joy.lat}&z=17&l=map`}><MapPin className="h-4 w-4 text-amber-500" /> Yandex</a>
-  </div>
-);
+/** Joyni telefondagi xarita ilovasida ochadi. Nuqta bo'lmasa, nomi va manzili bilan qidiradi */
+export function XaritadaOchish({ joy, matn = "" }: { joy: Nuqta | null; matn?: string }) {
+  const q = encodeURIComponent(joy ? `${joy.lat},${joy.lng}` : matn);
+  return (
+    <div className="flex gap-2">
+      <a className={TUGMA} target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${q}`}><MapPin className="h-4 w-4 text-rose-600" /> Google Maps</a>
+      <a className={TUGMA} target="_blank" rel="noopener noreferrer" href={joy ? `https://yandex.uz/maps/?pt=${joy.lng},${joy.lat}&z=17&l=map` : `https://yandex.uz/maps/?text=${q}`}><MapPin className="h-4 w-4 text-amber-500" /> Yandex</a>
+    </div>
+  );
+}
 export const uzunlikMatni = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${m} m`);

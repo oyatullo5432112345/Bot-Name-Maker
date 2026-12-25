@@ -4,7 +4,7 @@ import { logger } from "../../lib/logger.js";
 import { getAuthUser } from "../auth/session.js";
 import { holati } from "./hisob.js";
 
-const OCHIQ = /^\/(auth|tolov|maktablar|monitoring|support|announcements|faceid|iqtiboslar|healthz?|public|activity|oila|settings|classes|ota-ona|sababli)(\/|$)/i;
+const OCHIQ = /^\/(auth|tolov|maktablar|monitoring|support|announcements|faceid|iqtiboslar|healthz?|public|activity|oila|settings|classes|ota-ona|sababli|oquv-markaz)(\/|$)/i;
 
 export function tolovChegarasi(req: Request, res: Response, next: NextFunction): void {
   if (OCHIQ.test(req.path)) { next(); return; }
