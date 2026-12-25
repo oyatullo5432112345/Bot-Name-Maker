@@ -4,6 +4,7 @@ import { siteUrl } from "./lib/site-url.js";
 import { createServer } from "http";
 import { initSettings } from "./bot/settings.js";
 import { startMonitoringScheduler } from "./modules/monitoring/monitoring.js";
+import { dmedBoshla } from "./modules/ota-ona/dmed.js";
 import { startWatchHub } from "./modules/faceid/watch-hub.js";
 import { ensureTelegramSchema } from "./lib/tg-shared.js";
 
@@ -16,6 +17,9 @@ void ensureTelegramSchema();
 
 // Monitoring testlarini rejalashtirilgan vaqtida avtomatik ochish
 startMonitoringScheduler();
+
+// DMED kasallik varaqalari (ilova kaliti kiritilgan bo'lsa)
+dmedBoshla();
 
 const rawPort = process.env["PORT"];
 

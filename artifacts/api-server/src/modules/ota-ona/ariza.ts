@@ -29,6 +29,8 @@ export const CHEK_KUN = 3;
 /** Bir oyda nechta kasallik chek bilan o'zi ochiladi; keyingilarini sinf rahbari ko'radi */
 const AVTO_OYIGA = 2;
 export const AVTO = "Avtomatik, chek bo'yicha";
+/** DMED'dagi rasmiy varaqa bo'yicha: tasdiq kerak emas */
+export const DMED = "DMED";
 
 export interface Ariza {
   id: string; boshi: string; oxiri: string; sabab: string; holat: "kutilmoqda" | "tasdiqlandi" | "rad"; javob: string;
@@ -43,10 +45,10 @@ export async function bolaArizalari(login: string): Promise<Ariza[]> {
       WHERE a.login = $1 AND a.holat <> 'bekor' AND a.yuborildi > NOW() - INTERVAL '30 days' ORDER BY a.yuborildi DESC LIMIT 10`, [login]);
 }
 
-const toza = (s: string) => s.replace(/[_*`[\]]/g, "");
+export const toza = (s: string) => s.replace(/[_*`[\]]/g, "");
 const xabarda = (b: Pick<Bola, "full_name" | "class_name">, a: { boshi: string; oxiri: string; sabab: string }) => `${toza(b.full_name)}, ${b.class_name}, ${oraliq(a.boshi, a.oxiri)}.\nSababi: ${toza(a.sabab)}`;
 
-const sinfRahbari = (b: Pick<Bola, "maktab_id" | "class_name">) => queryOne<{ telegram_id: number | null }>(
+export const sinfRahbari = (b: Pick<Bola, "maktab_id" | "class_name">) => queryOne<{ telegram_id: number | null }>(
   `SELECT s.telegram_id FROM classes c JOIN staff s ON ${IS_HEAD} WHERE c.maktab_id = $1 AND c.name = $2 ORDER BY (s.telegram_id IS NULL) LIMIT 1`, [b.maktab_id, b.class_name]);
 
 /** Rahbariyatga: sinf rahbari o'tkazdi, endi ular hal qiladi */
@@ -61,10 +63,18 @@ export async function sababliQil(tx: Db, a: { login: string; boshi: string; oxir
     if (tatil.has(d) || new Date(d).getUTCDay() === 0) continue;
     await tx(
       `INSERT INTO absence_notices (student_login, date, reason, created_by, maktab_id) VALUES ($1, $2::date, $3, $4, $5)
-       ON CONFLICT (student_login, date) DO UPDATE SET reason = EXCLUDED.reason, created_by = EXCLUDED.created_by WHERE $4 <> $6`, [a.login, d, a.sabab, kim, a.maktab_id, AVTO]); // rahbariyat yozib qo'ygan kunni avtomatik yozuv almashtirmaydi
+       ON CONFLICT (student_login, date) DO UPDATE SET reason = EXCLUDED.reason, created_by = EXCLUDED.created_by WHERE NOT ($4 = ANY($6))`, [a.login, d, a.sabab, kim, a.maktab_id, [AVTO, DMED]]); // rahbariyat yozib qo'ygan kunni avtomatik yozuv almashtirmaydi
     // Jurnalda "kelmadi" turgan bo'lsa, tasdiqdan keyin u ham sababli bo'ladi
     await tx("UPDATE attendance SET status = 'excused' WHERE student_login = $1 AND date = $2::date AND status = 'absent'", [a.login, d]);
   }
+}
+
+/** Avtomatik yozilgan sababli kunlarni qaytaradi: faqat `kim` yozganlari, jurnalda ham yana "kelmadi" bo'ladi */
+export async function avtoOlibTashla(tx: Db, login: string, boshi: string, oxiri: string, kim: string): Promise<void> {
+  await tx(
+    `WITH kun AS (DELETE FROM absence_notices WHERE student_login = $1 AND date BETWEEN $2::date AND $3::date AND created_by = $4 RETURNING date)
+     UPDATE attendance d SET status = 'absent' FROM kun WHERE d.student_login = $1 AND d.date = kun.date AND d.status = 'excused'
+        AND NOT EXISTS (SELECT 1 FROM face_checkins fc WHERE fc.student_login = $1 AND fc.date = kun.date AND fc.excused)`, [login, boshi, oxiri, kim]);
 }
 
 /** Hujjatni ariza kunlariga solishtiradi. Aniq xatosi bo'lsa ota-onaga darrov aytiladi, tekshirib bo'lmagani sinf rahbariga qoladi */
@@ -110,7 +120,7 @@ export async function arizaYubor(b: Bola, a: { boshi?: unknown; oxiri?: unknown;
   const rahbar = await sinfRahbari(b);
   const bosqich = rahbar ? "sinf" : "rahbar";
   await inTransaction(async (tx) => {
-    await qulf(tx, b.login);
+    await arizaQulfi(tx, b.login);
     await joyBormi(tx, b.login, boshi, oxiri);
     await tx(
       `INSERT INTO kelmaslik_arizalari (login, maktab_id, boshi, oxiri, sabab, tur, bosqich, hujjat, tekshiruv, qr, chek, holat, qaror_kim, qaror_vaqti)
@@ -134,7 +144,7 @@ export async function hujjatQosh(b: Bola, id: string, fayl: Buffer): Promise<Yub
   if (!a) throw new Refusal(404, "Ariza topilmadi yoki allaqachon ko'rib chiqilgan");
   const h = await hujjatOl(b.login, fayl), { tekshiruv, avto } = await tekshir(h, b.login, a.boshi, a.oxiri);
   await inTransaction(async (tx) => {
-    await qulf(tx, b.login);
+    await arizaQulfi(tx, b.login);
     const yangi = await tx(
       `UPDATE kelmaslik_arizalari SET hujjat = $2, tekshiruv = $3, qr = $4, chek = $5, holat = CASE WHEN $6 THEN 'tasdiqlandi' ELSE holat END,
               qaror_kim = CASE WHEN $6 THEN $7 ELSE '' END, qaror_vaqti = CASE WHEN $6 THEN NOW() END
@@ -152,7 +162,7 @@ async function hujjatOl(login: string, fayl: Buffer): Promise<Hujjat> {
 }
 
 /** Bir bola uchun navbat: ikki marta bosilsa ham bitta ariza */
-const qulf = (tx: Db, login: string) => tx("SELECT pg_advisory_xact_lock(hashtext('ariza:' || $1))", [login]);
+export const arizaQulfi = (tx: Db, login: string) => tx("SELECT pg_advisory_xact_lock(hashtext('ariza:' || $1))", [login]);
 
 async function joyBormi(tx: Db, login: string, boshi: string, oxiri: string): Promise<void> {
   const [n] = await tx<{ kesishgan: number; kunlik: number }>(
@@ -166,7 +176,7 @@ async function joyBormi(tx: Db, login: string, boshi: string, oxiri: string): Pr
 export async function xodimSorovi(b: Pick<Bola, "login" | "full_name" | "class_name" | "maktab_id">, kun: string, sabab: string, kim: string): Promise<void> {
   await arizaTayyor;
   await inTransaction(async (tx) => {
-    await qulf(tx, b.login);
+    await arizaQulfi(tx, b.login);
     await joyBormi(tx, b.login, kun, kun);
     await tx(
       `INSERT INTO kelmaslik_arizalari (login, maktab_id, boshi, oxiri, sabab, tur, bosqich, sinf_kim, sinf_vaqti) VALUES ($1, $2, $3::date, $3::date, $4, $5, 'rahbar', $6, NOW())`,

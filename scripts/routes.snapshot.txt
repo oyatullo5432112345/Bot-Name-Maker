@@ -164,6 +164,7 @@ GET /orinbosar  -
 GET /orinbosar/:ustoz  -
 GET /orinbosar/mening  -
 GET /ota-ona  -
+GET /ota-ona/dmed/qayt  -
 GET /ota-ona/havolalar  requireRole
 GET /rasm/:kalit  -
 GET /rasmlar  requireAuth
@@ -331,6 +332,8 @@ POST /orinbosar  -
 POST /ota-ona/ariza  -
 POST /ota-ona/ariza/:id/bekor  -
 POST /ota-ona/ariza/:id/hujjat  -
+POST /ota-ona/dmed/boshla  -
+POST /ota-ona/dmed/uz  -
 POST /ota-ona/havolalar  requireRole
 POST /ota-ona/havolalar/almashtir  requireRole
 POST /sayohat/admin/questions  -

@@ -6,7 +6,7 @@ import { logger } from "../../lib/logger.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { CLASS_AND_MANAGE, allow, chosenSchool, isManager, nameOf, type AuthUser } from "../faceid/access.js";
 import { IS_HEAD } from "../staff/class-teacher.js";
-import { AVTO, KUN, arizaQaytar, arizaYubor, hujjatQosh, matn, otaOnagaAyt, rahbariyatgaAyt, sababliQil } from "./ariza.js";
+import { AVTO, KUN, arizaQaytar, arizaYubor, avtoOlibTashla, hujjatQosh, matn, otaOnagaAyt, rahbariyatgaAyt, sababliQil } from "./ariza.js";
 import { arizaTayyor } from "./ariza-schema.js";
 import { RASM_ENG } from "./hujjat.js";
 import { bolaniTop } from "./kalit.js";
@@ -101,13 +101,7 @@ router.post("/arizalar/:id/qaror", allow(CLASS_AND_MANAGE, async (u, req) => {
     await tx("UPDATE kelmaslik_arizalari SET holat = $2, javob = $3, qaror_kim = $4, qaror_vaqti = NOW() WHERE id = $1", [a.id, tasdiq ? "tasdiqlandi" : "rad", javob, ism]);
     if (h === "tekshir") {
       // Avtomatik ochilgan kasallik bekor qilinsa, faqat o'sha avtomatik yozilgan kunlar olib tashlanadi
-      if (!tasdiq) {
-        await tx(
-          `WITH kun AS (DELETE FROM absence_notices WHERE student_login = $1 AND date BETWEEN $2::date AND $3::date AND created_by = $4 RETURNING date)
-           UPDATE attendance d SET status = 'absent' FROM kun WHERE d.student_login = $1 AND d.date = kun.date AND d.status = 'excused'
-              AND NOT EXISTS (SELECT 1 FROM face_checkins fc WHERE fc.student_login = $1 AND fc.date = kun.date AND fc.excused)`,
-          [a.login, a.boshi, a.oxiri, AVTO]);
-      }
+      if (!tasdiq) await avtoOlibTashla(tx, a.login, a.boshi, a.oxiri, AVTO);
       return { a, nima: tasdiq ? null : "rad" as const };
     }
     if (tasdiq) await sababliQil(tx, a, ism);
