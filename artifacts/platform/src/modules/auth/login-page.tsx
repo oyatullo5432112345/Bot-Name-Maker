@@ -1,4 +1,4 @@
-// Kirish sahifasi: maktab binosi rasmi (scripts/blender/kirish_foto.py) va kim kirishini tanlash. Tugma bosilsa panel ochiladi:
+// Kirish sahifasi: haqiqiy sinfxona surati (Unsplash, bepul litsenziya: photo-1580582932707-520aed937b7b) va kim kirishini tanlash. Tugma bosilsa panel ochiladi:
 // o'quvchi va ro'yxatdan o'tish (maktab → sinf → ism → 4 xonali ID), o'qituvchi (5 xonali ID + parol),
 // Ro'yxatdan o'tishda avval kim ekani so'raladi: o'quvchi yoki o'qituvchi (staff-signup.tsx).
 // Face ID (maktab → yuz). Panel faqat tugma bosilganda ko'rinadi.
@@ -166,8 +166,8 @@ export default function Login() {
   return (
     <div className="relative min-h-[100dvh] overflow-hidden bg-[#0a1122] text-white" style={{ fontFamily: "Inter, sans-serif" }}>
       <picture aria-hidden className="absolute inset-x-0 top-0 block h-[62dvh] lg:h-full">
-        <source media="(min-width: 1024px)" srcSet={`${RASM}maktab-yotiq.webp`} />
-        <img src={`${RASM}maktab-tik.webp`} alt="" fetchPriority="high" className="h-full w-full object-cover object-[50%_62%] lg:object-[30%_50%]" />
+        <source media="(min-width: 1024px)" srcSet={`${RASM}sinfxona.webp`} />
+        <img src={`${RASM}sinfxona-tik.webp`} alt="" fetchPriority="high" className="h-full w-full object-cover object-[50%_30%] lg:object-center" />
       </picture>
       {/* Yozuvlar o'qiladigan bo'lishi uchun rasm chetlari qoraytiriladi */}
       <div aria-hidden className="absolute inset-x-0 top-0 h-[62dvh] bg-[linear-gradient(rgba(10,17,34,.72),transparent_24%,transparent_52%,#0a1122)] lg:h-full lg:bg-[linear-gradient(90deg,transparent_45%,rgba(10,17,34,.78)),linear-gradient(rgba(10,17,34,.6),transparent_22%)]" />
@@ -179,7 +179,7 @@ export default function Login() {
         </header>
 
         <div className="relative mt-auto pt-[24dvh] lg:my-auto lg:ml-auto lg:w-[27rem] lg:rounded-2xl lg:border lg:border-white/15 lg:bg-[#0a1122]/85 lg:p-8 lg:shadow-2xl lg:backdrop-blur-md">
-          {/* Past ekranda sarlavha bino ustiga tushsa ham o'qiladi */}
+          {/* Past ekranda sarlavha surat ustiga chiqsa ham o'qiladi */}
           <div aria-hidden className="absolute -inset-x-4 -bottom-6 top-[calc(24dvh-4.5rem)] -z-10 bg-[linear-gradient(transparent,rgba(10,17,34,.88)_5rem,#0a1122_11rem)] md:hidden" />
           <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight">Platformaga kirish</h1>
           <p className="mb-4 mt-1 text-sm text-white/75">Kim ekaningizni tanlang</p>
