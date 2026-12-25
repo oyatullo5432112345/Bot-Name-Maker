@@ -8,6 +8,7 @@ import {
   Megaphone, ScanFace, UserPlus, UserX, type LucideIcon,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { api } from "@/lib/face";
 import { AttendanceCard, ClassRanking, type Attendance } from "./attendance-card";
 
@@ -16,23 +17,24 @@ interface Overview {
   classes_without_teacher: number; pending_exits: number; attendance: Attendance | null;
 }
 
-function Stat({ href, rasm, label, value, note, share, className = "" }: {
-  href: string; rasm: string; label: string; value: number; note?: string; share?: number; className?: string;
-}) {
+function Son({ href, rasm, label, value }: { href: string; rasm: string; label: string; value: number }) {
   return (
-    <Link href={href} className={`block ${className}`}>
-      <Card className="h-full hover-lift">
-        <CardContent className="flex h-full flex-col p-4">
-          <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-            {label}<img src={`${import.meta.env.BASE_URL}imagine/bolim/${rasm}.webp`} alt="" className="-my-1 h-10 w-10 shrink-0 object-contain" />
-          </div>
-          <div className="mt-1 text-3xl font-bold">{value.toLocaleString("ru-RU")}</div>
-          {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
-          {share !== undefined && (
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${share}%` }} /></div>
-          )}
-        </CardContent>
-      </Card>
+    <Link href={href} className="flex min-w-0 flex-col items-center py-1 text-center transition hover:opacity-80 sm:flex-row sm:justify-center sm:gap-3 sm:text-left">
+      <img src={bolimRasmi(rasm)} alt="" width={48} height={48} className="h-12 w-12 object-contain" />
+      <span className="min-w-0">
+        <span className="block text-2xl font-extrabold leading-tight tabular-nums sm:text-3xl">{value.toLocaleString("ru-RU")}</span>
+        <span className="block truncate text-[13px] text-muted-foreground">{label}</span>
+      </span>
+    </Link>
+  );
+}
+
+/** Nechta odamdan nechtasi tayyor */
+function Ulush({ href, nom, bor, jami }: { href: string; nom: string; bor: number; jami: number }) {
+  return (
+    <Link href={href} className="block py-1">
+      <span className="flex justify-between gap-3 text-sm"><span className="text-muted-foreground">{nom}</span><b className="shrink-0 tabular-nums">{bor} / {jami}</b></span>
+      <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-muted"><i className="block h-full rounded-full bg-primary" style={{ width: `${jami ? Math.min(100, (bor / jami) * 100) : 0}%` }} /></span>
     </Link>
   );
 }
@@ -78,15 +80,21 @@ export function AdminDashboard() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Stat className="col-span-2 sm:col-span-1" href="/classes" rasm="oquvchi" label="O'quvchilar" value={stats.total_students}
-          note={more && `${more.with_face} tasining yuzi olingan`}
-          share={more && (more.students ? Math.round((more.with_face / more.students) * 100) : 0)} />
-        <Stat href="/classes" rasm="sinflar" label="Sinflar" value={stats.total_classes}
-          note={stats.total_classes ? `O'rtacha ${Math.round(stats.total_students / stats.total_classes)} o'quvchi` : undefined} />
-        <Stat href="/staff" rasm="xodim" label="Xodimlar" value={stats.total_staff}
-          note={more && `${more.registered} tasi parolini yaratgan`} />
-      </div>
+      <Card>
+        <CardContent className="p-4">
+          <div className="grid grid-cols-3 divide-x">
+            <Son href="/students" rasm="oquvchi" label="O'quvchi" value={stats.total_students} />
+            <Son href="/classes" rasm="sinflar" label="Sinf" value={stats.total_classes} />
+            <Son href="/staff" rasm="xodim" label="Xodim" value={stats.total_staff} />
+          </div>
+          {more && (
+            <div className="mt-3 grid gap-x-8 gap-y-2 border-t pt-3 sm:grid-cols-2">
+              <Ulush href="/faceid/enroll" nom="Yuzi olingan o'quvchilar" bor={more.with_face} jami={more.students} />
+              <Ulush href="/staff" nom="Parol yaratgan xodimlar" bor={more.registered} jami={more.teachers} />
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {more && (
         <Card>
