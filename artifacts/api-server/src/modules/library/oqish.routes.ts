@@ -54,7 +54,7 @@ router.put("/elib/oqish/:id", requireAuth, async (req, res): Promise<void> => {
   if (!parsed.success) { res.status(400).json({ error: "Noto'g'ri so'rov" }); return; }
   const me = currentReader(req), d = parsed.data;
   try {
-    const kitob = await findBook(req.params["id"], me.school);
+    const kitob = await findBook(req.params["id"]);
     if (!kitob) throw new Refusal(404, "Kitob topilmadi");
     const jami = fonddan(kitob.id)?.sahifa ?? d.sahifalar;
     const oqilgan = [...new Set(d.oqilgan)].filter((s) => s <= jami);

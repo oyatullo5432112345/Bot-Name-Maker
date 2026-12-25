@@ -1,6 +1,7 @@
 // Kutubxona qoidalari: kim boshqaradi, test qanday baholanadi, qachon yangi kitob olish mumkin.
 import type { Request } from "express";
 import { query, queryOne, type Db } from "../../lib/db.js";
+import { Refusal } from "../../lib/reply-error.js";
 import { isUuid } from "../../lib/uuid.js";
 import { fonddan } from "./fond.js";
 import { getAuthUser, requireRole, schoolOf } from "../auth/session.js";
@@ -30,6 +31,15 @@ export function readerOf(authHeader: string | undefined): Reader {
 
 export const currentReader = (req: Request): Reader => readerOf(req.headers.authorization);
 
+/** Qog'oz kitob qaysi maktabniki: xodimda doim o'z maktabi, bosh admin so'rovda tanlaydi */
+export async function kitobMaktabi(req: Request): Promise<number> {
+  const { school } = currentReader(req);
+  if (school !== null) return school;
+  const id = Number(req.body?.maktab_id);
+  if (!Number.isInteger(id) || !(await queryOne("SELECT 1 FROM maktablar WHERE id = $1 AND deleted_at IS NULL", [id]))) throw new Refusal(400, "Avval maktabni tanlang");
+  return id;
+}
+
 export interface Question { q: string; options: string[]; correct: number }
 
 export function cleanQuestions(raw: unknown): Question[] {
@@ -49,27 +59,32 @@ export function cleanQuestions(raw: unknown): Question[] {
 
 export interface Book {
   id: string; title: string; author: string; cover_url: string; pdf_url: string; audio_url: string;
-  excerpt: string; description: string; questions: unknown; maktab_id: number | null;
+  excerpt: string; description: string; questions: unknown; maktab_id: number | null; janr: string;
 }
 
-/** Kitobni o'z maktabidan yoki hammaga ochiq kitoblardan topadi; topilmasa null */
-export async function findBook(id: unknown, school: number | null): Promise<Book | null> {
+/** Elektron nusxasi bormi: bunday kitob olinmaydi, hamma maktabda darhol o'qiladi */
+const FAYLI = "(b.pdf_url <> '' OR b.audio_url <> '' OR EXISTS (SELECT 1 FROM elib_files f WHERE f.book_id = b.id))";
+
+/** Yuklangan muqova bazada base64 bo'lib turadi: ro'yxatga rasmning o'zi emas, manzili beriladi */
+export const MUQOVA = "CASE WHEN b.cover_url LIKE 'data:%' THEN '/api/elib/muqova/' || b.id || '?v=' || LEFT(md5(b.cover_url), 8) ELSE b.cover_url END AS cover_url";
+
+export async function findBook(id: unknown): Promise<(Book & { elektron: boolean }) | null> {
   if (!isUuid(id)) return null;
-  return fonddan(id) ?? queryOne<Book>(
-    "SELECT * FROM elib_books WHERE id = $1 AND ($2::int IS NULL OR maktab_id IS NULL OR maktab_id = $2)", [id, school]);
+  const fond = fonddan(id);
+  return fond ? { ...fond, elektron: true } : queryOne<Book & { elektron: boolean }>(`SELECT b.*, ${FAYLI} AS elektron FROM elib_books b WHERE id = $1`, [id]);
 }
 
-/**
- * Tugatilmagan kitob bormi? Testi bor kitob testdan o'tguncha, testi yo'q kitob topshirilguncha yangisini to'sadi.
- * Hammaga ochiq elektron kitob (maktab_id bo'sh) bunga kirmaydi: uni istalgancha o'qish mumkin.
- */
-export async function hasUnfinishedBook(login: string, db: Db = query): Promise<boolean> {
-  const rows = await db<{ questions: unknown; returned: boolean }>(
-    `SELECT b.questions, br.returned_at IS NOT NULL AS returned
-       FROM elib_borrows br JOIN elib_books b ON b.id = br.book_id
-      WHERE br.student_login = $1 AND NOT br.quiz_passed AND b.maktab_id IS NOT NULL
-        AND NOT EXISTS (SELECT 1 FROM elib_borrows p WHERE p.student_login = $1 AND p.book_id = br.book_id AND p.quiz_passed)`,
+/** Qo'lidagi qog'oz kitob tugamaganmi: topshirilguncha, testi bo'lsa undan o'tguncha ham yangisi berilmaydi */
+export async function tugatilmagan(login: string, db: Db = query): Promise<"qolida" | "testi" | null> {
+  const rows = await db<{ book_id: string; questions: unknown; returned: boolean }>(
+    `SELECT br.book_id, b.questions, br.returned_at IS NOT NULL AS returned
+       FROM elib_borrows br LEFT JOIN elib_books b ON b.id = br.book_id
+      WHERE br.student_login = $1 AND br.nusxa_maktab IS NOT NULL
+        AND (br.returned_at IS NULL OR NOT EXISTS (SELECT 1 FROM elib_borrows p WHERE p.student_login = $1 AND p.book_id = br.book_id AND p.quiz_passed))`,
     [login]
   );
-  return rows.some((r) => !r.returned || cleanQuestions(r.questions).length > 0);
+  if (rows.some((r) => !r.returned)) return "qolida";
+  return rows.some((r) => cleanQuestions(fonddan(r.book_id)?.questions ?? r.questions).length > 0) ? "testi" : null;
 }
+
+export const TUGATING = { qolida: "Avval qo'lingizdagi kitobni kutubxonaga qaytaring", testi: "Avval oldingi kitobning testidan o'ting" };

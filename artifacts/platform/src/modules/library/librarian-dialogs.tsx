@@ -1,18 +1,18 @@
 // Kutubxonachi va rahbariyat oynalari: maktablar kesimi, kim nima o'qigan, kelgan xabarlar
 import { Bosh, Pending, QATOR, Shell, StatusChip, localTime, useLoad } from "./library-shared";
 
-interface OvSchool { maktab_id: number; maktab_nom: string; book_count: number; borrow_count: number; passed_count: number; classes: { class_name: string; total: number; passed: number }[] }
+interface OvSchool { maktab_id: number; maktab_nom: string; book_count: number; nusxa: number; borrow_count: number; passed_count: number; classes: { class_name: string; total: number; passed: number }[] }
 export function OverviewDialog({ onClose }: { onClose: () => void }) {
   const { data, error } = useLoad<{ schools: OvSchool[]; is_admin: boolean }>("/elib/overview");
   return (
-    <Shell title="Umumiy ko'rinish" onClose={onClose} wide>
+    <Shell title="Maktablar kesimi" onClose={onClose} wide>
       {!data ? <Pending error={error} /> : data.schools.length === 0 ? <Bosh>Hali kitob yoki o'qish yo'q.</Bosh> : (
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">Har sinfda: testdan o'tilgan kitoblar / olingan kitoblar.</p>
           {data.schools.map((s) => (
             <section key={s.maktab_id} className="space-y-2">
               <h3 className="font-bold">{s.maktab_nom}</h3>
-              <p className="text-sm text-muted-foreground">{s.book_count} kitob, {s.passed_count} marta o'qilgan</p>
+              <p className="text-sm text-muted-foreground"><span>{`${s.book_count} nomda ${s.nusxa} ta qog'oz kitob`}</span>, <span>{`${s.passed_count} marta testdan o'tilgan`}</span></p>
               {s.classes.length === 0 ? <p className="text-sm text-muted-foreground">Hali hech kim o'qimagan</p> : (
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {s.classes.map((c) => (
