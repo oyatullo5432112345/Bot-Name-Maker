@@ -1,4 +1,5 @@
 // Ota-ona sahifasi: bolaning bugungi davomati, baholari va dars jadvali. Hisob ochish shart emas, sinf rahbari bergan havola bilan ochiladi.
+import { TilTanlash } from "@/components/til-tanlash";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarCheck, Clock3, DoorOpen, Loader2, LogOut, QrCode, SearchX, WifiOff } from "lucide-react";
@@ -76,6 +77,7 @@ export default function OtaOnaSahifa() {
         {data && (
           <Button variant="ghost" className="h-12 w-full text-muted-foreground" onClick={() => setChiqish(true)}><LogOut className="h-4 w-4" /> Bu telefondan olib tashlash</Button>
         )}
+        <TilTanlash />
       </div>
       <Sorov savol={chiqish ? "Bu telefondan olib tashlansinmi?" : null} matn="Qayta ochish uchun sinf rahbari bergan havola yoki QR kod kerak bo'ladi." tugma="Olib tashlash"
         yop={() => setChiqish(false)} bajar={() => { if (tanlangan) olibTashla(tanlangan); }} />

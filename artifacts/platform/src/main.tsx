@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import * as Sentry from "@sentry/react";
 import App from "./App";
 import "./index.css";
+import { ruscha } from "./lib/til";
 
 // Platforma xatolarini kuzatish (Sentry). DSN — ochiq (faqat xatolarni yuborish uchun).
 const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN ||
@@ -19,6 +20,9 @@ if (SENTRY_DSN && import.meta.env.PROD) {
     beforeSend: (e) => (e.request?.url ? { ...e, request: { ...e.request, url: kalitsiz(e.request.url) } } : e),
   });
 }
+
+// Lug'at yuklanmasa (internet uzilsa) ilova o'zbekcha ochilaveradi
+if (ruscha()) await import("./lib/ru/tarjimon").then((t) => t.boshla()).catch(() => {});
 
 createRoot(document.getElementById("root")!).render(
   <Sentry.ErrorBoundary fallback={<div style={{ padding: 24, fontFamily: "sans-serif" }}>Xatolik yuz berdi. Sahifani yangilang.</div>}>
