@@ -23,6 +23,11 @@ import {
 } from "@/components/ui/dialog";
 import { Plus, Search } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { Tanlov } from "@/components/forma";
+import { api } from "@/lib/face";
+import { MezonJurnal } from "@/modules/mezon/mezon-jurnal";
+import { MezonOquvchi } from "@/modules/mezon/mezon-oquvchi";
+import { MezonSozlama } from "@/modules/mezon/mezon-sozlama";
 import { COMMON_SUBJECTS, TEACHING_ROLES } from "@/modules/staff/staff-common";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
@@ -234,6 +239,11 @@ export default function BaholashPage() {
   const isTeacher = !!user && GRADING_ROLES.includes(user.role);
   const isStudent = user?.role === "student";
 
+  // BSB va CHSB: yoqilgan maktabda jurnal birinchi turadi, 5 ballik baholar yonida qoladi
+  const rahbariyat = ["admin", "director", "zam_direktor", "zavuch"].includes(user?.role ?? "");
+  const { data: mezon, isLoading: mezonYuklanmoqda } = useQuery<{ dan: number | null; chorak: number; yoqilgan: boolean }>({ queryKey: ["mezon-holat"], queryFn: () => api("/mezon/holat"), enabled: isTeacher || isStudent, retry: false });
+  const [tur, setTur] = useState<"mezon" | "besh">("mezon");
+
   const { data: grades = [], isLoading } = useQuery<Grade[]>({
     queryKey: ["grades"],
     queryFn: async () => {
@@ -282,6 +292,10 @@ export default function BaholashPage() {
   return (
     <div className="space-y-6">
       <BolimSarlavha rasm="baho" nom="Baholash tizimi" izoh={isStudent ? "Mening baholarim" : "O'quvchilar baholari"} />
+      {rahbariyat && mezon && <MezonSozlama dan={mezon.dan} />}
+      {mezon?.yoqilgan && (isTeacher || grades.length > 0) && <Tanlov nom="Baholash turi" qiymat={tur} tanla={(v) => setTur(v)} variantlar={[["mezon", "BSB va CHSB"], ["besh", "5 ballik"]]} />}
+      {mezonYuklanmoqda ? <Royxat rasm="baho" yuklanmoqda>{null}</Royxat> : mezon?.yoqilgan && (tur === "mezon" || (!isTeacher && !grades.length))
+        ? (isStudent ? <MezonOquvchi joriy={mezon.chorak} /> : <MezonJurnal joriy={mezon.chorak} dan={mezon.dan ?? 1} />) : <>
       <div className="empty:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {isTeacher && (
           <AddGradeDialog onAdded={() => queryClient.invalidateQueries({ queryKey: ["grades"] })} />
@@ -343,6 +357,7 @@ export default function BaholashPage() {
           Yana ko'rsatish ({filtered.length - limit} ta qoldi)
         </Button>
       )}
+      </>}
     </div>
   );
 }

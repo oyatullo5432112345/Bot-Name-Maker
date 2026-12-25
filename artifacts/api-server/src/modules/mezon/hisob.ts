@@ -1,0 +1,71 @@
+// 100 ballik baho: kundalik baholarning o'rtachasi (10) + BSB va loyiha ishlari yig'indisi (50) + CHSB (40).
+// Manba: eMaktab yo'riqnomasi, 14-qadam (ballar) va 18-qadam (besh ballikka o'girish).
+import { query, queryOne } from "../../lib/db.js";
+import { tayyor } from "./schema.js";
+
+export type Tur = "fb" | "bsb" | "loyiha" | "chsb";
+export const MAX = { fb: 10, bsb: 50, loyiha: 50, chsb: 40 } as const;
+
+export interface Ish { id: string; fan: string; tur: Tur; max: number; sana: string }
+export interface Natija { fb: number | null; bsb: number | null; bsb_max: number; chsb: number | null; jami: number; mumkin: number; baho: number | null }
+
+export const bahoga = (foiz: number): number => (foiz >= 86 ? 5 : foiz >= 66 ? 4 : foiz >= 30 ? 3 : 2);
+
+/** O'quv yili (boshlangan yili) va chorak. Yanvarning birinchi yarmi hali II chorak: CHSB shu kunlarga o'tadi */
+export function chorakOf(sana: string): { yil: number; chorak: number } {
+  const [y, m, d] = sana.split("-").map(Number) as [number, number, number];
+  return { yil: m >= 9 ? y : y - 1, chorak: m >= 9 && m <= 10 ? 1 : m >= 11 || (m === 1 && d < 18) ? 2 : m <= 3 ? 3 : 4 };
+}
+
+/** Bitta o'quvchining bitta fandan chorak natijasi. Baho faqat hamma qism qo'yilganda chiqadi */
+export function natija(qoyilgan: { tur: Tur; max: number; ball: number }[]): Natija | null {
+  if (!qoyilgan.length) return null;
+  const yig = (l: typeof qoyilgan, k: "ball" | "max") => l.reduce((a, b) => a + b[k], 0);
+  const fbl = qoyilgan.filter((q) => q.tur === "fb"), bsbl = qoyilgan.filter((q) => q.tur === "bsb" || q.tur === "loyiha"), chsbl = qoyilgan.filter((q) => q.tur === "chsb").slice(-1);
+  const fb = fbl.length ? yig(fbl, "ball") / fbl.length : null, bsb = bsbl.length ? yig(bsbl, "ball") : null, chsb = chsbl.length ? chsbl[0]!.ball : null;
+  const bsb_max = yig(bsbl, "max"), jami = Math.round((fb ?? 0) + (bsb ?? 0) + (chsb ?? 0));
+  return {
+    fb: fb === null ? null : Math.round(fb * 10) / 10, bsb, bsb_max, chsb, jami, mumkin: (fb === null ? 0 : MAX.fb) + bsb_max + (chsb === null ? 0 : MAX.chsb),
+    baho: fb !== null && chsb !== null && bsb_max === MAX.bsb ? bahoga(jami) : null,
+  };
+}
+
+/** Maktabda nechanchi sinfdan yoqilgan; o'chiq bo'lsa null */
+export async function mezonDan(mid: number): Promise<number | null> {
+  await tayyor;
+  return (await queryOne<{ mezon_dan: number | null }>("SELECT mezon_dan FROM maktablar WHERE id = $1", [mid]))?.mezon_dan ?? null;
+}
+export const mezonli = (dan: number | null, sinf: string | null | undefined): boolean => dan !== null && (parseInt(sinf ?? "", 10) || 0) >= dan;
+
+export interface Qoyilgan extends Ish { login: string; ball: number; ustoz: string }
+/** Shu o'quvchilarning chorakdagi hamma ballari. Boshqa sinfdan o'tgan bola ballari ham o'zi bilan keladi */
+export async function ballar(loginlar: string[], yil: number, chorak: number, fan: string | null = null): Promise<Qoyilgan[]> {
+  await tayyor;
+  return query<Qoyilgan>(
+    `SELECT i.id, i.fan, i.tur, i.max_ball::int AS max, to_char(i.sana, 'YYYY-MM-DD') AS sana, i.ustoz_ism AS ustoz, b.login, b.ball::int AS ball
+       FROM mezon_ballar b JOIN mezon_ishlar i ON i.id = b.ish_id
+      WHERE b.login = ANY($1) AND i.ochirildi IS NULL AND i.yil = $2 AND i.chorak = $3 AND ($4::text IS NULL OR i.fan = $4)
+      ORDER BY i.sana, i.yaratildi`, [loginlar, yil, chorak, fan]);
+}
+
+export interface FanNatija extends Natija { fan: string; ishlar: { tur: Tur; max: number; ball: number; sana: string; ustoz: string }[] }
+/** O'quvchi va ota-ona ko'radigan ko'rinish: har fan alohida */
+export async function bolaMezoni(login: string, yil: number, chorak: number): Promise<FanNatija[]> {
+  const fanlar = new Map<string, Qoyilgan[]>();
+  for (const q of await ballar([login], yil, chorak)) fanlar.set(q.fan, [...(fanlar.get(q.fan) ?? []), q]);
+  return [...fanlar].map(([fan, l]) => ({ fan, ...natija(l)!, ishlar: l.map(({ tur, max, ball, sana, ustoz }) => ({ tur, max, ball, sana, ustoz })).reverse() }))
+    .sort((a, b) => a.fan.localeCompare(b.fan, "uz"));
+}
+
+export const ISH_NOMI: Record<"uz" | "ru", Record<Tur, string>> = {
+  uz: { fb: "Kundalik", bsb: "BSB", loyiha: "Loyiha ishi", chsb: "CHSB" },
+  ru: { fb: "Текущие", bsb: "СОР", loyiha: "Проект", chsb: "СОЧ" },
+};
+
+/** Haftalik xulosa uchun: "8/10, 9/10" */
+export async function haftaBallari(login: string, dan: string, gacha: string): Promise<{ fan: string; tur: Tur; ballar: string }[]> {
+  await tayyor;
+  return query(
+    `SELECT i.fan, i.tur, string_agg(b.ball || '/' || i.max_ball, ', ' ORDER BY i.sana) AS ballar FROM mezon_ballar b JOIN mezon_ishlar i ON i.id = b.ish_id
+      WHERE b.login = $1 AND i.ochirildi IS NULL AND i.sana BETWEEN $2::date AND $3::date GROUP BY i.fan, i.tur ORDER BY i.fan, i.tur DESC`, [login, dan, gacha]);
+}

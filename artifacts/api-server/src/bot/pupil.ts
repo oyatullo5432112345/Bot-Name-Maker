@@ -4,6 +4,7 @@ import { query, queryOne } from "../lib/db.js";
 import { esc, uzDateStr } from "../lib/tg-shared.js";
 import { pickClass } from "./class-work.js";
 import { ANNOUNCEMENT_AUDIENCE, ANNOUNCEMENT_MANAGERS } from "../modules/announcements/audience.js";
+import { ISH_NOMI, bolaMezoni, chorakOf } from "../modules/mezon/hisob.js";
 import { B, WEBSITE_URL } from "./menu.js";
 import { whoIs } from "./who.js";
 
@@ -29,6 +30,11 @@ export function registerPupil(priv: Composer<Context>): void {
         [who.login]
       ),
     ]);
+    const { yil, chorak } = chorakOf(uzDateStr()), mezon = await bolaMezoni(who.login, yil, chorak);
+    if (mezon.length) {
+      await ctx.reply(`📊 <b>${chorak}-chorak ballaringiz</b>\n\n${mezon.map((f) => `<b>${esc(f.fan)}</b>: ${f.jami} / ${f.mumkin}${f.baho ? `, baho ${f.baho}` : ""}\n${[f.fb !== null && `${ISH_NOMI.uz.fb} ${f.fb}/10`, f.bsb !== null && `BSB ${f.bsb}/${f.bsb_max}`, f.chsb !== null && `CHSB ${f.chsb}/40`].filter(Boolean).join(", ")}`).join("\n\n")}`, { parse_mode: "HTML" });
+      if (!recent.length) return;
+    }
     if (recent.length === 0) {
       await ctx.reply("📊 Hozircha baholaringiz yo'q.");
       return;

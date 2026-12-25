@@ -14,6 +14,7 @@ DELETE /lab/computers/:id  -
 DELETE /lab/rooms/:id  -
 DELETE /maktablar/:id  -
 DELETE /maktablar/:id/rasm  -
+DELETE /mezon/ish/:id  -
 DELETE /monitoring/tests/:id  -
 DELETE /oila/azo/:id  requireAuth
 DELETE /olimpiada-announce/:id  requireAuth
@@ -128,6 +129,9 @@ GET /maktablar/archive  -
 GET /maktablar/lavha  -
 GET /maktablar/mine  -
 GET /maktablar/public  -
+GET /mezon/holat  -
+GET /mezon/jurnal  -
+GET /mezon/ozim  -
 GET /monitoring/analytics/class/:className  -
 GET /monitoring/analytics/overview  -
 GET /monitoring/student-home  -
@@ -207,6 +211,7 @@ PATCH /classes/:id/smena  requireRole
 PATCH /classes/:id/til  requireRole
 PATCH /lab/computers/:id  -
 PATCH /lab/rooms/:id  -
+PATCH /mezon/sozlama  -
 PATCH /monitoring/tests/:id/status  -
 PATCH /olimpiada-announce/:id  requireAuth
 PATCH /olimpiada/events/:id  requireRole
@@ -302,6 +307,7 @@ POST /maktablar/:id/turniket  -
 POST /maktablar/:id/turniket-davomat  -
 POST /maktablar/:id/turniket-raqamlar  -
 POST /maktablar/:id/turniketlar  -
+POST /mezon/ish  -
 POST /monitoring/tests  -
 POST /monitoring/tests/:id/submit  -
 POST /oila/almash  requireAuth
@@ -372,6 +378,8 @@ PUT /maktab-periods  -
 PUT /maktab-smena  -
 PUT /maktablar/:id  -
 PUT /maktablar/:id/rasm  -
+PUT /mezon/ish/:id  -
+PUT /mezon/ish/:id/ballar  -
 PUT /monitoring/tests/:id  -
 PUT /oquv-yili/kollej  requireAuth
 PUT /rasmlar/men  requireAuth

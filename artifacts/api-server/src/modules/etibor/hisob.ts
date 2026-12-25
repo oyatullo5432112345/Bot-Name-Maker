@@ -5,6 +5,7 @@ import { holidaysBetween } from "../../lib/tatil.js";
 import { uzDateStr } from "../../lib/tg-shared.js";
 import { tayyor as oilaTayyor } from "../oila/ombor.js";
 import { excusedSql } from "../faceid/excuses.js";
+import { tayyor as mezonTayyor } from "../mezon/schema.js";
 import { xulosa, type Baho, type Kun, type Xulosa } from "./qoida.js";
 
 // migrations/049_etibor.sql bilan bir xil
@@ -53,6 +54,7 @@ export interface Qator extends Xulosa {
 
 export async function etiborRoyxati(mid: number, sinf: string | null): Promise<Qator[]> {
   await tayyor;
+  await mezonTayyor;
   const dan = uzDateStr(-DAVR), gacha = uzDateStr(-1); // bugungi kun hali tugamagan
   const tatil = [...(await holidaysBetween(mid, dan, gacha))];
   const [oquvchilar, kunlar, baholar] = await Promise.all([
@@ -75,7 +77,12 @@ export async function etiborRoyxati(mid: number, sinf: string | null): Promise<Q
         GROUP BY p.login`, [mid, sinf, dan, gacha, tatil, DARS_KUNI]),
     query<{ login: string; fan: string; baho: number; yangi: boolean }>(
       `SELECT g.student_login AS login, g.subject AS fan, g.grade::float8 AS baho, g.created_at >= NOW() - INTERVAL '30 days' AS yangi
-         FROM grades g JOIN users u ON u.login = g.student_login WHERE u.maktab_id = $1 AND ($2::text IS NULL OR u.class_name = $2) AND g.created_at >= NOW() - INTERVAL '90 days'`, [mid, sinf]),
+         FROM grades g JOIN users u ON u.login = g.student_login WHERE u.maktab_id = $1 AND ($2::text IS NULL OR u.class_name = $2) AND g.created_at >= NOW() - INTERVAL '90 days'
+       UNION ALL
+       -- 100 ballik tizimdagi har bir ball besh ballik shkalaga o'giriladi (mezon/hisob.ts: bahoga)
+       SELECT b.login, i.fan, CASE WHEN b.ball * 100 >= i.max_ball * 86 THEN 5 WHEN b.ball * 100 >= i.max_ball * 66 THEN 4 WHEN b.ball * 100 >= i.max_ball * 30 THEN 3 ELSE 2 END::float8, i.sana >= CURRENT_DATE - 30
+         FROM mezon_ballar b JOIN mezon_ishlar i ON i.id = b.ish_id JOIN users u ON u.login = b.login
+        WHERE u.maktab_id = $1 AND ($2::text IS NULL OR u.class_name = $2) AND i.ochirildi IS NULL AND i.sana >= CURRENT_DATE - 90`, [mid, sinf]),
   ]);
   const kunMap = new Map(kunlar.map((k) => [k.login, k.kunlar])), bahoMap = new Map<string, Baho[]>();
   for (const { login, ...b } of baholar) { const l = bahoMap.get(login); if (l) l.push(b); else bahoMap.set(login, [b]); }

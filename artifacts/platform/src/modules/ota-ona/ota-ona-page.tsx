@@ -7,6 +7,7 @@ import { Link } from "wouter";
 import { Sorov, Tanlov } from "@/components/forma";
 import { Button } from "@/components/ui/button";
 import { API_BASE } from "@/lib/face";
+import { FanNatijalar, QOIDA, RIM, type FanNatija } from "@/modules/mezon/fan-natija";
 import { addDays, uzDayText, uzKun, uzWeekday } from "@/lib/uz-date";
 import { muddatMatni, type OquvchiVazifa } from "@/modules/uy-vazifa/shared";
 import { OtaOnaAriza } from "@/modules/ariza/ota-ona-ariza";
@@ -16,7 +17,8 @@ import { useBolalar, type SaqlanganBola } from "./bolalar";
 interface Kun { sana: string; holat: string; keldi: string | null; ketdi: string | null }
 interface Baho { fan: string; baho: number; izoh: string; ustoz: string; sana: string }
 interface Dars { kun: number; dars: number; fan: string; ustoz: string; vaqt: string }
-interface Malumot { ism: string; sinf: string; maktab: string; bugun: string; davomat: Kun[]; baholar: Baho[]; vazifalar: Omit<OquvchiVazifa, "id">[]; arizalar: Ariza[]; oila?: SaqlanganBola[]; bot: string | null; jadval: Dars[] }
+interface Mezon { chorak: number; fanlar: FanNatija[] }
+interface Malumot { mezon?: Mezon | null; ism: string; sinf: string; maktab: string; bugun: string; davomat: Kun[]; baholar: Baho[]; vazifalar: Omit<OquvchiVazifa, "id">[]; arizalar: Ariza[]; oila?: SaqlanganBola[]; bot: string | null; jadval: Dars[] }
 
 const KUNLAR = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
 const birinchiIsm = (ism: string) => ism.trim().split(/\s+/)[1] ?? ism.trim();
@@ -132,7 +134,8 @@ function Bola({ d, eskirgan, children }: { d: Malumot; eskirgan: boolean; childr
       <Vazifalar vazifalar={d.vazifalar} bugun={d.bugun} />
       <Davomat kunlar={d.davomat} />
       {children}
-      <Baholar baholar={d.baholar} />
+      {d.mezon && <Bolim nom="Ballar" izoh={`${RIM[d.mezon.chorak]} chorak`}>{d.mezon.fanlar.length ? <><FanNatijalar fanlar={d.mezon.fanlar} /><p className="mt-2 text-sm text-muted-foreground">{QOIDA}</p></> : <Yoq>Bu chorakda hali ball qo'yilmagan.</Yoq>}</Bolim>}
+      {(!d.mezon || d.baholar.length > 0) && <Baholar baholar={d.baholar} />}
       <Jadval jadval={d.jadval} bugun={d.bugun} />
     </>
   );

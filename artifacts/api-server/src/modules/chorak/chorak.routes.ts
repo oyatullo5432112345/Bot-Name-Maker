@@ -11,6 +11,7 @@ import { unexcusedHours } from "../faceid/hours.js";
 import { periodLines } from "../faceid/own-attendance.routes.js";
 import { XLSX_TYPE, sendFile } from "../faceid/reports.routes.js";
 import { getSettings } from "../faceid/settings.js";
+import { ballar, chorakOf, mezonDan, mezonli, natija } from "../mezon/hisob.js";
 import { chorakXlsx, type ChorakHisobot, type ChorakQator } from "./chorak-fayl.js";
 
 const router: IRouter = Router();
@@ -44,10 +45,27 @@ async function hisobot(mid: number, sinf: string, from: string, to: string): Pro
     const v = Object.values(q.fanlar); // har fan teng hisoblanadi
     if (v.length) q.ortacha = yaxlit(v.reduce((a, b) => a + b, 0) / v.length);
   }
+  if (mezonli(await mezonDan(mid), sinf)) return mezonHisoboti({ maktab, sinf, from, to, fanlar: [], baholar_soni: 0, oquvchilar: [...qator.values()] }, qator);
   return {
     maktab, sinf, from, to, fanlar: [...new Set(baholar.map((b) => b.fan))].sort((a, b) => a.localeCompare(b, "uz")),
     baholar_soni: baholar.reduce((a, b) => a + b.soni, 0), oquvchilar: [...qator.values()],
   };
+}
+
+/** BSB va CHSB bilan baholanadigan sinf: fan ustunida 5 ballik o'rtacha emas, chorakning 100 ballik natijasi */
+async function mezonHisoboti(h: ChorakHisobot, qator: Map<string, ChorakQator>): Promise<ChorakHisobot> {
+  const { yil, chorak } = chorakOf(h.to), hammasi = await ballar([...qator.keys()], yil, chorak);
+  const fanlar = [...new Set(hammasi.map((b) => b.fan))].sort((a, b) => a.localeCompare(b, "uz"));
+  for (const [login, q] of qator) {
+    q.fanlar = {}; q.ortacha = null; q.tavsiya = {};
+    for (const fan of fanlar) {
+      const n = natija(hammasi.filter((b) => b.login === login && b.fan === fan));
+      if (n) { q.fanlar[fan] = n.jami; if (n.baho !== null) q.tavsiya[fan] = n.baho; }
+    }
+    const v = Object.values(q.fanlar);
+    if (v.length) q.ortacha = yaxlit(v.reduce((a, b) => a + b, 0) / v.length);
+  }
+  return { ...h, mezon: chorak, fanlar, baholar_soni: hammasi.length };
 }
 
 // GET /chorak-hisoboti?class_name=&from=&to=&format=xlsx — sana berilmasa, shu chorak
