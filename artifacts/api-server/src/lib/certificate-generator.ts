@@ -80,7 +80,7 @@ export function sertifikatSVG(p: SertifikatMalumoti): string {
 </svg>`;
 }
 
-const topAsset = (nom: string): string | undefined => [path.dirname(fileURLToPath(import.meta.url)), process.cwd()]
+export const topAsset = (nom: string): string | undefined => [path.dirname(fileURLToPath(import.meta.url)), process.cwd()]
   .flatMap((d) => ["../assets", "../../assets", "artifacts/api-server/assets", "assets"].map((r) => path.resolve(d, r, nom)))
   .find((d) => existsSync(d));
 

@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { API_BASE } from "@/lib/face";
 import { addDays, uzToday } from "@/lib/uz-date";
 import { useBandlik } from "@/lib/yangilanish";
+import { VaraqOyna } from "./varaq-oyna";
 import { holati, hujjatRasmi, kunlar, pdfOl, type Ariza, type Tur } from "./shared";
 
 const SABABLAR = [["kasal", "Kasal"], ["marosim", "To'y, marosim"], ["dafn", "O'lim, dafn"], ["boshqa", "Boshqa"]] as const;
@@ -32,6 +33,7 @@ export function OtaOnaAriza({ kalit, ism, arizalar, bot, yangila }: { kalit: str
   const { toast } = useToast();
   const [ochiq, setOchiq] = useState(false);
   const [bekor, setBekor] = useState("");
+  const [varaq, setVaraq] = useState("");
   const input = useRef<HTMLInputElement>(null), qaysi = useRef("");
   async function hujjat(f?: File) {
     if (!f) return;
@@ -77,6 +79,7 @@ export function OtaOnaAriza({ kalit, ism, arizalar, bot, yangila }: { kalit: str
               <div className="flex items-baseline justify-between gap-3"><b className="font-semibold">{kunlar(a)}</b><span className={`shrink-0 text-sm font-semibold ${holati(a).rang}`}>{holati(a).nom}</span></div>
               <p className="break-words text-sm text-muted-foreground">{a.sabab}</p>
               {a.javob && <p className="mt-1 break-words text-sm">Javob: {a.javob}</p>}
+              {a.holat === "tasdiqlandi" && <Button variant="outline" className="mt-2 h-11" onClick={() => setVaraq(a.id)}><FileText className="h-4 w-4" /> Varaqasi</Button>}
               {a.holat === "kutilmoqda" && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {a.tur === "kasal" && !a.tekshiruv && <Button className="h-11" disabled={bekor === a.id} onClick={() => { qaysi.current = a.id; input.current?.click(); }}>{bekor === a.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} Chek qo'shish</Button>}
@@ -88,6 +91,7 @@ export function OtaOnaAriza({ kalit, ism, arizalar, bot, yangila }: { kalit: str
         </ul>
       )}
       <input ref={input} type="file" accept="image/*" className="hidden" aria-label="Chek yoki ma'lumotnoma" onChange={(e) => void hujjat(e.target.files?.[0])} />
+      {varaq && <VaraqOyna id={varaq} kalit={kalit} yop={() => setVaraq("")} />}
       {ochiq && <Oyna kalit={kalit} ism={ism} yop={() => setOchiq(false)} yangila={yangila} />}
     </section>
   );
