@@ -141,7 +141,7 @@ export default function FaceHisobotPage() {
                 <CardContent className="p-4">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-3xl font-bold tabular-nums">{s.percent}%</span>
-                    <span className="text-sm text-muted-foreground">Keldi <b className="text-foreground">{s.arrived}</b> / {s.total} · Ketdi <b className="text-foreground">{s.left}</b></span>
+                    <span className="text-sm text-muted-foreground"><span data-ru="Пришли">Keldi</span> <b className="text-foreground">{s.arrived}</b> / {s.total} · <span data-ru="Ушли">Ketdi</span> <b className="text-foreground">{s.left}</b></span>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-emerald-500" style={{ width: `${s.percent}%` }} /></div>
                   <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
