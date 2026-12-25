@@ -67,7 +67,8 @@ def quti(x,y,z,a,b,c,m,bev=.03,rot=0,rx=0,ry=0):
 def aylana(x,y,z,prof,m,seg=28,rot=(0,0,0),silliq=True,qirra=0,yoy=2*math.pi):
     """prof: [(r,z)] pastdan yuqoriga; qirra: gumbaz qovurg'alari soni"""
     # yuzalar tashqariga qarasin: ichkarisi ko'rinadigan halqa va tekis doiralar teskari yoziladi
-    ayl=sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(prof,prof[1:]+prof[:1])); tesk=ayl<-1e-6 or(abs(ayl)<=1e-6 and prof[-1][0]>prof[0][0])
+    P=prof if math.dist(prof[0],prof[-1])<1e-6 else prof+[(0,prof[-1][1]),(0,prof[0][1])] # ochiq chiziq o'q orqali yopiladi
+    ayl=sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(P,P[1:]+P[:1])); tesk=ayl<-1e-6 or(abs(ayl)<=1e-6 and prof[-1][0]>prof[0][0])
     if tesk: prof=prof[::-1]
     v=[];f=[];uv=[]; s=[0]
     for i in range(1,len(prof)): s.append(s[-1]+math.dist(prof[i],prof[i-1]))
