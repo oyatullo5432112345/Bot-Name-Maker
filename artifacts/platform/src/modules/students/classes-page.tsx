@@ -41,6 +41,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { GuruhHolati, useGuruhlar } from "./guruh-holati";
 import { BulkImportSection } from "./bulk-import-section";
+import { IsmTartibi } from "./ism-tartibi";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const TOKEN_KEY = "talim_auth_token";
@@ -396,7 +397,7 @@ export default function ClassesList() {
         )}
       </div>
 
-      {isAdmin && <BulkImportSection />}
+      {isAdmin && <><IsmTartibi /><BulkImportSection /></>}
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[180px] max-w-sm">

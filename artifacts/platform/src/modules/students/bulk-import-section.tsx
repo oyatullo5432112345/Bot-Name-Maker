@@ -1,8 +1,8 @@
 // Sinflar sahifasidagi "Fayl orqali ommaviy qo'shish" bo'limi.
-// Fayl → tahlil (yangi / mavjud / rad) → tasdiqlash → yaratish → kirish ma'lumotlari (CSV).
+// Fayl → tahlil (yangi / to'ldiriladi / joyida / rad) → tasdiqlash → saqlash → Kirish IDlari. Yuklangan ro'yxatlar shu yerda saqlanadi.
 
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fold } from "@/components/fold";
 import { Sorov } from "@/components/forma";
 import { Button } from "@/components/ui/button";
@@ -11,16 +11,8 @@ import {
   FileSpreadsheet, Upload, Download, Loader2, CheckCircle2, AlertTriangle, Info, RotateCcw,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { parseImportFile, type ImportRow } from "./bulk-import-file";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
-
-function authJson(): HeadersInit {
-  const t = localStorage.getItem("talim_auth_token");
-  return t
-    ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }
-    : { "Content-Type": "application/json" };
-}
+import { api } from "@/lib/face";
+import { idlarYukla, parseImportFile, royxatYukla, shablonYukla, type ImportRow } from "./bulk-import-file";
 
 interface Analyzed {
   index: number;
@@ -28,26 +20,30 @@ interface Analyzed {
   full_name: string;
   birth_date: string;
   gender: string;
-  status: "new" | "exists" | "rejected";
+  status: "new" | "update" | "exists" | "rejected";
   reason: string;
 }
 interface PreviewResp {
   rows: Analyzed[];
   new_classes: string[];
-  counts: { new: number; exists: number; rejected: number };
+  counts: { new: number; update: number; exists: number; rejected: number };
 }
 interface CommitResp {
   classes_created: string[];
-  created: { full_name: string; class_name: string; login: string; password: string; login_id: string }[];
+  created: { full_name: string; class_name: string; login_id: string }[];
+  updated: number;
   errors: { full_name: string; error: string }[];
-  counts: { new: number; exists: number; rejected: number };
+  counts: { new: number; update: number; exists: number; rejected: number };
 }
 
 const STATUS_STYLE: Record<Analyzed["status"], { label: string; cls: string }> = {
   new: { label: "Yangi", cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30" },
-  exists: { label: "Mavjud", cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30" },
-  rejected: { label: "Rad etildi", cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30" },
+  update: { label: "To'ldiriladi", cls: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30" },
+  exists: { label: "Joyida", cls: "bg-muted text-muted-foreground" },
+  rejected: { label: "Olinmaydi", cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30" },
 };
+
+interface Yuklangan { id: string; fayl: string; kim: string; qator: number; vaqt: string; natija: { qoshildi?: number; toldirildi?: number } }
 
 export function BulkImportSection() {
   const qc = useQueryClient();
@@ -59,16 +55,8 @@ export function BulkImportSection() {
   const [preview, setPreview] = useState<PreviewResp | null>(null);
   const [result, setResult] = useState<CommitResp | null>(null);
 
-  const call = async <T,>(path: string, body: unknown): Promise<T> => {
-    const r = await fetch(`${API_BASE}${path}`, {
-      method: "POST",
-      headers: authJson(),
-      body: JSON.stringify(body),
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error((d as { error?: string }).error ?? `Xatolik (${r.status})`);
-    return d as T;
-  };
+  const call = <T,>(path: string, body: unknown) => api<T>(path, { method: "POST", body: JSON.stringify(body) });
+  const { data: tarix = [] } = useQuery<Yuklangan[]>({ queryKey: ["bulk-tarix"], queryFn: () => api("/bulk/tarix"), retry: false });
 
   const reset = () => {
     setFileName("");
@@ -96,13 +84,13 @@ export function BulkImportSection() {
   };
 
   const commit = async () => {
-    if (!preview || preview.counts.new === 0) return;
+    if (!preview || !ish) return;
     setBusy(true);
     try {
-      const r = await call<CommitResp>("/bulk/commit", { rows });
+      const r = await call<CommitResp>("/bulk/commit", { rows, fayl: fileName });
       setResult(r);
       setPreview(null);
-      toast({ title: "Ommaviy qo'shish yakunlandi", description: `${r.created.length} ta o'quvchi qo'shildi` });
+      toast({ title: "Ro'yxat saqlandi", description: `${r.created.length} ta qo'shildi, ${r.updated} tasi to'ldirildi` });
       await qc.invalidateQueries();
     } catch (e) {
       toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
@@ -111,34 +99,19 @@ export function BulkImportSection() {
     }
   };
 
-  const downloadCredentials = (list: CommitResp["created"]) => {
-    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    const lines = [
-      "Sinf,F.I.O,Login,Parol,Kirish ID",
-      ...list.map((c) => [c.class_name, c.full_name, c.login, c.password, c.login_id].map(esc).join(",")),
-    ];
-    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "kirish-malumotlari.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const ish = preview ? preview.counts.new + preview.counts.update : 0;
+  const tugma = !preview ? "" : [preview.counts.new && `${preview.counts.new} ta qo'shish`, preview.counts.update && `${preview.counts.update} ta to'ldirish`].filter(Boolean).join(", ") || "O'zgarish yo'q";
+  // Ish talab qiladigani oldin, joyida turgani oxirida
+  const tartib = { new: 0, update: 1, rejected: 2, exists: 3 };
 
   return (
-    <Fold icon={<FileSpreadsheet className="h-5 w-5" />} title="Fayl orqali o'quvchi qo'shish" hint="Excel yoki CSV ro'yxat">
+    <Fold icon={<FileSpreadsheet className="h-5 w-5" />} title="Excel ro'yxatdan yuklash" hint="O'quvchi qo'shish va ma'lumotini to'ldirish">
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            Tayyor shablonni yuklab oling, to'ldiring yoki o'zingizning ro'yxatingizni yuklang.
-            Faqat <b>5–11 sinflar</b> qabul qilinadi. Mavjud o'quvchilar takror qo'shilmaydi.
+            Maktab ro'yxatini (E-maktab Excel fayli ham bo'ladi) yuklang. Ismlar o'zi tartiblanadi, tug'ilgan sana va jinsi saqlanadi, bor o'quvchi takror qo'shilmaydi. Faqat <b>5–11 sinflar</b>.
           </p>
-          <a href={`${import.meta.env.BASE_URL}tayyor_import.xlsx`} download>
-            <Button variant="outline" size="sm" className="shrink-0">
-              <Download className="w-4 h-4 mr-2" /> Tayyor shablon
-            </Button>
-          </a>
+          <Button variant="outline" size="sm" className="shrink-0" onClick={shablonYukla}><Download className="w-4 h-4 mr-2" /> Namuna fayl</Button>
         </div>
 
         {!preview && !result && (
@@ -165,8 +138,9 @@ export function BulkImportSection() {
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-muted-foreground">{fileName}:</span>
               <Badge variant="outline" className={STATUS_STYLE.new.cls}>Yangi: {preview.counts.new}</Badge>
-              <Badge variant="outline" className={STATUS_STYLE.exists.cls}>Mavjud: {preview.counts.exists}</Badge>
-              <Badge variant="outline" className={STATUS_STYLE.rejected.cls}>Rad: {preview.counts.rejected}</Badge>
+              <Badge variant="outline" className={STATUS_STYLE.update.cls}>To'ldiriladi: {preview.counts.update}</Badge>
+              <Badge variant="outline" className={STATUS_STYLE.exists.cls}>Joyida: {preview.counts.exists}</Badge>
+              {preview.counts.rejected > 0 && <Badge variant="outline" className={STATUS_STYLE.rejected.cls}>Olinmaydi: {preview.counts.rejected}</Badge>}
               {preview.new_classes.length > 0 && (
                 <span className="text-xs text-muted-foreground">
                   Yangi sinflar: {preview.new_classes.join(", ")}
@@ -175,7 +149,7 @@ export function BulkImportSection() {
             </div>
 
             <ul className="max-h-96 divide-y overflow-y-auto rounded-xl border px-3 text-sm">
-              {preview.rows.map((r) => (
+              {[...preview.rows].sort((a, b) => tartib[a.status] - tartib[b.status]).map((r) => (
                 <li key={r.index} className="flex items-start justify-between gap-3 py-2">
                   <span className="min-w-0">
                     <span className="block break-words font-medium">{r.full_name}</span>
@@ -190,9 +164,9 @@ export function BulkImportSection() {
               <Button variant="outline" onClick={reset} disabled={busy}>
                 <RotateCcw className="w-4 h-4 mr-2" /> Boshqa fayl
               </Button>
-              <Button onClick={() => setAsk(true)} disabled={busy || preview.counts.new === 0}>
+              <Button onClick={() => setAsk(true)} disabled={busy || !ish}>
                 {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CheckCircle2 className="w-4 h-4 mr-2" />}
-                {preview.counts.new} ta o'quvchini qo'shish
+                {tugma}
               </Button>
             </div>
           </div>
@@ -204,8 +178,8 @@ export function BulkImportSection() {
               <div className="font-semibold flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Yakunlandi
               </div>
-              <div>Qo'shildi: <b>{result.created.length}</b> o'quvchi · Yangi sinf: <b>{result.classes_created.length}</b></div>
-              <div className="text-muted-foreground">Mavjud (o'tkazib yuborilgan): {result.counts.exists} · Rad etilgan: {result.counts.rejected}</div>
+              <div>Qo'shildi: <b>{result.created.length}</b>, to'ldirildi: <b>{result.updated}</b>{result.classes_created.length > 0 && <>, yangi sinf: <b>{result.classes_created.join(", ")}</b></>}</div>
+              <div className="text-muted-foreground">O'zgarmadi: {result.counts.exists}, olinmadi: {result.counts.rejected}</div>
               {result.errors.length > 0 && (
                 <div className="text-rose-600 dark:text-rose-400 flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4" /> Xatolik: {result.errors.length} ta
@@ -218,11 +192,11 @@ export function BulkImportSection() {
                 <div className="flex items-start gap-2 text-sm">
                   <Info className="w-4 h-4 mt-0.5 text-amber-600 shrink-0" />
                   <span>
-                    Parollar faqat hozir ko'rsatiladi va boshqa joyda saqlanmaydi. Hozir CSV faylni yuklab oling.
+                    Yangi o'quvchilar shu ID bilan ro'yxatdan o'tadi. ID lar keyin "Kirish IDlari" bo'limida ham turadi.
                   </span>
                 </div>
-                <Button onClick={() => downloadCredentials(result.created)}>
-                  <Download className="w-4 h-4 mr-2" /> Kirish ma'lumotlarini yuklab olish (CSV)
+                <Button onClick={() => idlarYukla(result.created)}>
+                  <Download className="w-4 h-4 mr-2" /> Kirish IDlarini yuklab olish
                 </Button>
               </div>
             )}
@@ -234,9 +208,29 @@ export function BulkImportSection() {
             </div>
           </div>
         )}
+
+        {tarix.length > 0 && !preview && (
+          <div>
+            <h3 className="text-sm font-semibold">Yuklangan ro'yxatlar</h3>
+            <ul className="mt-1 max-h-60 divide-y overflow-y-auto text-sm">
+              {tarix.map((t) => (
+                <li key={t.id} className="flex items-center gap-3 py-2">
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words font-medium">{t.fayl || "Ro'yxat"}</span>
+                    <span className="block text-muted-foreground">{t.vaqt}, {t.kim}. {t.qator} qator, {t.natija.qoshildi ?? 0} ta qo'shilgan, {t.natija.toldirildi ?? 0} ta to'ldirilgan</span>
+                  </span>
+                  <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label="Excel qilib yuklab olish"
+                    onClick={() => void api<ImportRow[]>(`/bulk/tarix/${t.id}`).then((q) => royxatYukla(q, `royxat-${t.vaqt.slice(0, 10)}.xlsx`), (e: Error) => toast({ variant: "destructive", title: "Xatolik", description: e.message }))}>
+                    <Download className="h-4 w-4" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
-      <Sorov savol={ask && preview ? `${preview.counts.new} ta o'quvchi qo'shilsinmi?` : null} tugma="Qo'shish" xavfsiz yop={() => setAsk(false)} bajar={() => void commit()}
-        matn={preview?.new_classes.length ? `${preview.new_classes.length} ta yangi sinf ham ochiladi: ${preview.new_classes.join(", ")}` : "Mavjud o'quvchilar takror qo'shilmaydi."} />
+      <Sorov savol={ask && preview ? "Ro'yxat saqlansinmi?" : null} tugma="Saqlash" xavfsiz yop={() => setAsk(false)} bajar={() => void commit()}
+        matn={`${tugma}.${preview?.new_classes.length ? ` Yangi sinflar ochiladi: ${preview.new_classes.join(", ")}.` : ""}`} />
     </Fold>
   );
 }

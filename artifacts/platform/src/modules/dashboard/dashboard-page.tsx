@@ -5,6 +5,7 @@ import { Megaphone, Pin, ChevronRight, Trophy } from "lucide-react";
 import { Link } from "wouter";
 import { ConfirmCard } from "@/modules/activity/confirm-card";
 import { ArizalarKartasi } from "@/modules/ariza/arizalar";
+import { BirthdayBanner } from "@/modules/announcements/birthday-banner";
 import { SertifikatBanner } from "@/modules/courses/sertifikat-banner";
 import { DashboardHero } from "@/components/dashboard-hero";
 import { Sovgalarim } from "@/components/sovgalarim";
@@ -179,6 +180,7 @@ export default function Dashboard() {
       {/* Oylik "o'zimman" tasdiqlash — bosilgach yo'qoladi */}
       <ConfirmCard />
 
+      <BirthdayBanner />
       <OlimpiyadaBanner />
       <AnnouncementsBanner />
       {isAdminOrDir && <AdminDashboard />}

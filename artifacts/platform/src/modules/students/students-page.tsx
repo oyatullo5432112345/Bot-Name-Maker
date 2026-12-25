@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Users, CreditCard, Crown, ImageOff, Phone, ScanFace } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { YashirinId } from "./yashirin-id";
 import { tasdiqla } from "@/lib/tasdiq";
 
 /** Bir martada chiqadigan kartalar soni */
@@ -274,7 +275,7 @@ export default function StudentsList() {
             <p className="break-words font-semibold leading-snug">{student.full_name}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
               <Yorliq>{student.class_name}</Yorliq>
-              <span className="min-w-0 break-all font-mono text-xs text-muted-foreground" title="Login">{student.login}</span>
+              {(canManage || user?.class_name === student.class_name) && <YashirinId login={student.login} sinf={student.class_name} ism={student.full_name} />}
               {student.phone_number && (
                 <a href={`tel:${student.phone_number}`} className="inline-flex items-center gap-1.5 py-0.5 text-muted-foreground hover:text-foreground">
                   <Phone className="h-3.5 w-3.5" /> {student.phone_number}

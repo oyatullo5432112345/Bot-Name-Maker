@@ -13,6 +13,7 @@ import {
 } from "@workspace/api-zod";
 import { requireAuth, requireManager, requireRole, MANAGE_ROLES, hashPassword, getAuthUser, schoolOf } from "../auth/session.js";
 import { egasizlarniOchir } from "../rasmlar/ombor.js";
+import { ismTozala } from "../../lib/ism.js";
 import { genUniqueLoginId } from "../auth/login-id.js";
 
 const router: IRouter = Router();
@@ -51,6 +52,7 @@ router.post("/students/bulk", requireManager, async (req, res): Promise<void> =>
   const errors: { full_name: string; error: string }[] = [];
 
   for (const s of students) {
+    s.full_name = ismTozala(s.full_name);
     const parts = (s.full_name ?? "").trim().toLowerCase().split(" ");
     const base = parts[0] ?? "user";
     const login = `${base}${Math.floor(100 + Math.random() * 900)}`;
@@ -81,7 +83,8 @@ router.post("/students", requireManager, async (req, res): Promise<void> => {
   }
 
   const mid = schoolOf(getAuthUser(req.headers.authorization)) ?? 3; // yaratuvchining maktabi
-  const { full_name, phone_number, class_name } = parsed.data;
+  const { phone_number, class_name } = parsed.data;
+  const full_name = ismTozala(parsed.data.full_name);
   const born = (req.body as { birthday?: unknown }).birthday;
   const birthday = typeof born === "string" && /^\d{4}-\d{2}-\d{2}$/.test(born) && !Number.isNaN(Date.parse(born)) ? born : null;
   const parts = full_name.trim().toLowerCase().split(" ");
@@ -153,7 +156,7 @@ router.patch("/students/:id", requireManager, async (req, res): Promise<void> =>
   const values: unknown[] = [];
   let idx = 1;
 
-  if (body.data.full_name != null) { setClauses.push(`full_name = $${idx++}`); values.push(body.data.full_name); }
+  if (body.data.full_name != null) { setClauses.push(`full_name = $${idx++}`); values.push(ismTozala(body.data.full_name)); }
   if (body.data.phone_number != null) { setClauses.push(`phone_number = $${idx++}`); values.push(body.data.phone_number); }
   if (body.data.class_name != null) { setClauses.push(`class_name = $${idx++}`); values.push(body.data.class_name); }
   if (body.data.password != null && String(body.data.password).trim()) { setClauses.push(`password = $${idx++}`); values.push(await hashPassword(String(body.data.password).trim())); }

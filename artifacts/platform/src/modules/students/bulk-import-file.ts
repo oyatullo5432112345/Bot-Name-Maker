@@ -1,4 +1,4 @@
-// Fayl o'qish va lotin alifbosiga o'tkazish.
+// Ro'yxat faylini o'qish va yozish.
 // Ikki formatni qabul qiladi: asl ro'yxat (rus sarlavhalar) va tayyor shablon (Sinf / F.I.O).
 
 import * as XLSX from "xlsx";
@@ -8,6 +8,8 @@ export interface ImportRow {
   full_name: string;
   birth_date: string;
   gender: string;
+  /** Maktabdan chiqqan bo'lsa sababi yoki sanasi */
+  ketgan: string;
 }
 
 const CYR: Record<string, string> = {
@@ -32,14 +34,6 @@ export function translit(s: string): string {
     .join("");
 }
 
-export function cleanName(s: string): string {
-  return translit(String(s ?? ""))
-    .replace(/[`ʻʼ’‘]/g, "'")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toUpperCase();
-}
-
 export function normalizeClass(s: string): string {
   return translit(String(s ?? ""))
     .replace(/[–—]/g, "-")
@@ -49,13 +43,14 @@ export function normalizeClass(s: string): string {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** Excel sanasi son bo'lib keladi: Date ga o'girilmaydi, aks holda vaqt mintaqasi sabab bir kun kam chiqadi */
 function formatBirth(v: unknown): string {
-  if (v instanceof Date && !isNaN(v.getTime())) return `${pad(v.getDate())}.${pad(v.getMonth() + 1)}.${v.getFullYear()}`;
   if (typeof v === "number") {
     const d = XLSX.SSF.parse_date_code(v);
-    if (d) return `${pad(d.d)}.${pad(d.m)}.${d.y}`;
+    return d ? `${d.y}-${pad(d.m)}-${pad(d.d)}` : "";
   }
-  return String(v ?? "").trim();
+  const m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/.exec(String(v ?? "").trim());
+  return m ? `${m[3]}-${pad(Number(m[2]))}-${pad(Number(m[1]))}` : String(v ?? "").trim().slice(0, 10);
 }
 
 function normGender(v: unknown): string {
@@ -67,7 +62,7 @@ function normGender(v: unknown): string {
 
 export async function parseImportFile(file: File): Promise<ImportRow[]> {
   const buf = await file.arrayBuffer();
-  const wb = XLSX.read(buf, { type: "array", cellDates: true });
+  const wb = XLSX.read(buf, { type: "array" });
   const ws = wb.Sheets[wb.SheetNames[0]!]!;
   const data = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: "", raw: true });
 
@@ -82,21 +77,37 @@ export async function parseImportFile(file: File): Promise<ImportRow[]> {
   const col = (re: RegExp) => header.findIndex((h) => re.test(h));
   const cClass = col(/класс|sinf/);
   const cName = col(/фио|f\.?\s*i\.?\s*o|ism/);
-  const cBirth = col(/рожд|tug|sana/);
-  const cGender = col(/пол|jins/);
+  const cBirth = col(/рожд|tug/);
+  const cGender = col(/^пол|jins/);
+  const cKetgan = col(/отчислен|конец|ketgan/);
+  const cKetganSana = col(/конец/);
 
   const out: ImportRow[] = [];
   for (const raw of data.slice(hi + 1)) {
     const r = raw as unknown[];
     const cls = normalizeClass(String(r[cClass] ?? ""));
-    const name = cleanName(String(r[cName] ?? ""));
+    const name = String(r[cName] ?? "").trim(); // yozuvini server tartiblaydi
     if (!cls || !name) continue;
     out.push({
       class_name: cls,
       full_name: name,
       birth_date: cBirth >= 0 ? formatBirth(r[cBirth]) : "",
       gender: cGender >= 0 ? normGender(r[cGender]) : "",
+      ketgan: [cKetgan, cKetganSana].map((c) => (c >= 0 ? r[c] : "")).map((v) => (typeof v === "number" ? formatBirth(v) : String(v ?? "").trim())).find(Boolean) ?? "",
     });
   }
   return out;
 }
+
+const yukla = (qatorlar: (string | number)[][], fayl: string, kenglik: number[]) => {
+  const ws = XLSX.utils.aoa_to_sheet(qatorlar);
+  ws["!cols"] = kenglik.map((wch) => ({ wch }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Ro'yxat");
+  XLSX.writeFile(wb, fayl);
+};
+const kun = (iso: string) => iso.split("-").reverse().join(".");
+
+export const shablonYukla = () => yukla([["Sinf", "F.I.O", "Tug'ilgan sana", "Jinsi"], ["5-A", "Aliyeva Madina Botir qizi", "02.07.2015", "Ayol"]], "oquvchilar-shablon.xlsx", [8, 42, 16, 10]);
+export const royxatYukla = (q: ImportRow[], fayl: string) => yukla([["Sinf", "F.I.O", "Tug'ilgan sana", "Jinsi"], ...q.map((r) => [r.class_name, r.full_name, kun(r.birth_date), r.gender])], fayl, [8, 42, 16, 10]);
+export const idlarYukla = (q: { class_name: string; full_name: string; login_id: string }[]) => yukla([["Sinf", "F.I.O", "Kirish ID"], ...q.map((r) => [r.class_name, r.full_name, r.login_id])], "kirish-idlari.xlsx", [8, 42, 12]);
