@@ -15,6 +15,7 @@ import {
   checkHourLimits, faceidArchiveToTelegram, faceidArrivedCount, faceidChronicNotify, faceidDepartureSummary,
   faceidGroupSummary, faceidUnexcusedNotify,
 } from "../modules/faceid/jobs.js";
+import { haftalikYubor } from "../modules/ota-ona/haftalik.js";
 import { etiborXabari } from "../modules/etibor/xabar.js";
 import { avtoOtkaz } from "../modules/oquv-yili/otish.js";
 import { shiftRuns, type ShiftRun } from "../modules/timetable/shifts.js";
@@ -128,6 +129,9 @@ export function startScheduler(): void {
       }
       if (inWindow(hour, min, 20, 0) && (await claimJob(`bot-digest:${date}`))) {
         await sendNewUsersDigest(ADMIN_ID, `bot-digest:${date}`);
+      }
+      if (day === 6 && inWindow(hour, min, 19, 0) && (await claimJob(`ota-ona-hafta:${date}`))) {
+        await haftalikYubor(WEBSITE_URL);
       }
       if (day === 1 && inWindow(hour, min, 10, 0) && (await claimJob(`etibor:${date}`))) {
         await etiborXabari(WEBSITE_URL);

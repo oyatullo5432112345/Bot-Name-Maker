@@ -6,7 +6,8 @@ import { esc, uzDateStr } from "../lib/tg-shared.js";
 import { addDays } from "../modules/faceid/clock.js";
 import { MAX_KUN, OLDINGA, ORQAGA, arizaQaytar, arizaYubor, bolaArizalari, oraliq, type Ariza } from "../modules/ota-ona/ariza.js";
 import { farzandUla, farzandlar, type Farzand } from "../modules/ota-ona/telegram.js";
-import { B, sendMainMenu, siteButton } from "./menu.js";
+import { haftalikXulosa } from "../modules/ota-ona/haftalik.js";
+import { B, WEBSITE_URL, sendMainMenu, siteButton } from "./menu.js";
 import { getF, setF, type FState } from "./state.js";
 
 type Qoralama = Extract<FState, { type: "ariza" }>;
@@ -35,7 +36,7 @@ async function chiqar(ctx: Context, matn: string, reply_markup: InlineKeyboard):
 export async function otaOnaUla(ctx: Context, kalit: string): Promise<boolean> {
   const bola = await farzandUla(ctx.from!.id, kalit);
   await ctx.reply(bola
-    ? `✅ Ulandingiz: <b>${esc(bola.full_name)}</b>, ${esc(bola.class_name)} sinf.\n\nFarzandingiz maktabga kelolmasa, shu yerdan ariza yuborasiz. Javobi ham shu yerga keladi.`
+    ? `✅ Ulandingiz: <b>${esc(bola.full_name)}</b>, ${esc(bola.class_name)} sinf.\n\nHar shanba kechqurun haftalik xulosa keladi: davomat, baholar va uy vazifasi. Farzandingiz maktabga kelolmasa, shu yerdan ariza yuborasiz.`
     : "Bu havola ishlamaydi. Sinf rahbaridan yangisini so'rang.", HTML);
   return Boolean(bola);
 }
@@ -50,7 +51,7 @@ export async function otaOnaBoshi(ctx: Context): Promise<boolean> {
 }
 
 async function arizalarim(ctx: Context, bolalar: Farzand[]): Promise<void> {
-  const kb = new InlineKeyboard().text("✍️ Yangi ariza", "oa:yangi").row();
+  const kb = new InlineKeyboard().text("📊 Shu hafta", "oa:hafta").text("✍️ Yangi ariza", "oa:yangi").row();
   const qismlar: string[] = [];
   for (const b of bolalar) {
     const arizalar = (await bolaArizalari(b.login)).slice(0, 5);
@@ -106,6 +107,11 @@ export function registerOtaOna(priv: Composer<Context>): void {
   priv.callbackQuery("oa:royxat", async (ctx) => {
     await ctx.answerCallbackQuery();
     await arizalarim(ctx, await farzandlar(ctx.from.id));
+  });
+  priv.callbackQuery("oa:hafta", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const matn = await haftalikXulosa(await farzandlar(ctx.from.id), WEBSITE_URL);
+    await ctx.reply(matn ?? "Bu hafta uchun hali ma'lumot yo'q. Davomat bola Face ID'dan o'tgach, baho o'qituvchi qo'ygach chiqadi.", { ...HTML, link_preview_options: { is_disabled: true } });
   });
   priv.callbackQuery("oa:yop", async (ctx) => {
     setF(ctx.from.id, { type: "idle" });

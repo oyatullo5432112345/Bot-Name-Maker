@@ -24,6 +24,28 @@ const DAVR = 60; // necha kun orqaga qaraladi
 const DARS_KUNI = 20; // shundan eng ko'pi bilan nechta dars kuni
 const TINCH = 14; // gaplashilgandan keyin necha kun ro'yxatda alohida turadi
 
+// Kun faqat sinfning kamida yarmi belgilangan bo'lsa hisoblanadi: kiosk ishlamagan kun hech kimga "kelmadi" bo'lib yozilmaydi.
+// Yuzi kiritilmagan va muntazam kelmaydigan (kasal va h.k.) deb belgilanganlar kirmaydi.
+// $1 maktab, $2 sinf (null: hammasi), $3 dan, $4 gacha, $5 ta'til kunlari
+const KELGAN = `p AS (
+    SELECT u.login, u.class_name, (fp.created_at AT TIME ZONE 'Asia/Tashkent')::date AS dan FROM users u JOIN face_profiles fp ON fp.student_login = u.login AND fp.consent
+     WHERE u.maktab_id = $1 AND ($2::text IS NULL OR u.class_name = $2)
+       AND NOT EXISTS (SELECT 1 FROM face_chronic ch WHERE ch.student_login = u.login AND (ch.until IS NULL OR ch.until >= $4::date))
+  ), kelgan AS (
+    SELECT p.class_name, f.date, COUNT(*) AS n FROM p JOIN face_checkins_arxiv f ON f.student_login = p.login AND f.checked_at IS NOT NULL
+     WHERE f.date BETWEEN $3::date AND $4::date AND f.date <> ALL($5::date[]) GROUP BY 1, 2
+  )`;
+const YARMI = "k.n * 2 >= (SELECT COUNT(*) FROM p WHERE p.class_name = k.class_name AND p.dan <= k.date)";
+
+/** Shu o'quvchi haqida "kelmadi" deyish mumkin bo'lgan kunlar */
+export async function ishonchliKunlar(o: { login: string; maktab_id: number; class_name: string }, dan: string, gacha: string): Promise<Set<string>> {
+  const tatil = [...(await holidaysBetween(o.maktab_id, dan, gacha))];
+  const r = await query<{ sana: string }>(
+    `WITH ${KELGAN} SELECT k.date::text AS sana FROM kelgan k JOIN p men ON men.class_name = k.class_name AND men.login = $6 AND men.dan <= k.date WHERE ${YARMI}`,
+    [o.maktab_id, o.class_name, dan, gacha, tatil, o.login]);
+  return new Set(r.map((x) => x.sana));
+}
+
 export interface Qator extends Xulosa {
   login: string; ism: string; sinf: string; telefon: string;
   ish: { kim: string; izoh: string; sana: string } | null;
@@ -41,19 +63,10 @@ export async function etiborRoyxati(mid: number, sinf: string | null): Promise<Q
               (SELECT jsonb_build_object('kim', e.kim, 'izoh', e.izoh, 'sana', to_char(e.vaqt AT TIME ZONE 'Asia/Tashkent', 'DD.MM.YYYY')) FROM etibor_ish e
                 WHERE e.login = u.login AND e.vaqt > NOW() - make_interval(days => $3) ORDER BY e.vaqt DESC LIMIT 1) AS ish
          FROM users u WHERE u.maktab_id = $1 AND u.class_name <> '' AND ($2::text IS NULL OR u.class_name = $2) ORDER BY u.class_name, u.full_name`, [mid, sinf, TINCH]),
-    // Kun faqat sinfning kamida yarmi belgilangan bo'lsa hisoblanadi: kiosk ishlamagan kun hech kimga "kelmadi" bo'lib yozilmaydi.
-    // Yuzi kiritilmagan va muntazam kelmaydigan (kasal va h.k.) deb belgilanganlar kirmaydi.
     query<{ login: string; kunlar: Kun[] }>(
-      `WITH p AS (
-         SELECT u.login, u.class_name, (fp.created_at AT TIME ZONE 'Asia/Tashkent')::date AS dan FROM users u JOIN face_profiles fp ON fp.student_login = u.login AND fp.consent
-          WHERE u.maktab_id = $1 AND ($2::text IS NULL OR u.class_name = $2)
-            AND NOT EXISTS (SELECT 1 FROM face_chronic ch WHERE ch.student_login = u.login AND (ch.until IS NULL OR ch.until >= $4::date))
-       ), kelgan AS (
-         SELECT p.class_name, f.date, COUNT(*) AS n FROM p JOIN face_checkins_arxiv f ON f.student_login = p.login AND f.checked_at IS NOT NULL
-          WHERE f.date BETWEEN $3::date AND $4::date AND f.date <> ALL($5::date[]) GROUP BY 1, 2
-       ), kun AS (
+      `WITH ${KELGAN}, kun AS (
          SELECT k.class_name, k.date, ROW_NUMBER() OVER (PARTITION BY k.class_name ORDER BY k.date DESC) AS r FROM kelgan k
-          WHERE k.n * 2 >= (SELECT COUNT(*) FROM p WHERE p.class_name = k.class_name AND p.dan <= k.date)
+          WHERE ${YARMI}
        )
        SELECT p.login, array_agg(CASE WHEN fa.checked_at IS NOT NULL THEN CASE WHEN fa.status = 'late' THEN 'kech' ELSE 'keldi' END
                                       WHEN ${excusedSql("p.login", "kun.date", "fa")} THEN 'sababli' ELSE 'sababsiz' END ORDER BY kun.date DESC) AS kunlar
