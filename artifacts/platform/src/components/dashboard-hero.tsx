@@ -1,4 +1,4 @@
-// Bosh sahifaning yuqorisi: bitta yaxlit manzara. Salomlashuv, maktab, qishda archazor, Yangi yilgacha vaqt. Telefonda ekranning chetidan chetigacha turadi.
+// Bosh sahifaning yuqorisi: bitta yaxlit manzara. Salomlashuv, maktab, qishda archazor, Yangi yilgacha vaqt. Telefonda ekranning chetidan chetigacha turadi va archazorsiz, sharlar tagida tugaydi.
 import { useEffect, useState, type ReactNode } from "react";
 import { Snowflake } from "lucide-react";
 import { ProfilRasmi } from "@/components/profil-rasmi";
@@ -68,7 +68,7 @@ export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) 
       {foto && <div aria-hidden className="absolute inset-0 -z-20 hidden md:block md:bg-[linear-gradient(90deg,#0f2966_40%,rgba(15,41,102,.35)_60%,transparent_80%)]" />}
       {!foto && winter && <div aria-hidden className="absolute -z-20 hidden rounded-full md:block bg-[radial-gradient(closest-side,#fffbe8_0_40%,rgba(255,246,214,.3)_43%,transparent)] right-16 top-0 h-56 w-56" />}
 
-      <div className={`flex flex-col px-5 pb-4 pt-5 sm:p-6 md:min-h-72 md:max-w-[56%] md:pb-10 md:pt-6 ${foto ? "pt-36" : ""} ${winter ? "" : "min-h-52"}`}>
+      <div className={`flex flex-col px-5 pb-7 pt-5 sm:p-6 md:min-h-72 md:max-w-[56%] md:pb-10 md:pt-6 ${foto ? "pt-36" : ""} ${winter ? "" : "min-h-52"}`}>
         <div className="flex items-center gap-4">
         <ProfilRasmi className="h-16 w-16 rounded-full border-[3px] border-white/80 bg-[#2b77e0] text-2xl text-white shadow-lg sm:h-20 sm:w-20" />
         <div className="min-w-0 flex-1">
@@ -92,8 +92,7 @@ export function DashboardHero({ greeting, badge, burchak }: DashboardHeroProps) 
       {winter ? (
         <>
           <div aria-hidden className="absolute -bottom-12 -left-[10%] -z-10 hidden h-20 w-[120%] rounded-[50%] bg-[#d5dfe9] md:block" />
-          <div aria-hidden className="relative -z-10 md:absolute md:bottom-0 md:right-0 md:mt-0 md:w-[54%] md:[mask-image:linear-gradient(90deg,transparent,#000_16%)]">
-            <div className="absolute left-[4%] top-0 -z-10 h-24 w-24 rounded-full bg-[radial-gradient(closest-side,#fffbe8_0_40%,rgba(255,246,214,.3)_43%,transparent)] md:hidden" />
+          <div aria-hidden className="absolute bottom-0 right-0 -z-10 hidden w-[54%] [mask-image:linear-gradient(90deg,transparent,#000_16%)] md:block">
             <img src={`${A}qish/manzara.webp`} alt="" width={1100} height={514} className="block w-full" />
             {surat?.stiker && <img src={surat.src} alt="" className="absolute bottom-[13%] right-[3%] h-[46%] w-auto" />}
           </div>
