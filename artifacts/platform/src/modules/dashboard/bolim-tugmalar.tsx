@@ -5,37 +5,28 @@ import { Link } from "wouter";
 type Bolim = [href: string, rasm: string, nom: string];
 
 const B = {
-  jadval: ["/dars-jadvali", "jadval", "Jadval"],
-  baho: ["/baholash", "baho", "Baholar"],
   oyin: ["/intellektual", "oyinlar", "O'yinlar"],
   olimpiada: ["/olimpiada", "olimpiada", "Olimpiada"],
-  kurs: ["/kurs", "kurs", "Kurs"],
   kutubxona: ["/kutubxona", "kutubxona", "Kutubxona"],
   monitoring: ["/monitoring", "monitoring", "Monitoring"],
   tanga: ["/tanga", "tanga", "Tanga"],
-  elon: ["/announcements", "elon", "E'lonlar"],
   oquvchi: ["/students", "oquvchi", "O'quvchilar"],
   sinf: ["/classes", "sinflar", "Sinflar"],
   xodim: ["/staff", "xodim", "Xodimlar"],
-  faollik: ["/analytics", "faollik", "Faollik"],
   maktab: ["/admin/maktablar", "maktablar", "Maktablar"],
 } satisfies Record<string, Bolim>;
 
-// Tartib hamma rolda bir xil: odamlar, dars, baho, natija, keyin qo'shimcha bo'limlar
-const RAHBARIYAT = [B.sinf, B.xodim, B.jadval, B.baho, B.monitoring, B.faollik, B.olimpiada, B.elon];
-const DARS = [B.jadval, B.baho, B.monitoring, B.olimpiada, B.oyin];
-
+// Telefonda pastki qatorda turgan bo'limlar (components/pastki-qator.tsx) bu yerda takrorlanmaydi
 function bolimlar(role: string): Bolim[] {
   switch (role) {
-    case "student": return [...DARS, B.tanga, B.kurs, B.kutubxona];
-    case "teacher": return [...DARS, B.kurs, B.kutubxona, B.elon];
+    case "student": return [B.monitoring, B.olimpiada, B.tanga, B.kutubxona];
+    case "teacher":
     case "sinf_rahbari":
-    case "boshlangich_oqituvchi": return [B.oquvchi, ...DARS, B.kurs, B.kutubxona];
-    // Admin menyusida jadval doim ko'rinmaydi, o'rnida Maktablar
-    case "admin": return [B.maktab, ...RAHBARIYAT.filter((b) => b !== B.jadval)];
+    case "boshlangich_oqituvchi": return [B.monitoring, B.oyin, B.olimpiada, B.kutubxona];
+    case "admin": return [B.maktab, B.sinf, B.xodim, B.oquvchi];
     case "director":
     case "zam_direktor":
-    case "zavuch": return RAHBARIYAT;
+    case "zavuch": return [B.sinf, B.xodim, B.oquvchi, B.olimpiada];
     default: return [];
   }
 }

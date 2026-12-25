@@ -3,13 +3,13 @@ import { useSeason } from "@/lib/season";
 
 const RASM = import.meta.env.BASE_URL + "imagine/qish/";
 
-/** Chiroqlar navbat bilan yonadi: ikki rasm ustma-ust, bittasi miltillaydi */
-export function Guirlanda({ className = "" }: { className?: string }) {
+/** Chiroqlar sekin yonib-o'chadi: ikki rasm ustma-ust. ustida: telefonda alohida qator olmaydi, bosh sahifa surati ustida osilib turadi */
+export function Guirlanda({ className = "", ustida = false }: { className?: string; ustida?: boolean }) {
   const { winter } = useSeason();
   if (!winter) return null;
-  const fon = (n: number) => ({ backgroundImage: `url(${RASM}gir${n}.webp)`, backgroundSize: "auto 100%" });
+  const fon = (n: number) => ({ backgroundImage: `url(${RASM}gir${n}.webp)`, backgroundSize: "auto 100%", backgroundPosition: "center" });
   return (
-    <div aria-hidden className={`pointer-events-none relative h-11 shrink-0 sm:h-14 print:hidden ${className}`}>
+    <div aria-hidden className={`pointer-events-none relative z-10 -mb-4 h-[4.25rem] shrink-0 sm:h-20 print:hidden ${ustida ? "max-md:-mb-[4.25rem]" : ""} ${className}`}>
       <div className="absolute inset-0 bg-repeat-x" style={fon(0)} />
       <div className="winter-bulb absolute inset-0 bg-repeat-x" style={fon(1)} />
     </div>

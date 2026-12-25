@@ -38,6 +38,7 @@ import {
   Menu,
 } from "lucide-react";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
+import { PastkiQator } from "@/components/pastki-qator";
 import { Archazor, Guirlanda } from "@/components/qish-bezak";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -169,13 +170,6 @@ function useTangaInfo(enabled: boolean) {
   return data ?? null;
 }
 
-type NavItem = {
-  href: string;
-  icon: React.ElementType;
-  label: string;
-  badge?: number;
-};
-
 /** Yon menyudagi qidiruv matni. Bo'sh bo'lsa hamma bo'lim ko'rinadi */
 const NavQidiruv = createContext("");
 /** Kichik harf, hamma turdagi tutuq belgisi olib tashlanadi: "O'yin", "oʻyin" va "oyin" bir xil topiladi */
@@ -226,10 +220,6 @@ const SECTION_COLORS: Record<string, string> = {
   "O'yinlar":          "text-pink-500",
   "Mening ma'lumotlarim": "text-blue-400",
 };
-
-// Pastki menyu tugmalari uchun har biriga alohida rang (jozibali ko'rinish uchun)
-const TAB_ACCENTS = ["#3b82f6", "#8b5cf6", "#ec4899", "#f59e0b", "#22c55e"];
-
 
 function NavSection({ label, children }: { label?: string; children: React.ReactNode }) {
   const labelColor = label ? (SECTION_COLORS[label] ?? "text-muted-foreground") : "";
@@ -501,16 +491,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const isGames = ["/intellektual", "/oyin", "/games"].some(isActive);
 
-  const mobileNavItems: NavItem[] = !isMudir ? [
-    { href: "/monitoring", icon: ClipboardCheck, label: "Monitoring" },
-    { href: "/dars-jadvali", icon: CalendarDays, label: "Jadval" },
-    { href: "/intellektual", icon: Gamepad2, label: "O'yinlar" },
-    { href: "/announcements", icon: Megaphone, label: "E'lonlar", badge: unreadCount },
-    { href: "/olimpiada", icon: Trophy, label: "Olimpiada" },
-  ] : [
-    { href: "/olimpiada", icon: Trophy, label: "Olimpiada" },
-  ];
-
   const sidebarContent = (
     <div className="flex flex-col h-full">
       {/* Sidebar header */}
@@ -718,9 +698,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </button>
         </header>
 
-        <Guirlanda />
+        <Guirlanda ustida={onHome} />
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 pb-36 lg:pb-20">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 pb-28 lg:pb-20">
           <div className="mx-auto max-w-6xl">
             {faceLockedForMgmt ? (
               <div className="mb-4 rounded-xl border border-rose-400/40 bg-rose-500/10 px-4 py-3 flex items-start gap-2.5">
@@ -746,49 +726,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <Archazor path={location} />
         </main>
 
-        {/* Mobile bottom tab bar */}
-        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30">
-          <div className="mx-2 mb-2 rounded-2xl border bg-background/95 backdrop-blur shadow-[0_-4px_24px_-8px_rgba(0,0,0,0.25)]">
-            <div className="flex items-center justify-around px-1 py-2">
-              {mobileNavItems.map(({ href, icon: Icon, label, badge }, i) => {
-                const active = href === "/intellektual" ? isGames : isActive(href);
-                const accent = TAB_ACCENTS[i % TAB_ACCENTS.length];
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    onClick={() => {
-                      if (href === "/announcements") {
-                        localStorage.setItem("announcements_last_seen", String(Date.now()));
-                      }
-                    }}
-                    className="flex flex-col items-center gap-0.5 px-1 min-[360px]:px-2.5 py-1 rounded-xl transition-all duration-150 active:scale-90"
-                  >
-                    <div
-                      className={`relative flex items-center justify-center w-10 h-8 rounded-xl transition-all duration-200 ${
-                        active ? "scale-105" : "scale-100"
-                      }`}
-                      style={active ? { background: `${accent}20` } : undefined}
-                    >
-                      <Icon className="w-5 h-5 relative" style={{ color: active ? accent : "hsl(var(--muted-foreground))" }} />
-                      {badge && badge > 0 ? (
-                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[10px] font-bold flex items-center justify-center">
-                          {badge > 9 ? "9+" : badge}
-                        </span>
-                      ) : null}
-                    </div>
-                    <span
-                      className={`text-[11px] transition-all duration-150 ${active ? "font-bold" : "font-medium text-muted-foreground"}`}
-                      style={active ? { color: accent } : undefined}
-                    >
-                      {label}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </nav>
+        <PastkiQator role={user.role} elon={unreadCount} faol={(href) => (href === "/intellektual" ? isGames : isActive(href))} />
       </div>
     </div>
   );
