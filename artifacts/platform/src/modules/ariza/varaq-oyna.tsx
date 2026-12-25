@@ -1,4 +1,5 @@
 // Sababli kelmaganlik varaqasi: oynada ko'rinadi, PDF qilib olinadi
+import { faylSaqla } from "@/lib/fayl-saqla";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download, ExternalLink, Loader2 } from "lucide-react";
@@ -23,9 +24,7 @@ export function VaraqOyna({ id, izoh, kalit, yop }: { id: string; izoh?: string;
   async function yukla() {
     setBand(true);
     try {
-      const url = URL.createObjectURL((await ol(id, "pdf", kalit)).fayl), a = Object.assign(document.createElement("a"), { href: url, download: "sababli-varaqa.pdf" });
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      await faylSaqla((await ol(id, "pdf", kalit)).fayl, "sababli-varaqa.pdf");
     } catch (e) { toast({ variant: "destructive", title: (e as Error).message }); }
     setBand(false);
   }

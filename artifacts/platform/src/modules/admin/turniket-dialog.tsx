@@ -1,4 +1,5 @@
 // Maktab qurilmalari: Face ID plansheti va turniket bor-yo'qligi, qurilma qo'shish, kaliti va oxirgi hodisalar. Turniketga buyruq yuborilmaydi.
+import { faylSaqla } from "@/lib/fayl-saqla";
 import { useCallback, useEffect, useState } from "react";
 import { DoorOpen, FileSpreadsheet, KeyRound, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -57,10 +58,7 @@ export function TurniketDialog({ school, onClose, onSaved }: { school: School; o
   const raqamlar = () => bajar(async () => {
     const r = await fetch(`${API_BASE}/maktablar/${school.id}/turniket-raqamlar`, { method: "POST", headers: authHeaders() });
     if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? "Yuklab bo'lmadi");
-    const url = URL.createObjectURL(await r.blob());
-    const a = Object.assign(document.createElement("a"), { href: url, download: `turniket_raqamlari_${school.id}.xlsx` });
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    await faylSaqla(await r.blob(), `turniket_raqamlari_${school.id}.xlsx`);
   });
   const yangiKalit = (q: Qurilma) => bajar(async () => setKalit((await api<{ token: string }>(`/turniketlar/${q.id}/kalit`, post())).token));
 

@@ -1,4 +1,5 @@
 // Natijalar oynasi: savollar kesimida variantlar statistikasi (+ testda o'quvchilar ro'yxati)
+import { csvBlob, faylSaqla } from "@/lib/fayl-saqla";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Users, Download, Trophy, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,13 +16,7 @@ function downloadCsv(test: TestRow, stats: Stats) {
   for (const q of stats.questions) {
     q.options.forEach((o, i) => rows.push([q.question, `${letter(i)}) ${o}`, q.counts[i] ?? 0, `${pctOf(q.counts[i] ?? 0, q.answered)}%`]));
   }
-  const csv = "\uFEFF" + rows.map((r) => r.map(esc).join(",")).join("\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${test.title.replace(/[^\p{L}\p{N}]+/gu, "_")}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  void faylSaqla(csvBlob(rows.map((r) => r.map(esc).join(",")).join("\n")), `${test.title.replace(/[^\p{L}\p{N}]+/gu, "_")}.csv`);
 }
 
 export function ResultsDialog({ test, onClose }: { test: TestRow | null; onClose: () => void }) {

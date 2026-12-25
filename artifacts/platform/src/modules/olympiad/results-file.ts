@@ -1,6 +1,7 @@
 // Olimpiada natijalarini Excel/CSV fayldan o'qish va shablon yaratish.
 // Ustun sarlavhalari aniq yozilmagan bo'lsa ham, kalit so'zlar bo'yicha topiladi.
 
+import { faylSaqla, xlsxBlob } from "@/lib/fayl-saqla";
 import * as XLSX from "xlsx";
 
 export interface NatijaRow {
@@ -38,7 +39,7 @@ export function downloadNatijaTemplate(eventTitle = "olimpiada") {
   XLSX.utils.book_append_sheet(wb, ws, "Natijalar");
   XLSX.utils.book_append_sheet(wb, guide, "Yo'riqnoma");
   const safe = eventTitle.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40) || "olimpiada";
-  XLSX.writeFile(wb, `natijalar_shablon_${safe}.xlsx`);
+  void faylSaqla(xlsxBlob(XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer), `natijalar_shablon_${safe}.xlsx`);
 }
 
 // Sarlavhani kalit so'z bo'yicha ustunga moslash
@@ -122,7 +123,7 @@ export function downloadIshtirokchiTemplate() {
   ws["!cols"] = [{ wch: 28 }, { wch: 18 }, { wch: 10 }, { wch: 10 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Ishtirokchilar");
-  XLSX.writeFile(wb, "ishtirokchilar_shablon.xlsx");
+  void faylSaqla(xlsxBlob(XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer), "ishtirokchilar_shablon.xlsx");
 }
 
 export async function ishtirokchiFileToText(file: File, defaultFan: string): Promise<{ text: string; count: number; errors: string[] }> {

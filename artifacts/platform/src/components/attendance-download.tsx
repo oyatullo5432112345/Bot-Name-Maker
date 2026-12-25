@@ -1,4 +1,5 @@
 // Davomatni yuklab olish: oraliq va fayl turi. O'quvchi o'zinikini, sinf rahbari o'z sinfinikini oladi (server tekshiradi).
+import { faylSaqla } from "@/lib/fayl-saqla";
 import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,14 +31,7 @@ export function AttendanceDownload({ title = "Davomatimni yuklab olish" }: { tit
     try {
       const res = await fetch(`${API_BASE}/faceid/mening-davomatim?from=${range.from}&to=${range.to}&format=${format}`, { headers: authHeaders() });
       if (!res.ok) throw new Error(((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? "Yuklab bo'lmadi");
-      const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `davomat_${range.from}_${range.to}.${format}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      await faylSaqla(await res.blob(), `davomat_${range.from}_${range.to}.${format}`);
     } catch (e) {
       toast({ variant: "destructive", title: (e as Error).message });
     } finally {
