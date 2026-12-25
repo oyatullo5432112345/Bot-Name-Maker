@@ -50,6 +50,8 @@ GET /auth/student-ids  requireRole
 GET /birthdays/today  -
 GET /board-games  requireRole
 GET /board-games/:id  requireRole
+GET /bulk/tarix  requireRole
+GET /bulk/tarix/:id  requireRole
 GET /chorak-hisoboti  requireRole
 GET /classes  -
 GET /classes/guruhlar  requireRole
@@ -94,6 +96,7 @@ GET /faceid/today  -
 GET /faceid/today-list  -
 GET /grades  -
 GET /healthz  -
+GET /ismlar/tartib  requireRole
 GET /kurs/guruh-holati  -
 GET /kurs/hisobot  -
 GET /kurs/modul-hisobot  -
@@ -223,8 +226,8 @@ POST /board-games/:id/cells/:cellId/resolve  requireRole
 POST /board-games/:id/cells/:cellId/reveal  requireRole
 POST /board-games/:id/session/start  requireRole
 POST /board-games/import  requireRole
-POST /bulk/commit  -
-POST /bulk/preview  -
+POST /bulk/commit  requireRole
+POST /bulk/preview  requireRole
 POST /classes  requireRole
 POST /classes/bulk  requireRole
 POST /classes/guruhlar/:id/idlar  requireRole
@@ -254,6 +257,7 @@ POST /faceid/scan  -
 POST /faceid/settings  -
 POST /faceid/today-archive  -
 POST /grades  -
+POST /ismlar/tartib  requireRole
 POST /kurs/modullar/:id/bosqich  -
 POST /kurs/modullar/:id/javob  -
 POST /kurs/modullar/:id/vaqt  -

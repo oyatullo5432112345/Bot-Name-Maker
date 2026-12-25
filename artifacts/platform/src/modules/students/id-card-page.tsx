@@ -54,14 +54,12 @@ function getInitials(name: string) {
 function IdCardFront({
   full_name,
   class_name,
-  login,
   id,
   school,
   rasm,
 }: {
   full_name: string;
   class_name: string;
-  login: string;
   id: string;
   school: string;
   rasm?: string;
@@ -156,9 +154,6 @@ function IdCardFront({
               {class_name} sinf
             </span>
           </div>
-          <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 10 }}>
-            Login: <span style={{ color: "white", fontFamily: "monospace", fontWeight: 600 }}>{login}</span>
-          </div>
           <div style={{ color: "rgba(255,255,255,0.5)", fontSize: 9, marginTop: 2 }}>
             ID: {id}
           </div>
@@ -178,17 +173,15 @@ function IdCardFront({
 function IdCardBack({
   full_name,
   class_name,
-  login,
   school,
   tuman,
 }: {
   full_name: string;
   class_name: string;
-  login: string;
   school: string;
   tuman: string;
 }) {
-  const qrValue = `Talim Platform\nO'quvchi: ${full_name}\nSinf: ${class_name}\nLogin: ${login}`;
+  const qrValue = `Talim Platform\nO'quvchi: ${full_name}\nSinf: ${class_name}`;
 
   return (
     <div
@@ -304,8 +297,8 @@ export default function StudentIdCard() {
 
   const karta = (
     <>
-      <IdCardFront full_name={student.full_name} class_name={student.class_name} login={student.login} id={String(student.telegram_id)} school={school.nom} rasm={isStudent ? rasmlar.men : rasmlar.oquvchi(student.login)} />
-      <IdCardBack full_name={student.full_name} class_name={student.class_name} login={student.login} school={school.nom} tuman={school.tuman} />
+      <IdCardFront full_name={student.full_name} class_name={student.class_name} id={String(student.telegram_id)} school={school.nom} rasm={isStudent ? rasmlar.men : rasmlar.oquvchi(student.login)} />
+      <IdCardBack full_name={student.full_name} class_name={student.class_name} school={school.nom} tuman={school.tuman} />
     </>
   );
 

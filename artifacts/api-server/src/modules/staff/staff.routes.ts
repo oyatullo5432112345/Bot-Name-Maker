@@ -9,6 +9,7 @@ import {
 } from "@workspace/api-zod";
 import { MANAGE_ROLES, SELF_SIGNUP_ROLES, requireAuth, requireManager, hashPassword, getAuthUser, schoolOf } from "../auth/session.js";
 import { selfPasswordReady } from "../auth/self-password.js";
+import { ismTozala } from "../../lib/ism.js";
 import { ensureLoginId, genUniqueLoginId } from "../auth/login-id.js";
 import { classOfStaff, clearStaffClass, setClassTeacher } from "./class-teacher.js";
 import { egasizlarniOchir } from "../rasmlar/ombor.js";
@@ -96,6 +97,7 @@ router.post("/staff/bulk", requireManager, async (req, res): Promise<void> => {
   const errors: { full_name: string; error: string }[] = [];
 
   for (const s of items) {
+    s.full_name = ismTozala(s.full_name);
     const parts = (s.full_name ?? "").trim().toLowerCase().split(" ");
     const base = parts[0] ?? "staff";
     const login = `${base}${Math.floor(100 + Math.random() * 900)}`;
@@ -141,7 +143,7 @@ router.post("/staff", requireManager, async (req, res): Promise<void> => {
     const data = await queryOne<StaffRow>(
       `INSERT INTO staff (full_name, role, class_id, login, password, login_id, telegram_id, subjects, can_teach, maktab_id)
        VALUES ($1,$2,NULL,$3,$4,$5,NULL,$6,$7,$8) RETURNING ${SELECT}`,
-      [parsed.data.full_name.trim(), parsed.data.role, login, passwordHash, login_id, parsed.data.subjects ?? [], parsed.data.can_teach ?? false, mid]
+      [ismTozala(parsed.data.full_name), parsed.data.role, login, passwordHash, login_id, parsed.data.subjects ?? [], parsed.data.can_teach ?? false, mid]
     );
 
     if (!data) {
@@ -180,7 +182,7 @@ router.patch("/staff/:id", requireManager, async (req, res): Promise<void> => {
   const values: unknown[] = [];
   let idx = 1;
 
-  if (raw["full_name"] != null) { setClauses.push(`full_name = $${idx++}`); values.push(raw["full_name"]); }
+  if (raw["full_name"] != null) { setClauses.push(`full_name = $${idx++}`); values.push(ismTozala(raw["full_name"])); }
   if (raw["role"] != null) { setClauses.push(`role = $${idx++}`); values.push(raw["role"]); }
   if (raw["login"] != null) { setClauses.push(`login = $${idx++}`); values.push(raw["login"]); }
   if (raw["password"] != null && String(raw["password"]).trim()) {

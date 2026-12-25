@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/use-auth";
 import { API_BASE, authHeaders, type TeacherSubjectEntry, type TimetableEntry } from "./dashboard-shared";
 import { OrinbosarKarta } from "@/modules/orinbosar/orinbosar-karta";
+import { YashirinId } from "@/modules/students/yashirin-id";
 import { KunJadvali } from "./kun-jadvali";
 
 export function TeacherDashboard() {
@@ -103,7 +104,7 @@ export function TeacherDashboard() {
                 <li key={s.login} className="flex items-center gap-3 py-2.5">
                   <span className="w-6 shrink-0 text-right tabular-nums text-muted-foreground">{i + 1}</span>
                   <span className="min-w-0 flex-1 font-medium">{s.full_name}</span>
-                  <span className="max-w-[35%] shrink-0 truncate font-mono text-xs text-muted-foreground" title={s.login}>{s.login}</span>
+                  <YashirinId login={s.login} sinf={myClass.class_name} ism={s.full_name} />
                 </li>
               ))}
             </ol>

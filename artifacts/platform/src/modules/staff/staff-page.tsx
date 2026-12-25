@@ -35,6 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { YashirinQiymat } from "@/modules/students/yashirin-id";
 import { tasdiqla } from "@/lib/tasdiq";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
@@ -507,7 +508,7 @@ export default function StaffList() {
               </div>
               {(member.subjects ?? []).length > 0 && <p className="mt-1 text-sm">{member.subjects!.join(", ")}</p>}
               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 text-sm">
-                <span className="text-muted-foreground">Kirish ID: <b className="font-mono text-foreground">{member.login_id || "—"}</b></span>
+                <YashirinQiymat qiymat={member.login_id} ism={member.full_name} />
                 {isAdmin && ozi && (
                   <span className={member.self_password ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}>{member.self_password ? "Ro'yxatdan o'tgan" : "Hali o'tmagan"}</span>
                 )}

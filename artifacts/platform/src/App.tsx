@@ -9,7 +9,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth";
 import { TelegramLinkDialog, captureTelegramLink } from "@/modules/auth/telegram-link-dialog";
 import { ThemeProvider } from "@/lib/theme";
-import { BirthdayBanner } from "@/modules/announcements/birthday-banner";
 import { YangilashOynasi } from "@/components/yangilash-oynasi";
 import { useAuth } from "@/lib/use-auth";
 import { AuthGuard } from "@/components/auth-guard";
@@ -252,7 +251,6 @@ function App() {
           <TooltipProvider>
             <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
               <Router />
-              <BirthdayBanner />
               <WinterScene />
               <YangilashOynasi />
             </WouterRouter>
