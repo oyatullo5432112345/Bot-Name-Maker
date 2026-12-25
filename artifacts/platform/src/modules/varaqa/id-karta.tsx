@@ -1,43 +1,8 @@
-import { useEffect } from "react";
-import { useSearch, useLocation } from "wouter";
-import { useListStudents, getListStudentsQueryKey } from "@workspace/api-client-react";
-import { useRasmlar } from "@/lib/rasmlar";
-import { useAuth } from "@/lib/use-auth";
+// O'quvchining chop etiladigan ID kartasi (old va orqa tomoni)
+import { Printer } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ChevronLeft, KeyRound, Printer } from "lucide-react";
-import { Link } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import { BolimSarlavha } from "@/components/bolim-sarlavha";
-import { api } from "@/lib/face";
 import { PrintSheet } from "@/modules/auth/print-sheet";
-import { currentViewMaktab } from "@/lib/view-school";
-
-// O'quvchining o'z 4 xonali Kirish IDsi (Face ID ishlamasa shu bilan kiradi)
-function MyLoginId() {
-  const { data } = useQuery({ queryKey: ["my-id"], queryFn: () => api<{ login_id?: string }>("/auth/my-id"), retry: false });
-  if (!data?.login_id) return null;
-  return (
-    <div className="flex items-center gap-4 rounded-2xl border bg-card p-4">
-      <KeyRound className="h-6 w-6 shrink-0 text-primary" />
-      <p className="min-w-0 flex-1 text-sm text-muted-foreground">Kirish ID. Uni hech kimga aytmang.</p>
-      <b className="font-mono text-2xl tracking-[0.2em]">{data.login_id}</b>
-    </div>
-  );
-}
-
-/** Kartadagi maktab nomi: o'zining maktabi, admin uchun tanlangan maktab */
-function useSchool() {
-  const { user } = useAuth();
-  const isAdmin = user?.role === "admin";
-  const { data } = useQuery({
-    queryKey: ["karta-maktab", isAdmin && currentViewMaktab()],
-    queryFn: async () => isAdmin
-      ? (await api<{ id: number; nom: string; tuman?: string }[]>("/maktablar")).find((m) => String(m.id) === currentViewMaktab())
-      : api<{ nom: string; tuman?: string }>("/maktablar/mine"),
-  });
-  return { nom: data?.nom ?? "", tuman: data?.tuman ?? "Toshloq" };
-}
 
 /** O'quv yili 1-sentabrda almashadi */
 const yil = new Date().getFullYear() - (new Date().getMonth() < 8 ? 1 : 0);
@@ -247,73 +212,17 @@ function IdCardBack({
   );
 }
 
-export default function StudentIdCard() {
-  const { user } = useAuth();
-  const search = useSearch();
-  const params = new URLSearchParams(search);
-  const studentIdParam = params.get("id");
-  const [, navigate] = useLocation();
-
-  const isStudent = user?.role === "student";
-  const school = useSchool();
-  const rasmlar = useRasmlar();
-
-  const { data: students, isLoading } = useListStudents(
-    {},
-    { query: { queryKey: getListStudentsQueryKey({}), staleTime: 60_000 } }
-  );
-
-  type StudentRow = { telegram_id: number | string | null; full_name: string; class_name: string; login: string; password: string; phone_number: string };
-  const student = isStudent
-    ? (students as StudentRow[] | undefined)?.find((s) => String(s.telegram_id) === String(user?.telegram_id))
-    : (students as StudentRow[] | undefined)?.find((s) => String(s.telegram_id) === studentIdParam);
-
-  useEffect(() => {
-    if (!isLoading && !isStudent && !studentIdParam) {
-      navigate("/students");
-    }
-  }, [isLoading, isStudent, studentIdParam, navigate]);
-
-  const handlePrint = () => window.print();
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[300px]">
-        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  if (!student) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[300px] gap-4">
-        <p className="text-muted-foreground">O'quvchi topilmadi</p>
-        <Button variant="outline" asChild>
-          <Link href="/students"><ArrowLeft className="w-4 h-4 mr-2" />Orqaga</Link>
-        </Button>
-      </div>
-    );
-  }
-
+export function IdKarta({ full_name, class_name, id, maktab, tuman, rasm }: { full_name: string; class_name: string; id: string; maktab: string; tuman: string; rasm?: string }) {
   const karta = (
     <>
-      <IdCardFront full_name={student.full_name} class_name={student.class_name} id={String(student.telegram_id)} school={school.nom} rasm={isStudent ? rasmlar.men : rasmlar.oquvchi(student.login)} />
-      <IdCardBack full_name={student.full_name} class_name={student.class_name} school={school.nom} tuman={school.tuman} />
+      <IdCardFront full_name={full_name} class_name={class_name} id={id} school={maktab} rasm={rasm} />
+      <IdCardBack full_name={full_name} class_name={class_name} school={maktab} tuman={tuman} />
     </>
   );
-
   return (
     <>
-      <div className="mx-auto max-w-2xl space-y-4 pb-12">
-        <div className="space-y-4">
-          {!isStudent && <Link href="/students" className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> O'quvchilar</Link>}
-          <BolimSarlavha rasm="oquvchi" nom="O'quvchi guvohnomasi" izoh={student.full_name} />
-          {isStudent && <MyLoginId />}
-        </div>
-
-        <div className="flex flex-col items-center gap-5 rounded-2xl border bg-card py-5 max-[390px]:[zoom:0.88]">{karta}</div>
-        <Button onClick={handlePrint} className="h-12 w-full text-base"><Printer className="h-5 w-5" /> Chop etish</Button>
-      </div>
+      <div className="flex flex-col items-center gap-5 max-[390px]:[zoom:0.85]">{karta}</div>
+      <Button variant="outline" onClick={() => window.print()} className="mt-4 h-11 w-full"><Printer className="h-5 w-5" /> Chop etish</Button>
       <PrintSheet><div className="flex flex-col items-center gap-6">{karta}</div></PrintSheet>
     </>
   );

@@ -26,7 +26,7 @@ import {
   Moon,
   X,
   Search,
-  CreditCard,
+  IdCard,
   ChevronRight,
   AlertTriangle,
   ScanFace,
@@ -401,7 +401,7 @@ function LockedScreen({ nom, onLogout, deleted }: { nom?: string; onLogout: () =
               {nom ? `${nom} — ` : ""}platformadan foydalanishni davom ettirish uchun to'lovni amalga oshiring.
             </p>
             <div className="rounded-2xl border border-border bg-card p-4 text-left text-sm space-y-1">
-              <p className="font-bold flex items-center gap-1.5"><CreditCard className="w-4 h-4" /> To'lov</p>
+              <p className="font-bold flex items-center gap-1.5"><IdCard className="w-4 h-4" /> To'lov</p>
               <p className="text-muted-foreground">To'lov ma'lumotlari (YaTT hisob raqami) tez kunda shu yerda ko'rsatiladi. Maktab rahbariyatiga murojaat qiling.</p>
             </div>
           </>
@@ -580,9 +580,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </NavSection>
         )}
 
-        {isStudent && (
+        {user.role !== "admin" && user.role !== "tuman_rahbari" && (
           <NavSection label="Mening ma'lumotlarim">
-            <NavLink href="/students/id-card" icon={CreditCard} label="Mening ID kartam" active={isActive("/students/id-card")} />
+            <NavLink href="/varaqa" icon={IdCard} label="Shaxsiy varaqam" kalit="id karta hujjat sertifikat attestat shahodatnoma diplom toifa" active={isActive("/varaqa")} />
           </NavSection>
         )}
 

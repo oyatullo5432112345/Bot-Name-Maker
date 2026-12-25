@@ -7,7 +7,7 @@ import { api } from "@/lib/face";
 
 const KORINISH_MS = 15_000;
 
-function Yashirin({ ism, ol }: { ism: string; ol: () => Promise<string> }) {
+export function Yashirin({ ism, ol }: { ism: string; ol: () => Promise<string> }) {
   const [id, setId] = useState<string | null>(null);
   const [band, setBand] = useState(false);
   useEffect(() => {

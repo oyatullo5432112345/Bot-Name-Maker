@@ -33,6 +33,7 @@ DELETE /students/:id  requireRole
 DELETE /teacher-subjects/:id  requireRole
 DELETE /timetable/:id  requireRole
 DELETE /uy-vazifa/:id  -
+DELETE /varaqa/hujjatlar/:id  requireAuth
 DELETE /wheel-games/:id  requireRole
 GET /admin/reset/counts  -
 GET /admin/staff-ids  requireRole
@@ -184,6 +185,9 @@ GET /tuman/umumiy  requireRole
 GET /uy-vazifa  -
 GET /uy-vazifa/:id/bajarganlar  -
 GET /uy-vazifa/tanlov  -
+GET /varaqa  requireAuth
+GET /varaqa/fayl/:id  -
+GET /varaqa/hujjatlar  requireAuth
 GET /wheel-games  requireRole
 GET /wheel-games/:id  requireRole
 PATCH /announcements/:id/pin  requireAuth
@@ -333,6 +337,8 @@ POST /turniket/hodisa/:token  -
 POST /turniketlar/:id/kalit  -
 POST /uy-vazifa  -
 POST /uy-vazifa/:id/bajardim  -
+POST /varaqa/hujjatlar  requireAuth
+POST /varaqa/ochish  requireAuth
 POST /wheel-games  requireRole
 POST /wheel-games/:id/judge  requireRole
 POST /wheel-games/:id/session/finish  requireRole
@@ -350,6 +356,7 @@ PUT /rasmlar/sinf/:id  requireAuth
 PUT /sayohat/admin/questions/:id  -
 PUT /timetable/:id  requireRole
 PUT /uy-vazifa/:id  -
+PUT /varaqa/ish  requireAuth
 
 ## Tartibi muhim endpointlar (chapdagisi oldin turadi)
 DELETE /kurs/tatillar/hamma  <  /kurs/tatillar/:id
@@ -364,7 +371,8 @@ GET /students/public  <  /students/:id
 /  {user ? (user.role === "mudir" ? <Redirect to="/olimpiada" /> : <Redirect to="/dashboard" />) : <Redirect to="/login" />}
 /dashboard  {user?.role === "mudir" ? <Redirect to="/olimpiada" /> : <ProtectedRoute component={Dashboard} />}
 /students  <ProtectedRoute component={StudentsList} roles={["admin","director","mudir","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
-/students/id-card  <ProtectedRoute component={StudentIdCard} />
+/varaqa  <ProtectedRoute component={VaraqaSahifa} />
+/students/id-card  <Redirect to="/varaqa" />
 /students/new  <ProtectedRoute component={NewStudent} roles={["admin","director","zam_direktor","zavuch"]} />
 /students/bulk-new  <ProtectedRoute component={BulkNewStudents} roles={["admin","director","zam_direktor","zavuch"]} />
 /classes  <ProtectedRoute component={ClassesList} roles={["admin","director","mudir","zam_direktor","zavuch"]} />
