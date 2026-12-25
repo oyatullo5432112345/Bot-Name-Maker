@@ -34,6 +34,7 @@ async function buildAll() {
       "@grammyjs/*",
       "sharp",
       "zxing-wasm/reader",
+      "unpdf",
       "better-sqlite3",
       "sqlite3",
       "canvas",

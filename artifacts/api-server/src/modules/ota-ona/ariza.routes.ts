@@ -6,9 +6,10 @@ import { logger } from "../../lib/logger.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { CLASS_AND_MANAGE, allow, chosenSchool, isManager, nameOf, type AuthUser } from "../faceid/access.js";
 import { IS_HEAD } from "../staff/class-teacher.js";
-import { AVTO, KUN, arizaQaytar, arizaYubor, avtoOlibTashla, hujjatQosh, matn, otaOnagaAyt, rahbariyatgaAyt, sababliQil } from "./ariza.js";
+import { AVTO, DMED_PDF, KUN, arizaQaytar, arizaYubor, avtoOlibTashla, hujjatQosh, matn, otaOnagaAyt, rahbariyatgaAyt, sababliQil } from "./ariza.js";
 import { arizaTayyor } from "./ariza-schema.js";
 import { RASM_ENG } from "./hujjat.js";
+import { dmedHujjatXodimdan, dmedHujjatYoz, hujjatdanOqi } from "./dmed-hujjat.js";
 import { bolaniTop } from "./kalit.js";
 
 const router: IRouter = Router();
@@ -25,6 +26,15 @@ router.post("/ota-ona/ariza", async (req, res): Promise<void> => {
   try {
     const bola = await bolaniTop(req);
     res.json({ ok: true, ...(await arizaYubor(bola, req.body ?? {}, fayl(req.body?.rasm))) });
+  } catch (err) { replyError(res, err); }
+});
+
+// POST /ota-ona/ariza/dmed { pdf } — DMED ma'lumotnomasi: kunlari hujjatning o'zidan olinadi
+router.post("/ota-ona/ariza/dmed", async (req, res): Promise<void> => {
+  try {
+    const bola = await bolaniTop(req), pdf = fayl(req.body?.pdf);
+    if (!pdf) throw new Refusal(400, "Fayl yuborilmadi");
+    res.json({ ok: true, ...(await dmedHujjatYoz(bola, await hujjatdanOqi(pdf, bola.login))) });
   } catch (err) { replyError(res, err); }
 });
 
@@ -51,7 +61,7 @@ interface Qator { id: string; sinf: string; bosqich: "sinf" | "rahbar"; holat: s
  *  Rahbariyat sinf rahbaridan keyin javob beradi; sinfning rahbari yo'q bo'lsa yoki bir kun javob bermasa, o'zi hal qiladi. */
 function huquq(u: AuthUser, a: Qator): "yakun" | "otkaz" | "tekshir" | null {
   const oz = !!u.class_name && u.class_name === a.sinf, rahbar = isManager(u);
-  if (a.holat === "tasdiqlandi" && a.qaror_kim === AVTO) return "tekshir";
+  if (a.holat === "tasdiqlandi" && (a.qaror_kim === AVTO || a.qaror_kim === DMED_PDF)) return "tekshir";
   if (a.holat !== "kutilmoqda") return null;
   if (rahbar) return a.bosqich === "rahbar" || oz || a.rahbarsiz || a.kutdi ? "yakun" : null;
   return a.bosqich === "sinf" && oz ? (a.hujjat_bor ? "yakun" : "otkaz") : null;
@@ -70,6 +80,13 @@ router.get("/arizalar", allow(CLASS_AND_MANAGE, async (u) => {
         AND (a.holat = 'kutilmoqda' OR (a.holat <> 'bekor' AND a.qaror_vaqti > NOW() - INTERVAL '14 days'))
       ORDER BY (a.holat = 'kutilmoqda') DESC, a.yuborildi DESC LIMIT 200`, [chosenSchool(u), sinfi(u)]);
   return { arizalar: qatorlar.map(({ rahbarsiz: _r, kutdi: _k, ...a }) => ({ ...a, huquq: huquq(u, { ...a, rahbarsiz: _r, kutdi: _k }) })) };
+}));
+
+// POST /arizalar/dmed { pdf } — ma'lumotnomani sinf rahbari yoki rahbariyat yuklaydi, o'quvchi ismidan topiladi
+router.post("/arizalar/dmed", allow(CLASS_AND_MANAGE, async (u, req) => {
+  const pdf = fayl(req.body?.pdf);
+  if (!pdf) throw new Refusal(400, "Fayl yuborilmadi");
+  return dmedHujjatXodimdan(pdf, { login: u.login, ism: nameOf(u), maktab: chosenSchool(u), sinf: sinfi(u) });
 }));
 
 // GET /arizalar/:id/rasm — hujjat rasmi: faqat shu sinf rahbari va rahbariyat
@@ -101,7 +118,7 @@ router.post("/arizalar/:id/qaror", allow(CLASS_AND_MANAGE, async (u, req) => {
     await tx("UPDATE kelmaslik_arizalari SET holat = $2, javob = $3, qaror_kim = $4, qaror_vaqti = NOW() WHERE id = $1", [a.id, tasdiq ? "tasdiqlandi" : "rad", javob, ism]);
     if (h === "tekshir") {
       // Avtomatik ochilgan kasallik bekor qilinsa, faqat o'sha avtomatik yozilgan kunlar olib tashlanadi
-      if (!tasdiq) await avtoOlibTashla(tx, a.login, a.boshi, a.oxiri, AVTO);
+      if (!tasdiq) await avtoOlibTashla(tx, a.login, a.boshi, a.oxiri, a.qaror_kim);
       return { a, nima: tasdiq ? null : "rad" as const };
     }
     if (tasdiq) await sababliQil(tx, a, ism);

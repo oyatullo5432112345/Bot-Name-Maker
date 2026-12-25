@@ -7,6 +7,7 @@ import { esc, uzDateStr } from "../lib/tg-shared.js";
 import { addDays } from "../modules/faceid/clock.js";
 import { MAX_KUN, OLDINGA, ORQAGA, TURLAR, arizaQaytar, arizaYubor, bolaArizalari, hujjatQosh, oraliq, type Ariza, type Tur, type Yuborildi } from "../modules/ota-ona/ariza.js";
 import { RASM_ENG } from "../modules/ota-ona/hujjat.js";
+import { dmedHujjatYoz, dmedTartib, hujjatdanOqi } from "../modules/ota-ona/dmed-hujjat.js";
 import { farzandUla, farzandlar, type Farzand } from "../modules/ota-ona/telegram.js";
 import { haftalikXulosa } from "../modules/ota-ona/haftalik.js";
 import { B, WEBSITE_URL, sendMainMenu, siteButton } from "./menu.js";
@@ -21,7 +22,7 @@ const keyin = (y: Yuborildi) => y.avto ? "🩺 Chek qabul qilindi, kasallik ochi
   : y.tekshiruv === "rasm" ? "Rasmdagi QR kod o'qilmadi, hujjatni sinf rahbari o'zi ko'radi. Javobi shu yerga keladi."
   : y.tekshiruv ? "Hujjatni sinf rahbari ko'rib chiqadi. Javobi shu yerga keladi."
   : y.bosqich === "sinf" ? "Avval sinf rahbari, keyin maktab rahbariyati ko'radi. Javobi shu yerga keladi." : "Maktab rahbariyati ko'radi. Javobi shu yerga keladi.";
-const RASM_SORA = "📷 Dorixona chekini yoki shifokor ma'lumotnomasini suratga olib, shu yerga yuboring.\n\nChekdagi QR kod aniq va to'liq ko'rinsin: sanasi to'g'ri kelsa, kasallik o'zi ochiladi (3 kungacha).";
+const RASM_SORA = "📷 Dorixona chekini suratga olib yoki DMED ma'lumotnomasini PDF fayl qilib, shu yerga yuboring.\n\nDMED ma'lumotnomasida kunlar o'zi olinadi.\nChekdagi QR kod aniq va to'liq ko'rinsin: sanasi to'g'ri kelsa, kasallik o'zi ochiladi (3 kungacha).";
 const HAFTA = ["Yak", "Du", "Se", "Chor", "Pay", "Ju", "Shan"];
 const ESKIRGAN = "Bu tugma eskirgan. /ariza yuboring.";
 const ULANMAGAN =
@@ -215,6 +216,29 @@ export function registerOtaOna(priv: Composer<Context>): void {
     }
     await ctx.answerCallbackQuery({ text: topildi ? "Ariza qaytarib olindi" : "Ariza topilmadi yoki allaqachon ko'rib chiqilgan", show_alert: !topildi });
     if (bolalar.length) await arizalarim(ctx, bolalar);
+  });
+
+  // DMED ma'lumotnomasi (PDF) istalgan paytda yuborilsa bo'ladi: kunlari va qaysi farzandniki ekani hujjatning o'zidan olinadi
+  priv.on("message:document", async (ctx, next) => {
+    if (ctx.message.document.mime_type !== "application/pdf") { await next(); return; }
+    const s = getF(ctx.from.id);
+    if (s.type !== "idle" && s.type !== "ariza") { await next(); return; }
+    const bolalar = await farzandlar(ctx.from.id);
+    if (!bolalar.length) { await next(); return; }
+    try {
+      const h = await hujjatdanOqi(await faylOl(ctx, ctx.message.document.file_id), `tg${ctx.from.id}`);
+      let y: Awaited<ReturnType<typeof dmedHujjatYoz>> | null = null, kimniki = "", xato: Refusal | null = null;
+      for (const b of dmedTartib(bolalar, h)) {
+        try { y = await dmedHujjatYoz(b, h); kimniki = b.full_name; break; }
+        catch (err) { if (!(err instanceof Refusal)) throw err; xato ??= err; }
+      }
+      if (!y) throw xato!;
+      setF(ctx.from.id, { type: "idle" });
+      await ctx.reply(`🩺 <b>${esc(kimniki)}</b>\n📅 ${oraliq(y.boshi, y.oxiri)}\n\n${y.avto ? "✅ DMED ma'lumotnomasi qabul qilindi. Davomatda sababli bo'ladi." : "Ma'lumotnomani sinf rahbari ko'rib chiqadi. Javobi shu yerga keladi."}`, HTML);
+    } catch (err) {
+      if (!(err instanceof Refusal)) throw err;
+      await ctx.reply(`❌ ${esc(err.message)}`, HTML);
+    }
   });
 
   // O'zi yozgan sabab yoki hujjat rasmi

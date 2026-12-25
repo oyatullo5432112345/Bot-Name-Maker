@@ -238,6 +238,7 @@ POST /admin/tuman-rahbarlari/:id/bekor  -
 POST /announcements  requireAuth
 POST /announcements/tayyor  requireRole
 POST /arizalar/:id/qaror  -
+POST /arizalar/dmed  -
 POST /arxiv/:id/tikla  requireRole
 POST /auth/face-login  -
 POST /auth/id-password-login  -
@@ -336,6 +337,7 @@ POST /orinbosar  -
 POST /ota-ona/ariza  -
 POST /ota-ona/ariza/:id/bekor  -
 POST /ota-ona/ariza/:id/hujjat  -
+POST /ota-ona/ariza/dmed  -
 POST /ota-ona/dmed/boshla  -
 POST /ota-ona/dmed/uz  -
 POST /ota-ona/havolalar  requireRole

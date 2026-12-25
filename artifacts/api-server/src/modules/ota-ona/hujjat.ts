@@ -7,8 +7,8 @@ import { prepareZXingModule, readBarcodes } from "zxing-wasm/reader";
 import { logger } from "../../lib/logger.js";
 import { Refusal } from "../../lib/reply-error.js";
 
-/** chek — soliq cheki, sanasi mos; takror — chek boshqa o'quvchida ham bor; qr — boshqa rasmiy QR; rasm — QR topilmadi */
-export type Tekshiruv = "" | "chek" | "takror" | "qr" | "rasm";
+/** chek — soliq cheki, sanasi mos; takror — chek boshqa o'quvchida ham bor; qr — boshqa rasmiy QR; rasm — QR topilmadi; dmed — DMED ma'lumotnomasi (PDF) */
+export type Tekshiruv = "" | "chek" | "takror" | "qr" | "rasm" | "dmed";
 export interface Chek { url: string; kalit: string; sana: string }
 export interface Hujjat { rasm: Buffer; qr: string; chek: Chek | null }
 
