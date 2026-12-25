@@ -1,12 +1,13 @@
+// Kurs hisoboti: modullar bo'yicha va sertifikat bo'yicha
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
-import { Sorov, Tanlov } from "@/components/forma";
+import { Tanlov } from "@/components/forma";
 import { Harflar, Karta, Royxat } from "@/components/royxat";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Download, RotateCcw, Search } from "lucide-react";
+import { Award, Download, Search } from "lucide-react";
 import { HolidayManager } from "@/modules/faceid/holiday-manager";
 import { api } from "@/lib/face";
 import { useAuth } from "@/lib/use-auth";
@@ -27,38 +28,34 @@ interface Qator {
   sinf: string;
   kurs_rol: string;
   kurs_nomi: string;
-  urinish: number;
-  eng_yuqori: number;
+  jami: number;
+  tugagan: number;
   sertifikat: boolean;
   sertifikat_sana: string | null;
 }
 interface Hisobot { jami: number; sertifikatli: number; sertifikatsiz: number; qatorlar: Qator[] }
 
-const MAX_URINISH = 3;
-
-const BOLIMLAR: ["modul" | "umumiy", string][] = [["modul", "Modullar"], ["umumiy", "Umumiy kurs"]];
+const BOLIMLAR: ["modul" | "sertifikat", string][] = [["modul", "Modullar"], ["sertifikat", "Sertifikat"]];
 
 export default function KursHisobotPage() {
   const { user } = useAuth();
-  const [bolim, setBolim] = useState<"modul" | "umumiy">("modul");
+  const [bolim, setBolim] = useState<"modul" | "sertifikat">("modul");
   const sinfRahbari = CLASS_HEADS.includes(user?.role ?? "");
   return (
     <div className="mx-auto max-w-4xl space-y-4 pb-12">
       <BolimSarlavha rasm="kurs" nom={sinfRahbari ? "Sinfim natijalari" : "Kurs hisoboti"} izoh="Kim sertifikat olgani va kim olmagani" />
       {!sinfRahbari && <Tanlov nom="Bo'lim" qiymat={bolim} tanla={(v) => setBolim(v)} variantlar={BOLIMLAR} />}
-      {sinfRahbari || bolim === "modul" ? <ModulHisobot /> : <UmumiyHisobot />}
+      {sinfRahbari || bolim === "modul" ? <ModulHisobot /> : <SertifikatHisoboti />}
     </div>
   );
 }
 
-function UmumiyHisobot() {
+function SertifikatHisoboti() {
   const { toast } = useToast();
   const [rol, setRol] = useState("");
   const [hisobot, setHisobot] = useState<Hisobot | null>(null);
-  const [band, setBand] = useState(false);
   const [izla, setIzla] = useState("");
   const [holat, setHolat] = useState<"" | "bor" | "yoq">("");
-  const [qayta, setQayta] = useState<Qator | null>(null);
 
   const xatolik = (matn: string) => toast({ variant: "destructive", title: "Xatolik", description: matn });
 
@@ -75,23 +72,10 @@ function UmumiyHisobot() {
     void hisobotniYuklash();
   }, [rol]);
 
-  const qaytaRuxsat = async (q: Qator) => {
-    setBand(true);
-    try {
-      await api("/kurs/qayta-ruxsat", { method: "POST", body: JSON.stringify({ login: q.login, kurs_rol: q.kurs_rol }) });
-      toast({ title: "Test qaytadan ochildi" });
-      await hisobotniYuklash();
-    } catch (e) {
-      xatolik(e instanceof Error ? e.message : "Xatolik");
-    } finally {
-      setBand(false);
-    }
-  };
-
   const csvYuklash = () => {
     if (!hisobot) return;
-    const sarlavha = ["F.I.O.", "Sinf", "Kurs", "Urinishlar", "Eng yuqori ball", "Sertifikat", "Sertifikat sanasi"];
-    csvSaqla("kurs-hisobot.csv", [sarlavha, ...hisobot.qatorlar.map((q) => [q.full_name, q.sinf, q.kurs_nomi, q.urinish, q.eng_yuqori, q.sertifikat ? "Ha" : "Yo'q", q.sertifikat_sana ?? ""])]);
+    const sarlavha = ["F.I.O.", "Sinf", "Kurs", "Tugatgan modullari", "Jami modul", "Sertifikat", "Sertifikat sanasi"];
+    csvSaqla("kurs-hisobot.csv", [sarlavha, ...hisobot.qatorlar.map((q) => [q.full_name, q.sinf, q.kurs_nomi, q.tugagan, q.jami, q.sertifikat ? "Ha" : "Yo'q", q.sertifikat_sana ?? ""])]);
   };
 
   const korinadi = (hisobot?.qatorlar ?? []).filter((q) => (holat === "" || q.sertifikat === (holat === "bor")) && q.full_name.toLowerCase().includes(izla.trim().toLowerCase()));
@@ -125,13 +109,8 @@ function UmumiyHisobot() {
           <Karta key={`${q.kurs_rol}-${q.login}`} belgi={<Harflar ism={q.full_name} />}>
             <p className="break-words font-semibold leading-snug">{q.full_name}</p>
             <p className="text-sm text-muted-foreground">{[q.sinf, q.kurs_nomi].filter(Boolean).join(", ")}</p>
-            <p className="mt-1 text-sm">
-              {q.sertifikat ? <span className="font-medium text-emerald-600 dark:text-emerald-400">Sertifikat olgan, {q.sertifikat_sana}</span>
-                : q.urinish ? `${q.urinish} marta urindi, eng yuqori ball ${q.eng_yuqori}` : <span className="text-muted-foreground">Hali topshirmagan</span>}
-            </p>
-            {!q.sertifikat && q.urinish >= MAX_URINISH && (
-              <Button variant="outline" className="mt-2 h-11" disabled={band} onClick={() => setQayta(q)}><RotateCcw className="h-4 w-4" /> Qayta ochish</Button>
-            )}
+            {q.sertifikat ? <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400"><Award className="h-4 w-4" /> Sertifikat olgan, {q.sertifikat_sana}</p>
+              : <p className="mt-1 text-sm">{q.tugagan ? `${q.jami} moduldan ${q.tugagan} tasini tugatgan` : <span className="text-muted-foreground">Hali modul tugatmagan</span>}</p>}
           </Karta>
         ))}
       </Royxat>
@@ -140,8 +119,6 @@ function UmumiyHisobot() {
         <h2 className="font-semibold">Bayram va tatil kunlari</h2>
         <HolidayManager />
       </section>
-      <Sorov savol={qayta && "Test qayta ochilsinmi?"} matn={`${qayta?.full_name} testni yana ${MAX_URINISH} marta topshira oladi. Eski urinishlari o'chadi.`} tugma="Qayta ochish"
-        yop={() => setQayta(null)} bajar={() => { if (qayta) void qaytaRuxsat(qayta); }} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// Bitta modul: 5 bosqich ketma-ket ochiladi (maqsad, ovozli dars, misol, savollar, yakuniy tekshiruv va sertifikat)
+// Bitta modul: 5 bosqich ketma-ket ochiladi (maqsad, ovozli dars, misol, savollar, yakuniy tekshiruv). Sertifikat hamma modul tugagach beriladi
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -18,7 +18,7 @@ import { useAuth } from "@/lib/use-auth";
 import { useYozuv } from "./yozuv";
 import { useBandlik } from "@/lib/yangilanish";
 
-interface Natija { ball: number; jami: number; otdi: boolean; qulflandi: boolean; sertifikat: string | null; natijalar: { id: string; savol: string; togri: boolean; izoh: string }[] }
+interface Natija { ball: number; jami: number; otdi: boolean; qulflandi: boolean; natijalar: { id: string; savol: string; togri: boolean; izoh: string }[] }
 type Tr = (s: string) => string;
 type Vaqt = ReturnType<typeof useDarsVaqti>;
 
@@ -49,7 +49,7 @@ function ModulIchi({ id }: { id: string }) {
     yukla().then((d) => setOchiq(Math.min(5, d.bosqich + 1))).catch((e: Error) => setXato(e.message));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const vaqt = useDarsVaqti(id, m && !m.sertifikat ? m.soniya : null, m?.kerak_soniya ?? 600, () => void yukla().catch(() => {}));
+  const vaqt = useDarsVaqti(id, m && !m.tugadi ? m.soniya : null, m?.kerak_soniya ?? 600, () => void yukla().catch(() => {}));
 
   const kor = (n: number) => { setOchiq(n); bosh.current?.scrollIntoView({ block: "start" }); };
   /** Holatni serverdan qayta oladi, keyin keyingi bosqichni ochadi */
@@ -79,7 +79,7 @@ function ModulIchi({ id }: { id: string }) {
     <div ref={bosh} className="mx-auto max-w-5xl scroll-mt-24 space-y-4">
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" className="-ml-3 mr-auto h-11 px-3"><Link href="/kurs"><ArrowLeft className="h-5 w-5" /> {tr("Kurs")}</Link></Button>
-        {!m.sertifikat && <VaqtBelgi vaqt={vaqt} kerak={m.kerak_soniya} tr={tr} />}
+        {!m.tugadi && <VaqtBelgi vaqt={vaqt} kerak={m.kerak_soniya} tr={tr} />}
         <Button variant="outline" className="h-11 shrink-0 px-3" onClick={almashtir}>{yozuv === "lat" ? "Кирилл" : "Lotin"}</Button>
       </div>
       <h1 className="text-2xl font-extrabold leading-tight tracking-tight">{tr(m.nom)}</h1>
@@ -116,7 +116,7 @@ function ModulIchi({ id }: { id: string }) {
           <ul className="space-y-3">
             {m.maqsad.map((x) => <li key={x} className="flex gap-3 text-lg leading-snug"><CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-primary" />{tr(x)}</li>)}
           </ul>
-          <p className="flex gap-3 rounded-2xl bg-muted p-4 leading-snug"><Clock className="mt-0.5 h-5 w-5 shrink-0 text-primary" />{tr(`Sertifikat uchun modulda kamida ${m.kerak_soniya / 60} daqiqa qatnashasiz. Vaqt sahifa ochiq turganda sanaladi, bo'lib-bo'lib o'tsangiz ham qo'shilib boradi.`)}</p>
+          <p className="flex gap-3 rounded-2xl bg-muted p-4 leading-snug"><Clock className="mt-0.5 h-5 w-5 shrink-0 text-primary" />{tr(`Yakuniy tekshiruv uchun modulda kamida ${m.kerak_soniya / 60} daqiqa qatnashasiz. Vaqt sahifa ochiq turganda sanaladi, bo'lib-bo'lib o'tsangiz ham qo'shilib boradi.`)}</p>
           {davom(1, "Darsni boshlash")}
         </Bosqich>
       )}
@@ -152,13 +152,13 @@ function ModulIchi({ id }: { id: string }) {
 
       {ochiq === 5 && (
         <Yakun m={m} tr={tr} vaqt={vaqt} darsga={() => kor(2)} boshidan={() => { setKorildi(false); kor(1); }} yangila={yukla} sertifikatOch={() => setSertifikat(true)}
-          berildi={() => { void qc.invalidateQueries({ queryKey: ["kurs-modullar"] }); setSertifikat(true); }} />
+          berildi={() => { void qc.invalidateQueries({ queryKey: ["kurs-modullar"] }); }} />
       )}
 
         </div>
       </div>
 
-      {sertifikat && m.sertifikat && <SertifikatOyna kod={m.sertifikat} nom={m.nom} tr={tr} yop={() => setSertifikat(false)} />}
+      {sertifikat && m.sertifikat && <SertifikatOyna kod={m.sertifikat} nom="Onlayn kurs" tr={tr} yop={() => setSertifikat(false)} />}
     </div>
   );
 }
@@ -238,15 +238,16 @@ function Yakun({ m, tr, vaqt, darsga, boshidan, yangila, berildi, sertifikatOch 
     setBand(false);
   }
 
-  if (m.sertifikat && (!natija || natija.otdi)) {
+  if (m.tugadi && (!natija || natija.otdi)) {
     return (
       <section className="space-y-4 rounded-3xl border bg-card p-6 text-center">
-        <Award className="mx-auto h-16 w-16 text-amber-500" />
-        <h2 className="text-2xl font-bold">{tr("Modul tugadi")}</h2>
+        {m.sertifikat ? <Award className="mx-auto h-16 w-16 text-amber-500" /> : <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-600 dark:text-emerald-400" />}
+        <h2 className="text-2xl font-bold">{tr(m.sertifikat ? "Hamma modul tugadi, sertifikat tayyor" : "Modul tugadi")}</h2>
         {natija && <p className="text-lg">{tr("Natija")}: <b>{natija.ball}/{natija.jami}</b></p>}
+        {!m.sertifikat && <p>{tr(`Sertifikatgacha yana ${m.qolgan_modul} ta modul qoldi.`)}</p>}
         <div className="grid gap-2">
-          <Button className="h-12 text-base" onClick={sertifikatOch}>{tr("Sertifikatni ochish")}</Button>
-          <Button asChild variant="outline" className="h-12"><Link href="/kurs">{tr("Boshqa modullar")}</Link></Button>
+          {m.sertifikat && <Button className="h-12 text-base" onClick={sertifikatOch}>{tr("Sertifikatni ochish")}</Button>}
+          <Button asChild variant={m.sertifikat ? "outline" : "default"} className="h-12 text-base"><Link href="/kurs">{tr(m.sertifikat ? "Kursga qaytish" : "Keyingi modulga o'tish")}</Link></Button>
         </div>
       </section>
     );
@@ -297,7 +298,7 @@ function Yakun({ m, tr, vaqt, darsga, boshidan, yangila, berildi, sertifikatOch 
   if (!m.yakuniy) return <div className="space-y-4 rounded-3xl border bg-card p-6 text-center"><p>{tr("Vaqt to'ldi, savollarni oching.")}</p><Button className="h-12 w-full text-base" onClick={() => void yangila().catch((e: Error) => toast({ variant: "destructive", title: tr("Ochilmadi"), description: e.message }))}>{tr("Yakuniy tekshiruvni ochish")}</Button></div>;
   return (
     <Bosqich nom={tr("Yakuniy tekshiruv")}>
-      <p className="text-muted-foreground">{tr(`${savollar.length} ta savol. Kamida ${m.otish} tasi to'g'ri bo'lsa, sertifikat olasiz. Urinishlar: ${m.qolgan_urinish} ta.`)}</p>
+      <p className="text-muted-foreground">{tr(`${savollar.length} ta savol. Kamida ${m.otish} tasi to'g'ri bo'lsa, modul tugaydi. Urinishlar: ${m.qolgan_urinish} ta.`)}</p>
       {savollar.map((s, i) => (
         <fieldset key={s.id} className="space-y-2">
           <legend className="mb-2 text-lg font-semibold leading-snug">{i + 1}. {tr(s.savol)}</legend>
