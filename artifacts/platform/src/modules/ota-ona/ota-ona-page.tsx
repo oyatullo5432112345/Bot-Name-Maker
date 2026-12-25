@@ -15,6 +15,7 @@ import type { Ariza } from "@/modules/ariza/shared";
 import { DmedKarta, useDmedNatija, type DmedHolat } from "./dmed-karta";
 import { OtaOnaTolov } from "@/modules/tolov/ota-ona-tolov";
 import type { OziHolati } from "@/modules/tolov/shared";
+import { OtaOnaKurslar } from "@/modules/markaz/ota-ona-kurslar";
 import { useBolalar, type SaqlanganBola } from "./bolalar";
 
 interface Kun { sana: string; holat: string; keldi: string | null; ketdi: string | null }
@@ -72,7 +73,7 @@ export default function OtaOnaSahifa() {
         {bolalar.length > 1 && <Tanlov nom="Farzandlaringiz" qiymat={tanlangan ?? ""} tanla={tanla} variantlar={bolalar.map((b) => [b.kalit, b.ism ? birinchiIsm(b.ism) : "Yangi"] as const)} />}
         {!tanlangan ? <Kirish />
           : isLoading ? <div className="flex justify-center py-32"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
-            : data ? <Bola d={data} eskirgan={!!error}><OtaOnaAriza key={tanlangan} kalit={tanlangan} ism={data.ism} arizalar={data.arizalar} bot={data.bot} yangila={refetch} />{data.tolov?.ishlayapti && <OtaOnaTolov key={`t${tanlangan}`} kalit={tanlangan} holat={data.tolov} yangila={refetch} />}{data.dmed && <DmedKarta key={`d${tanlangan}`} kalit={tanlangan} holat={data.dmed} yangila={refetch} />}</Bola>
+            : data ? <Bola d={data} eskirgan={!!error}><OtaOnaAriza key={tanlangan} kalit={tanlangan} ism={data.ism} arizalar={data.arizalar} bot={data.bot} yangila={refetch} /><OtaOnaKurslar key={`k${tanlangan}`} kalit={tanlangan} />{data.tolov?.ishlayapti && <OtaOnaTolov key={`t${tanlangan}`} kalit={tanlangan} holat={data.tolov} yangila={refetch} />}{data.dmed && <DmedKarta key={`d${tanlangan}`} kalit={tanlangan} holat={data.dmed} yangila={refetch} />}</Bola>
               : error instanceof Yaroqsiz ? (
                 <Xabar Belgi={SearchX} nom="Havola ishlamaydi" matn={error.message || "Sinf rahbaridan yangi havola so'rang."}>
                   <Button className="h-12 w-full" onClick={() => olibTashla(tanlangan)}>Bu havolani olib tashlash</Button>

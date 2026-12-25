@@ -54,6 +54,8 @@ const Kutubxona = lazy(() => import("@/modules/library/library-page"));
 const AdminResetPage = lazy(() => import("@/modules/admin/reset-page"));
 const TumanRahbariPage = lazy(() => import("@/modules/admin/tuman-rahbari-page"));
 const TumanUmumiy = lazy(() => import("@/modules/tuman/tuman-dashboard"));
+const OquvMarkazPage = lazy(() => import("@/modules/markaz/oquv-markaz-page"));
+const MarkazPanel = lazy(() => import("@/modules/markaz/markaz-panel"));
 const MaktabJoyiPage = lazy(() => import("@/modules/joylashuv/maktab-joyi-page"));
 const TumanMaktab = lazy(() => import("@/modules/tuman/maktab-page"));
 const MaktablarPage = lazy(() => import("@/modules/admin/schools-page"));
@@ -158,6 +160,7 @@ function Router() {
         )}
       </Route>
       {/* Sertifikatdagi QR kod shu sahifani ochadi, kirish shart emas */}
+      <Route path="/markaz"><Suspense fallback={<LoadingSpinner />}><MarkazPanel /></Suspense></Route>
       <Route path="/ota-ona"><Suspense fallback={<LoadingSpinner />}><OtaOnaSahifa /></Suspense></Route>
       <Route path="/tekshir/:kod"><Suspense fallback={<LoadingSpinner />}><SertifikatTekshir /></Suspense></Route>
       {/* Ro'yxatdan o'tish oynasi kirish sahifasining ichida */}
@@ -242,6 +245,7 @@ function Router() {
       <Route path="/sayohat/:region"><ProtectedRoute component={SayohatPlay} /></Route>
       <Route path="/sayohat"><ProtectedRoute component={SayohatIndex} /></Route>
       <Route path="/pro"><Redirect to="/dashboard" /></Route>
+      <Route path="/oquv-markaz"><ProtectedRoute component={OquvMarkazPage} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/sababli"><ProtectedRoute component={SababliSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/tolov"><ProtectedRoute component={TolovSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/admin/tolov"><ProtectedRoute component={TolovBoshqaruv} roles={["admin"]} /></Route>

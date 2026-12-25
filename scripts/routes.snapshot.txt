@@ -37,6 +37,7 @@ DELETE /timetable/:id  requireRole
 DELETE /uy-vazifa/:id  -
 DELETE /varaqa/hujjatlar/:id  requireAuth
 DELETE /wheel-games/:id  requireRole
+GET /admin/oquv-markazlar  -
 GET /admin/reset/counts  -
 GET /admin/staff-ids  requireRole
 GET /admin/tuman-rahbarlari  -
@@ -131,6 +132,7 @@ GET /maktablar/archive  -
 GET /maktablar/lavha  -
 GET /maktablar/mine  -
 GET /maktablar/public  -
+GET /markaz/oquvchilar  -
 GET /mezon/holat  -
 GET /mezon/jurnal  -
 GET /mezon/ozim  -
@@ -159,6 +161,7 @@ GET /olimpiada/maktablar  requireAuth
 GET /olimpiada/stats  requireRole
 GET /olimpiada/zakovat  requireAuth
 GET /olimpiada/zakovat/:id  requireAuth
+GET /oquv-markaz/bugun  -
 GET /oquv-yili  requireRole
 GET /oquv-yili/kollej  requireAuth
 GET /orinbosar  -
@@ -167,6 +170,7 @@ GET /orinbosar/mening  -
 GET /ota-ona  -
 GET /ota-ona/dmed/qayt  -
 GET /ota-ona/havolalar  requireRole
+GET /ota-ona/kurslar  -
 GET /rasm/:kalit  -
 GET /rasmlar  requireAuth
 GET /sababli  -
@@ -234,6 +238,8 @@ PATCH /olimpiada/zakovat/teams/:id  requireRole
 PATCH /staff/:id  requireRole
 PATCH /students/:id  requireRole
 PATCH /turniketlar/:id  -
+POST /admin/oquv-markazlar  -
+POST /admin/oquv-markazlar/:id/kalit  -
 POST /admin/reset/:category  -
 POST /admin/staff-ids/regenerate  requireRole
 POST /admin/staff-ids/regenerate-all  requireRole
@@ -320,6 +326,7 @@ POST /maktablar/:id/turniket  -
 POST /maktablar/:id/turniket-davomat  -
 POST /maktablar/:id/turniket-raqamlar  -
 POST /maktablar/:id/turniketlar  -
+POST /markaz/hodisa  -
 POST /mezon/ish  -
 POST /monitoring/tests  -
 POST /monitoring/tests/:id/submit  -
@@ -348,6 +355,8 @@ POST /ota-ona/dmed/boshla  -
 POST /ota-ona/dmed/uz  -
 POST /ota-ona/havolalar  requireRole
 POST /ota-ona/havolalar/almashtir  requireRole
+POST /ota-ona/kurslar  -
+POST /ota-ona/kurslar/:id/bekor  -
 POST /sayohat/admin/questions  -
 POST /sayohat/admin/regions/:id  -
 POST /sayohat/progress  -
@@ -395,6 +404,7 @@ POST /wheel-games/:id/judge  requireRole
 POST /wheel-games/:id/session/finish  requireRole
 POST /wheel-games/:id/session/start  requireRole
 POST /wheel-games/:id/spin  requireRole
+PUT /admin/oquv-markazlar/:id  -
 PUT /grades/:id  -
 PUT /kuzatuv/navbatchi  -
 PUT /maktab-periods  -
@@ -422,6 +432,7 @@ GET /students/public  <  /students/:id
 
 ## Sahifalar (tartibi bilan)
 /login  {user ? <Redirect to="/dashboard" /> : ( <Suspense fallback={<LoadingSpinner />}><Login /></Suspense> )}
+/markaz  <Suspense fallback={<LoadingSpinner />}><MarkazPanel /></Suspense>
 /ota-ona  <Suspense fallback={<LoadingSpinner />}><OtaOnaSahifa /></Suspense>
 /tekshir/:kod  <Suspense fallback={<LoadingSpinner />}><SertifikatTekshir /></Suspense>
 /register  <Redirect to={user ? "/dashboard" : "/login?register=1"} />
@@ -487,6 +498,7 @@ GET /students/public  <  /students/:id
 /sayohat/:region  <ProtectedRoute component={SayohatPlay} />
 /sayohat  <ProtectedRoute component={SayohatIndex} />
 /pro  <Redirect to="/dashboard" />
+/oquv-markaz  <ProtectedRoute component={OquvMarkazPage} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /sababli  <ProtectedRoute component={SababliSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /tolov  <ProtectedRoute component={TolovSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /admin/tolov  <ProtectedRoute component={TolovBoshqaruv} roles={["admin"]} />
