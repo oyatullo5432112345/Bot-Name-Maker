@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { JonliQator, type JonliMaktab } from "@/modules/faceid/watch/jonli-qator";
 import { son, type School } from "./school-types";
 
 export interface SchoolActions {
@@ -33,10 +34,10 @@ function Tag({ tone, icon: Icon, children }: { tone: keyof typeof TONE; icon?: L
   return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${TONE[tone]}`}>{Icon && <Icon className="h-3 w-3" />}{children}</span>;
 }
 
-export function SchoolCard({ s, busy, on }: { s: School; busy: boolean; on: SchoolActions }) {
+export function SchoolCard({ s, busy, on, kiosklar }: { s: School; busy: boolean; on: SchoolActions; kiosklar: JonliMaktab["kiosklar"] | undefined }) {
   const sub = s.sub;
   return (
-    <article className={`rounded-2xl border bg-card p-4 ${s.is_active ? "" : "border-dashed"}`}>
+    <article className={`min-w-0 rounded-2xl border bg-card p-4 ${s.is_active ? "" : "border-dashed"}`}>
       <div className="flex items-start gap-3">
         <button type="button" onClick={() => on.enter("/dashboard")} disabled={busy} className="flex min-w-0 flex-1 items-start gap-3 text-left cursor-pointer">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary/15 text-lg font-bold text-primary">
@@ -74,13 +75,13 @@ export function SchoolCard({ s, busy, on }: { s: School; busy: boolean; on: Scho
         </DropdownMenu>
       </div>
 
-      <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
-        {([["O'quvchi", s.counts.oquvchi], ["Xodim", s.counts.xodim], ["Sinf", s.counts.sinf]] as const).map(([k, v]) => (
-          <div key={k}><dt className="text-muted-foreground">{k}</dt><dd className="text-lg font-semibold tabular-nums">{son(v)}</dd></div>
+      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+        {([["o'quvchi", s.counts.oquvchi], ["xodim", s.counts.xodim], ["sinf", s.counts.sinf]] as const).map(([k, v]) => (
+          <span key={k}><b className="text-lg font-bold tabular-nums text-foreground">{son(v)}</b> {k}</span>
         ))}
-      </dl>
+      </p>
 
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-2 flex flex-wrap gap-1.5">
         {!s.is_active && <Tag tone="gray">Kirish sahifasida yashirilgan</Tag>}
         {s.tatil && <Tag tone="amber" icon={CalendarOff}>Bugun ta'til</Tag>}
         <Tag tone="gray">{s.ikki_smena ? 2 : 1} smena</Tag>
@@ -92,10 +93,11 @@ export function SchoolCard({ s, busy, on }: { s: School; busy: boolean; on: Scho
           : <Tag tone={sub.warn ? "amber" : "gray"} icon={CreditCard}>Obuna: {sub.days_left} kun</Tag>)}
       </div>
 
-      <div className="mt-4 grid grid-cols-4 gap-2 border-t pt-3">
+      <div className="mt-3 border-t pt-3"><JonliQator school={s} kiosklar={kiosklar} /></div>
+      <div className="mt-3 grid grid-cols-4 gap-2">
         {DOORS.map(([path, Icon, label]) => (
           <button key={path} type="button" onClick={() => on.enter(path)} disabled={busy}
-            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl bg-primary/10 text-xs font-medium text-primary transition-colors hover:bg-primary/20 cursor-pointer disabled:opacity-50">
+            className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-primary/10 text-xs font-medium text-primary transition-colors hover:bg-primary/20 cursor-pointer disabled:opacity-50">
             <Icon className="h-5 w-5" /> {label}
           </button>
         ))}

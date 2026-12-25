@@ -1,7 +1,7 @@
-// Maktablar — bosh admin uchun: maktablar ro'yxati va hamma maktab uchun ta'til.
+// Maktablar — bosh admin uchun: maktablar ro'yxati, jonli kuzatuv va hamma maktab uchun ta'til.
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useEffect, useState } from "react";
-import { Archive, Building2, CalendarOff, Loader2, Plus, Search } from "lucide-react";
+import { Archive, Building2, CalendarOff, Eye, Loader2, Plus, Search, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { HolidayManager } from "@/modules/faceid/holiday-manager";
+import { useJonliMaktablar } from "@/modules/faceid/watch/jonli-qator";
+import { WatchLog } from "@/modules/faceid/watch/watch-log";
 import { SchoolCard } from "./school-card";
 import { DirectorDialog, SchoolForm, SubscriptionDialog } from "./school-dialogs";
 import { SuratOynasi } from "./surat-oynasi";
@@ -27,6 +29,7 @@ export default function MaktablarPage() {
   const [q, setQ] = useState("");
   const [smena, setSmena] = useState(0); // 0 — hammasi, 1 yoki 2 — shuncha smenali
   const [oyna, setOyna] = useState<Oyna | null>(null);
+  const jonli = useJonliMaktablar(list.length > 0);
   const yop = () => setOyna(null);
 
   async function refresh() {
@@ -83,14 +86,13 @@ export default function MaktablarPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-4 pb-12">
       <BolimSarlavha rasm="maktablar" nom="Maktablar" izoh={!loading && `${list.length} maktab, ${son(jami.o)} o'quvchi, ${son(jami.x)} xodim`} />
-      <div className="empty:hidden flex items-start justify-between gap-3">
-        <Button className="h-11 shrink-0" onClick={() => setOyna({ tur: "yangi" })}><Plus className="h-4 w-4" /> Yangi maktab</Button>
-      </div>
+      <Button className="h-11" onClick={() => setOyna({ tur: "yangi" })}><Plus className="h-4 w-4" /> Yangi maktab</Button>
 
-      <Tabs defaultValue={new URLSearchParams(window.location.search).get("tab") === "tatil" ? "tatil" : "maktablar"}>
-        <TabsList className="grid h-12 w-full grid-cols-2 sm:w-96">
-          <TabsTrigger value="maktablar" className="h-full gap-2"><Building2 className="h-4 w-4" /> Maktablar</TabsTrigger>
+      <Tabs defaultValue={["tatil", "kuzatuv"].find((t) => t === new URLSearchParams(window.location.search).get("tab")) ?? "maktablar"}>
+        <TabsList className="grid h-12 w-full grid-cols-3 sm:w-[32rem]">
+          <TabsTrigger value="maktablar" className="h-full gap-2"><Building2 className="h-4 w-4" /> Ro'yxat</TabsTrigger>
           <TabsTrigger value="tatil" className="h-full gap-2"><CalendarOff className="h-4 w-4" /> Ta'til</TabsTrigger>
+          <TabsTrigger value="kuzatuv" className="h-full gap-2"><Eye className="h-4 w-4" /> Jurnal</TabsTrigger>
         </TabsList>
 
         <TabsContent value="maktablar" className="mt-4 space-y-4">
@@ -111,8 +113,8 @@ export default function MaktablarPage() {
                   ))}
                 </div>
               )}
-              <div className="grid gap-3 lg:grid-cols-2">
-                {shown.map((s) => <SchoolCard key={s.id} s={s} busy={busy === s.id} on={actions(s)} />)}
+              <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
+                {shown.map((s) => <SchoolCard key={s.id} s={s} kiosklar={jonli.data && (jonli.data.find((x) => x.id === s.id)?.kiosklar ?? [])} busy={busy === s.id} on={actions(s)} />)}
               </div>
               {!shown.length && (
                 <p className="rounded-2xl border border-dashed py-12 text-center text-sm text-muted-foreground">
@@ -145,6 +147,14 @@ export default function MaktablarPage() {
           <Card><CardContent className="space-y-3 p-4">
             <h2 className="font-semibold">Hamma maktab uchun ta'til</h2>
             <HolidayManager hamma onChange={() => void refresh()} />
+          </CardContent></Card>
+        </TabsContent>
+
+        <TabsContent value="kuzatuv" className="mt-4">
+          <Card><CardContent className="space-y-3 p-4">
+            <h2 className="font-semibold">Jonli kuzatuv jurnali</h2>
+            <WatchLog withSchool />
+            <p className="flex items-start gap-2 text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" /> Video va ovoz yozib olinmaydi. Ko'rish paytida kioskda "Tuman kuzatmoqda" yozuvi turadi.</p>
           </CardContent></Card>
         </TabsContent>
       </Tabs>
