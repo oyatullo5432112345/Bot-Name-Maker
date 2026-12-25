@@ -1,6 +1,7 @@
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { SinfSurati } from "@/components/sinf-surati";
 import { useRasmlar } from "@/lib/rasmlar";
+import { KetdiOynasi, type Ketuvchi } from "@/modules/arxiv/ketdi-oynasi";
 import { AmalMenyu, Harflar, Karta, Royxat, Yorliq } from "@/components/royxat";
 import { useState, useEffect } from "react";
 import { Link, useSearch } from "wouter";
@@ -8,7 +9,6 @@ import { useAuth } from "@/lib/use-auth";
 import {
   useListStudents,
   getListStudentsQueryKey,
-  useDeleteStudent,
   useListClasses,
   getListClassesQueryKey
 } from "@workspace/api-client-react";
@@ -17,7 +17,7 @@ import { api } from "@/lib/face";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Users, IdCard, Crown, ImageOff, Phone, ScanFace } from "lucide-react";
+import { Plus, Search, Users, IdCard, Crown, ImageOff, LogOut, Phone, ScanFace } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { YashirinId } from "./yashirin-id";
 import { tasdiqla } from "@/lib/tasdiq";
@@ -47,29 +47,8 @@ export default function StudentsList() {
     }
   });
 
-  const deleteMutation = useDeleteStudent();
+  const [ketdi, setKetdi] = useState<Ketuvchi | null>(null);
 
-  const handleDelete = (id: string) => {
-    deleteMutation.mutate(
-      { id },
-      {
-        onSuccess: () => {
-          toast({
-            title: "Muvaffaqiyatli",
-            description: "O'quvchi o'chirildi",
-          });
-          queryClient.invalidateQueries({ queryKey: getListStudentsQueryKey({}) });
-        },
-        onError: () => {
-          toast({
-            variant: "destructive",
-            title: "Xatolik",
-            description: "O'chirishda xatolik yuz berdi",
-          });
-        }
-      }
-    );
-  };
 
   const isAdmin = user?.role === "admin";
   // Direktor va rahbariyat ham o'z maktabiga o'quvchi qo'sha oladi
@@ -269,8 +248,8 @@ export default function StudentsList() {
                   ...(isAdmin ? [{ nom: "Pro berish (1 yil)", icon: Crown, bajar: () => void handleGrantPro(student.login), band: grantingLogin === student.login }] : []),
                   ...(canDelete ? [{ nom: "Face ID yuzini o'chirish", icon: ScanFace, bajar: () => void handleDeleteFaceId(student.login, student.full_name), band: fidBusy === student.login }] : []),
                   ...((canDelete || user?.role === "boshlangich_oqituvchi") && rasmlar.oquvchi(student.login) ? [{ nom: "Profil suratini olib tashlash", icon: ImageOff, bajar: () => void suratniOlish(student.login, student.full_name) }] : []),
-                ]}
-                ochirish={canDelete ? { matn: `${student.full_name} tizimdan o'chiriladi.`, bajar: () => handleDelete(student.telegram_id.toString()) } : undefined} />
+                  ...(canDelete ? [{ nom: "Maktabdan ketdi", icon: LogOut, bajar: () => setKetdi({ tur: "oquvchi", id: String(student.telegram_id), ism: student.full_name }) }] : []),
+                ]} />
             }>
             <p className="break-words font-semibold leading-snug">{student.full_name}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
@@ -290,6 +269,7 @@ export default function StudentsList() {
           Yana ko'rsatish ({filteredStudents.length - limit} ta qoldi)
         </Button>
       )}
+      {ketdi && <KetdiOynasi kim={ketdi} yop={() => setKetdi(null)} />}
     </div>
   );
 }

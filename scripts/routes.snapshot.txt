@@ -44,6 +44,7 @@ GET /announcements/tayyor  requireRole
 GET /announcements/tayyor/fayl/:tur  -
 GET /announcements/tayyor/namuna  requireRole
 GET /arizalar  -
+GET /arxiv  requireRole
 GET /auth/bot-login  -
 GET /auth/me  -
 GET /auth/my-id  -
@@ -214,6 +215,7 @@ POST /admin/tuman-rahbarlari/:id/bekor  -
 POST /announcements  requireAuth
 POST /announcements/tayyor  requireRole
 POST /arizalar/:id/qaror  -
+POST /arxiv/:id/tikla  requireRole
 POST /auth/face-login  -
 POST /auth/id-password-login  -
 POST /auth/login  -
@@ -371,6 +373,7 @@ GET /students/public  <  /students/:id
 /  {user ? (user.role === "mudir" ? <Redirect to="/olimpiada" /> : <Redirect to="/dashboard" />) : <Redirect to="/login" />}
 /dashboard  {user?.role === "mudir" ? <Redirect to="/olimpiada" /> : <ProtectedRoute component={Dashboard} />}
 /students  <ProtectedRoute component={StudentsList} roles={["admin","director","mudir","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
+/arxiv  <ProtectedRoute component={ArxivSahifa} roles={["admin", "mudir", "director", "zam_direktor", "zavuch"]} />
 /varaqa  <ProtectedRoute component={VaraqaSahifa} />
 /students/id-card  <Redirect to="/varaqa" />
 /students/new  <ProtectedRoute component={NewStudent} roles={["admin","director","zam_direktor","zavuch"]} />

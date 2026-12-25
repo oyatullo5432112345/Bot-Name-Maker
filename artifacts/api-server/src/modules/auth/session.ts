@@ -152,10 +152,15 @@ function parseToken(token: string): Record<string, unknown> | null {
   return data;
 }
 
+// Arxivga o'tgan odamlar (staff.id, users.id): 30 kunlik tokeni bo'lsa ham kira olmaydi. Ro'yxat modules/arxiv/ombor.ts dan keladi.
+const bekor = new Set<string>();
+export const bekorQil = (ids: string[]): void => ids.forEach((id) => bekor.add(id));
+export const qaytaOch = (id: string): void => { bekor.delete(id); };
+
 export function getAuthUser(authHeader: string | undefined): Record<string, unknown> | null {
   if (!authHeader?.startsWith("Bearer ")) return null;
-  const token = authHeader.slice(7);
-  return parseToken(token);
+  const user = parseToken(authHeader.slice(7));
+  return user && bekor.has(String(user["id"])) ? null : user;
 }
 
 // ─── KO'P MAKTABLI IZOLYATSIYA ───────────────────────────────────────────────

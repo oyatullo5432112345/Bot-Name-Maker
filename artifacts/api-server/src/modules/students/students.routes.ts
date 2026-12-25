@@ -12,7 +12,8 @@ import {
   DeleteStudentParams,
 } from "@workspace/api-zod";
 import { requireAuth, requireManager, requireRole, MANAGE_ROLES, hashPassword, getAuthUser, schoolOf } from "../auth/session.js";
-import { egasizlarniOchir } from "../rasmlar/ombor.js";
+import { arxivgaOtkaz } from "../arxiv/arxiv.routes.js";
+import { Refusal, replyError } from "../../lib/reply-error.js";
 import { ismTozala } from "../../lib/ism.js";
 import { genUniqueLoginId } from "../auth/login-id.js";
 
@@ -188,7 +189,7 @@ router.patch("/students/:id", requireManager, async (req, res): Promise<void> =>
   }
 });
 
-// DELETE /api/students/:id
+// DELETE /api/students/:id — o'quvchi maktabdan ketdi: ma'lumoti arxivda qoladi
 router.delete("/students/:id", requireRole(...MANAGE_ROLES, "sinf_rahbari"), async (req, res): Promise<void> => {
   const params = DeleteStudentParams.safeParse(req.params);
   if (!params.success) {
@@ -198,19 +199,14 @@ router.delete("/students/:id", requireRole(...MANAGE_ROLES, "sinf_rahbari"), asy
   const au = getAuthUser(req.headers.authorization);
   const mid = schoolOf(au);
   const role = au ? String(au["role"] ?? "") : "";
-  // #3: sinf rahbari o'quvchini butunlay o'chira oladi — lekin faqat O'Z sinfidagisini.
-  if (role === "sinf_rahbari") {
-    const cname = au ? String(au["class_name"] ?? "") : "";
-    if (!cname) { res.status(403).json({ error: "Sizga sinf biriktirilmagan" }); return; }
-    if (mid !== null) await query("DELETE FROM users WHERE telegram_id = $1 AND class_name = $2 AND maktab_id = $3", [params.data.id, cname, mid]);
-    else await query("DELETE FROM users WHERE telegram_id = $1 AND class_name = $2", [params.data.id, cname]);
-    egasizlarniOchir();
-    res.sendStatus(204);
-    return;
-  }
-  if (mid !== null) await query("DELETE FROM users WHERE telegram_id = $1 AND maktab_id = $2", [params.data.id, mid]);
-  else await query("DELETE FROM users WHERE telegram_id = $1", [params.data.id]);
-  egasizlarniOchir();
+  // Sinf rahbari faqat o'z sinfidagi o'quvchini chiqara oladi
+  const cname = role === "sinf_rahbari" ? String(au?.["class_name"] ?? "") : null;
+  if (cname === "") { res.status(403).json({ error: "Sizga sinf biriktirilmagan" }); return; }
+  try {
+    const s = await queryOne<{ id: string }>("SELECT id FROM users WHERE telegram_id = $1 AND ($2::text IS NULL OR class_name = $2) AND ($3::int IS NULL OR maktab_id = $3)", [params.data.id, cname, mid]);
+    if (!s) throw new Refusal(404, "O'quvchi topilmadi");
+    await arxivgaOtkaz("oquvchi", [s.id], req);
+  } catch (err) { replyError(res, err); return; }
   res.sendStatus(204);
 });
 

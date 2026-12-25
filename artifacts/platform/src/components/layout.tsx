@@ -26,6 +26,7 @@ import {
   Moon,
   X,
   Search,
+  Archive,
   IdCard,
   ChevronRight,
   AlertTriangle,
@@ -540,6 +541,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {["sinf_rahbari","boshlangich_oqituvchi"].includes(user.role) && <NavLink href="/students" icon={GraduationCap} label="O'quvchilar" active={isActive("/students")} />}
           {canViewClasses && <NavLink href="/classes" icon={School} label="Sinflar" active={isActive("/classes")} />}
           {canViewStaff && <NavLink href="/staff" icon={Users} label="Xodimlar" active={isActive("/staff")} />}
+          {(canViewStaff || isAdminRole) && <NavLink href="/arxiv" icon={Archive} label="Arxiv" kalit="bitiruvchi ketgan attestat shahodatnoma" active={isActive("/arxiv")} />}
           <NavLink href="/intellektual" icon={Gamepad2} label="Intellektual o'yinlar" kalit="zakovat sayohat" active={isGames} />
           <NavLink href="/kutubxona" icon={BookOpen} label="Kutubxona" kalit="kitob" active={isActive("/kutubxona")} />
         </NavSection>
