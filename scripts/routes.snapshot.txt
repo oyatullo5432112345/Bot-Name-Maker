@@ -7,6 +7,7 @@ DELETE /classes/:id  requireRole
 DELETE /elib/books/:id  requireRole
 DELETE /faceid/enroll/:login  -
 DELETE /grades/:id  -
+DELETE /iqtiboslar/:id  requireRole
 DELETE /kurs/tatillar/:id  -
 DELETE /kurs/tatillar/hamma  -
 DELETE /lab/computers/:id  -
@@ -37,7 +38,6 @@ GET /admin/reset/counts  -
 GET /admin/staff-ids  requireRole
 GET /admin/tuman-rahbarlari  -
 GET /analytics/activity  -
-GET /analytics/confirm  -
 GET /announcements  requireAuth
 GET /announcements/tayyor  requireRole
 GET /announcements/tayyor/fayl/:tur  -
@@ -58,7 +58,6 @@ GET /classes/guruhlar  requireRole
 GET /classes/guruhlar/bot  requireRole
 GET /classes/public  -
 GET /classes/smenalar  requireAuth
-GET /confirm/status  -
 GET /consent/mine  -
 GET /consent/records  -
 GET /consent/status  -
@@ -96,6 +95,7 @@ GET /faceid/today  -
 GET /faceid/today-list  -
 GET /grades  -
 GET /healthz  -
+GET /iqtiboslar  requireAuth
 GET /ismlar/tartib  requireRole
 GET /kurs/guruh-holati  -
 GET /kurs/hisobot  -
@@ -231,7 +231,6 @@ POST /bulk/preview  requireRole
 POST /classes  requireRole
 POST /classes/bulk  requireRole
 POST /classes/guruhlar/:id/idlar  requireRole
-POST /confirm  -
 POST /consent/accept  -
 POST /consent/face  -
 POST /consent/face-revoke  -
@@ -257,6 +256,7 @@ POST /faceid/scan  -
 POST /faceid/settings  -
 POST /faceid/today-archive  -
 POST /grades  -
+POST /iqtiboslar  requireRole
 POST /ismlar/tartib  requireRole
 POST /kurs/modullar/:id/bosqich  -
 POST /kurs/modullar/:id/javob  -
