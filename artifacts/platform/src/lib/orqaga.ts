@@ -68,6 +68,7 @@ const YUQORI: [RegExp, string | ((rol: string) => string)][] = [
   [/^\/(faceid\/.|maktab-joyi)/, (r) => (["admin", "director", "zam_direktor", "zavuch"].includes(r) ? "/faceid" : "/dashboard")],
   [/^\/games\/board\/./, "/games/board"], [/^\/games\/wheel\/./, "/games/wheel"],
   [/^\/sayohat\/admin\/./, "/sayohat/admin"], [/^\/sayohat\/./, "/sayohat"],
+  [/^\/videolar/, "/tanga"],
   [/^\/(games\/|intellektual\/|sayohat|oyin|reyting)/, "/intellektual"],
 ];
 function yuqori(rol: string): string {

@@ -1,3 +1,4 @@
+// Hozir ko'rsatilmaydi: o'rnida Videolar kartasi turadi (modules/videolar). Adsgram qimor reklamasini o'chirganini tasdiqlasa, qaytariladi.
 // O'quvchi: Adsgram videosini ko'rib tanga olish. Joyi doim ko'rinadi, video esa admin yoqqandan keyin va faqat Telegram ichida ochiladi.
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

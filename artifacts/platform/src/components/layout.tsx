@@ -44,7 +44,7 @@ import {
   Palette,
   Menu,
   Landmark,
-  CreditCard, MonitorPlay,
+  CreditCard, MonitorPlay, Video,
   FileCheck,
 } from "lucide-react";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
@@ -564,6 +564,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <NavLink href="/admin/foydalanuvchilar" icon={UserSearch} label="Foydalanuvchilar" kalit="qidirish sahifasini ochish korish oquvchi xodim" active={isActive("/admin/foydalanuvchilar")} />
             <NavLink href="/admin/tuman-rahbari" icon={Landmark} label="Tuman rahbari" kalit="xalq talimi bolimi mudir telegram" active={isActive("/admin/tuman-rahbari")} />
             <NavLink href="/admin/tolov" icon={CreditCard} label={adminInSchool ? "To'lov sozlamasi" : "To'lov"} kalit="narx payme boshlash tushum obuna" active={isActive("/admin/tolov")} />
+            <NavLink href="/admin/videolar" icon={Video} label="Videolar" kalit="instagram youtube havola savol tanga" active={isActive("/admin/videolar")} />
             <NavLink href="/admin/reklama" icon={MonitorPlay} label="Adsgram reklama" kalit="video tanga daromad" active={isActive("/admin/reklama")} />
             <NavLink href="/admin/reset" icon={AlertTriangle} label="Xavfli zona" active={isActive("/admin/reset")} />
           </NavSection>

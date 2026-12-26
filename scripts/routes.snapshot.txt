@@ -36,6 +36,7 @@ DELETE /teacher-subjects/:id  requireRole
 DELETE /timetable/:id  requireRole
 DELETE /uy-vazifa/:id  -
 DELETE /varaqa/hujjatlar/:id  requireAuth
+DELETE /videolar/:id  -
 DELETE /wheel-games/:id  requireRole
 GET /admin/foydalanuvchilar  -
 GET /admin/oquv-markazlar  -
@@ -236,6 +237,10 @@ GET /uy-vazifa/tanlov  -
 GET /varaqa  requireAuth
 GET /varaqa/fayl/:id  -
 GET /varaqa/hujjatlar  requireAuth
+GET /videolar  requireRole
+GET /videolar/boshqaruv  -
+GET /videolar/fayl/:kalit  -
+GET /videolar/rasm/:kalit  -
 GET /wheel-games  requireRole
 GET /wheel-games/:id  requireRole
 PATCH /announcements/:id/pin  requireAuth
@@ -432,6 +437,10 @@ POST /uy-vazifa  -
 POST /uy-vazifa/:id/bajardim  -
 POST /varaqa/hujjatlar  requireAuth
 POST /varaqa/ochish  requireAuth
+POST /videolar  -
+POST /videolar/:id/boshla  requireRole
+POST /videolar/:id/javob  requireRole
+POST /videolar/fayl  -
 POST /wheel-games  requireRole
 POST /wheel-games/:id/judge  requireRole
 POST /wheel-games/:id/session/finish  requireRole
@@ -462,6 +471,9 @@ PUT /tolov/narx  -
 PUT /turniketlar/:id/joy  -
 PUT /uy-vazifa/:id  -
 PUT /varaqa/ish  requireAuth
+PUT /videolar/:id  -
+PUT /videolar/:id/korinish  -
+PUT /videolar/fayl/:kalit/:n  -
 
 ## Tartibi muhim endpointlar (chapdagisi oldin turadi)
 DELETE /kurs/tatillar/hamma  <  /kurs/tatillar/:id
@@ -543,6 +555,8 @@ GET /students/public  <  /students/:id
 /oquv-markaz  <ProtectedRoute component={OquvMarkazPage} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /sababli  <ProtectedRoute component={SababliSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /tolov  <ProtectedRoute component={TolovSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
+/videolar  <ProtectedRoute component={Videolar} roles={["student"]} />
+/admin/videolar  <ProtectedRoute component={VideolarBoshqaruv} roles={["admin"]} />
 /admin/reklama  <ProtectedRoute component={ReklamaBoshqaruv} roles={["admin"]} />
 /admin/tolov  <ProtectedRoute component={TolovBoshqaruv} roles={["admin"]} />
 /intellektual/:game  <ProtectedRoute component={BrainPlay} />

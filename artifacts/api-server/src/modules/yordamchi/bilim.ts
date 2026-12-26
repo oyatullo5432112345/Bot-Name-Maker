@@ -104,7 +104,7 @@ export const BILIM: Mavzu[] = [
 
   // ─── Tanga, o'yin, reyting ─────────────────────────────────────────────────
   { id: "tanga", kim: "ousrm", savol: ["tanga|tangam|coin|monet", "ball|ochko yig|topla"], yol: "/tanga",
-    uz: "Tangalaringiz va ularning tarixi \"Tangalarim\" sahifasida. Tanga yaxshi baho, har kuni saytga kirish, darsni qoldirmaslik, kitob o'qish, olimpiada va video reklama ko'rish uchun beriladi. Hammasi necha tangadan ekani o'sha sahifada yozilgan. \"Do'kon\" bo'limida tangaga ramka, fon, belgi va Pro kunlar olasiz.",
+    uz: "Tangalaringiz va ularning tarixi \"Tangalarim\" sahifasida. Tanga yaxshi baho, har kuni saytga kirish, darsni qoldirmaslik, kitob o'qish, olimpiada va \"Videolar\"dagi savolga to'g'ri javob uchun beriladi. Hammasi necha tangadan ekani o'sha sahifada yozilgan. \"Do'kon\" bo'limida tangaga ramka, fon, belgi va Pro kunlar olasiz.",
     ru: "Ваши монеты и их история на странице «Мои монеты». Монеты дают за хорошие оценки, ежедневный вход, посещаемость, чтение книг и олимпиады. Там же написано, сколько за что дают. В «Магазине» на монеты можно взять рамку, фон, значок и дни Pro." },
   { id: "oyin", kim: "ousrm", savol: ["oyin|igra|igri|sudoku|charhpalak"], yol: "/intellektual",
     uz: "O'yinlar 2027-yil 1-yanvardan boshlab har kuni 2 tadan ochiladi. Yopiq o'yinning ustida qaysi kuni ochilishi yozilgan.",
