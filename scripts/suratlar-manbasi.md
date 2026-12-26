@@ -51,3 +51,4 @@ Asl surat: `https://images.unsplash.com/photo-<raqam>`
 `oyin/karta-*` 3D rasmlari o'zimizniki (Blender).
 
 `public/kutubxona/*`: Blender'da chizilgan xona (`scripts/kutubxona-xona`). Mebel, o'simlik, sirt va bog' manzarasi Poly Haven'dan (CC0, https://polyhaven.com), ro'yxati shu papkadagi README.md da. Globus xaritasi: Natural Earth (ochiq mulk).
+`public/orol/*`: Blender'da chizilgan orol (`scripts/oyin-oroli`). Devor, yo'l, maysa sirtlari va o'simliklar Poly Haven'dan (CC0, https://polyhaven.com), ro'yxati shu papkadagi README.md da.
