@@ -434,6 +434,7 @@ PUT /admin/oquv-markazlar/:id  -
 PUT /elib/nusxa/:id  requireRole
 PUT /elib/oqish/:id  requireAuth
 PUT /grades/:id  -
+PUT /kuzatuv/kameralar/:id/nom  -
 PUT /kuzatuv/navbatchi  -
 PUT /maktab-periods  -
 PUT /maktab-smena  -
@@ -494,6 +495,8 @@ GET /students/public  <  /students/:id
 /kurs/hisobot  <ProtectedRoute component={KursHisobotPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /admin/codes  <Redirect to="/admin/login-ids" />
 /admin/reset  <ProtectedRoute component={AdminResetPage} roles={["admin"]} />
+/kuzatuv/:id  <ProtectedRoute component={KameralarPage} roles={["admin","tuman_rahbari","director"]} />
+/kuzatuv  <ProtectedRoute component={KuzatuvPage} roles={["tuman_rahbari"]} />
 /admin/kuzatuv  <Redirect to="/admin/maktablar" />
 /admin/maktablar  <ProtectedRoute component={MaktablarPage} roles={["admin"]} />
 /admin/foydalanuvchilar  <ProtectedRoute component={FoydalanuvchilarPage} roles={["admin"]} />

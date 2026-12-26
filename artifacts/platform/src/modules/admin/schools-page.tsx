@@ -1,7 +1,7 @@
 // Maktablar — bosh admin uchun: maktablar ro'yxati, jonli kuzatuv va hamma maktab uchun ta'til.
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useEffect, useState } from "react";
-import { Archive, Building2, CalendarOff, Eye, Loader2, MapPinned, Plus, Search, ShieldCheck } from "lucide-react";
+import { Archive, Building2, CalendarOff, Cctv, History, Loader2, MapPinned, Plus, Search, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,8 @@ import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { HolidayManager } from "@/modules/faceid/holiday-manager";
 import { useJonliMaktablar } from "@/modules/faceid/watch/jonli-qator";
+import { KuzatuvMaktablari } from "@/modules/faceid/watch/kuzatuv-maktablari";
+import { Fold } from "@/components/fold";
 import { WatchLog } from "@/modules/faceid/watch/watch-log";
 import { SchoolCard } from "./school-card";
 import { DirectorDialog, SchoolForm } from "./school-dialogs";
@@ -98,7 +100,7 @@ export default function MaktablarPage() {
           <TabsTrigger value="maktablar" className="h-full gap-2"><Building2 className="h-4 w-4" /> Ro'yxat</TabsTrigger>
           <TabsTrigger value="xarita" className="h-full gap-2"><MapPinned className="h-4 w-4" /> Xarita</TabsTrigger>
           <TabsTrigger value="tatil" className="h-full gap-2"><CalendarOff className="h-4 w-4" /> Ta'til</TabsTrigger>
-          <TabsTrigger value="kuzatuv" className="h-full gap-2"><Eye className="h-4 w-4" /> Jurnal</TabsTrigger>
+          <TabsTrigger value="kuzatuv" className="h-full gap-2"><Cctv className="h-4 w-4" /> Kuzatuv</TabsTrigger>
         </TabsList>
 
         <TabsContent value="maktablar" className="mt-4 space-y-4">
@@ -162,11 +164,11 @@ export default function MaktablarPage() {
         </TabsContent>
 
         <TabsContent value="kuzatuv" className="mt-4">
-          <Card><CardContent className="space-y-3 p-4">
-            <h2 className="font-semibold">Jonli kuzatuv jurnali</h2>
+          <KuzatuvMaktablari />
+          <div className="mt-4"><Fold icon={<History className="h-5 w-5" />} title="Kuzatuv jurnali" hint="Kim, qaysi maktabni, qachon ko'rgan">
             <WatchLog withSchool />
             <p className="flex items-start gap-2 text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" /> Video va ovoz yozib olinmaydi. Ko'rish paytida kioskda "Tuman kuzatmoqda" yozuvi turadi.</p>
-          </CardContent></Card>
+          </Fold></div>
         </TabsContent>
       </Tabs>
 

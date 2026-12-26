@@ -10,7 +10,7 @@ import { korishda } from "../admin/korish.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
 import { rahbarFaol, TUMAN_ROL } from "../tuman/rahbarlar.js";
 import { MANAGE, nameOf, type AuthUser } from "./access.js";
-import { aloqadaBelgila, koprikTop, royxatOl, type KoprikKamera } from "../kamera/koprik.js";
+import { aloqadaBelgila, koprikTop, royxatOl, type KoprikKamera, kameraId } from "../kamera/koprik.js";
 import { dutyOf, logAnswer, logCall, openLog, touchLog, type Answer } from "./watch-log.js";
 
 /** Kim hamma maktabni masofadan ko'ra oladi. Direktor esa faqat o'z maktabining kuzatuv kameralarini (kioskni emas) */
@@ -25,9 +25,11 @@ const MAX_WATCH_MS = 30 * 60_000; // yopish esdan chiqsa, kamera ochiq qolib ket
 const RING_MS = 45_000;
 const TELEGRAM_GAP_MS = 60_000; // qayta-qayta bosilsa ham navbatchiga daqiqada bitta xabar
 const MAX_KIOSKS = 10;
+const MAX_KORUVCHI = 4; // bitta kamerani birdaniga ko'radiganlar: maktab interneti va kamera ko'tarsin
 
 /** Manba: Face ID kioski yoki (kam bo'lsa) maktabdagi dastur orqali ulangan kuzatuv kamerasi */
-interface Kiosk { id: string; mid: number; ws: WebSocket; yubor: (msg: object) => void; camera: boolean; watch: Watch | null; kam?: KoprikKamera }
+interface Kiosk { id: string; mid: number; ws: WebSocket; yubor: (msg: object) => void; camera: boolean; watch: Watch | null; kam?: KoprikKamera;
+  /** Kamerani bir necha kishi ko'ra oladi: har biriga alohida manba. Joy qolmasa null */ ulush?: () => Kiosk | null; koruvchi?: () => number; yop?: () => void }
 interface Watch { ws: WebSocket; kiosk: Kiosk; logId: string; ring: NodeJS.Timeout | null; talking: boolean; timers: NodeJS.Timeout[] }
 type Msg = Record<string, unknown> & { t?: unknown };
 
@@ -40,7 +42,7 @@ const refuse = (ws: WebSocket, matn: string) => { send(ws, { t: "xato", matn });
 
 export const kameralarOf = (mid: number) => kiosksOf(mid).filter((k) => "nom" in k);
 export const kiosksOf = (mid: number) =>
-  [...kiosks.values()].filter((k) => k.mid === mid).map((k) => ({ id: k.id, kamera: k.camera, band: !!k.watch, ...(k.kam && { nom: k.kam.nom, ptz: k.kam.ptz }) }));
+  [...kiosks.values()].filter((k) => k.mid === mid).map((k) => ({ id: k.id, kamera: k.camera, band: k.koruvchi ? k.koruvchi() >= MAX_KORUVCHI : !!k.watch, ...(k.kam && { nom: k.kam.nom, ptz: k.kam.ptz }) }));
 
 /** To'g'ridan-to'g'ri ulanmaydigan tarmoqlar uchun TURN manzilini Render sozlamasidan berish mumkin */
 function iceServers() {
@@ -100,12 +102,22 @@ async function joinKoprik(ws: WebSocket, msg: Msg): Promise<((m: Msg) => void) |
   if (ws.readyState !== ws.OPEN) return null;
   uzKoprik(k.id);
   kopriklar.set(k.id, ws);
-  const royxat = royxatOl(msg["royxat"]);
-  const meniki = new Map<string, Kiosk>();
+  const royxat = royxatOl(msg["royxat"], k.nomlar);
+  const meniki: Kiosk[] = [];
+  const korishlar = new Map<string, Kiosk>(); // "kor": bitta kuzatuvchining bitta kamerasi
+  let oxirgi = 0;
   for (const kam of royxat) {
-    const id = `${k.id.slice(0, 8)}-${kam.id}`;
-    const manba: Kiosk = { id, mid: k.maktab_id, ws, yubor: (m) => send(ws, { ...m, kam: kam.id }), camera: true, watch: null, kam };
-    meniki.set(kam.id, manba);
+    const id = kameraId(k.id, kam.id);
+    const koruvchi = () => [...korishlar.values()].filter((x) => x.kam === kam).length;
+    const manba: Kiosk = { id, mid: k.maktab_id, ws, yubor: () => {}, camera: true, watch: null, kam, koruvchi,
+      ulush: () => {
+        if (koruvchi() >= MAX_KORUVCHI) return null;
+        const kor = String(++oxirgi);
+        const u: Kiosk = { id, mid: k.maktab_id, ws, yubor: (m) => send(ws, { ...m, kam: kam.id, kor }), camera: true, watch: null, kam, yop: () => korishlar.delete(kor) };
+        korishlar.set(kor, u);
+        return u;
+      } };
+    meniki.push(manba);
     kiosks.set(`${k.maktab_id}:${id}`, manba);
   }
   const belgila = () => aloqadaBelgila(k.id, royxat, String(msg["versiya"] ?? "").slice(0, 20));
@@ -115,14 +127,20 @@ async function joinKoprik(ws: WebSocket, msg: Msg): Promise<((m: Msg) => void) |
     clearInterval(har);
     belgila();
     if (kopriklar.get(k.id) === ws) kopriklar.delete(k.id);
-    for (const m of meniki.values()) {
+    for (const m of meniki) {
       const key = `${m.mid}:${m.id}`;
       if (kiosks.get(key) === m) kiosks.delete(key);
-      if (m.watch) stop(m.watch, "Maktabdagi kamera dasturi bilan aloqa uzildi");
     }
+    for (const m of [...korishlar.values()]) if (m.watch) stop(m.watch, "Maktabdagi kamera dasturi bilan aloqa uzildi");
   });
   send(ws, { t: "tayyor", maktab: k.maktab });
-  return (m) => { const manba = meniki.get(String(m["kam"] ?? "")); if (manba) fromKiosk(manba, m); };
+  return (m) => { const manba = korishlar.get(String(m["kor"] ?? "")); if (manba) fromKiosk(manba, m); };
+}
+
+/** Saytda nom berildi: ulanib turgan kamerada ham darrov o'zgaradi */
+export function kameraNomi(mid: number, id: string, nom: string): void {
+  const kam = kiosks.get(`${mid}:${id}`)?.kam;
+  if (kam) kam.nom = nom;
 }
 
 export const koprikUlangan = (id: string) => kopriklar.has(id);
@@ -156,9 +174,11 @@ async function joinWatcher(ws: WebSocket, msg: Msg): Promise<Watch | null> {
   }
   if (!(await hanuzRuxsatli(u))) { refuse(ws, "Ruxsatingiz bekor qilingan"); return null; }
   if (ws.readyState !== ws.OPEN) return null; // tekshirguncha uzilib ketdi: kiosk band bo'lib qolmasin
-  const kiosk = kiosks.get(`${mid}:${kioskId}`);
-  if (!kiosk) { refuse(ws, "Ulanmagan. Maktabdagi qurilma yoqilgan va internetga ulangan bo'lishi kerak"); return null; }
-  if (kiosk.watch) { refuse(ws, kiosk.kam ? "Bu kamerani hozir boshqa odam ko'ryapti" : "Bu kioskni hozir boshqa odam ko'ryapti"); return null; }
+  const manba = kiosks.get(`${mid}:${kioskId}`);
+  if (!manba) { refuse(ws, "Ulanmagan. Maktabdagi qurilma yoqilgan va internetga ulangan bo'lishi kerak"); return null; }
+  if (manba.watch) { refuse(ws, "Bu kioskni hozir boshqa odam ko'ryapti"); return null; }
+  const kiosk = manba.ulush ? manba.ulush() : manba;
+  if (!kiosk) { refuse(ws, "Bu kamerani hozir ko'p odam ko'ryapti. Birozdan keyin oching"); return null; }
 
   // Jurnalga yozilmasa, kuzatuv ham boshlanmaydi. Joy oldindan band qilinadi: ikki kishi birga kirmasin
   const w: Watch = { ws, kiosk, logId: "", ring: null, talking: false, timers: [] };
@@ -209,6 +229,7 @@ function stop(w: Watch, sabab?: string): void {
   for (const t of w.timers) clearTimeout(t);
   if (w.logId) touchLog(w.logId);
   w.kiosk.yubor({ t: "tugat" });
+  w.kiosk.yop?.();
   if (sabab) { send(w.ws, { t: "xato", matn: sabab }); w.ws.close(4000); }
 }
 

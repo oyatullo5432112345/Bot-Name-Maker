@@ -38,7 +38,7 @@ import {
   ChevronRight,
   AlertTriangle,
   ScanFace,
-  Building2,
+  Building2, Cctv,
   Lock,
   Activity,
   Palette,
@@ -508,7 +508,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </label>
         <MenyuTili />
         <p className="px-3 py-4 text-center text-sm text-muted-foreground group-has-[a]/menyu:hidden">Bunday bo'lim topilmadi</p>
-        {isTuman && <NavSection><NavLink href="/dashboard" icon={LayoutDashboard} label="Tuman maktablari" active={onHome || isActive("/tuman")} /></NavSection>}
+        {isTuman && <NavSection><NavLink href="/dashboard" icon={LayoutDashboard} label="Tuman maktablari" active={onHome || isActive("/tuman")} /><NavLink href="/kuzatuv" icon={Cctv} label="Kuzatuv kameralari" active={isActive("/kuzatuv")} /></NavSection>}
         {!isTuman && <>
         <NavSection>
           {!isMudir && <NavLink href="/dashboard" icon={LayoutDashboard} label="Bosh sahifa" active={isActive("/dashboard")} />}

@@ -34,7 +34,12 @@ export async function dutyOf(mid: number): Promise<Duty | null> {
   return d ?? null;
 }
 
+/** Kameralar orasida almashganda jurnal to'lib ketmasin: shu odam shu kamerani 2 daqiqa ichida qayta ochsa, oldingi yozuv davom etadi */
 export async function openLog(mid: number, who: string, manba: string): Promise<string> {
+  const [davom] = manba ? await query<{ id: string }>(
+    `UPDATE kuzatuv_sessiyalar SET tugadi = NOW() WHERE id = (
+       SELECT id FROM kuzatuv_sessiyalar WHERE maktab_id = $1 AND kim = $2 AND manba = $3 AND tugadi > NOW() - INTERVAL '2 minutes' ORDER BY boshlandi DESC LIMIT 1) RETURNING id`, [mid, who, manba]) : [];
+  if (davom) return davom.id;
   const [r] = await query<{ id: string }>("INSERT INTO kuzatuv_sessiyalar (maktab_id, kim, manba) VALUES ($1, $2, $3) RETURNING id", [mid, who, manba]);
   return r!.id;
 }

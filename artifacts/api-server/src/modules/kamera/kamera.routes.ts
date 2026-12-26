@@ -5,13 +5,14 @@ import { isoUtc } from "../../lib/iso-utc.js";
 import { Refusal } from "../../lib/reply-error.js";
 import { isUuid } from "../../lib/uuid.js";
 import { adminOnly, schoolId } from "../admin/schools.routes.js";
-import { allow, chosenSchool } from "../faceid/access.js";
-import { DIREKTOR, kameralarOf, koprikUlangan, uzKoprik } from "../faceid/watch-hub.js";
+import { allow, chosenSchool, type AuthUser } from "../faceid/access.js";
+import { DIREKTOR, WATCHERS, kameraNomi, kameralarOf, koprikUlangan, uzKoprik } from "../faceid/watch-hub.js";
 import { tokenHash, yangiToken } from "../turniket/token.js";
-import { tayyor } from "./koprik.js";
+import { maktabKameralari, nomBer, tayyor, type Nomlar, type SaytKamera } from "./koprik.js";
 
 const router: IRouter = Router();
 const MAX_KOPRIK = 5;
+const NOMLAYDI = ["admin", DIREKTOR];
 // .github/workflows/kamera-dastur.yml shu yerga joylaydi
 const FAYLLAR = "https://github.com/oyatullo5432112345/Bot-Name-Maker/releases/download/kamera-dastur/";
 
@@ -24,21 +25,41 @@ const koprikId = (v: unknown) => {
 router.get("/kamera/dastur", (_req, res) => res.redirect(302, `${FAYLLAR}talim-kamera.exe`));
 router.get("/kamera/dastur-linux", (_req, res) => res.redirect(302, `${FAYLLAR}talim-kamera-linux`));
 
-// GET /kuzatuv/kameralar — direktorga o'z maktabining kameralari. Kamera ulanmagan maktabda null
-router.get("/kuzatuv/kameralar", allow([DIREKTOR], async (u) => {
-  const mid = chosenSchool(u);
-  await tayyor;
-  const [m] = await query<{ id: number; nom: string }>(
-    "SELECT id, nom FROM maktablar m WHERE id = $1 AND deleted_at IS NULL AND EXISTS (SELECT 1 FROM kuzatuv_kopriklar k WHERE k.maktab_id = m.id AND k.faol)", [mid]);
-  return { maktab: m ? { ...m, kiosklar: kameralarOf(mid) } : null };
+/** Direktor faqat o'z maktabi, admin va tuman rahbari tanlagan maktabi bilan ishlaydi */
+function qaysiMaktab(u: AuthUser, v: unknown): number {
+  if (u.role === DIREKTOR) return chosenSchool(u);
+  const mid = Number(v);
+  if (!Number.isInteger(mid) || mid < 1 || mid > 100_000) throw new Refusal(400, "Maktabni tanlang");
+  return mid;
+}
+
+// GET /kuzatuv/kameralar?maktab= — maktabning hamma kameralari; hozir ulangani `ulangan`. Hech narsa o'rnatilmagan bo'lsa kameralar: null
+router.get("/kuzatuv/kameralar", allow([...WATCHERS, DIREKTOR], async (u, req) => {
+  const mid = qaysiMaktab(u, req.query["maktab"]);
+  const [m] = await query<{ id: number; nom: string }>("SELECT id, nom FROM maktablar WHERE id = $1 AND deleted_at IS NULL", [mid]);
+  if (!m) throw new Refusal(404, "Maktab topilmadi");
+  const ulangan = new Set(kameralarOf(mid).map((k) => k.id));
+  const kameralar = await maktabKameralari(mid);
+  return { ...m, nomlash: NOMLAYDI.includes(u.role), kameralar: kameralar?.map((k) => ({ ...k, ulangan: ulangan.has(k.id) })) ?? null };
+}));
+
+// PUT /kuzatuv/kameralar/:id/nom { maktab, nom } — masalan "9-A sinf". Bo'sh bo'lsa, dasturdagi nomi qaytadi
+router.put("/kuzatuv/kameralar/:id/nom", allow(NOMLAYDI, async (u, req) => {
+  const b = (req.body ?? {}) as { maktab?: unknown; nom?: unknown };
+  const mid = qaysiMaktab(u, b.maktab), id = String(req.params["id"]);
+  if (typeof b.nom !== "string") throw new Refusal(400, "Nomini yozing");
+  const nom = await nomBer(mid, id, b.nom.replace(/\s+/g, " ").trim().slice(0, 40));
+  if (nom === null) throw new Refusal(404, "Kamera topilmadi");
+  kameraNomi(mid, id, nom);
+  return { nom };
 }));
 
 // GET /maktablar/:id/kameralar — ulangan kompyuterlar va kameralari
 router.get("/maktablar/:id/kameralar", adminOnly(async (req) => {
   await tayyor;
-  const rows = await query<{ id: string }>(
-    `SELECT id, nom, faol, versiya, kameralar, ${isoUtc("oxirgi_aloqa")} AS oxirgi_aloqa FROM kuzatuv_kopriklar WHERE maktab_id = $1 ORDER BY created_at`, [schoolId(req)]);
-  return { kopriklar: rows.map((k) => ({ ...k, ulangan: koprikUlangan(k.id) })) };
+  const rows = await query<{ id: string; kameralar: SaytKamera[]; nomlar: Nomlar }>(
+    `SELECT id, nom, faol, versiya, kameralar, nomlar, ${isoUtc("oxirgi_aloqa")} AS oxirgi_aloqa FROM kuzatuv_kopriklar WHERE maktab_id = $1 ORDER BY created_at`, [schoolId(req)]);
+  return { kopriklar: rows.map(({ nomlar, ...k }) => ({ ...k, kameralar: k.kameralar.map((c) => ({ ...c, nom: nomlar[c.id] || c.nom })), ulangan: koprikUlangan(k.id) })) };
 }));
 
 // POST /maktablar/:id/kameralar { nom } — kalit javobda faqat bir marta ko'rinadi
