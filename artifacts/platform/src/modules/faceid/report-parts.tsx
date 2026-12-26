@@ -46,10 +46,10 @@ export function Kataklar<K extends string>({ qator, tanlangan, tanla }: { qator:
   );
 }
 
-export const Qidiruv = ({ qiymat, yoz }: { qiymat: string; yoz: (v: string) => void }) => (
+export const Qidiruv = ({ qiymat, yoz, nom = "Ism bo'yicha qidirish" }: { qiymat: string; yoz: (v: string) => void; nom?: string }) => (
   <label className="relative block">
     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-    <Input value={qiymat} onChange={(e) => yoz(e.target.value)} placeholder="Ism bo'yicha qidirish" className="h-11 rounded-xl pl-9" />
+    <Input value={qiymat} onChange={(e) => yoz(e.target.value)} placeholder={nom} className="h-11 rounded-xl pl-9" />
   </label>
 );
 
