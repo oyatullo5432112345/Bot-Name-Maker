@@ -53,9 +53,9 @@ export function OquvchiVazifalar() {
         <h2 className="text-lg font-bold">Bajarish kerak{qolgan.length > 0 && `: ${qolgan.length}`}</h2>
         {isLoading || !qolgan.length
           ? <Royxat rasm="baho" yuklanmoqda={isLoading} bosh={hammasi.length ? "Hammasi bajarilgan" : "Hozircha vazifa berilmagan"}>{null}</Royxat>
-          : <ul className="space-y-2.5">{qolgan.map((v) => <Qator key={v.id} v={v} />)}</ul>}
+          : <ul className="grid gap-2.5 md:grid-cols-2 2xl:grid-cols-3">{qolgan.map((v) => <Qator key={v.id} v={v} />)}</ul>}
       </section>
-      {tayyor.length > 0 && <section className="space-y-3"><h2 className="text-lg font-bold">Bajarilgan</h2><ul className="space-y-2.5">{tayyor.map((v) => <Qator key={v.id} v={v} />)}</ul></section>}
+      {tayyor.length > 0 && <section className="space-y-3"><h2 className="text-lg font-bold">Bajarilgan</h2><ul className="grid gap-2.5 md:grid-cols-2 2xl:grid-cols-3">{tayyor.map((v) => <Qator key={v.id} v={v} />)}</ul></section>}
     </div>
   );
 }

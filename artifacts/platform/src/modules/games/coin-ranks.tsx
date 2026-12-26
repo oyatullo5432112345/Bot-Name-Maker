@@ -1,6 +1,7 @@
 // Unvonlar: 13 ta medal. Nomi va tangasi server bilan bir xil (api-server: games/coins.ts)
 import { Check, Lock } from "lucide-react";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
+import { TangaSoni } from "@/components/unvon-medal";
 
 const UNVONLAR: [id: string, nom: string, tanga: number][] = [
   ["boshlangich", "Boshlang'ich", 0], ["zukko", "Zukko", 30], ["intiluvchan", "Intiluvchan", 80],
@@ -9,12 +10,6 @@ const UNVONLAR: [id: string, nom: string, tanga: number][] = [
   ["maktab_akademigi", "Maktab Akademigi", 2000], ["tuman_chempioni", "Tuman Chempioni", 3000],
   ["olimp_choqqisi", "Olimp Cho'qqisi", 5000], ["buyuk_afsona", "Buyuk Afsona", 8000],
 ];
-
-const Tanga = ({ n }: { n: number }) => (
-  <span className="inline-flex items-center gap-1 text-sm font-bold tabular-nums text-amber-700 dark:text-amber-300">
-    <img src={`${import.meta.env.BASE_URL}imagine/bolim/tanga.webp`} alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain" />{n.toLocaleString("ru-RU")}
-  </span>
-);
 
 /** tanga null: xodim ko'ryapti, qulf va hisobsiz */
 export function UnvonlarList({ tanga, joriyId, keyingiId, olimpiada }: { tanga: number | null; joriyId?: string; keyingiId?: string; olimpiada: boolean }) {
@@ -50,7 +45,7 @@ export function UnvonlarList({ tanga, joriyId, keyingiId, olimpiada }: { tanga: 
                 <b className={`break-words leading-tight ${oxirgi ? "text-lg" : "text-sm"}`}>{nom}</b>
                 {hozir ? <span className="text-sm font-bold text-amber-700 dark:text-amber-300">Hozirgi</span>
                   : keyingi ? <span className="text-sm font-bold text-primary">{`Yana ${kerak - tanga}`}</span>
-                  : <span className="flex items-center gap-1"><Tanga n={kerak} />{!ochiq && shartli(id) && <><span className="text-sm font-bold text-muted-foreground">+</span><img src={bolimRasmi("olimpiada")} alt="olimpiada" width={18} height={18} className="h-[18px] w-[18px] object-contain" /></>}</span>}
+                  : <span className="flex items-center gap-1"><TangaSoni n={kerak} />{!ochiq && shartli(id) && <><span className="text-sm font-bold text-muted-foreground">+</span><img src={bolimRasmi("olimpiada")} alt="olimpiada" width={18} height={18} className="h-[18px] w-[18px] object-contain" /></>}</span>}
               </span>
             </li>
           );

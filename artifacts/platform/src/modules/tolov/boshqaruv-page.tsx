@@ -43,9 +43,10 @@ export default function TolovBoshqaruv() {
   const ozgardi = OYLAR.some((o) => Number(narx[o]) !== data.narxlar[o]), ulangan = data.tizimlar.length > 0;
   const jami = data.maktablar.reduce((a, m) => ({ j: a.j + m.jami, t: a.t + m.tolangan, s: a.s + Number(m.tushum) }), { j: 0, t: 0, s: 0 });
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <BolimSarlavha rasm="tanga" nom="To'lov" izoh={data.ishlayapti ? "Ishlayapti" : "Sinov rejimi"} />
 
+      <div className="grid items-start gap-4 lg:grid-cols-2">
       <section className="rounded-2xl border bg-card p-4">
         <h2 className="font-semibold">Bitta o'quvchi narxi, so'm</h2>
         <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); void bajar("narx", () => tolovApi("/narx", { method: "PUT", body: { 3: Number(narx[3]), 6: Number(narx[6]), 12: Number(narx[12]) } }), "Narx saqlandi"); }}>
@@ -71,11 +72,12 @@ export default function TolovBoshqaruv() {
           <Button className="h-12 w-full text-base" disabled={!ulangan || !!band} onClick={() => void boshla()}>{band === "boshla" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />} Boshlash</Button>
         </section>
       )}
+      </div>
 
       <section className="rounded-2xl border bg-card p-4">
         <h2 className="font-semibold">{data.ishlayapti ? "Tushum" : "Sinov to'lovlari"}</h2>
         <p className="mt-1"><b className="text-2xl font-extrabold tabular-nums">{som(jami.s)}</b> <span className="block text-sm text-muted-foreground">{jami.j.toLocaleString("ru-RU")} o'quvchidan {jami.t.toLocaleString("ru-RU")} tasi to'langan</span></p>
-        <ul className="mt-2 divide-y border-t">
+        <ul className="mt-2 border-t lg:grid lg:grid-cols-2 lg:gap-x-8 [&>li]:border-b">
           {data.maktablar.map((m) => (
             <li key={m.id} className="flex items-center justify-between gap-3 py-3">
               <span className="min-w-0"><b className="block truncate font-medium">{m.nom}</b><span className="block text-sm tabular-nums text-muted-foreground">{m.jami} tadan {m.tolangan} tasi to'langan</span></span>

@@ -107,7 +107,7 @@ export default function FaceIdPage() {
   const shownClasses = d?.holiday ? classes.filter((c) => c.arrived > 0) : classes;
 
   return (
-    <Tabs defaultValue="today" className="mx-auto max-w-3xl space-y-4">
+  <Tabs defaultValue="today" className="space-y-4">
       <TabsList className="grid h-12 w-full grid-cols-2 rounded-xl">
         <TabsTrigger value="today" className="h-10 rounded-lg text-base">Bugun</TabsTrigger>
         <TabsTrigger value="settings" className="h-10 rounded-lg text-base">Sozlamalar</TabsTrigger>
@@ -166,7 +166,7 @@ export default function FaceIdPage() {
       </TabsContent>
 
       {d && (
-        <TabsContent value="today" className="mt-0 space-y-4">
+        <TabsContent value="today" className="mt-0 grid-cols-2 items-start gap-4 max-lg:space-y-4 lg:data-[state=active]:grid">
           <section className="rounded-2xl border bg-card p-4 shadow-sm">
             <h2 className="text-lg font-bold">So'nggi o'tganlar</h2>
             <ul className="mt-1 divide-y">

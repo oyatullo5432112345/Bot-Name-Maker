@@ -77,7 +77,7 @@ function VideoBlok({ v, tanga }: { v: Video; tanga: number }) {
 export default function VideolarPage() {
   const { data, error } = useVideolar();
   return (
-    <div className="mx-auto max-w-5xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <BolimSarlavha rasm="video" nom="Videolar" izoh={data ? `Savolga to'g'ri javob bersangiz, ${data.tanga} tanga` : undefined} />
       {error ? <p role="alert" className="rounded-2xl border bg-card p-4 text-destructive">{error.message}</p>
         : !data ? <Loader2 className="mx-auto my-16 h-7 w-7 animate-spin text-muted-foreground" />

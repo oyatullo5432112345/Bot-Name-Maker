@@ -132,7 +132,7 @@ export default function SayohatIndex() {
   }
 
   return (
-    <div className="space-y-5 max-w-3xl pb-10">
+  <div className="space-y-5 pb-10">
       <style>{sayohatStyles}</style>
 
       {/* Sarlavha + sozlamalar */}
@@ -307,7 +307,7 @@ function Wizard({
   const canStart = !!picked && name.trim().length > 0;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 pb-10">
+  <div className="space-y-6 pb-10">
       <div className="text-center">
         <p className="text-xs font-bold text-fuchsia-500/80 uppercase tracking-widest mb-1">
           {firstTime ? "Sayohatga tayyormisiz?" : "Sozlamalar"}

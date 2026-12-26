@@ -55,7 +55,7 @@ export default function MonitoringAnalyticsPage() {
   if (selectedClass) {
     const d = detail.data;
     return (
-      <div className="space-y-5 max-w-2xl">
+   <div className="space-y-5">
         <button onClick={() => setSelectedClass(null)} className="orqaga-havola flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="w-4 h-4" /> Sinflar ro'yxatiga qaytish
         </button>
@@ -102,7 +102,7 @@ export default function MonitoringAnalyticsPage() {
 
   const o = overview.data;
   return (
-    <div className="space-y-6 max-w-2xl">
+  <div className="space-y-6">
       <Link href="/monitoring/admin" className="orqaga-havola flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="w-4 h-4" /> Monitoringga qaytish
       </Link>

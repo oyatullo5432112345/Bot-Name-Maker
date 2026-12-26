@@ -17,7 +17,7 @@ export default function OquvMarkazPage() {
   const admin = user?.role === "admin", maktabli = !admin || tokendagiMaktab() !== null;
   const [tab, setTab] = useState<"markazlar" | "bugun">("markazlar");
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <BolimSarlavha rasm="kutubxona" nom="O'quv markazlari" izoh={user?.role === "student" ? "Kursga borgan kunlaringiz" : "Kim kursga keldi va qachon chiqadi"} />
       {admin && maktabli && <Tanlov nom="Ko'rinishi" qiymat={tab} tanla={(v: "markazlar" | "bugun") => setTab(v)} variantlar={[["markazlar", "Markazlar"], ["bugun", "Bugun kursda"]]} />}
       {admin && (tab === "markazlar" || !maktabli) ? <Markazlar /> : <Bugun oquvchi={user?.role === "student"} />}

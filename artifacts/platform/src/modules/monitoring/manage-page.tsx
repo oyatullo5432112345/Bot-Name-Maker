@@ -180,7 +180,7 @@ export default function MonitoringAdminPage() {
   );
 
   return (
-    <div className="space-y-6 max-w-5xl">
+  <div className="space-y-6">
       {/* ── Sarlavha ── */}
       <BolimSarlavha rasm="monitoring" nom="Monitoring" izoh="Chorak testlari va o'quvchilar so'rovnomalari">
         <div className="mt-2.5 flex flex-wrap gap-2 text-xs">

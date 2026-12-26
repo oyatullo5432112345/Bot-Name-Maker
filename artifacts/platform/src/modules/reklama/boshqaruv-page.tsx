@@ -67,7 +67,7 @@ export default function ReklamaBoshqaruv() {
     setBand(false);
   };
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4 pb-12">
+  <div className="mx-auto flex flex-col gap-4 pb-12">
       <BolimSarlavha rasm="video" nom="Adsgram reklama" izoh={data.yoqilgan ? "Ishlayapti" : data.blok ? "Ulangan, hali yoqilmagan" : "Hali ulanmagan"} />
 
       <section className={`space-y-4 rounded-2xl border bg-card p-4 ${data.blok ? "" : "order-last"}`}>

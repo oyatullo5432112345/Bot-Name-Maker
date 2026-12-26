@@ -139,17 +139,17 @@ export default function VideolarBoshqaruv() {
   };
   if (error) return <p role="alert" className="rounded-2xl border bg-card p-4 text-destructive">{error.message}</p>;
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4 pb-12">
+  <div className="flex flex-col gap-4 pb-12">
       <BolimSarlavha rasm="video" nom="Videolar" izoh="O'quvchilarning bosh sahifasida chiqadi" />
       {ochiq ? <Forma key={ochiq === "yangi" ? 0 : ochiq.id} eski={ochiq === "yangi" ? null : ochiq} yop={() => setOchiq(null)} /> : (
         <>
-          <Button className="h-12 text-base" onClick={() => setOchiq("yangi")}><Plus className="h-5 w-5" /> Video qo'shish</Button>
+          <Button className="h-12 text-base min-[600px]:self-start min-[600px]:px-8" onClick={() => setOchiq("yangi")}><Plus className="h-5 w-5" /> Video qo'shish</Button>
           {!data ? <Loader2 className="mx-auto my-12 h-7 w-7 animate-spin text-muted-foreground" />
             : !data.length ? <div className="rounded-2xl border bg-card p-8 text-center"><BoshRasm rasm="video" /><p className="font-semibold">Hali video yo'q</p></div>
             : (
-              <ul className="divide-y rounded-2xl border bg-card">
+              <ul className="grid items-start gap-3 md:grid-cols-2 2xl:grid-cols-3">
                 {data.map((v) => (
-                  <li key={v.id} className="p-4">
+                  <li key={v.id} className="rounded-2xl border bg-card p-4">
                     <div className={`flex items-start gap-3 ${v.korinadi ? "" : "opacity-60"}`}>
                       {v.fayl && <img src={`${API_BASE}/videolar/rasm/${v.fayl}`} alt="" className="h-14 w-14 shrink-0 rounded-xl bg-muted object-cover" />}
                       <div className="min-w-0 flex-1">

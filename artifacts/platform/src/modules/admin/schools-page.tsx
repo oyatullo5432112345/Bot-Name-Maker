@@ -91,7 +91,7 @@ export default function MaktablarPage() {
   const shown = list.filter((s) => !smena || (s.ikki_smena ? 2 : 1) === smena).filter((s) => !soz || String(s.id) === soz || `${s.nom} ${s.direktor} ${s.manzil}`.toLowerCase().includes(soz));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <BolimSarlavha rasm="maktablar" nom="Maktablar" izoh={!loading && `${list.length} maktab, ${son(jami.o)} o'quvchi, ${son(jami.x)} xodim`} />
       <Button className="h-11" onClick={() => setOyna({ tur: "yangi" })}><Plus className="h-4 w-4" /> Yangi maktab</Button>
 

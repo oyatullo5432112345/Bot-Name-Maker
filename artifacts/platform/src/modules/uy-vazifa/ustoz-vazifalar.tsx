@@ -39,7 +39,7 @@ export function UstozVazifalar({ rahbariyat }: { rahbariyat: boolean }) {
     catch (e) { toast({ variant: "destructive", title: "O'chirilmadi", description: (e as Error).message }); }
   }
   const royxat = (list: UstozVazifa[]) => (
-    <ul className="space-y-2.5">
+    <ul className="grid items-start gap-2.5 md:grid-cols-2 2xl:grid-cols-3">
       {list.map((v) => (
         <li key={v.id} className="rounded-2xl border bg-card p-3 pl-4">
           <div className="flex items-start gap-2">
@@ -59,7 +59,7 @@ export function UstozVazifalar({ rahbariyat }: { rahbariyat: boolean }) {
 
   return (
     <div className="space-y-6">
-      <Button className="h-12 w-full text-base" onClick={() => setForma({ class_name: "", fan: "", matn: "", muddat: "" })}><Plus className="h-5 w-5" /> Vazifa berish</Button>
+      <Button className="h-12 w-full text-base min-[600px]:w-auto min-[600px]:px-8" onClick={() => setForma({ class_name: "", fan: "", matn: "", muddat: "" })}><Plus className="h-5 w-5" /> Vazifa berish</Button>
       {error && <p role="alert" className="text-destructive">{error.message}</p>}
       {(isLoading || (!error && !vazifalar.length)) && <Royxat rasm="baho" yuklanmoqda={isLoading} bosh="Hali vazifa berilmagan">{null}</Royxat>}
       {joriy.length > 0 && royxat(joriy)}

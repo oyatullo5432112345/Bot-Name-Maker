@@ -22,7 +22,7 @@ export default function KursPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
+  <div className="space-y-4">
       <BolimSarlavha rasm="kurs" nom={tr(data?.kurs_nomi ?? "Onlayn kurs")} izoh={tr("Videoni ko'ring, mashq qiling, sertifikat oling")} />
       <div className="flex flex-wrap gap-2">
         {videoBor && (

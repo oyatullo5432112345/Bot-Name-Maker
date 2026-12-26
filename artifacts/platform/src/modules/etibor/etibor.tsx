@@ -59,7 +59,7 @@ export default function EtiborSahifa() {
   const kutadi = korinadi.filter((o) => !o.ish), gaplashilgan = korinadi.filter((o) => o.ish);
   const royxat = (l: Qator[]) => <ul className="grid gap-2.5 md:grid-cols-2">{l.map((o) => <Bitta key={o.login} o={o} sinfBilan={!data?.sinf} belgila={(x) => void belgila(x)} band={ish.isPending} />)}</ul>;
   return (
-    <div className="mx-auto max-w-4xl space-y-4 pb-8">
+  <div className="space-y-4 pb-8">
       <BolimSarlavha rasm="faollik" nom="E'tibor kerak" izoh="Ko'p kelmayotgan yoki bahosi tushayotgan o'quvchilar" />
       {isPending ? <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>
         : error ? <p role="alert" className="rounded-2xl border bg-card p-6 text-center text-muted-foreground">{error.message}</p> : (

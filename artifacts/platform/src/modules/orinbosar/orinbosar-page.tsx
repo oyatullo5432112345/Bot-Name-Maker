@@ -35,7 +35,7 @@ export default function OrinbosarSahifa() {
 
   if (tanlangan) return <UstozDarslari key={tanlangan.id + sana} ustoz={tanlangan} sana={sana} orqaga={() => setTanlangan(null)} />;
   return (
-    <div className="mx-auto max-w-2xl space-y-5 pb-12">
+  <div className="space-y-5 pb-12">
       <BolimSarlavha rasm="xodim" nom="O'rinbosar o'qituvchi" izoh="Kelmagan o'qituvchini tanlang, bo'sh o'qituvchilar chiqadi" />
       <div className="space-y-3 rounded-2xl border bg-card p-4">
         <Tanlov nom="Kun" qiymat={sana} tanla={setSana} variantlar={[[bugun, "Bugun"], [addDays(bugun, 1), "Ertaga"]]} />
@@ -62,12 +62,12 @@ function UstozDarslari({ ustoz, sana, orqaga }: { ustoz: Ustoz; sana: string; or
   useOrqaga(orqaga);
   const { data, isLoading, error } = useQuery<{ darslar: Dars[] }, Error>({ queryKey: ["orinbosar", sana, ustoz.id], queryFn: () => api(`/orinbosar/${ustoz.id}?sana=${sana}`), staleTime: 0 });
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <button type="button" onClick={orqaga} className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 font-medium text-primary"><ChevronLeft className="h-5 w-5" /> O'qituvchilar</button>
       <div><h1 className="break-words text-2xl font-bold">{ustoz.ism}</h1><p className="text-muted-foreground first-letter:uppercase">{muddatMatni(sana)}. Har darsga o'rinbosar tanlang.</p></div>
       {isLoading && <Loader2 className="mx-auto h-7 w-7 animate-spin text-primary" />}
       {error && <p role="alert" className="text-destructive">{error.message}</p>}
-      <ul className="space-y-3">{data?.darslar.map((d) => <DarsKarta key={`${d.class_id}${d.dars}`} d={d} sana={sana} />)}</ul>
+      <ul className="grid items-start gap-3 md:grid-cols-2">{data?.darslar.map((d) => <DarsKarta key={`${d.class_id}${d.dars}`} d={d} sana={sana} />)}</ul>
     </div>
   );
 }

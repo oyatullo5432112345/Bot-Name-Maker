@@ -26,7 +26,7 @@ export default function TolovSahifa() {
   const yangila = () => Promise.all([qc.invalidateQueries({ queryKey: ["tolov"] }), qc.invalidateQueries({ queryKey: ["maktab-holati"] })]);
   const kutyapti = useQaytish(undefined, yangila);
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <BolimSarlavha rasm="tanga" nom="To'lov" izoh={data?.ozi ? "3 oy, 6 oy yoki 1 yilga" : data?.sinf ? `${data.sinf} sinfi` : undefined} />
       {kutyapti && <p role="status" className="flex items-center gap-2 rounded-2xl border bg-card p-4"><Loader2 className="h-5 w-5 animate-spin" /> To'lov tekshirilmoqda</p>}
       {error ? <Xato e={error} /> : !data ? <Kutish /> : (
@@ -83,7 +83,7 @@ function Kopchilik({ m, yangila }: { m: TolovMalumot; yangila: () => Promise<unk
       )}
       {soni > 0 && <div aria-hidden className="h-52" />}
       {soni > 0 && createPortal(
-        <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 px-4 lg:bottom-4 lg:left-64">
+        <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 px-4 min-[600px]:bottom-4 min-[600px]:left-24 lg:left-64">
           <section aria-label="To'lash" className="mx-auto max-w-2xl space-y-2 rounded-2xl border bg-card p-3 shadow-2xl">
             <RejaTanlash narxlar={m.narxlar} oy={oy} tanla={setOy} />
             <TolashTugmasi m={m} oy={oy} soni={soni} kimga={sinf ? { loginlar: bolalar } : { sinflar }} tayyor={tayyor} />

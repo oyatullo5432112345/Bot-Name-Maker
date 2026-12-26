@@ -1,3 +1,4 @@
+import { TangaSoni, UnvonMedal } from "@/components/unvon-medal";
 import { KorishQatori } from "@/components/korish-qatori";
 import { korishda } from "@/lib/korish";
 import { createContext, useContext, useState, useEffect } from "react";
@@ -150,7 +151,7 @@ function useUnreadAnnouncements(enabled: boolean) {
 }
 
 interface TangaInfo {
-  look?: Look; total: number; unvon: { title: string; emoji: string; color: string } }
+  look?: Look; total: number; unvon: { id: string; title: string; emoji: string; color: string } }
 
 function useSupportUnread(enabled: boolean) {
   const { data } = useQuery<{ count: number }>({
@@ -186,6 +187,8 @@ function useTangaInfo(enabled: boolean) {
 
 /** Yon menyudagi qidiruv matni. Bo'sh bo'lsa hamma bo'lim ko'rinadi */
 const NavQidiruv = createContext("");
+/** Planshetdagi yon panel: belgi va tagida nomi */
+const NavReyka = createContext(false);
 /** Kichik harf, hamma turdagi tutuq belgisi olib tashlanadi: "O'yin", "oʻyin" va "oyin" bir xil topiladi */
 const soda = (matn: string) => matn.toLowerCase().replace(/['ʻʼ‘’`]/g, "");
 
@@ -198,7 +201,17 @@ function NavLink({ href, icon: Icon, label, badge, active, onClick, kalit = "", 
   faqatQidiruvda?: boolean;
 }) {
   const q = soda(useContext(NavQidiruv).trim());
+  const reyka = useContext(NavReyka);
   if (q ? !soda(`${label} ${kalit}`).includes(q) : faqatQidiruvda) return null;
+  if (reyka) return (
+    <Link href={href} onClick={onClick} aria-current={active ? "page" : undefined}
+      className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-[11px] font-semibold leading-tight transition active:scale-95 ${active ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
+      <span className="relative"><Icon className="h-6 w-6" />
+        {badge && badge > 0 ? <span className="absolute -right-2.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{badge > 9 ? "9+" : badge}</span> : null}
+      </span>
+      <span className="max-w-full break-words">{label}</span>
+    </Link>
+  );
   return (
     <Link
       href={href}
@@ -236,6 +249,7 @@ const SECTION_COLORS: Record<string, string> = {
 };
 
 function NavSection({ label, children }: { label?: string; children: React.ReactNode }) {
+  if (useContext(NavReyka)) return <div role="group" aria-label={label} className="hidden space-y-1 border-b pb-2 last:border-0 has-[a]:block">{children}</div>;
   const labelColor = label ? (SECTION_COLORS[label] ?? "text-muted-foreground") : "";
   return (
     <div className="hidden space-y-0.5 has-[a]:block">
@@ -303,7 +317,7 @@ function QuickSheet({
         onClick={onClose}
       />
       {/* Bottom sheet */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-background rounded-t-3xl shadow-2xl border-t">
+      <div className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-xl bg-background rounded-t-3xl shadow-2xl border-t">
         {/* Drag handle */}
         <div className="flex justify-center pt-3 pb-1">
           <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
@@ -324,7 +338,7 @@ function QuickSheet({
               <p className="break-words font-bold leading-tight">{user?.full_name} {tanga?.look?.emoji}</p>
               <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><span className="truncate">{user?.class_name ? `${user.class_name} sinf` : roleDisplay[user?.role ?? ""] || user?.role}</span>{tanga?.look?.pro && <ProBelgi />}</p>
               <SchoolBadge />
-              {tanga && <p className="text-xs" style={{ color: tanga.unvon.color }}>{tanga.unvon.emoji} {tanga.unvon.title}</p>}
+              {tanga && <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold"><UnvonMedal id={tanga.unvon.id} className="h-7 w-7" />{tanga.unvon.title}</p>}
             </div>
             {tanga && (
               <div className="shrink-0 text-right">
@@ -337,7 +351,7 @@ function QuickSheet({
 
           <button
             onClick={() => { onClose(); onOpenSidebar(); }}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary font-semibold text-primary-foreground transition hover:opacity-90 active:scale-[.98]"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl min-[600px]:hidden bg-primary font-semibold text-primary-foreground transition hover:opacity-90 active:scale-[.98]"
           >
             <Menu className="h-5 w-5" /> Hamma bo'limlar
           </button>
@@ -474,42 +488,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const isGames = ["/intellektual", "/oyin", "/games"].some(isActive);
 
-  const sidebarContent = (
-    <div className="flex flex-col h-full">
-      {/* Sidebar header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b">
-        <Brand />
-        <div className="flex items-center gap-1">
-          <button
-            onClick={cycleSkin}
-            title="Rang mavzusi" aria-label="Rang mavzusi"
-            className="w-8 h-8 pointer-coarse:h-10 pointer-coarse:w-10 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-          >
-            <Palette className="w-4 h-4" />
-          </button>
-          <button
-            onClick={toggleTheme} aria-label={isDark ? "Kunduzgi rejim" : "Tungi rejim"}
-            className="w-8 h-8 pointer-coarse:h-10 pointer-coarse:w-10 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-          <button
-            onClick={() => setDrawerOpen(false)} aria-label="Menyuni yopish"
-            className="w-8 h-8 pointer-coarse:h-10 pointer-coarse:w-10 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors lg:hidden"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Nav */}
-      <NavQidiruv.Provider value={qidiruv}>
-      <div className="group/menyu flex-1 overflow-y-auto px-3 py-3 space-y-4">
-        <label className="relative block">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input type="search" className="h-11 pl-9" placeholder="Bo'lim qidirish" aria-label="Bo'lim qidirish" value={qidiruv} onChange={(e) => setQidiruv(e.target.value)} />
-        </label>
-        <MenyuTili />
+  const bolimlar = (
+    <>
         <p className="px-3 py-4 text-center text-sm text-muted-foreground group-has-[a]/menyu:hidden">Bunday bo'lim topilmadi</p>
         {isTuman && <NavSection><NavLink href="/dashboard" icon={LayoutDashboard} label="Tuman maktablari" active={onHome || isActive("/tuman")} /><NavLink href="/kuzatuv" icon={Cctv} label="Kuzatuv kameralari" active={isActive("/kuzatuv")} /></NavSection>}
         {!isTuman && <>
@@ -589,6 +569,46 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {canViewStaff && <NavLink faqatQidiruvda href="/staff/new" icon={Users} label="Xodim qo'shish" kalit="oqituvchi" active={false} />}
         </NavSection>
         </>}
+    </>
+  );
+
+  const sidebarContent = (
+    <div className="flex flex-col h-full">
+      {/* Sidebar header */}
+      <div className="flex items-center justify-between px-4 py-3 border-b">
+        <Brand />
+        <div className="flex items-center gap-1">
+          <button
+            onClick={cycleSkin}
+            title="Rang mavzusi" aria-label="Rang mavzusi"
+            className="w-8 h-8 pointer-coarse:h-10 pointer-coarse:w-10 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+          >
+            <Palette className="w-4 h-4" />
+          </button>
+          <button
+            onClick={toggleTheme} aria-label={isDark ? "Kunduzgi rejim" : "Tungi rejim"}
+            className="w-8 h-8 pointer-coarse:h-10 pointer-coarse:w-10 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+          >
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+          <button
+            onClick={() => setDrawerOpen(false)} aria-label="Menyuni yopish"
+            className="w-8 h-8 pointer-coarse:h-10 pointer-coarse:w-10 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors lg:hidden"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Nav */}
+      <NavQidiruv.Provider value={qidiruv}>
+      <div className="group/menyu flex-1 overflow-y-auto px-3 py-3 space-y-4">
+        <label className="relative block">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input type="search" className="h-11 pl-9" placeholder="Bo'lim qidirish" aria-label="Bo'lim qidirish" value={qidiruv} onChange={(e) => setQidiruv(e.target.value)} />
+        </label>
+        <MenyuTili />
+        {bolimlar}
       </div>
       </NavQidiruv.Provider>
 
@@ -596,18 +616,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="border-t px-3 py-3 space-y-2">
         {/* Tanga info for students */}
         {isStudent && tanga && (
-          <Link href="/tanga">
-            <div
-              className="flex items-center gap-2 px-3 py-2 rounded-xl mb-2 cursor-pointer hover:opacity-90 transition-opacity"
-              style={{ background: tanga.unvon.color + "20", border: `1px solid ${tanga.unvon.color}40` }}
-            >
-              <span className="text-lg">{tanga.unvon.emoji}</span>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold" style={{ color: tanga.unvon.color }}>{tanga.unvon.title}</p>
-                <p className="text-xs text-muted-foreground">{tanga.total} 🪙 tanga</p>
-              </div>
-              <ChevronRight className="w-3 h-3 text-muted-foreground" />
-            </div>
+          <Link href="/tanga" className="mb-2 flex min-h-16 items-center gap-3 rounded-2xl bg-amber-400/15 px-3 py-2 ring-1 ring-amber-400/60 transition-colors hover:bg-amber-400/25">
+            <UnvonMedal id={tanga.unvon.id} className="h-12 w-12" />
+            <span className="min-w-0 flex-1"><b className="block break-words text-sm leading-tight">{tanga.unvon.title}</b><TangaSoni n={tanga.total} className="mt-0.5" /></span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
           </Link>
         )}
         <div className={`flex items-center gap-4 rounded-lg bg-accent px-3 py-3 ${rasmliFon(tanga?.look?.bg) ? "dark [&>*:not(:first-child)_*:not(span)]:!text-white" : ""}`} style={backgroundStyle(tanga?.look?.bg)}>
@@ -640,8 +652,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen w-full bg-background">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex w-64 border-r flex-col shrink-0">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r lg:flex print:!hidden">
         {sidebarContent}
+      </aside>
+
+      {/* Planshet: hamma bo'lim chap tomonda doim ko'rinib turadi */}
+      <aside className="sticky top-0 hidden h-dvh w-24 shrink-0 flex-col border-r min-[600px]:flex lg:hidden print:!hidden">
+        <Link href="/dashboard" aria-label="Ta'lim Platform, bosh sahifa" className="flex h-16 shrink-0 items-center justify-center border-b">
+          <img src={`${import.meta.env.BASE_URL}imagine/belgi.webp`} alt="" width={44} height={44} className="h-11 w-11 rounded-xl bg-white object-cover ring-1 ring-amber-400/60" />
+        </Link>
+        <NavQidiruv.Provider value={qidiruv}><NavReyka.Provider value={true}>
+          <nav aria-label="Hamma bo'limlar" className="group/menyu min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-1.5 py-2 [scrollbar-width:thin]">{bolimlar}</nav>
+        </NavReyka.Provider></NavQidiruv.Provider>
       </aside>
 
       {/* Mobile drawer overlay */}
@@ -685,13 +707,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <ChevronLeft className="h-6 w-6" /> <span className="hidden min-[520px]:inline">Orqaga</span>
             </button>
           )}
-          <MenuButton onClick={() => setQuickSheetOpen(true)} unread={unreadCount} />
-          <div className="min-w-0 flex-1"><Brand compact tor={!onHome} /></div>
+          <div className="flex min-w-0 flex-1 items-center gap-2 min-[600px]:hidden">
+            <MenuButton onClick={() => setQuickSheetOpen(true)} unread={unreadCount} />
+            <Brand compact tor={!onHome} />
+          </div>
+          <label className="relative mr-auto hidden w-full max-w-sm min-[600px]:block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input type="search" className="h-10 rounded-xl pl-9" placeholder="Bo'lim qidirish" aria-label="Bo'lim qidirish" value={qidiruv} onChange={(e) => setQidiruv(e.target.value)} />
+          </label>
           {/* Bosh sahifada — "shu yerdasiz" belgisi, boshqa sahifalarda — qaytish tugmasi */}
           <Link
             href="/dashboard"
             aria-current={onHome ? "page" : undefined}
-            className={`flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-[13px] font-bold transition active:scale-95 ${
+            className={`flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl min-[600px]:hidden px-3 text-[13px] font-bold transition active:scale-95 ${
               onHome
                 ? "border border-primary/40 bg-primary/10 text-primary"
                 : "bg-gradient-to-b from-blue-500 to-blue-700 text-white shadow-[0_3px_10px_rgba(37,99,235,0.45),inset_0_1px_0_rgba(255,255,255,0.35)]"
@@ -706,12 +734,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           >
             {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
+          <div className="hidden shrink-0 min-[600px]:block"><ProfilRasmi belgi={false} bosilganda={() => setQuickSheetOpen(true)} className="h-10 w-10 rounded-full bg-primary text-base text-primary-foreground" /></div>
         </header>
 
         <Guirlanda ustida={onHome} />
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 pb-28 md:p-6 md:pb-28 lg:p-8 lg:pb-20">
-          <div key={location} className="mx-auto max-w-6xl page-fade">
+        <main className="flex-1 overflow-y-auto p-4 pb-28 min-[600px]:pb-12 md:p-6 md:pb-12 lg:p-8 lg:pb-20">
+          <div key={location} className="mx-auto max-w-6xl page-fade 2xl:max-w-7xl">
             {!onHome && (
               <button type="button" onClick={() => void orqaga()} className="orqaga-keng -ml-1 mb-2 min-h-11 cursor-pointer items-center gap-1 pr-3 text-sm font-medium text-primary">
                 <ChevronLeft className="h-5 w-5" /> Orqaga

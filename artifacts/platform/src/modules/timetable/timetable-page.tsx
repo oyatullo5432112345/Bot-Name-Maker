@@ -1,3 +1,4 @@
+import { HaftaJadvali } from "./hafta-jadvali";
 import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
 import { Fold } from "@/components/fold";
 import { AmalMenyu } from "@/components/royxat";
@@ -484,6 +485,9 @@ function AdminScheduleView() {
         </Card>
       ) : (
         <div className="space-y-4">
+          <HaftaJadvali darslar={timetable} izoh={(e) => e.teacher_name} kun={selectedDay} tanla={isEditor ? setSelectedDay : undefined} />
+          {/* Kompyuterda tahrirlamaydigan odamga hafta jadvali yetadi */}
+          <div className={`space-y-4 ${timetable.length > 0 ? (isEditor ? "[&>:first-child]:lg:hidden" : "lg:hidden") : ""}`}>
           <KunTanlash kun={selectedDay} tanla={setSelectedDay} />
 
           <Card>
@@ -543,6 +547,7 @@ function AdminScheduleView() {
               )}
             </CardContent>
           </Card>
+          </div>
         </div>
       )}
 

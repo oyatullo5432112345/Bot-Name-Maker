@@ -73,7 +73,7 @@ export default function FaceOquvchiPage() {
   const buYil = uzToday().slice(0, 4);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+  <div className="space-y-4">
       <header className="flex items-center gap-2">
         <Link href="/faceid/hisobot" aria-label="Kunlik hisobotga qaytish" className="orqaga-havola -ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"><ArrowLeft className="h-5 w-5" /></Link>
         <div className="min-w-0">

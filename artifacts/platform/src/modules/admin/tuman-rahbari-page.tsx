@@ -42,7 +42,7 @@ export default function TumanRahbariPage() {
   const nusxa = (h: string) => void navigator.clipboard.writeText(h).then(() => toast({ title: "Havola nusxalandi" }), () => toast({ variant: "destructive", title: "Nusxalab bo'lmadi", description: h }));
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <BolimSarlavha rasm="maktablar" nom="Tuman rahbari" izoh="Xalq ta'limi bo'limi rahbari maktablarni va jonli kamerani ko'radi, navbatchini chaqiradi" />
 
       {isLoading ? <Loader2 className="mx-auto my-8 h-6 w-6 animate-spin text-muted-foreground" /> : data?.rahbarlar.map((r) => (

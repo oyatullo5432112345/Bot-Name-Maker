@@ -61,7 +61,7 @@ export function SchoolCard({ s, busy, on, kiosklar }: { s: School; busy: boolean
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" disabled={busy} className="h-10 shrink-0" aria-label={`${s.nom}: boshqarish`}>
-              <SlidersHorizontal className="h-4 w-4" /><span className="hidden min-[400px]:inline">Boshqarish</span>
+              <SlidersHorizontal className="h-4 w-4" /><span className="hidden min-[400px]:inline min-[600px]:hidden xl:inline">Boshqarish</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60 [&>*]:min-h-11">

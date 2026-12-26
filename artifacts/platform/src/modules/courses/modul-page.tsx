@@ -76,7 +76,7 @@ function ModulIchi({ id }: { id: string }) {
   const holat = (n: number) => (m.bosqich >= n ? "tugagan" : n > m.bosqich + 1 ? "yopiq" : "ochiq");
 
   return (
-    <div ref={bosh} className="mx-auto max-w-5xl scroll-mt-24 space-y-4">
+  <div ref={bosh} className="scroll-mt-24 space-y-4">
       <div className="flex items-center justify-end gap-2">
         <Button asChild variant="ghost" className="-ml-3 mr-auto h-11 px-3"><Link className="orqaga-havola" href="/kurs"><ArrowLeft className="h-5 w-5" /> {tr("Kurs")}</Link></Button>
         {!m.tugadi && <VaqtBelgi vaqt={vaqt} kerak={m.kerak_soniya} tr={tr} />}

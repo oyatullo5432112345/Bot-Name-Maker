@@ -88,7 +88,7 @@ export default function FaceEnrollPage() {
   );
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+  <div className="space-y-4">
       <header className="flex items-center gap-2">
         {isManager && <Link href="/faceid" aria-label="Face ID bo'limiga qaytish" className="orqaga-havola -ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"><ArrowLeft className="h-5 w-5" /></Link>}
         <div className="min-w-0">
@@ -117,7 +117,7 @@ export default function FaceEnrollPage() {
           {notEnrolled.length > 0 && (
             <>
               <h3 className="border-t bg-muted/50 px-4 py-2 text-sm font-semibold">{`Yuzi olinmagan: ${notEnrolled.length}`}</h3>
-              <ul className="divide-y">{notEnrolled.map(renderRow)}</ul>
+              <ul className="lg:grid lg:grid-cols-2 [&>li]:border-b lg:[&>li:nth-child(odd)]:border-r">{notEnrolled.map(renderRow)}</ul>
             </>
           )}
           {enrolled.length > 0 && (
@@ -125,7 +125,7 @@ export default function FaceEnrollPage() {
               <button type="button" aria-expanded={olinganlarOchiq} onClick={() => setOchiq(!olinganlarOchiq)} className="flex min-h-11 w-full items-center justify-between border-t bg-muted/50 px-4 text-left text-sm font-semibold hover:bg-muted">
                 {`Yuzi olingan: ${enrolled.length}`}<ChevronDown className={`h-5 w-5 text-muted-foreground transition-transform ${olinganlarOchiq ? "rotate-180" : ""}`} />
               </button>
-              {olinganlarOchiq && <ul className="divide-y border-t">{enrolled.map(renderRow)}</ul>}
+              {olinganlarOchiq && <ul className="border-t lg:grid lg:grid-cols-2 [&>li]:border-b lg:[&>li:nth-child(odd)]:border-r">{enrolled.map(renderRow)}</ul>}
             </>
           )}
           {notEnrolled.length + enrolled.length === 0 && <p className="border-t px-4 py-6 text-center text-sm text-muted-foreground">Qidiruv bo'yicha topilmadi</p>}

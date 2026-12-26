@@ -32,7 +32,7 @@ export default function OquvYiliSahifa() {
   const band = ish.isPending && <Loader2 className="h-4 w-4 animate-spin" />;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 pb-8">
+  <div className="space-y-4 pb-8">
       <Link href="/classes" className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Sinflar</Link>
       <BolimSarlavha rasm="sinflar" nom={h ? `${yilNomi(h.yil)} o'quv yili` : "Yangi o'quv yili"} izoh="Sinflar o'zi ko'tariladi, bitiruvchilar arxivda qoladi" />
       {isPending ? <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>

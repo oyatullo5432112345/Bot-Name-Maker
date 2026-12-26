@@ -47,7 +47,7 @@ export default function AdminResetPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <BolimSarlavha rasm="maktablar" nom="Ma'lumotlarni tozalash" izoh="O'chirilgan ma'lumot ortga qaytmaydi" />
       {school
         ? <Eslatma tus="sariq">Tozalanadigan maktab: <b>{school}</b>. Boshqa maktablarga tegilmaydi.</Eslatma>

@@ -80,7 +80,7 @@ export default function MonitoringPage() {
 
   if (isLoading || !data) {
     return (
-      <div className="max-w-2xl mx-auto space-y-4 animate-pulse">
+   <div className="space-y-4 animate-pulse">
         <div className="h-20 rounded-3xl bg-muted" />
         <div className="h-44 rounded-3xl bg-muted" />
         <div className="h-16 rounded-2xl bg-muted" />
@@ -95,7 +95,7 @@ export default function MonitoringPage() {
   const empty = !featured && !nextUp && !moreTests.length && !surveys.open.length && !surveys.done.length && !tests.archive.length && !otherUpcoming.length;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+  <div className="space-y-6">
       {/* ── Sarlavha ── */}
       <BolimSarlavha rasm="monitoring" nom={data.student_name || "O'quvchi"} izoh={["Monitoring", data.class_name && `${data.class_name} sinfi`].filter(Boolean).join(", ")}>
         {avg !== null && <span className="mt-2.5 inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-bold tabular-nums">O'rtacha {avg}%</span>}

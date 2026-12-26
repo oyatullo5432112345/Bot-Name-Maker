@@ -1,4 +1,5 @@
 // O'qituvchining o'z dars jadvali va biriktirilgan sinflari
+import { HaftaJadvali } from "./hafta-jadvali";
 import { BolimSarlavha, BoshRasm } from "@/components/bolim-sarlavha";
 import { Fragment, useEffect, useState } from "react";
 import { AlertTriangle, BookOpen, Loader2 } from "lucide-react";
@@ -69,6 +70,8 @@ export function TeacherView({ userId }: { userId: string }) {
     <div className="space-y-6">
       <BolimSarlavha rasm="jadval" nom="Mening dars jadvalim" izoh="Haftalik dars jadvali va biriktirilgan sinflar" />
 
+      <HaftaJadvali darslar={timetable} izoh={(e) => e.class_name} kun={selectedDay} />
+      <div className={`space-y-6 ${timetable.length > 0 ? "lg:hidden" : ""}`}>
       <KunTanlash kun={selectedDay} tanla={setSelectedDay} />
 
       <Card>
@@ -108,6 +111,7 @@ export function TeacherView({ userId }: { userId: string }) {
           )}
         </CardContent>
       </Card>
+      </div>
 
       {assignments.length > 0 && (
         <Card>

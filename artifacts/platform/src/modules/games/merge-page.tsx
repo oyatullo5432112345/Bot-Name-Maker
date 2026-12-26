@@ -1,6 +1,7 @@
 // Milliy hunar — o'zbek hunarmandchiligini birlashtirib tiklash.
 // Tanga bilan asosiy buyum sotib olinadi; bir xil ikkitasini birlashtirib zanjirni
 // ko'tarasan; zanjir to'lsa — Milliy xazinaga tushadi va bir martalik mukofot beradi.
+import { UnvonMedal } from "@/components/unvon-medal";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Loader2, Sparkles } from "lucide-react";
@@ -24,7 +25,7 @@ const chainUi = (chain: string) => CHAIN_UI[chain] ?? { c1: "#5A5A7A", c2: "#9A9
 
 type Cell = { chain: string; tier: number } | null;
 interface ChainDef { name: string; base_cost: number; reward: number; tiers: string[] }
-interface Unvon { title: string; emoji: string; color: string }
+interface Unvon { id: string; title: string; emoji: string; color: string }
 interface MergeState { total: number; board: Cell[]; claimed: Record<string, boolean>; chains: Record<string, ChainDef>; size: number; unvon?: Unvon }
 
 export default function MergeGame() {
@@ -152,7 +153,7 @@ export default function MergeGame() {
         <div style={{ textAlign: "center", marginBottom: 6 }}>
           <h1 style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.01em", margin: 0 }}>Milliy hunar</h1>
           <p style={{ color: "rgba(243,238,226,0.6)", fontSize: 13, margin: "4px 0 0" }}>
-            {st?.unvon && <span style={{ color: st.unvon.color, fontWeight: 600 }}>{st.unvon.emoji} {st.unvon.title}</span>}
+            {st?.unvon && <span style={{ color: st.unvon.color, fontWeight: 600 }}><UnvonMedal id={st.unvon.id} className="mr-1 h-6 w-6 align-middle" />{st.unvon.title}</span>}
           </p>
         </div>
 

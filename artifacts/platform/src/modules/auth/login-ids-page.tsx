@@ -116,7 +116,7 @@ export default function LoginIdsPage() {
   const active = hasStudents ? tab : "staff";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <BolimSarlavha rasm={active === "staff" ? "xodim" : "oquvchi"} nom="Kirish IDlari" izoh={active === "students" ? "O'quvchilar 4 xonali ID bilan kiradi" : active === "parents" ? "Ota-onalar QR kod orqali botga ulanadi" : "Xodimlar 5 xonali ID va parol bilan kiradi"} />
       {hasStudents && (
         <Tanlov nom="Kimlarniki" qiymat={active} tanla={(v) => setTab(v)} variantlar={[["students", "O'quvchilar"], ["parents", "Ota-onalar"], ["staff", isManager ? "Xodimlar" : "Mening ID raqamim"]]} />
