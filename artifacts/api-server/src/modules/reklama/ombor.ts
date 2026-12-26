@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { query, type Db } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 
-// migrations/068_reklama.sql bilan bir xil
+// migrations/068_reklama.sql va 069_reklama_kunlik_10.sql bilan bir xil
 export const tayyor: Promise<unknown> = query(`
 CREATE TABLE IF NOT EXISTS reklama_korish (
   kalit       TEXT        PRIMARY KEY,
@@ -26,13 +26,20 @@ CREATE TABLE IF NOT EXISTS reklama_sozlama (
   tasdiq_vaqti TIMESTAMPTZ
 );
 INSERT INTO reklama_sozlama (id) VALUES (1) ON CONFLICT DO NOTHING;
+DO $ch$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'reklama_sozlama'::regclass AND conname = 'reklama_sozlama_kunlik_check' AND pg_get_constraintdef(oid) NOT LIKE '%10%') THEN
+    ALTER TABLE reklama_sozlama DROP CONSTRAINT reklama_sozlama_kunlik_check;
+    ALTER TABLE reklama_sozlama ADD CONSTRAINT reklama_sozlama_kunlik_check CHECK (kunlik BETWEEN 1 AND 10);
+    UPDATE reklama_sozlama SET tanga = 3, kunlik = 10 WHERE id = 1;
+  END IF;
+END $ch$;
 `).catch((err: unknown) => logger.error({ err }, "reklama jadvallarini yaratishda xato"));
 
 export interface Sozlama { yoqilgan: boolean; tanga: number; kunlik: number; blok: string | null }
 export async function sozlama(db: Db = query): Promise<Sozlama> {
   await tayyor;
   const [r] = await db<Sozlama>("SELECT yoqilgan, tanga, kunlik, blok FROM reklama_sozlama WHERE id = 1");
-  return r ?? { yoqilgan: false, tanga: 2, kunlik: 3, blok: null };
+  return r ?? { yoqilgan: false, tanga: 3, kunlik: 10, blok: null };
 }
 
 export const BUGUN = "(tugadi AT TIME ZONE 'Asia/Tashkent')::date = (NOW() AT TIME ZONE 'Asia/Tashkent')::date";
