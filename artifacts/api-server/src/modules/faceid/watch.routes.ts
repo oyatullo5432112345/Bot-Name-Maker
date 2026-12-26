@@ -5,6 +5,7 @@ import { Refusal } from "../../lib/reply-error.js";
 import { isRealTelegramId } from "../../lib/tg-shared.js";
 import { isUuid } from "../../lib/uuid.js";
 import { schoolOf } from "../auth/session.js";
+import { tayyor } from "../kamera/koprik.js";
 import { MANAGE, allow, chosenSchool } from "./access.js";
 import { WATCHERS, kiosksOf } from "./watch-hub.js";
 import { readLog } from "./watch-log.js";
@@ -13,8 +14,9 @@ const router: IRouter = Router();
 
 // GET /kuzatuv/maktablar — qaysi maktabda kiosk ulangan va kim navbatchi
 router.get("/kuzatuv/maktablar", allow(WATCHERS, async () => {
-  const rows = await query<{ id: number; nom: string; navbatchi: string | null }>(
-    `SELECT m.id, m.nom, s.full_name AS navbatchi
+  await tayyor;
+  const rows = await query<{ id: number; nom: string; navbatchi: string | null; kamera_bor: boolean }>(
+    `SELECT m.id, m.nom, s.full_name AS navbatchi, EXISTS (SELECT 1 FROM kuzatuv_kopriklar k WHERE k.maktab_id = m.id AND k.faol) AS kamera_bor
        FROM maktablar m
        LEFT JOIN kuzatuv_navbatchi n ON n.maktab_id = m.id
        LEFT JOIN staff s ON s.id = n.staff_id AND s.maktab_id = m.id

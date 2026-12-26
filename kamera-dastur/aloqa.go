@@ -12,7 +12,7 @@ import (
 	"github.com/pion/webrtc/v4"
 )
 
-const versiya = "1.0"
+const versiya = "1.1"
 
 // Aloqa — sayt bilan bitta chiquvchi ulanish: maktab routerida port ochilmaydi, tashqaridan bu kompyuterga kirib bo'lmaydi.
 // Shu yo'ldan faqat ulanish xabarlari yuradi, tasvir kuzatuvchining brauzeriga to'g'ridan-to'g'ri ketadi.
@@ -34,6 +34,7 @@ type Aloqa struct {
 type xabar struct {
 	T      string      `json:"t"`
 	Kam    string      `json:"kam"`
+	Kor    string      `json:"kor"` // kuzatuvchi: bitta kamerani bir necha kishi ko'rishi mumkin
 	Maktab string      `json:"maktab"`
 	Matn   string      `json:"matn"`
 	Ekran  bool        `json:"ekran"`
@@ -214,19 +215,19 @@ func (a *Aloqa) ulan() (rad bool) {
 
 func (a *Aloqa) kamera(x xabar) {
 	a.mu.Lock()
-	k := a.ochiq[x.Kam]
+	k := a.ochiq[x.Kor]
 	if x.T == "boshla" || x.T == "tugat" {
-		a.navbat[x.Kam]++
-		delete(a.ochiq, x.Kam)
+		a.navbat[x.Kor]++
+		delete(a.ochiq, x.Kor)
 	}
-	n := a.navbat[x.Kam]
+	n := a.navbat[x.Kor]
 	a.mu.Unlock()
 	switch x.T {
 	case "boshla":
 		if k != nil {
 			k.Yop()
 		}
-		go a.och(x.Kam, n, iceOch(x.Ice))
+		go a.och(x.Kam, x.Kor, n, iceOch(x.Ice))
 	case "tugat":
 		if k != nil {
 			k.Yop()
@@ -235,7 +236,7 @@ func (a *Aloqa) kamera(x xabar) {
 		if k != nil {
 			if err := k.Signal(x.Data.Sdp, x.Data.Ice); err != nil && x.Data.Sdp != nil {
 				log.Printf("ulanish: %v", err)
-				a.yoz(map[string]any{"t": "holat", "kam": x.Kam, "kamera": false, "sabab": xatoKodi(err)})
+				a.yoz(map[string]any{"t": "holat", "kam": x.Kam, "kor": x.Kor, "kamera": false, "sabab": xatoKodi(err)})
 			}
 		}
 	case "korinish":
@@ -249,9 +250,9 @@ func (a *Aloqa) kamera(x xabar) {
 	}
 }
 
-func (a *Aloqa) och(id string, n int, ice []webrtc.ICEServer) {
+func (a *Aloqa) och(id, kor string, n int, ice []webrtc.ICEServer) {
 	holat := func(sabab string) {
-		a.yoz(map[string]any{"t": "holat", "kam": id, "kamera": sabab == "", "sabab": sabab})
+		a.yoz(map[string]any{"t": "holat", "kam": id, "kor": kor, "kamera": sabab == "", "sabab": sabab})
 	}
 	k, bor := a.ombor.Kamera(id)
 	if !bor {
@@ -266,7 +267,7 @@ func (a *Aloqa) och(id string, n int, ice []webrtc.ICEServer) {
 			holat(h.(string))
 			return
 		}
-		a.yoz(map[string]any{"t": "signal", "kam": id, "data": m})
+		a.yoz(map[string]any{"t": "signal", "kam": id, "kor": kor, "data": m})
 	})
 	if err != nil {
 		log.Printf("%s ochilmadi: %v", k.Nom, err)
@@ -275,9 +276,9 @@ func (a *Aloqa) och(id string, n int, ice []webrtc.ICEServer) {
 		return
 	}
 	a.mu.Lock()
-	kerak := a.navbat[id] == n && a.ws != nil
+	kerak := a.navbat[kor] == n && a.ws != nil
 	if kerak {
-		a.ochiq[id] = s
+		a.ochiq[kor] = s
 	}
 	a.mu.Unlock()
 	if !kerak {
@@ -285,6 +286,6 @@ func (a *Aloqa) och(id string, n int, ice []webrtc.ICEServer) {
 		s.Yop()
 		return
 	}
-	a.yoz(map[string]any{"t": "signal", "kam": id, "data": map[string]any{"sdp": s.pc.LocalDescription()}})
+	a.yoz(map[string]any{"t": "signal", "kam": id, "kor": kor, "data": map[string]any{"sdp": s.pc.LocalDescription()}})
 	close(kutgan)
 }

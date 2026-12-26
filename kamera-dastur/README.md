@@ -6,9 +6,9 @@ Maktabdagi kuzatuv va PTZ kameralarini platformaning "Jonli kuzatuv" bo'limiga u
 
 1. Dastur kameralar bilan bitta tarmoqdagi doim yoqiq kompyuterda turadi (Windows 10+, Linux).
 2. Saytga o'zi ulanadi (`/api/kuzatuv/ws`), routerda port ochilmaydi. Kalit admin panelidan olinadi, bazada faqat uning izi turadi.
-3. Kimdir kamerani ochganda, RTSP oqimi olinadi va WebRTC orqali to'g'ridan-to'g'ri o'sha brauzerga ketadi. Server faqat ulanish xabarlarini uzatadi va jurnal yuritadi.
+3. Kimdir kamerani ochganda, RTSP oqimi olinadi va WebRTC orqali to'g'ridan-to'g'ri o'sha brauzerga ketadi. Server faqat ulanish xabarlarini uzatadi va jurnal yuritadi. Bitta kamerani birdaniga 4 kishi ko'ra oladi.
 
-Kamera manzili va paroli shu kompyuterdagi `TalimKamera/sozlama.json` faylida qoladi, saytga faqat kamera nomi boradi. Sozlash sahifasi `http://127.0.0.1:8790` faqat shu kompyuterdan ochiladi.
+Kamera manzili va paroli shu kompyuterdagi `TalimKamera/sozlama.json` faylida qoladi, saytga faqat kamera nomi boradi. Nomini saytda ham o'zgartirsa bo'ladi ("9-A sinf"), bu faylga tegmaydi. Sozlash sahifasi `http://127.0.0.1:8790` faqat shu kompyuterdan ochiladi.
 
 ## Kameralar
 

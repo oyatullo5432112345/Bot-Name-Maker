@@ -8,7 +8,7 @@ import { Pult } from "./pult";
 const CONNECT_MS = 20_000;
 /** Kuzatuv kamerasi: qurilmada chaqirish yo'q, buriladiganida pult bor */
 interface Kam { nom: string; ptz: boolean; aniq: boolean }
-const KAMERA_XATO: Record<string, string> = {
+export const KAMERA_XATO: Record<string, string> = {
   parol: "Kamera parolni qabul qilmadi. Maktab kompyuteridagi dasturda paroli yangilansin",
   kodek: "Bu brauzer kamera tasvirini ocholmaydi. Kamera sozlamasida video turi H.264 bo'lsin",
   ulanmadi: "Kamera javob bermayapti. Tok va kabelini tekshirish kerak",
@@ -33,7 +33,9 @@ const Almash = ({ qator, tanlangan, tanla }: { qator: [boolean, LucideIcon, stri
 
 /** iPhone'da faqat videoning o'zi to'liq ochiladi */
 function toliqEkran(v: (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null) {
-  if (v?.requestFullscreen) void v.requestFullscreen().catch(() => {}); else v?.webkitEnterFullscreen?.();
+  // Telefon yonboshlatib ko'rsatadi; buni qo'llamaydigan qurilmada oddiy to'liq ekran qoladi
+  const yonbosh = () => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.("landscape").catch(() => {});
+  if (v?.requestFullscreen) void v.requestFullscreen().then(yonbosh).catch(() => {}); else v?.webkitEnterFullscreen?.();
 }
 
 export function WatchView({ school, kiosk, onClose }: { school: { id: number; nom: string }; kiosk: string; onClose: () => void }) {
@@ -137,7 +139,7 @@ export function WatchView({ school, kiosk, onClose }: { school: { id: number; no
         <Button variant="outline" className="h-11 shrink-0" onClick={onClose}><X className="h-4 w-4" /> Yopish</Button>
       </header>
       <div className="relative grid min-h-60 place-items-center bg-black text-white">
-        <video ref={video} autoPlay playsInline muted className={`max-h-[60vh] w-full object-contain ${live && camera ? "" : "invisible absolute"}`} />
+        <video ref={video} autoPlay playsInline muted className={`${kam ? "max-h-[78dvh]" : "max-h-[60vh]"} w-full object-contain ${live && camera ? "" : "invisible absolute"}`} />
         {placeholder && (
           <div className="grid justify-items-center gap-3 p-6 text-center">
             {live || blocked || (kam && !camera) ? <VideoOff className="h-8 w-8 opacity-70" /> : <Loader2 className="h-8 w-8 animate-spin opacity-70" />}
