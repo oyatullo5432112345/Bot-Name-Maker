@@ -20,6 +20,7 @@ import { Iqtiboslar } from "./iqtiboslar";
 import { GiftSpot } from "./gift-spot";
 import { StudentDashboard } from "./student-dashboard";
 import { TeacherDashboard } from "./teacher-dashboard";
+import { MaktabKameralari } from "@/modules/faceid/watch/maktab-kameralari";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { Yolak } from "./yolak";
 import TumanDashboard from "@/modules/tuman/tuman-dashboard";
@@ -180,6 +181,7 @@ export default function Dashboard() {
       </div>
 
       <BolimTugmalar role={user.role} />
+      {user.role === "director" && <MaktabKameralari />}
       {canUseFaceId && <ArizalarKartasi />}
       {canUseFaceId && <OtaOnaKartasi />}
       {canUseFaceId && <EtiborKartasi />}

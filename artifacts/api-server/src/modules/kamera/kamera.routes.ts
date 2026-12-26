@@ -1,11 +1,12 @@
-// Kuzatuv kameralarini ulash: dasturni yuklab olish, kalit berish va o'chirib qo'yish. Faqat tuman admini.
+// Kuzatuv kameralarini ulash: dasturni yuklab olish, kalit berish va o'chirib qo'yish faqat tuman adminida. Direktor o'z maktabi kameralarini ko'radi.
 import { Router, type IRouter } from "express";
 import { query } from "../../lib/db.js";
 import { isoUtc } from "../../lib/iso-utc.js";
 import { Refusal } from "../../lib/reply-error.js";
 import { isUuid } from "../../lib/uuid.js";
 import { adminOnly, schoolId } from "../admin/schools.routes.js";
-import { koprikUlangan, uzKoprik } from "../faceid/watch-hub.js";
+import { allow, chosenSchool } from "../faceid/access.js";
+import { DIREKTOR, kameralarOf, koprikUlangan, uzKoprik } from "../faceid/watch-hub.js";
 import { tokenHash, yangiToken } from "../turniket/token.js";
 import { tayyor } from "./koprik.js";
 
@@ -22,6 +23,15 @@ const koprikId = (v: unknown) => {
 // GET /kamera/dastur — maktab kompyuterida yozish oson bo'lgan qisqa manzil
 router.get("/kamera/dastur", (_req, res) => res.redirect(302, `${FAYLLAR}talim-kamera.exe`));
 router.get("/kamera/dastur-linux", (_req, res) => res.redirect(302, `${FAYLLAR}talim-kamera-linux`));
+
+// GET /kuzatuv/kameralar — direktorga o'z maktabining kameralari. Kamera ulanmagan maktabda null
+router.get("/kuzatuv/kameralar", allow([DIREKTOR], async (u) => {
+  const mid = chosenSchool(u);
+  await tayyor;
+  const [m] = await query<{ id: number; nom: string }>(
+    "SELECT id, nom FROM maktablar m WHERE id = $1 AND deleted_at IS NULL AND EXISTS (SELECT 1 FROM kuzatuv_kopriklar k WHERE k.maktab_id = m.id AND k.faol)", [mid]);
+  return { maktab: m ? { ...m, kiosklar: kameralarOf(mid) } : null };
+}));
 
 // GET /maktablar/:id/kameralar — ulangan kompyuterlar va kameralari
 router.get("/maktablar/:id/kameralar", adminOnly(async (req) => {
