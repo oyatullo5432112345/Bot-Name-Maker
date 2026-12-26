@@ -14,4 +14,8 @@ Orol qayta pishirilsa, `orol-3d.tsx` dagi `NASHR` oshiriladi.
 Natija `artifacts/platform/public/orol` ichida: `orol.bin.gz`, `orol-t0.webp`, `orol-t1.webp` (4096), `orol-k0.webp`, `orol-k1.webp` (2048, kuchsiz telefonlar uchun) va kartalar.
 Binolar `binolar.py` da, joylashuvi va yo'l `olam.py` da. Kamera yon tomonga 30 gradusdan ortiq burilmaydi, orqa devorlar faylga yozilmaydi.
 
+Faqat bitta rasmni qayta pishirish: `python olam.py -- pishir 4096 32 1` (shakli o'zgarmagan bo'lsa).
+Sirtlar `eskirt()` bilan eskiradi: har bo'lakning o'z tusi (`rnd`), tik devorda oqqan kir, yerga yaqin nam. Usul: [cinematic-city-blender](https://github.com/Prithvi-Web/cinematic-city-blender) qo'llanmasi (MIT).
+Qayiq (`qayiq` qismi) binolar bilan pishadi, saytda suzadi; tutun va qushlar `orol-3d.tsx` da chiziladi.
+
 Ko'rinish qoidasi: orol bolalarcha bo'lmasin. Ranglar bosiq, sirtlar haqiqiy, o'yinchoq va multfilm qahramoni yo'q.
