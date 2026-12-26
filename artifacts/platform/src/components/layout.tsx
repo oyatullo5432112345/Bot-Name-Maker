@@ -45,7 +45,7 @@ import {
   Palette,
   Menu,
   Landmark,
-  CreditCard, MonitorPlay, Video,
+  CreditCard, MonitorPlay, Video, BellRing,
   FileCheck,
 } from "lucide-react";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
@@ -535,6 +535,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               onClick={() => localStorage.setItem("announcements_last_seen", String(Date.now()))}
             />
           )}
+          {canSeeAnalytics && !isMudir && <NavLink href="/avto-xabarlar" icon={BellRing} label="Avto xabarlar" kalit="telegram bot guruh statistika reyting jadval yuborish" active={isActive("/avto-xabarlar")} />}
           {!isMudir && <NavLink href="/chat" icon={MessageSquare} label="Qo'llab-quvvatlash" badge={supportUnread} active={isActive("/chat")} />}
         </NavSection>
 

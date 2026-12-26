@@ -11,7 +11,7 @@ import { namunami } from "../admin/namuna.js";
 import { CLASS_ROLES, MANAGE, allow, chosenSchool, isManager } from "../faceid/access.js";
 import { DATE_RE, addDays } from "../faceid/clock.js";
 import { tayyor as vazifaTayyor } from "../uy-vazifa/schema.js";
-import { ballar, chorakOf, choraklik, mezonDan, natija, toliq, type Natija, type Tur } from "./hisob.js";
+import { ballar, chorakOf, choraklik, mezonDan, natija, sinflarUmumiy, toliq, type Natija, type Tur } from "./hisob.js";
 import { tayyor } from "./schema.js";
 
 const router: IRouter = Router();
@@ -107,16 +107,7 @@ router.get("/mezon/umumiy", allow([...MANAGE], async (u, req) => {
   if (!c.success) throw new Refusal(400, "Chorakni tanlang");
   const mid = chosenSchool(u), dan = await mezonDan(mid), { yil } = chorakOf(uzDateStr());
   if (dan === null) return { sinflar: [] };
-  // hisob.ts dagi natija() bilan bir xil: fan foizi, keyin o'quvchining o'rtachasi, keyin sinfniki
-  const sinflar = await query<{ sinf: string; oquvchi: number; baholangan: number; foiz: number | null; bsb: number | null; chsb: number | null; sababsiz: number }>(
-    `WITH o AS (SELECT login, class_name FROM users WHERE maktab_id = $1 AND COALESCE(substring(class_name FROM '^[0-9]+')::int, 0) >= $2),
-          f AS (SELECT b.login, i.fan, avg(b.ball) FILTER (WHERE i.tur = 'fb') AS fb, sum(b.ball) FILTER (WHERE i.tur IN ('bsb', 'loyiha')) AS bsb, sum(i.max_ball) FILTER (WHERE i.tur IN ('bsb', 'loyiha')) AS bsb_max, max(b.ball) FILTER (WHERE i.tur = 'chsb') AS chsb
-                  FROM mezon_ballar b JOIN mezon_ishlar i ON i.id = b.ish_id WHERE i.yil = $3 AND i.chorak = $4 AND i.ochirildi IS NULL AND b.login IN (SELECT login FROM o) GROUP BY b.login, i.fan),
-          b AS (SELECT login, avg(100.0 * (COALESCE(fb, 0) + COALESCE(bsb, 0) + COALESCE(chsb, 0)) / NULLIF((fb IS NOT NULL)::int * 10 + COALESCE(bsb_max, 0) + (chsb IS NOT NULL)::int * 40, 0)) AS foiz,
-                       avg(100.0 * bsb / NULLIF(bsb_max, 0)) AS bsb, avg(100.0 * chsb / 40) AS chsb FROM f GROUP BY login),
-          k AS (SELECT login, sum(sababsiz) AS n FROM mezon_chorak WHERE yil = $3 AND chorak = $4 AND login IN (SELECT login FROM o) GROUP BY login)
-     SELECT o.class_name AS sinf, count(*)::int AS oquvchi, count(b.foiz)::int AS baholangan, round(avg(b.foiz))::int AS foiz, round(avg(b.bsb))::int AS bsb, round(avg(b.chsb))::int AS chsb, COALESCE(sum(k.n), 0)::int AS sababsiz
-       FROM o LEFT JOIN b ON b.login = o.login LEFT JOIN k ON k.login = o.login GROUP BY o.class_name`, [mid, dan, yil, c.data]);
+  const sinflar = await sinflarUmumiy(mid, dan, yil, c.data);
   return { sinflar: sinflar.sort((a, b) => a.sinf.localeCompare(b.sinf, undefined, { numeric: true })) };
 }));
 

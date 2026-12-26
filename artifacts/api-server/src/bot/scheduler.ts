@@ -18,6 +18,7 @@ import {
 import { ikkiTilda, tilda } from "../lib/til.js";
 import { haftalikYubor } from "../modules/ota-ona/haftalik.js";
 import { etiborXabari } from "../modules/etibor/xabar.js";
+import { avtoXabarlar } from "../modules/avto/yubor.js";
 import { avtoOtkaz } from "../modules/oquv-yili/otish.js";
 import { shiftRuns, type ShiftRun } from "../modules/timetable/shifts.js";
 import { kanalPostlari } from "./kanal-postlari.js";
@@ -139,6 +140,7 @@ export function startScheduler(): void {
         await etiborXabari(WEBSITE_URL);
       }
       await kanalPostlari();
+      if (schoolDay) await avtoXabarlar(date, day, hour * 60 + min);
       // #4: har kuni 03:10 da — 15 kundan oshган arxiv maktablarni butunlay o'chirish
       if (inWindow(hour, min, 3, 10) && (await claimJob(`purge-schools:${date}`))) {
         await purgeExpiredSchools().catch((err) => logger.warn({ err }, "arxiv maktablarni tozalash"));
