@@ -19,11 +19,12 @@ const TEKSHIRUV: Record<Ariza["tekshiruv"], string> = {
   dmed: YOPIQ,
 };
 const KEY = ["arizalar"];
+/** Javobimni kutayotgan arizalar soni */
+export const useKutayotgan = () => useArizalar().data?.arizalar.filter((a) => a.holat === "kutilmoqda" && a.huquq).length ?? 0;
 const useArizalar = () => useQuery<{ arizalar: Qator[] }, Error>({ queryKey: KEY, queryFn: () => api("/arizalar"), refetchInterval: 2 * 60_000, retry: false });
 
 export function ArizalarKartasi() {
-  const { data } = useArizalar();
-  const soni = data?.arizalar.filter((a) => a.holat === "kutilmoqda" && a.huquq).length ?? 0;
+  const soni = useKutayotgan();
   if (!soni) return null;
   return <Link href="/faceid/sorov" className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-amber-500/50 bg-amber-500/15 px-4 py-3 font-semibold"><span>{soni} ta kelmaslik arizasi javobingizni kutyapti</span><ChevronRight className="h-5 w-5 shrink-0" /></Link>;
 }
@@ -76,18 +77,15 @@ export function Arizalar() {
   }
   const hamma = data?.arizalar ?? [], ish = hamma.filter((a) => a.huquq), kutadi = hamma.filter((a) => !a.huquq && a.holat === "kutilmoqda"), korilgan = hamma.filter((a) => !a.huquq && a.holat !== "kutilmoqda");
   return (
-    <section className="rounded-2xl border bg-card p-4">
-      <h2 className="text-lg font-bold">Kelmaslik arizalari</h2>
-      <Button variant="outline" className="mt-3 h-11 w-full sm:w-auto" disabled={!!band} onClick={() => pdf.current?.click()}>{band === "dmed" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} DMED ma'lumotnomasi (PDF)</Button>
-      <input ref={pdf} type="file" accept="application/pdf,.pdf" className="hidden" aria-label="DMED ma'lumotnomasi" onChange={(e) => void dmed(e.target.files?.[0])} />
-      {error && <p role="alert" className="mt-2 text-destructive">{error.message}</p>}
-      {data && !ish.length && <p className="mt-3 text-muted-foreground">Javobingizni kutayotgan ariza yo'q.</p>}
+    <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+      {!data && !error && <Loader2 className="mx-auto my-10 h-7 w-7 animate-spin text-primary" />}
+      {error && <p role="alert" className="p-4 text-destructive">{error.message}</p>}
+      {data && !ish.length && !kutadi.length && <p className="px-4 py-8 text-center text-muted-foreground">Kutayotgan ariza yo'q</p>}
       <ul className="divide-y">
         {[...ish, ...kutadi, ...(hammasi ? korilgan : [])].map((a) => (
-          <li key={a.id} className="py-3">
+          <li key={a.id} className="p-4">
             <div className="flex items-baseline justify-between gap-3"><b className="min-w-0 break-words font-semibold leading-snug">{a.ism}</b><span className="shrink-0 text-sm text-muted-foreground">{a.sinf}</span></div>
-            <p>{kunlar(a)}</p>
-            <p className="break-words text-muted-foreground">{a.sabab}</p>
+            <p className="mt-0.5 break-words text-sm"><span>{kunlar(a)}</span><span className="block text-muted-foreground">{a.sabab}</span></p>
             {a.sinf_kim && a.holat === "kutilmoqda" && <p className="text-sm text-muted-foreground">Sinf rahbari tasdiqlagan: {a.sinf_kim}</p>}
             {a.huquq === "tekshir" && <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300">{a.tekshiruv === "dmed" ? "DMED ma'lumotnomasi bilan ochildi" : "Chek bilan avtomatik ochildi"}</p>}
             {a.huquq && a.tekshiruv && <p className={`text-sm ${a.tekshiruv === "takror" ? "font-semibold text-rose-700 dark:text-rose-300" : "text-muted-foreground"}`}>{(a.rasm || a.qr) && ["qr", "rasm", "dmed"].includes(a.tekshiruv) ? "Hujjatni ochib, ismi va kunlarini solishtiring." : TEKSHIRUV[a.tekshiruv]}</p>}
@@ -98,15 +96,19 @@ export function Arizalar() {
               </div>
             )}
             {a.huquq ? (
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                <Button className="h-11 px-2" disabled={band === a.id} onClick={() => void qaror(a, true)}><Check className="h-4 w-4" /> {a.huquq === "otkaz" ? "Rahbariyatga" : a.huquq === "tekshir" ? (a.tekshiruv === "dmed" ? "To'g'ri" : "Chek to'g'ri") : "Tasdiqlash"}</Button>
-                <Button variant="outline" className="h-11 px-2" disabled={band === a.id} onClick={() => void qaror(a, false)}><X className="h-4 w-4" /> {a.huquq === "tekshir" ? "Bekor qilish" : "Rad etish"}</Button>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Button className="h-11 rounded-xl px-2" disabled={band === a.id} onClick={() => void qaror(a, true)}><Check className="h-4 w-4" /> {a.huquq === "otkaz" ? "Rahbariyatga" : a.huquq === "tekshir" ? (a.tekshiruv === "dmed" ? "To'g'ri" : "Chek to'g'ri") : "Tasdiqlash"}</Button>
+                <Button variant="outline" className="h-11 rounded-xl px-2" disabled={band === a.id} onClick={() => void qaror(a, false)}><X className="h-4 w-4" /> {a.huquq === "tekshir" ? "Bekor qilish" : "Rad etish"}</Button>
               </div>
             ) : <p className={`text-sm font-semibold ${holati(a).rang}`}>{holati(a).nom}{a.qaror_kim && `, ${a.qaror_kim}`}</p>}
           </li>
         ))}
       </ul>
-      {korilgan.length > 0 && <Button variant="ghost" className="mt-1 h-11 w-full" onClick={() => setHammasi(!hammasi)}>{hammasi ? "Yig'ish" : `Ko'rib chiqilganlar (${korilgan.length})`}</Button>}
+      <div className="flex divide-x border-t">
+        <button type="button" disabled={!!band} onClick={() => pdf.current?.click()} className="flex min-h-12 flex-1 items-center justify-center gap-2 px-2 py-2 text-sm font-semibold text-primary hover:bg-muted/50">{band === "dmed" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4 shrink-0" />} <span>DMED ma'lumotnomasi</span></button>
+        {korilgan.length > 0 && <button type="button" onClick={() => setHammasi(!hammasi)} className="min-h-12 flex-1 px-2 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted/50">{hammasi ? "Yig'ish" : `Ko'rib chiqilgan: ${korilgan.length}`}</button>}
+      </div>
+      <input ref={pdf} type="file" accept="application/pdf,.pdf" className="hidden" aria-label="DMED ma'lumotnomasi" onChange={(e) => void dmed(e.target.files?.[0])} />
       {ochiq && <HujjatOyna a={ochiq} yop={() => setOchiq(null)} />}
     </section>
   );
