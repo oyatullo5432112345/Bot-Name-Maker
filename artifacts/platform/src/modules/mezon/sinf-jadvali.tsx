@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Royxat } from "@/components/royxat";
 import { api } from "@/lib/face";
-import { daraja, orta } from "./fan-natija";
+import { Belgi, Shkala, orta } from "./fan-natija";
 
 interface Qator { id: string; ism: string; baholar: Record<string, { foiz: number; fb: number | null; bsb: number | null; bsb_max: number; chsb: number | null }>; sababsiz: number; sababli: number; kech: number; boshqa: number }
 
@@ -38,7 +38,7 @@ export function SinfJadvali({ sinf, chorak, tur }: { sinf: string; chorak: strin
     const v = b[k], max = k === "bsb" ? b.bsb_max : 40;
     return v === null || !max ? null : { matn: String(v), foiz: (v / max) * 100 };
   };
-  const foiz = (n: number | null) => (n === null ? "–" : `${n}%`), fanOrta = (f: string) => orta(data.oquvchilar.map((o) => qiymat(o.baholar[f])?.foiz)), bolaOrta = (o: Qator) => orta(data.fanlar.map((f) => qiymat(o.baholar[f])?.foiz));
+  const fanOrta = (f: string) => orta(data.oquvchilar.map((o) => qiymat(o.baholar[f])?.foiz)), bolaOrta = (o: Qator) => orta(data.fanlar.map((f) => qiymat(o.baholar[f])?.foiz));
   return (
     <div className="space-y-3">
       {summativ && (
@@ -50,13 +50,14 @@ export function SinfJadvali({ sinf, chorak, tur }: { sinf: string; chorak: strin
           <thead><tr><th scope="col" className={`${QOTGAN} py-2 align-bottom font-semibold`}>O'quvchi</th><th scope="col" className="min-w-16 px-1 pb-2 align-bottom font-semibold">Umumiy</th>
             {data.fanlar.map((f) => <th key={f} scope="col" className="h-36 min-w-12 px-1 pb-2 align-bottom font-medium"><span className="mx-auto inline-block max-h-32 rotate-180 overflow-hidden whitespace-nowrap text-left [writing-mode:vertical-rl]">{f}</span></th>)}</tr></thead>
           <tbody>
-            <tr className="font-bold"><th scope="row" className={`${QOTGAN} py-2.5`}>Butun sinf</th><td className="bg-primary/10 text-base tabular-nums">{foiz(orta(data.oquvchilar.map(bolaOrta)))}</td>{data.fanlar.map((f) => <td key={f} className="bg-primary/10 tabular-nums">{foiz(fanOrta(f))}</td>)}</tr>
+            <tr className="font-bold"><th scope="row" className={`${QOTGAN} py-2.5`}>Butun sinf</th><td className="bg-primary/10 text-base tabular-nums"><Belgi foiz={orta(data.oquvchilar.map(bolaOrta))} /></td>{data.fanlar.map((f) => <td key={f} className="bg-primary/10 tabular-nums"><Belgi foiz={fanOrta(f)} /></td>)}</tr>
             {data.oquvchilar.map((o) => (
-            <tr key={o.id}><th scope="row" className={`${QOTGAN} break-words py-2 font-medium leading-snug`}>{o.ism}</th><td className="text-base font-bold tabular-nums">{foiz(bolaOrta(o))}</td>
-              {data.fanlar.map((f) => { const b = qiymat(o.baholar[f]); return <td key={f} className="px-1 py-2 tabular-nums">{b ? <span className="mx-auto block w-9">{b.matn}<span aria-hidden className={`mt-0.5 block h-1 rounded-full ${daraja(b.foiz)}`} /></span> : <span className="text-muted-foreground">–</span>}</td>; })}</tr>
+            <tr key={o.id}><th scope="row" className={`${QOTGAN} break-words py-2 font-medium leading-snug`}>{o.ism}</th><td className="text-base font-bold tabular-nums"><Belgi foiz={bolaOrta(o)} /></td>
+              {data.fanlar.map((f) => { const b = qiymat(o.baholar[f]); return <td key={f} className="px-1 py-2 tabular-nums"><Belgi foiz={b ? b.foiz : null} matn={b?.matn} /></td>; })}</tr>
           ))}</tbody>
         </table>
       </div>
+      <Shkala />
       <p className="text-sm text-muted-foreground">{k === "foiz" ? "Raqamlar foizda. Kundalik, BSB va CHSB ballaridan nechtasi olingani." : k === "bsb" ? "Olingan BSB ballari, eng ko'pi 50. Umumiy ustun foizda." : "Olingan CHSB ballari, eng ko'pi 40. Umumiy ustun foizda."}</p>
       {!summativ && <p className="text-sm text-muted-foreground">Bu chorakda BSB va CHSB ballari hali yo'q. Fan jurnali fayli yuklansa chiqadi.</p>}
     </div>

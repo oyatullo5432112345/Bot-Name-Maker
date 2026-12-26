@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { uzKun, uzToday } from "@/lib/uz-date";
 import { useBandlik } from "@/lib/yangilanish";
-import { QOIDA, TUR, qoldirganMatni, type Natija, type Tur } from "./fan-natija";
+import { Belgi, QOIDA, Shkala, TUR, qoldirganMatni, type Natija, type Tur } from "./fan-natija";
 import { QOTGAN } from "./sinf-jadvali";
 
 interface Ish { id: string; tur: Tur; max: number; sana: string; ustoz: string; tahrir: boolean }
@@ -68,15 +68,16 @@ function Varaq({ joy }: { joy: Joy }) {
                   <th data-yakun scope="col" className="min-w-14 border-l px-1 font-semibold">Ball</th><th scope="col" className="min-w-16 px-1 font-semibold">Foiz</th><th scope="col" className="min-w-16 px-1 font-semibold">Qoldirgan</th></tr></thead>
                 <tbody>{oquvchilar.map((o) => (
                   <tr key={o.id}><th scope="row" className={`${QOTGAN} break-words py-1.5 text-sm font-medium leading-snug`}>{o.ism}</th>
-                    {ishlar.map((i) => <td key={i.id} className={`tabular-nums ${i.tur === "fb" ? "" : "bg-primary/10 font-semibold"}`}>{o.ballar[i.id]}</td>)}
+                    {ishlar.map((i) => <td key={i.id} className={`tabular-nums ${i.tur === "fb" ? "" : "bg-primary/10 font-semibold"}`}>{o.ballar[i.id] !== undefined && <Belgi foiz={(o.ballar[i.id]! / i.max) * 100} matn={o.ballar[i.id]} />}</td>)}
                     <td className="border-l font-bold tabular-nums">{o.natija && o.natija.mumkin > 0 && <>{o.natija.bsb === null && o.natija.chsb === null ? o.natija.fb : o.natija.jami}<span className="text-xs font-normal text-muted-foreground">/{o.natija.mumkin}</span></>}</td>
-                    <td className="p-1 font-bold tabular-nums">{o.natija?.foiz != null && `${o.natija.foiz}%`}</td>
+                    <td className="p-1 font-bold tabular-nums">{o.natija?.foiz != null && <Belgi foiz={o.natija.foiz} />}</td>
                     <td className="tabular-nums" title={o.natija?.qoldirgan ? qoldirganMatni(o.natija.qoldirgan) : undefined}>{o.natija?.qoldirgan && <span className={o.natija.qoldirgan.sababsiz ? "font-semibold text-rose-700 dark:text-rose-300" : ""}>{o.natija.qoldirgan.sababsiz + o.natija.qoldirgan.sababli + o.natija.qoldirgan.boshqa}</span>}</td></tr>
                 ))}</tbody>
               </table>
             </div>
           </div>
         )}
+        <Shkala />
         <p className="text-sm text-muted-foreground"><span>Ball qo'yish yoki tuzatish uchun sanani bosing.</span> <span>{QOIDA}</span></p>
       </section>
       {ishlar.length > 0 && <section className="space-y-3"><h2 className="text-lg font-bold">Qo'yilgan ishlar</h2>
