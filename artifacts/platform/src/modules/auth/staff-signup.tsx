@@ -1,6 +1,7 @@
 // O'qituvchining ro'yxatdan o'tishi: rahbariyat bergan ID → platforma tanidi → o'zi yaratgan parol.
 import { useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, LockKeyhole } from "lucide-react";
+import { BOSH_TELEFON, TelefonMaydoni, toliqTelefon } from "./telefon-maydoni";
 import { KodKataklar, TogriMuhr, togriKutish, type KodNatija } from "./kod-kataklar";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
@@ -36,6 +37,8 @@ export function StaffSignup({ onSuccess, onLogin }: { onSuccess: (d: Session) =>
   const [men, setMen] = useState<Men | null>(null);
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
+  const [telefon, setTelefon] = useState(BOSH_TELEFON);
+  const [otgan, setOtgan] = useState(false);
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -55,8 +58,9 @@ export function StaffSignup({ onSuccess, onLogin }: { onSuccess: (d: Session) =>
     const r = await fetch(`${API_BASE}/staff-signup${yol}`, {
       method: "POST", headers: { "Content-Type": "application/json", "X-Qurilma": qurilma() }, body: JSON.stringify(body),
     });
-    const d = (await r.json().catch(() => ({}))) as T & { error?: string; kutish?: number };
+    const d = (await r.json().catch(() => ({}))) as T & { error?: string; kutish?: number; code?: string };
     if (r.ok) return d;
+    if (d.code === "already_registered") { setOtgan(true); setMen(null); setLoginId(""); }
     setError(d.error ?? "Bo'lmadi. Qayta urinib ko'ring.");
     if (d.kutish) { setHozir(Date.now()); setGacha(Date.now() + d.kutish * 1000); }
     if (r.status === 401 || d.kutish) { setMen(null); setNatija({ tur: "xato", kod: loginId }); setLoginId(""); }
@@ -85,10 +89,10 @@ export function StaffSignup({ onSuccess, onLogin }: { onSuccess: (d: Session) =>
 
   const saqla = (e: FormEvent) => {
     e.preventDefault();
-    const problem = passwordProblem(password) ?? (password !== repeat ? "Ikkala parol bir xil emas" : null);
+    const problem = passwordProblem(password) ?? (password !== repeat ? "Ikkala parol bir xil emas" : null) ?? (toliqTelefon(telefon.matn) ? null : "Telefon raqamingizni to'liq yozing. Masalan: 90 123 45 67");
     if (problem) { setError(problem); return; }
     void bajar(async () => {
-      const d = await yubor<Session>("", { login_id: loginId, password });
+      const d = await yubor<Session>("", { login_id: loginId, password, telefon: telefon.matn, tg_kontakt: telefon.tgKontakt });
       if (!d) return;
       localStorage.setItem("talim_auth_token", d.token);
       setSession(d);
@@ -105,6 +109,16 @@ export function StaffSignup({ onSuccess, onLogin }: { onSuccess: (d: Session) =>
   );
 
   const xato = error && <div role="alert" className="mb-3 p-3 rounded-xl text-sm bg-red-500/30 border border-red-300/50">{error}</div>;
+
+  if (otgan) return (
+    <div className="py-2 text-center">
+      <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-300" />
+      <p className="mt-3 font-semibold">Siz ro‘yxatdan o‘tgansiz</p>
+      <p className="mt-2 text-sm text-white/70">Bu ID bilan qayta ro‘yxatdan o‘tib bo‘lmaydi. ID va o‘zingiz yaratgan parol bilan kiring.</p>
+      <button type="button" onClick={onLogin} className={`${TUGMA} mt-5`}>Kirish</button>
+      <button type="button" onClick={() => { setOtgan(false); setError(""); }} className="mt-2 min-h-11 text-sm text-white/80 underline">Boshqa ID yozish</button>
+    </div>
+  );
 
   if (men) return (
     <form onSubmit={saqla} noValidate>
@@ -128,6 +142,7 @@ export function StaffSignup({ onSuccess, onLogin }: { onSuccess: (d: Session) =>
         <label className="flex min-h-11 items-center gap-2 text-white/80 text-sm">
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="w-5 h-5" /> Parolni ko‘rsatish
         </label>
+        <TelefonMaydoni value={telefon} onChange={(v) => { setTelefon(v); setError(""); }} />
         <button type="submit" disabled={loading} className={TUGMA}>{loading && <Loader2 className="w-5 h-5 animate-spin" />} Parolni saqlash</button>
         <button type="button" onClick={() => { setMen(null); setLoginId(""); setPassword(""); setRepeat(""); setError(""); }} className="min-h-11 text-white/80 text-sm underline">Bu men emasman</button>
       </div>

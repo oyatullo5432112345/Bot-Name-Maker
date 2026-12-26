@@ -1,6 +1,6 @@
 import { TilTanlash } from "@/components/til-tanlash";
 // Kirish sahifasi: logotip, tuman maktablarining aylanuvchi lavhalari (maktab-lavhalari.tsx) va kim kirishini tanlash.
-// Tugma bosilsa panel ochiladi: o'quvchi va ro'yxatdan o'tish (maktab → sinf → ism → 4 xonali ID), o'qituvchi (5 xonali ID + parol),
+// Tugma bosilsa panel ochiladi: o'quvchi va ro'yxatdan o'tish (maktab → sinf → ism → 4 xonali ID; ro'yxatdan o'tishda telefon ham), o'qituvchi (5 xonali ID + parol),
 // Ro'yxatdan o'tishda avval kim ekani so'raladi: o'quvchi yoki o'qituvchi (staff-signup.tsx).
 // Face ID (maktab → yuz). Panel faqat tugma bosilganda ko'rinadi.
 
@@ -12,6 +12,7 @@ import { KodKataklar, TogriMuhr, togriKutish, type KodNatija } from "./kod-katak
 import { Guirlanda } from "@/components/qish-bezak";
 import { MaktabLavhalari } from "./maktab-lavhalari";
 import { LoginFace } from "./login-face";
+import { BOSH_TELEFON, TelefonMaydoni, toliqTelefon } from "./telefon-maydoni";
 import { StaffSignup } from "./staff-signup";
 import { CheckCircle2, ChevronLeft, ChevronRight, X, Loader2, Hash, Eye, EyeOff, ScanFace, Search, UserPlus, UsersRound } from "lucide-react";
 
@@ -42,6 +43,7 @@ export default function Login() {
   const [className, setClassName] = useState("");
   const [student, setStudent] = useState<Student | null>(null);
   const [pin, setPin] = useState("");
+  const [telefon, setTelefon] = useState(BOSH_TELEFON);
   const [showPin, setShowPin] = useState(false);
   const [natija, setNatija] = useState<KodNatija | null>(null);
 
@@ -107,14 +109,25 @@ export default function Login() {
     if (!school) return;
     setClassName(cn);
     setLoading(true);
-    const r = await fetch(`${API_BASE}/students/public?maktab_id=${school.id}&class_name=${encodeURIComponent(cn)}`).catch(() => null);
+    const r = await fetch(`${API_BASE}/students/public?maktab_id=${school.id}&class_name=${encodeURIComponent(cn)}${isRegister ? "&yangi=1" : ""}`).catch(() => null);
     setStudents(r && r.ok ? await r.json() : []);
     setLoading(false);
     setStStep("student");
   }
 
+  /** Ro'yxatda ismi yo'q o'quvchi: allaqachon o'tgan, shu sinfdan kirish oynasiga o'tadi */
+  async function kirishgaOt() {
+    if (!school) return;
+    setSheet("student");
+    setLoading(true);
+    const r = await fetch(`${API_BASE}/students/public?maktab_id=${school.id}&class_name=${encodeURIComponent(className)}`).catch(() => null);
+    setStudents(r && r.ok ? await r.json() : []);
+    setLoading(false);
+  }
+
   async function submitPin() {
     if (!student || pin.length < 4 || loading || natija?.tur === "togri") return;
+    if (isRegister && !toliqTelefon(telefon.matn)) { setError("Telefon raqamingizni to'liq yozing. Masalan: 90 123 45 67"); return; }
     setLoading(true);
     setError("");
     setNotice("");
@@ -122,11 +135,11 @@ export default function Login() {
       const r = await fetch(`${API_BASE}/auth/${isRegister ? "register" : "pin-login"}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ login: student.login, pin }),
+        body: JSON.stringify({ login: student.login, pin, ...(isRegister ? { telefon: telefon.matn, tg_kontakt: telefon.tgKontakt } : {}) }),
       });
       const d = (await r.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; code?: string; token?: string };
       // Boshqa tugmani bosib qo'ygan bo'lsa: ism va ID saqlanadi, faqat amal almashadi
-      if (d.code === "not_registered") { setSheet("register"); setNotice("ID to'g'ri! Endi ro'yxatdan o'tishni tasdiqlang."); return; }
+      if (d.code === "not_registered") { setSheet("register"); setNotice("ID to'g'ri! Endi telefon raqamingizni yozib, ro'yxatdan o'ting."); return; }
       if (d.code === "already_registered") { setSheet("student"); setNotice("Siz ro'yxatdan o'tgansiz. Kirish tugmasini bosing."); return; }
       if (!r.ok || !d.token) { setError(d.error || "ID noto'g'ri"); setPin(""); if (r.status === 401) setNatija({ tur: "xato", kod: pin }); return; }
       localStorage.setItem("talim_auth_token", d.token);
@@ -256,8 +269,15 @@ export default function Login() {
                 )}
 
                 {studentFlow && stStep === "student" && (
-                  <List qidirish loading={loading} empty="O‘quvchilar topilmadi"
+                  <>
+                  <List qidirish loading={loading} empty={isRegister ? "Bu sinfda hamma ro‘yxatdan o‘tgan." : "O‘quvchilar topilmadi"}
                     items={students.map(s => ({ key: s.login, label: s.full_name, onClick: () => { setStudent(s); setPin(""); setNatija(null); setStStep("pin"); } }))} />
+                  {isRegister && !loading && (
+                    <button type="button" onClick={() => void kirishgaOt()} className="mt-3 w-full rounded-xl border border-white/20 px-4 py-3 text-left text-sm">
+                      <b className="block text-base">Ismingiz yo‘qmi?</b><span className="text-white/75">Demak ro‘yxatdan o‘tgansiz. Kirish uchun shu yerni bosing.</span>
+                    </button>
+                  )}
+                  </>
                 )}
 
                 {studentFlow && stStep === "pin" && (
@@ -272,6 +292,7 @@ export default function Login() {
                       onChange={(v) => { setPin(v); setError(""); }}
                       autoComplete="one-time-code" autoFocus aria-label="4 xonali ID" aria-invalid={!!error}
                       onKeyDown={(e) => { if (e.key === "Enter") void submitPin(); }} />
+                    {isRegister && <div className="mt-4"><TelefonMaydoni value={telefon} onChange={(v) => { setTelefon(v); setError(""); }} /></div>}
                     <button data-kod-tugma onClick={submitPin} disabled={pin.length < 4 || (loading && natija?.tur !== "togri")}
                       className="relative overflow-hidden w-full h-14 mt-4 rounded-xl bg-blue-600 text-white font-bold disabled:opacity-40 flex items-center justify-center gap-2">
                       {loading && <Loader2 className="w-5 h-5 animate-spin" />} {isRegister ? "Ro'yxatdan o'tish" : "Kirish"}

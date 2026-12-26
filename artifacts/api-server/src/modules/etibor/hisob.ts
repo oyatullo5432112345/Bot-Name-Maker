@@ -1,4 +1,5 @@
 // E'tibor kerak bo'lgan o'quvchilar: davomat (Face ID) va baholardan. Faqat o'qiydi, "gaplashdim" belgisi alohida jadvalda.
+import { telefonTayyor } from "../auth/telefon.js";
 import { query } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 import { holidaysBetween } from "../../lib/tatil.js";
@@ -55,13 +56,14 @@ export interface Qator extends Xulosa {
 export async function etiborRoyxati(mid: number, sinf: string | null): Promise<Qator[]> {
   await tayyor;
   await mezonTayyor;
+  await telefonTayyor;
   const dan = uzDateStr(-DAVR), gacha = uzDateStr(-1); // bugungi kun hali tugamagan
   const tatil = [...(await holidaysBetween(mid, dan, gacha))];
   const [oquvchilar, kunlar, baholar] = await Promise.all([
     query<{ login: string; ism: string; sinf: string; telefon: string; ish: Qator["ish"] }>(
       `SELECT u.login, u.full_name AS ism, u.class_name AS sinf,
               COALESCE((SELECT a.telefon FROM oila_azolari men JOIN oila_azolari a ON a.oila = men.oila AND a.ochirildi IS NULL AND a.tur = 'tashqi' AND a.telefon <> ''
-                         WHERE men.shaxs = u.id AND men.ochirildi IS NULL ORDER BY a.qoshildi LIMIT 1), NULLIF(u.phone_number, ''), '') AS telefon,
+                         WHERE men.shaxs = u.id AND men.ochirildi IS NULL ORDER BY a.qoshildi LIMIT 1), NULLIF(u.phone_number, ''), '+' || NULLIF(u.telefon_ozi, ''), '') AS telefon,
               (SELECT jsonb_build_object('kim', e.kim, 'izoh', e.izoh, 'sana', to_char(e.vaqt AT TIME ZONE 'Asia/Tashkent', 'DD.MM.YYYY')) FROM etibor_ish e
                 WHERE e.login = u.login AND e.vaqt > NOW() - make_interval(days => $3) ORDER BY e.vaqt DESC LIMIT 1) AS ish
          FROM users u WHERE u.maktab_id = $1 AND u.class_name <> '' AND ($2::text IS NULL OR u.class_name = $2) ORDER BY u.class_name, u.full_name`, [mid, sinf, TINCH]),

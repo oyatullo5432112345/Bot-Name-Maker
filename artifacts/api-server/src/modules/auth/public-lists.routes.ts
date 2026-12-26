@@ -67,7 +67,7 @@ router.get("/classes/public", async (req, res): Promise<void> => {
   }
 });
 
-// GET /api/students/public?maktab_id=&class_name= — o'quvchilar ro'yxati
+// GET /api/students/public?maktab_id=&class_name=[&yangi=1] — o'quvchilar ro'yxati; yangi=1: faqat hali ro'yxatdan o'tmaganlar
 router.get("/students/public", async (req, res): Promise<void> => {
   const mid = Number(req.query["maktab_id"]);
   const cn = String(req.query["class_name"] ?? "").trim();
@@ -77,8 +77,8 @@ router.get("/students/public", async (req, res): Promise<void> => {
   }
   try {
     const rows = await query<{ login: string; full_name: string }>(
-      "SELECT login, full_name FROM users WHERE maktab_id = $1 AND class_name = $2 ORDER BY full_name",
-      [mid, cn]
+      "SELECT login, full_name FROM users WHERE maktab_id = $1 AND class_name = $2 AND ($3 = FALSE OR NOT pin_set) ORDER BY full_name",
+      [mid, cn, req.query["yangi"] === "1"]
     );
     res.json(rows);
   } catch (err) {

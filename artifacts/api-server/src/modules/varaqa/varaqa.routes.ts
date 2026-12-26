@@ -1,5 +1,6 @@
 // Shaxsiy varaqa: har bir o'quvchi va xodimning ma'lumoti va hujjatlari.
 // Ma'lumotni egasi, o'z sinfiga rahbar va maktab rahbariyati ko'radi. Hujjatlar faqat Face ID dan keyin ochiladi.
+import { telefonlar } from "../auth/telefon.js";
 import { Router, type IRouter, type Request, type RequestHandler } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { isRateLimited } from "../../lib/rate-limit.js";
@@ -39,14 +40,14 @@ const sanaOqi = (v: unknown): string | null => {
 };
 
 router.get("/varaqa", requireAuth, amal(async (req, k) => {
-  const { login, ...e } = await egaTop(k, req.query);
+  const { login, phone, telefon_ozi, telefon_tg, ...e } = await egaTop(k, req.query);
   const [m, h, yuz] = await Promise.all([
     queryOne<{ nom: string; tuman: string }>("SELECT nom, tuman FROM maktablar WHERE id = $1", [e.maktab_id]),
     queryOne<{ n: number }>("SELECT COUNT(*)::int AS n FROM hujjatlar WHERE egasi = $1 AND ega_id = $2 AND ochirildi IS NULL", [e.egasi, e.id]),
     yuzNamunalari(k.login),
   ]);
   return {
-    ...e, login: e.ozi ? undefined : login, maktab: m?.nom ?? "", tuman: m?.tuman ?? "", hujjat_soni: h?.n ?? 0,
+    ...e, telefonlar: telefonlar(phone, telefon_ozi, telefon_tg), login: e.ozi ? undefined : login, maktab: m?.nom ?? "", tuman: m?.tuman ?? "", hujjat_soni: h?.n ?? 0,
     // Hujjatni nima bilan ochadi
     usul: yuz.length ? "yuz" : k.rol === "admin" ? "parol" : "yoq",
     yuz_qoshadi: ENROLL.includes(k.rol),
