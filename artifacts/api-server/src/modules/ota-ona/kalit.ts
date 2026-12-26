@@ -4,7 +4,8 @@ import type { Request } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { isRateLimited } from "../../lib/rate-limit.js";
 import { Refusal } from "../../lib/reply-error.js";
-import { sohaImzosi } from "../auth/session.js";
+import { namunami } from "../admin/namuna.js";
+import { getAuthUser, sohaImzosi } from "../auth/session.js";
 import { tayyor as oilaTayyor } from "../oila/ombor.js";
 import { tayyor } from "./schema.js";
 
@@ -25,6 +26,11 @@ export interface Bola { login: string; full_name: string; class_name: string; ma
 export async function bolaniTop(req: Request): Promise<Bola> {
   const ip = String(req.headers["x-forwarded-for"] ?? req.ip ?? "").split(",")[0]!.trim();
   await tayyor;
+  const n = getAuthUser(`Bearer ${String(req.headers["x-ota-ona"] ?? "")}`); // bosh admin namuna ota-ona sifatida ko'ryapti
+  if (namunami(n) && n!["_otaOna"]) {
+    const m = await queryOne<{ nom: string }>("SELECT nom FROM maktablar WHERE id = $1", [n!["maktab_id"]]);
+    return { login: String(n!["login"]), full_name: String(n!["full_name"]), class_name: String(n!["class_name"]), maktab_id: Number(n!["maktab_id"]), maktab: m?.nom ?? "" };
+  }
   const id = kalitdanId(String(req.headers["x-ota-ona"] ?? ""));
   const bola = id && await queryOne<Bola>(
     `UPDATE ota_ona_havolalar h SET oxirgi_kirish = NOW()

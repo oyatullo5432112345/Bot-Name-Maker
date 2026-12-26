@@ -5,6 +5,7 @@ import { query, queryOne } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 import { Refusal } from "../../lib/reply-error.js";
 import { getAuthUser, MANAGE_ROLES, schoolOf } from "../auth/session.js";
+import { namunami, namunaSinf } from "../admin/namuna.js";
 import { IS_HEAD } from "../staff/class-teacher.js";
 
 // migrations/044_varaqa.sql bilan bir xil
@@ -29,7 +30,7 @@ CREATE TABLE IF NOT EXISTS hujjatlar (
 CREATE INDEX IF NOT EXISTS hujjatlar_ega ON hujjatlar (egasi, ega_id) WHERE ochirildi IS NULL;
 `).catch((err) => logger.error({ err }, "hujjatlar jadvalini yaratishda xato"));
 
-export interface Kim { rol: string; id: string; login: string; ism: string; maktab: number | null }
+export interface Kim { rol: string; id: string; login: string; ism: string; maktab: number | null; /** Bosh admin namuna profil bilan ko'ryapti */ namuna?: { sinf: string | null; class_name: string } }
 export interface Ega {
   egasi: "oquvchi" | "xodim"; id: string; login: string; full_name: string; maktab_id: number | null; telegram_id: number | null;
   class_name: string; role: string; phone: string; telefon_ozi: string; telefon_tg: string; birthday: string | null; jins: string; ish_boshladi: string | null; toifa: string;
@@ -39,7 +40,8 @@ export interface Ega {
 
 export function kim(req: Request): Kim {
   const u = getAuthUser(req.headers.authorization) ?? {};
-  return { rol: String(u["role"] ?? ""), id: String(u["id"] ?? ""), login: String(u["login"] ?? ""), ism: String(u["full_name"] ?? ""), maktab: schoolOf(u) };
+  return { rol: String(u["role"] ?? ""), id: String(u["id"] ?? ""), login: String(u["login"] ?? ""), ism: String(u["full_name"] ?? ""), maktab: schoolOf(u),
+    ...(namunami(u) ? { namuna: { sinf: namunaSinf(u)?.name ?? null, class_name: String(u["class_name"] ?? "") } } : {}) };
 }
 export const rahbar = (k: Kim) => MANAGE_ROLES.includes(k.rol);
 
@@ -65,6 +67,10 @@ export async function egaTop(k: Kim, q: { o?: unknown; x?: unknown; a?: unknown 
     };
   }
   const o = typeof q.o === "string" ? q.o : "", x = typeof q.x === "string" ? q.x : "";
+  if (!o && !x && k.namuna) return {
+    egasi: k.rol === "student" ? "oquvchi" : "xodim", id: k.id, login: k.login, full_name: k.ism, maktab_id: k.maktab, telegram_id: null, class_name: k.rol === "student" ? k.namuna.class_name : "", role: k.rol,
+    phone: "", telefon_ozi: "", telefon_tg: "", birthday: null, jins: "", ish_boshladi: null, toifa: "", ozi: true,
+  };
   const e = o ? await queryOne<Ega>(`${OQUVCHI} WHERE telegram_id::text = $1`, [o])
     : x ? await queryOne<Ega>(`${XODIM} WHERE id::text = $1`, [x])
     : k.rol === "student" ? await queryOne<Ega>(`${OQUVCHI} WHERE login = $1`, [k.login])
@@ -74,6 +80,7 @@ export async function egaTop(k: Kim, q: { o?: unknown; x?: unknown; a?: unknown 
   if (ozi) return { ...e, ozi };
   const maktabida = k.maktab === null || e.maktab_id === k.maktab;
   if (maktabida && rahbar(k)) return { ...e, ozi };
+  if (maktabida && e.egasi === "oquvchi" && k.namuna?.sinf && k.namuna.sinf === e.class_name) return { ...e, ozi };
   if (maktabida && e.egasi === "oquvchi" && k.rol !== "student" && await queryOne(
     `SELECT 1 FROM staff s JOIN classes c ON ${IS_HEAD} WHERE s.id::text = $1 AND c.maktab_id = $2 AND c.name = $3`, [k.id, e.maktab_id, e.class_name])) return { ...e, ozi };
   throw new Refusal(404, "Varaqa topilmadi");
@@ -85,6 +92,7 @@ export async function boshqaradi(k: Kim): Promise<{ mid: number; sinf: string | 
     if (k.maktab === null) throw new Refusal(400, "Avval maktabni tanlang");
     return { mid: k.maktab, sinf: null };
   }
+  if (k.namuna?.sinf && k.maktab !== null) return { mid: k.maktab, sinf: k.namuna.sinf };
   const c = k.rol === "student" ? null : await queryOne<{ name: string; maktab_id: number }>(
     `SELECT c.name, c.maktab_id FROM staff s JOIN classes c ON ${IS_HEAD} WHERE s.id::text = $1 LIMIT 1`, [k.id]);
   if (!c) throw new Refusal(403, "Ruxsat yo'q");

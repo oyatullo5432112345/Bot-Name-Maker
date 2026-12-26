@@ -32,7 +32,7 @@ function tugmalar(role: string): Tugma[] {
     case "zavuch": return [T.jadval, T.baho, T.monitoring, T.faollik, T.elon];
     case "admin": return [T.baho, T.monitoring, T.faollik, T.olimpiada, T.elon];
     case "mudir": return [T.olimpiada];
-    default: return [T.kutubxona, T.jadval, T.monitoring, T.elon];
+    default: return [T.kutubxona, T.jadval, T.elon];
   }
 }
 

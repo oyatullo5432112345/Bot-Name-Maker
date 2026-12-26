@@ -12,6 +12,7 @@ import { isMsgPaused } from "../faceid/settings.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
 import { guard } from "../auth/student-ids.routes.js";
 import { classOfStaff } from "../staff/class-teacher.js";
+import { namunaSinf } from "../admin/namuna.js";
 import { kutayotganlar, sorovQarori, tayyor } from "./sorov.js";
 
 const router: IRouter = Router();
@@ -22,7 +23,7 @@ async function doira(req: Request): Promise<Doira> {
   const mid = schoolOf(u);
   if (MANAGE.includes(u.role)) return { u, mid, rahbar: true, sinf: null };
   const me = await queryOne<{ id: string; class_id: string | null }>("SELECT id, class_id FROM staff WHERE id::text = $1", [String(u["id"])]);
-  return { u, mid, rahbar: false, sinf: me ? (await classOfStaff(me.id, me.class_id))?.id ?? null : null };
+  return { u, mid, rahbar: false, sinf: me ? (await classOfStaff(me.id, me.class_id))?.id ?? null : namunaSinf(u)?.id ?? null };
 }
 const maktabi = (d: Doira): number => { if (d.mid === null) throw new Refusal(400, "Avval maktabni tanlang"); return d.mid; };
 

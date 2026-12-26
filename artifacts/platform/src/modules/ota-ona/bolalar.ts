@@ -1,5 +1,6 @@
 // Shu telefonda ochilgan bolalar. Kalit manzildan olinib, telefon xotirasida saqlanadi.
 import { useEffect, useState } from "react";
+import { namunaOtaOna } from "@/lib/korish";
 
 export interface SaqlanganBola { kalit: string; ism: string }
 const JOY = "talim_ota_ona";
@@ -13,7 +14,7 @@ const oqi = (): SaqlanganBola[] => {
     return Array.isArray(v) ? v.filter((b): b is SaqlanganBola => typeof b?.kalit === "string" && typeof b?.ism === "string") : [];
   } catch { return []; }
 };
-const yoz = (b: SaqlanganBola[]) => { try { localStorage.setItem(JOY, JSON.stringify(b)); } catch { /* xotira yopiq: faqat shu safar ishlaydi */ } };
+const yoz = (b: SaqlanganBola[]) => { if (!namunaOtaOna()) try { localStorage.setItem(JOY, JSON.stringify(b)); } catch { /* xotira yopiq: faqat shu safar ishlaydi */ } };
 
 /** Havoladagi kalitni oladi va manzildan o'chiradi: brauzer tarixi va xato hisobotlarida qolmasin */
 function manzildan(): string | null {
@@ -25,6 +26,8 @@ function manzildan(): string | null {
 
 export function useBolalar() {
   const och = (): { bolalar: SaqlanganBola[]; tanlangan: string | null } => {
+    const namuna = namunaOtaOna(); // bosh admin ko'ryapti: telefondagi haqiqiy bolalar aralashmaydi
+    if (namuna) return { bolalar: [{ kalit: namuna, ism: "" }], tanlangan: namuna };
     const bor = oqi(), yangi = manzildan();
     const bolalar = yangi && !bor.some((b) => b.kalit === yangi) ? [...bor, { kalit: yangi, ism: "" }] : bor;
     if (bolalar !== bor) yoz(bolalar);

@@ -1,5 +1,7 @@
 // Ota-ona sahifasi: bolaning bugungi davomati, baholari va dars jadvali. Hisob ochish shart emas, sinf rahbari bergan havola bilan ochiladi.
 import { TilTanlash } from "@/components/til-tanlash";
+import { KorishQatori } from "@/components/korish-qatori";
+import { namunaOtaOna } from "@/lib/korish";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarCheck, Clock3, DoorOpen, Loader2, LogOut, QrCode, SearchX, WifiOff } from "lucide-react";
@@ -69,6 +71,7 @@ export default function OtaOnaSahifa() {
 
   return (
     <main className="min-h-dvh bg-background pb-12 text-foreground">
+      {namunaOtaOna() && <KorishQatori ism="" />}
       <div className="mx-auto max-w-xl space-y-4 p-4">
         {bolalar.length > 1 && <Tanlov nom="Farzandlaringiz" qiymat={tanlangan ?? ""} tanla={tanla} variantlar={bolalar.map((b) => [b.kalit, b.ism ? birinchiIsm(b.ism) : "Yangi"] as const)} />}
         {!tanlangan ? <Kirish />
@@ -81,7 +84,7 @@ export default function OtaOnaSahifa() {
               ) : (
                 <Xabar Belgi={WifiOff} nom="Ma'lumot kelmadi" matn="Internetni tekshirib, qayta urinib ko'ring."><Button className="h-12 w-full" onClick={() => void refetch()}>Qayta urinish</Button></Xabar>
               )}
-        {data && (
+        {data && !namunaOtaOna() && (
           <Button variant="ghost" className="h-12 w-full text-muted-foreground" onClick={() => setChiqish(true)}><LogOut className="h-4 w-4" /> Bu telefondan olib tashlash</Button>
         )}
         <TilTanlash />
