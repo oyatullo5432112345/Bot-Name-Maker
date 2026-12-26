@@ -112,7 +112,7 @@ function Varaq({ joy }: { joy: Joy }) {
             {oquvchilar.map((o) => (
               <li key={o.id} className="flex items-center gap-3 py-2.5">
                 <div className="min-w-0 flex-1"><p className="break-words font-medium leading-snug">{o.ism}</p>{o.natija && <Qismlar n={o.natija} />}</div>
-                {o.natija ? <b className="shrink-0 text-xl tabular-nums">{o.natija.jami}</b> : <span className="shrink-0 text-sm text-muted-foreground">ball yo'q</span>}
+                {o.natija ? o.natija.mumkin > 0 && <b className="shrink-0 text-xl tabular-nums">{o.natija.jami}</b> : <span className="shrink-0 text-sm text-muted-foreground">ball yo'q</span>}
                 {o.natija?.baho != null && <BahoKatak baho={o.natija.baho} />}
               </li>
             ))}

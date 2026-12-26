@@ -7,7 +7,7 @@ type Tugma = [href: string, icon: LucideIcon, nom: string];
 
 const T = {
   jadval: ["/dars-jadvali", CalendarDays, "Jadval"],
-  baho: ["/baholash", ClipboardList, "Baholar"],
+  baho: ["/baholash", ClipboardList, "Kundalik"],
   vazifa: ["/uy-vazifa", NotebookPen, "Vazifa"],
   oyin: ["/intellektual", Gamepad2, "O'yinlar"],
   elon: ["/announcements", Megaphone, "E'lonlar"],
@@ -19,7 +19,7 @@ const T = {
 } satisfies Record<string, Tugma>;
 
 // Tor joyga sig'adigan ruscha nomlar, qolganlari lug'atdan
-const QISQA_RU: Record<string, string> = { "Jadval": "Уроки", "E'lonlar": "Новости", "Monitoring": "Тесты", "Faollik": "Актив" };
+const QISQA_RU: Record<string, string> = { "Jadval": "Уроки", "E'lonlar": "Новости", "Monitoring": "Тесты", "Faollik": "Актив", "Kundalik": "Kundalik" };
 
 function tugmalar(role: string): Tugma[] {
   switch (role) {

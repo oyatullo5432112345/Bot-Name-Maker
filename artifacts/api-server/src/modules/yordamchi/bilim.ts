@@ -44,11 +44,11 @@ export const BILIM: Mavzu[] = [
 
   // ─── O'qish ────────────────────────────────────────────────────────────────
   { id: "baho-qoyish", kim: "usr", savol: ["baho|ball qoy|kirit|tuzat|ozgar|ochir|saqla|postav", "bsb|chsb kirit|qoy|qayer|qanda|hisob", "bsb|chsb", "=baho|baholash"], yol: "/baholash",
-    uz: "\"Baholash\" bo'limida sinf va fanni tanlang, o'quvchi yoniga baho qo'ying va saqlang. BSB va CHSB ballari ham shu yerda. Xato bahoni faqat uni qo'ygan o'qituvchi tuzatadi.",
-    ru: "В разделе «Оценки» выберите класс и предмет, поставьте оценку рядом с учеником и сохраните. Баллы БСБ и ЧСБ тоже там. Неверную оценку исправляет только тот учитель, который её поставил." },
+    uz: "\"Kundalik.com\" bo'limida sinf va fanni tanlang, o'quvchi yoniga baho qo'ying va saqlang. BSB va CHSB ballari ham shu yerda. Xato bahoni faqat uni qo'ygan o'qituvchi tuzatadi.",
+    ru: "В разделе «Kundalik.com» выберите класс и предмет, поставьте оценку рядом с учеником и сохраните. Баллы БСБ и ЧСБ тоже там. Неверную оценку исправляет только тот учитель, который её поставил." },
   { id: "baho", kim: "om", savol: [`baho|bahoy|bahom|ball|otsenk ${KORINMA}|${XATO}|${QANDAY}|nega|past`, "bsb|chsb", "bahoy|bahom|=baho|baholar|otsenk"], yol: "/baholash",
-    uz: "Baholaringiz \"Baholash\" bo'limida. Bahoni fan o'qituvchisi qo'yadi. Baho ko'rinmasa, u hali qo'yilmagan. Xato deb o'ylasangiz, avval shu fan o'qituvchisidan so'rang: bahoni faqat u tuzatadi.",
-    ru: "Ваши оценки в разделе «Оценки». Их ставит учитель предмета. Если оценки нет, она ещё не поставлена. Если думаете, что она неверная, сначала спросите учителя: исправить может только он." },
+    uz: "Baholaringiz \"Kundalik.com\" bo'limida. Bahoni fan o'qituvchisi qo'yadi. Baho ko'rinmasa, u hali qo'yilmagan. Xato deb o'ylasangiz, avval shu fan o'qituvchisidan so'rang: bahoni faqat u tuzatadi.",
+    ru: "Ваши оценки в разделе «Kundalik.com». Их ставит учитель предмета. Если оценки нет, она ещё не поставлена. Если думаете, что она неверная, сначала спросите учителя: исправить может только он." },
   { id: "jadval-kirit", kim: "r", savol: ["jadval kirit|qosh|yukla|tuz|ozgar|excel", "jadval"], yol: "/dars-jadvali",
     uz: "\"Dars jadvali\" bo'limida sinfni tanlab, darslarni kiritasiz yoki tayyor jadvalni fayldan yuklaysiz. Jadval bo'lmasa, o'quvchilarga dars kunlari ko'rinmaydi.",
     ru: "В разделе «Расписание уроков» выберите класс и введите уроки или загрузите готовое расписание из файла. Без расписания ученики не увидят свои уроки." },

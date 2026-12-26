@@ -148,6 +148,7 @@ GET /markaz/oquvchilar  -
 GET /mezon/fanlar  -
 GET /mezon/holat  -
 GET /mezon/jurnal  -
+GET /mezon/maktablar  -
 GET /mezon/ozim  -
 GET /monitoring/analytics/class/:className  -
 GET /monitoring/analytics/overview  -
@@ -251,6 +252,7 @@ PATCH /elib/books/:id  requireRole
 PATCH /kameralar/:id  -
 PATCH /lab/computers/:id  -
 PATCH /lab/rooms/:id  -
+PATCH /mezon/maktablar  -
 PATCH /mezon/sozlama  -
 PATCH /monitoring/tests/:id/status  -
 PATCH /olimpiada-announce/:id  requireAuth

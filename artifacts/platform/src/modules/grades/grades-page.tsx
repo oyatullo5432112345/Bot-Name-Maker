@@ -1,6 +1,6 @@
 import { AmalMenyu, Karta, Royxat, Yorliq } from "@/components/royxat";
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/use-auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import { toast } from "@/hooks/use-toast";
 import { Tanlov } from "@/components/forma";
 import { api } from "@/lib/face";
 import { MezonJurnal } from "@/modules/mezon/mezon-jurnal";
+import { MezonMaktablar } from "@/modules/mezon/mezon-maktablar";
 import { MezonOquvchi } from "@/modules/mezon/mezon-oquvchi";
 import { EmaktabYuklash } from "@/modules/mezon/emaktab-yuklash";
 import { MezonSozlama } from "@/modules/mezon/mezon-sozlama";
@@ -233,6 +234,7 @@ function AddGradeDialog({ onAdded }: { onAdded: () => void }) {
 
 export default function BaholashPage() {
   const [limit, setLimit] = useState(QADAM);
+  useEffect(() => localStorage.setItem("talim_kundalik_ochildi", "1"), []); // bosh sahifadagi "Yangi" belgisi o'chadi
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -292,9 +294,14 @@ export default function BaholashPage() {
 
   return (
     <div className="space-y-6">
-      <BolimSarlavha rasm="baho" nom="Baholash tizimi" izoh={isStudent ? "Mening baholarim" : "O'quvchilar baholari"} />
-      {mezon && (rahbariyat || (isTeacher && mezon.yoqilgan)) && (
-        <div className="grid gap-3 lg:grid-cols-2">{rahbariyat && <MezonSozlama dan={mezon.dan} />}<EmaktabYuklash yoqaOladi={rahbariyat} /></div>
+      <BolimSarlavha rasm="baho" nom="Kundalik.com" izoh={isStudent ? "Baholarim va qoldirgan darslarim" : "Baholar, BSB va CHSB, qoldirilgan darslar"} />
+      {isTeacher && (mezon || user?.role === "admin") && (
+        <div className="divide-y rounded-2xl border bg-card">
+          {mezon && <EmaktabYuklash yoqaOladi={rahbariyat} />}
+          {mezon && rahbariyat && <MezonSozlama dan={mezon.dan} />}
+          {user?.role === "admin" && <MezonMaktablar />}
+          {!mezon && !mezonYuklanmoqda && <p className="px-4 py-3 text-sm text-muted-foreground">eMaktab'dan baholarni olish uchun menyudagi ro'yxatdan maktabni tanlang.</p>}
+        </div>
       )}
       {mezon?.yoqilgan && (isTeacher || grades.length > 0) && <Tanlov nom="Baholash turi" qiymat={tur} tanla={(v) => setTur(v)} variantlar={[["mezon", "BSB va CHSB"], ["besh", "5 ballik"]]} />}
       {mezonYuklanmoqda ? <Royxat rasm="baho" yuklanmoqda>{null}</Royxat> : mezon?.yoqilgan && (tur === "mezon" || (!isTeacher && !grades.length))

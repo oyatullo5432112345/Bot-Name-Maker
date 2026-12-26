@@ -12,7 +12,7 @@ import { oquvchiTili, tilda, type Til } from "../../lib/til.js";
 import { MANAGE, allow, chosenSchool, isManager, nameOf, type AuthUser } from "../faceid/access.js";
 import { DATE_RE } from "../faceid/clock.js";
 import { Yuklama, emaktabdan } from "./emaktab.js";
-import { ISH_NOMI, MAX, ballar, bolaMezoni, chorakOf, mezonDan, mezonli, natija, type Tur } from "./hisob.js";
+import { ISH_NOMI, MAX, ballar, bolaMezoni, chorakOf, choraklik, mezonDan, mezonli, natija, toliq, type Tur } from "./hisob.js";
 import { tayyor } from "./schema.js";
 
 const router: IRouter = Router();
@@ -82,6 +82,20 @@ router.patch("/mezon/sozlama", allow(MANAGE, async (u, req) => {
   return { ok: true };
 }, "Baholash tizimini maktab rahbariyati tanlaydi"));
 
+// GET /mezon/maktablar — admin: qaysi maktab qaysi tizimda
+router.get("/mezon/maktablar", allow(["admin"], async () => {
+  await tayyor;
+  return query("SELECT id, nom, mezon_dan::int AS dan FROM maktablar WHERE deleted_at IS NULL ORDER BY id");
+}, "Faqat tuman admini"));
+
+// PATCH /mezon/maktablar { idlar, dan } — admin bir nechta maktabga birdan belgilaydi
+router.patch("/mezon/maktablar", allow(["admin"], async (_u, req) => {
+  const v = oqi(z.object({ idlar: z.array(z.number().int()).min(1).max(500), dan: z.number().int().min(1).max(11).nullable() }), req.body, "Maktablarni tanlang");
+  await tayyor;
+  const r = await query("UPDATE maktablar SET mezon_dan = $2 WHERE id = ANY($1) AND deleted_at IS NULL RETURNING id", [v.idlar, v.dan]);
+  return { soni: r.length };
+}, "Faqat tuman admini"));
+
 // GET /mezon/fanlar?sinf= — jadvaldagi va shu yil ball qo'yilgan fanlar
 router.get("/mezon/fanlar", allow(USTOZ, async (u, req) => {
   const { sinf } = oqi(YangiIsh.pick({ sinf: true }), req.query, "Sinfni tanlang");
@@ -107,12 +121,13 @@ router.get("/mezon/jurnal", allow(USTOZ, async (u, req) => {
     query<{ id: string; login: string; ism: string }>("SELECT id::text AS id, login, full_name AS ism FROM users WHERE maktab_id = $1 AND class_name = $2 ORDER BY full_name", [mid, q.sinf]),
   ]);
   const bor = new Set(ishlar.map((i) => i.id));
-  const qoyilgan = (await ballar(oquvchilar.map((o) => o.login), yil, q.chorak, q.fan)).filter((b) => hammasi || bor.has(b.id));
+  const loginlar = oquvchilar.map((o) => o.login), jurnaldan = hammasi ? await choraklik(loginlar, yil, q.chorak, q.fan) : [];
+  const qoyilgan = (await ballar(loginlar, yil, q.chorak, q.fan)).filter((b) => hammasi || bor.has(b.id));
   return {
     ishlar: ishlar.map(({ ozi, ...i }) => ({ ...i, tahrir: dars || ozi })),
     oquvchilar: oquvchilar.map(({ login, ...o }) => {
       const l = qoyilgan.filter((b) => b.login === login);
-      return { ...o, ballar: Object.fromEntries(l.filter((b) => bor.has(b.id)).map((b) => [b.id, b.ball])), natija: natija(l) };
+      return { ...o, ballar: Object.fromEntries(l.filter((b) => bor.has(b.id)).map((b) => [b.id, b.ball])), natija: toliq(natija(l), jurnaldan.find((c) => c.login === login)) };
     }),
   };
 }));

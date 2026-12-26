@@ -48,12 +48,27 @@ export async function ballar(loginlar: string[], yil: number, chorak: number, fa
       ORDER BY i.sana, i.yaratildi`, [loginlar, yil, chorak, fan]);
 }
 
-export interface FanNatija extends Natija { fan: string; ishlar: { tur: Tur; max: number; ball: number; sana: string; ustoz: string }[] }
+/** eMaktab jurnalidan: o'qituvchi qo'ygan chorak bahosi va qoldirilgan darslar */
+export interface Qoldirgan { sababsiz: number; sababli: number; kech: number; boshqa: number }
+export interface Choraklik extends Qoldirgan { login: string; fan: string; baho: number | null }
+export async function choraklik(loginlar: string[], yil: number, chorak: number, fan: string | null = null): Promise<Choraklik[]> {
+  await tayyor;
+  return query<Choraklik>(
+    `SELECT login, fan, baho::int AS baho, sababsiz::int AS sababsiz, sababli::int AS sababli, kech::int AS kech, boshqa::int AS boshqa
+       FROM mezon_chorak WHERE login = ANY($1) AND yil = $2 AND chorak = $3 AND ($4::text IS NULL OR fan = $4)`, [loginlar, yil, chorak, fan]);
+}
+const BOSH: Natija = { fb: null, bsb: null, bsb_max: 0, chsb: null, jami: 0, mumkin: 0, baho: null };
+/** Qo'yilgan chorak bahosi hisoblangan tavsiyadan ustun turadi */
+export const toliq = (n: Natija | null, c: Choraklik | undefined): (Natija & { qoldirgan: Qoldirgan | null }) | null =>
+  n || c ? { ...(n ?? BOSH), baho: c?.baho ?? n?.baho ?? null, qoldirgan: c && c.sababsiz + c.sababli + c.kech + c.boshqa ? { sababsiz: c.sababsiz, sababli: c.sababli, kech: c.kech, boshqa: c.boshqa } : null } : null;
+
+export interface FanNatija extends Natija { fan: string; qoldirgan: Qoldirgan | null; ishlar: { tur: Tur; max: number; ball: number; sana: string; ustoz: string }[] }
 /** O'quvchi va ota-ona ko'radigan ko'rinish: har fan alohida */
 export async function bolaMezoni(login: string, yil: number, chorak: number): Promise<FanNatija[]> {
-  const fanlar = new Map<string, Qoyilgan[]>();
-  for (const q of await ballar([login], yil, chorak)) fanlar.set(q.fan, [...(fanlar.get(q.fan) ?? []), q]);
-  return [...fanlar].map(([fan, l]) => ({ fan, ...natija(l)!, ishlar: l.map(({ tur, max, ball, sana, ustoz }) => ({ tur, max, ball, sana, ustoz })).reverse() }))
+  const [qoyilgan, chorakliklar] = await Promise.all([ballar([login], yil, chorak), choraklik([login], yil, chorak)]);
+  const fanlar = new Map<string, Qoyilgan[]>(chorakliklar.map((c) => [c.fan, []]));
+  for (const q of qoyilgan) fanlar.set(q.fan, [...(fanlar.get(q.fan) ?? []), q]);
+  return [...fanlar].map(([fan, l]) => ({ fan, ...toliq(natija(l), chorakliklar.find((c) => c.fan === fan))!, ishlar: l.map(({ tur, max, ball, sana, ustoz }) => ({ tur, max, ball, sana, ustoz })).reverse() }))
     .sort((a, b) => a.fan.localeCompare(b.fan, "uz"));
 }
 
