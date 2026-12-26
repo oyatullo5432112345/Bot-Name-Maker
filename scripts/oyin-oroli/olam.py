@@ -36,9 +36,27 @@ def yogoch(a='#6d4122',c='#a56f3f'):
     m=bpy.data.materials.new('yogoch'); m.use_nodes=True; N=m.node_tree.nodes; L=m.node_tree.links; b=N['Principled BSDF']; b.inputs['Roughness'].default_value=.55
     u=N.new('ShaderNodeUVMap'); u.uv_map='tex'; mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(9,1.2,1); ns=N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=1.6; ns.inputs['Detail'].default_value=6; ns.inputs['Distortion'].default_value=.7
     r=N.new('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=.33; e[1].position=.68; e[0].color=lin(a); e[1].color=lin(c); L.new(u.outputs[0],mp.inputs[0]); L.new(mp.outputs[0],ns.inputs[0]); L.new(ns.outputs['Fac'],r.inputs[0]); L.new(r.outputs[0],b.inputs['Base Color']); MAT[k]=m; return m
-GISHT=rasm('gisht',.55,.55,.85); TOSH=rasm('tosh',.42,.42,.85); KOSHIN=rasm('koshin',.8,.8,.25); HOSHIYA=rasm('hoshiya',.62,2.5,.25); ADRAS=rasm('adras',.7,.7,.9)
-SUVOQ=mat('#e9d6b3',.9); OQ=mat('#f4efe4',.75,0,.05); FIRUZA=mat('#159fb0',.22,0,.16); KOK=mat('#1d4fa0',.3,0,.12); OLTIN=mat('#e2a93b',.28,.75,.06); QORA=mat('#22252e',.5); QIZIL=mat('#c8342b',.45,0,.06); YASHIL=mat('#2f9a57',.45,0,.06); SARIQ=mat('#f0b62f',.45,0,.05); HAVO=mat('#2f86d8',.4,0,.05); BINAF=mat('#7a4fc4',.45,0,.05); PUSHTI=mat('#e0608f',.45,0,.05)
-YONG=yogoch(); YOGOCH=yogoch('#9a6433','#d29a5c'); OYNA=mat('#6fb6d6',.12,.1,.18); QORONGI=mat('#4a3626',.9); LAMPA=mat('#ffd98a',.4,0,.02,1.6)
+def skan(n,s,tus=(1,1,1),rough=.85,kuch=1):
+    """Haqiqiy devor yoki yo'l surati (Poly Haven, CC0): bir birlikda s marta takror, tus: rang ko'paytmasi"""
+    k=(n,s,tus)
+    if k in MAT: return MAT[k]
+    m=bpy.data.materials.new(n); m.use_nodes=True; N=m.node_tree.nodes; L=m.node_tree.links; b=N['Principled BSDF']; b.inputs['Roughness'].default_value=rough; P=os.environ['PH']+'/t/'+n
+    u=N.new('ShaderNodeUVMap'); u.uv_map='tex'; mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(s,s,1); L.new(u.outputs[0],mp.inputs[0]); t=N.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(P+'/rang.jpg',check_existing=True); L.new(mp.outputs[0],t.inputs[0])
+    g=N.new('ShaderNodeNewGeometry'); ns=N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=.9; ns.inputs['Detail'].default_value=9; L.new(g.outputs['Position'],ns.inputs['Vector']); r=N.new('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=.3; e[1].position=.7; e[0].color=tuple(x*.66 for x in tus)+(1,); e[1].color=tuple(x*1.12 for x in tus)+(1,); L.new(ns.outputs['Fac'],r.inputs[0])
+    mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.clamp_result=False; mx.inputs[0].default_value=1; L.new(t.outputs[0],mx.inputs[6]); L.new(r.outputs[0],mx.inputs[7]); L.new(mx.outputs[2],b.inputs['Base Color'])
+    q=N.new('ShaderNodeTexImage'); q.image=bpy.data.images.load(P+'/nor.jpg',check_existing=True); q.image.colorspace_settings.name='Non-Color'; L.new(mp.outputs[0],q.inputs[0]); nm=N.new('ShaderNodeNormalMap'); nm.uv_map='tex'; nm.inputs['Strength'].default_value=kuch; L.new(q.outputs[0],nm.inputs['Color']); L.new(nm.outputs[0],b.inputs['Normal'])
+    MAT[k]=m; return m
+def kafel(col,rough=.3):
+    # Gumbaz koshini: mayda sirli g'ishtchalar, har biri sal boshqa tusda
+    m=mat(col,rough,0,.26).copy(); N=m.node_tree.nodes; L=m.node_tree.links; b=N['Principled BSDF']; u=N.new('ShaderNodeUVMap'); u.uv_map='tex'; t=N.new('ShaderNodeTexBrick'); c=lin(col)
+    for k,v in(('Scale',1),('Brick Width',.17),('Row Height',.075),('Mortar Size',.007)): t.inputs[k].default_value=v
+    t.inputs['Color1'].default_value=tuple(x*.62 for x in c[:3])+(1,); t.inputs['Color2'].default_value=tuple(min(1,x*1.35) for x in c[:3])+(1,); t.inputs['Mortar'].default_value=tuple(x*.35 for x in c[:3])+(1,); L.new(u.outputs[0],t.inputs[0])
+    o=b.inputs['Base Color'].links[0].from_socket; mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[0].default_value=.72; L.new(o,mx.inputs[6]); L.new(t.outputs[0],mx.inputs[7]); L.new(mx.outputs[2],b.inputs['Base Color']); return m
+GISHT=skan('white_sandstone_bricks_03',.95,(1.1,.9,.68)); TOSH=skan('rectangular_paving',.42,(1.95,1.85,1.72),.75); KOSHIN=rasm('koshin',1.7,1.7,.3); HOSHIYA=rasm('hoshiya',1.1,4.4,.3); ADRAS=rasm('adras',.7,.7,.9)
+SUVOQ=mat('#e9d6b3',.9); OQ=mat('#d9d0bd',.75,0,.1); FIRUZA=kafel('#27858f'); KOK=mat('#1b3a6b',.35,0,.2); OLTIN=mat('#b98a3e',.32,.85,.12); QORA=mat('#22252e',.5); QIZIL=mat('#6f2a24',.6,0,.14); YASHIL=mat('#2c4f3f',.6,0,.14); SARIQ=mat('#a97f3d',.55,0,.14); HAVO=mat('#33536b',.55,0,.14); BINAF=mat('#4a4058',.55,0,.14); PUSHTI=mat('#8a5a50',.55,0,.14)
+YONG=yogoch('#3f2616','#6d4426'); YOGOCH=yogoch('#6b4728','#a0744a'); OYNA=mat('#6fb6d6',.12,.1,.18); QORONGI=mat('#4a3626',.9); LAMPA=mat('#ffc477',.4,0,.02,9)
+CHIROQLAR=[] # iliq chiroqlar: fonus va yo'l chiroqlari atrofini yoritadi
+def yorit(x,y,z,k=1): p=Vector((OX,OY,OZ))+TR@Vector((x,y,z)); CHIROQLAR.append((p.x,p.y,p.z,k))
 # --- shakllar. Hamma narsa OX,OY siljishi va QISM guruhiga tushadi
 OX=OY=OZ=0; QISM='yer'; ASL={}; TR=Matrix()
 def joyla(x,y,z,rot,fn):
@@ -130,6 +148,7 @@ OSIM=[]; sys.path.insert(0,D); import osimlik
 BSOYA=bpy.data.materials.new('barg-soya'); BSOYA.use_nodes=True; _n=BSOYA.node_tree.nodes; _l=BSOYA.node_tree.links; _g=_n.new('ShaderNodeNewGeometry'); _w=_n.new('ShaderNodeTexNoise'); _w.inputs['Scale'].default_value=9; _t=_n.new('ShaderNodeMath'); _t.operation='GREATER_THAN'; _t.inputs[1].default_value=.44; _l.new(_g.outputs['Position'],_w.inputs['Vector']); _l.new(_w.outputs[0],_t.inputs[0]); _l.new(_t.outputs[0],_n['Principled BSDF'].inputs['Alpha']); _n['Principled BSDF'].inputs['Base Color'].default_value=(.08,.16,.04,1)
 def osim(nom,x,y,z=0,k=1):
     global QISM
+    if os.environ.get('OSIMSIZ'): return
     p=Vector((OX,OY,OZ))+TR@Vector((x,y,z)); OSIM.append((nom,p.x,p.y,p.z,k)); q=QISM; QISM='soya'
     if nom[0]=='o' and A[0]=='pishir': QISM=q; return
     if A[0] in('rasm','kartalar'): osimlik.qoy(nom,Matrix.Translation(p)@Matrix.Scale(k,4)); QISM=q; return
@@ -140,13 +159,13 @@ def osim(nom,x,y,z=0,k=1):
         else: sil(x,y,z,.07*k,h*.5,TANA,.05*k,8); toj(x,y,z+h*.62,r,BSOYA,h*.4/r); toj(x+.2*k,y,z+h*.45,r*.7,BSOYA,h*.3/r)
     QISM=q
 def daraxt(x,y,k=1,tur=None):
-    osim(tur or random.choice(('d0','d1','d2','d3','d0','d2','t0','t1','a0','a1','d4','d5')),x,y,0,k); return
+    osim(tur or random.choice(('d0','d1','d2','d3','d0','d2','t0','t1','t0','t1','a0','a1','d1','d4')),x,y,0,k); return
 def buta(x,y,r=.28): osim(random.choice(('b0','b1','b2','b0','b1','b2','b3')),x,y,0,r*1.7)
 GUL=[QIZIL,SARIQ,PUSHTI,BINAF,OQ]
 def gulzor(x,y,a,b,n):
     for _ in range(max(1,n//3)): osim(random.choice(('g0','g1','g2','g3','g4')),x+random.uniform(-a,a)/2,y+random.uniform(-b,b)/2,0,random.uniform(.6,.85))
 def chiroq(x,y):
-    sil(x,y,0,.11,.1,QORA,.08,10); sil(x,y,.1,.032,1.35,QORA,.025,8); sil(x,y,1.42,.09,.05,QORA,.12,8); sil(x,y,1.47,.1,.22,LAMPA,.12,8); aylana(x,y,1.69,[(.16,0),(.05,.12),(0,.16)],QORA,8)
+    sil(x,y,0,.11,.1,QORA,.08,10); sil(x,y,.1,.032,1.35,QORA,.025,8); sil(x,y,1.42,.09,.05,QORA,.12,8); sil(x,y,1.47,.1,.22,LAMPA,.12,8); aylana(x,y,1.69,[(.16,0),(.05,.12),(0,.16)],QORA,8); yorit(x,y,1.35,1.5)
 def orindiq(x,y,rot=0):
     c,s=math.cos(rot),math.sin(rot); P=lambda a,b:(x+a*c-b*s,y+a*s+b*c)
     for a in(-.36,.36): quti(*P(a,0),0,.07,.3,.26,QORA,.015,rot)
@@ -180,11 +199,11 @@ def yer():
     at=N.new('ShaderNodeAttribute'); at.attribute_name='chet'; g=N.new('ShaderNodeNewGeometry')
     n1=N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=.9; n1.inputs['Detail'].default_value=8; n2=N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=9; n2.inputs['Detail'].default_value=4
     for q in(n1,n2): L.new(g.outputs['Position'],q.inputs['Vector'])
-    ot=N.new('ShaderNodeValToRGB'); e=ot.color_ramp.elements; e[0].position=.3; e[1].position=.72; e[0].color=lin('#4f8f34'); e[1].color=lin('#8fbf4c'); ee=e.new(.5); ee.color=lin('#6ba83e'); L.new(n1.outputs['Fac'],ot.inputs[0])
+    ot=N.new('ShaderNodeValToRGB'); e=ot.color_ramp.elements; e[0].position=.3; e[1].position=.72; e[0].color=lin('#3d5a2a'); e[1].color=lin('#7c8b48'); ee=e.new(.5); ee.color=lin('#566f33'); L.new(n1.outputs['Fac'],ot.inputs[0])
     mi=N.new('ShaderNodeMix'); mi.data_type='RGBA'; mi.blend_type='OVERLAY'; mi.inputs[0].default_value=.35; L.new(ot.outputs[0],mi.inputs[6]); L.new(n2.outputs['Fac'],mi.inputs[7])
     ad=N.new('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; ad.inputs[1].default_value=.09; L.new(n1.outputs['Fac'],ad.inputs[0]); L.new(at.outputs['Fac'],ad.inputs[2])
     qm=N.new('ShaderNodeValToRGB'); e=qm.color_ramp.elements; e[0].position=.925; e[1].position=.945; e[0].color=(0,0,0,1); e[1].color=(1,1,1,1); L.new(ad.outputs[0],qm.inputs[0])
-    qu=N.new('ShaderNodeValToRGB'); e=qu.color_ramp.elements; e[0].position=.99; e[1].position=1.08; e[0].color=lin('#ecd9a8'); e[1].color=lin('#c9ab72'); L.new(at.outputs['Fac'],qu.inputs[0])
+    qu=N.new('ShaderNodeValToRGB'); e=qu.color_ramp.elements; e[0].position=.99; e[1].position=1.08; e[0].color=lin('#cdb88e'); e[1].color=lin('#94805a'); L.new(at.outputs['Fac'],qu.inputs[0])
     m2=N.new('ShaderNodeMix'); m2.data_type='RGBA'; L.new(qm.outputs[0],m2.inputs[0]); L.new(mi.outputs[2],m2.inputs[6]); L.new(qu.outputs[0],m2.inputs[7]); L.new(m2.outputs[2],b.inputs['Base Color'])
     at2=me.attributes.new('chet','FLOAT','POINT'); vals=[0]+[r for r in rr[1:] for _ in range(n)]
     for i,q in enumerate(vals): at2.data[i].value=q

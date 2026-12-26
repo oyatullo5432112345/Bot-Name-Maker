@@ -2,7 +2,7 @@
 #   PH=<papka> python osimlik.py <chiqish papkasi> [nomlar]     nom.png va nom.json; atlasni atlas.py yig'adi
 import bpy, sys, os, math, random, json
 from mathutils import Vector, Matrix
-PH=os.environ.get('PH',''); E=math.radians(40); PX=int(os.environ.get('PX','150')) # bir birlikka piksel
+PH=os.environ.get('PH',''); E=math.radians(34); PX=int(os.environ.get('PX','150')) # bir birlikka piksel
 # nom: (model, bo'lak, balandligi, eni/bo'yi siqish, burish, rang (tus, to'yinganlik, yorug'lik), botirish)
 J='jacaranda_tree'; F='fir_sapling_medium'
 T={}
@@ -53,8 +53,8 @@ def qoy(nom,M=Matrix()):
     return o_
 if __name__=='__main__':
     OUT=sys.argv[1]; nomlar=sys.argv[2:] or list(T)+list(G); bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene
-    w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; b=w.node_tree.nodes['Background']; b.inputs[0].default_value=(.508,.694,.914,1)
-    l=bpy.data.objects.new('l',bpy.data.lights.new('l','SUN')); l.data.energy=4.6; l.data.color=(1,.9,.74); l.rotation_euler=(math.radians(47),0,math.radians(-38)); S.collection.objects.link(l)
+    w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; b=w.node_tree.nodes['Background']; b.inputs[0].default_value=(.292,.423,.730,1); b.inputs[1].default_value=.8
+    l=bpy.data.objects.new('l',bpy.data.lights.new('l','SUN')); l.data.energy=4.2; l.data.color=(1,.70,.45); l.rotation_euler=(math.radians(68),0,math.radians(-52)); S.collection.objects.link(l)
     k=bpy.data.objects.new('k',bpy.data.cameras.new('k')); S.collection.objects.link(k); S.camera=k; k.data.type='ORTHO'; k.data.clip_end=1000
     bpy.ops.mesh.primitive_plane_add(size=60); p=bpy.context.object; p.is_holdout=True; p.location.z=-.002; p.visible_shadow=p.visible_diffuse=p.visible_glossy=False
     S.render.engine='CYCLES'; S.cycles.samples=40; S.cycles.use_denoising=True; S.cycles.transparent_max_bounces=40; S.cycles.max_bounces=8; S.render.film_transparent=True; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Punchy'; S.view_settings.exposure=.35; S.render.use_persistent_data=True
