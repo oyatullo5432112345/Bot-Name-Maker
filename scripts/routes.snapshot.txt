@@ -152,6 +152,7 @@ GET /mezon/kundalik  -
 GET /mezon/maktablar  -
 GET /mezon/ozim  -
 GET /mezon/sinf  -
+GET /mezon/umumiy  -
 GET /mezon/yillik  -
 GET /monitoring/analytics/class/:className  -
 GET /monitoring/analytics/overview  -

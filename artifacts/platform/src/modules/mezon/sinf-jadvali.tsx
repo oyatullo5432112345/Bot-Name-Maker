@@ -12,7 +12,7 @@ export function SinfJadvali({ sinf, chorak, tur }: { sinf: string; chorak: strin
   const { data, isLoading, error } = useQuery<{ fanlar: string[]; oquvchilar: Qator[] }, Error>({ queryKey: ["mezon-sinf", sinf, chorak], queryFn: () => api(`/mezon/sinf?${new URLSearchParams({ sinf, chorak })}`), enabled: !!sinf });
   if (!sinf) return null;
   if (error) return <p role="alert" className="text-destructive">{error.message}</p>;
-  if (!data?.fanlar.length) return <Royxat rasm="baho" yuklanmoqda={isLoading} bosh="Bu chorakda hali baho yo'q. Tepadagi tugma bilan eMaktab faylini yuklang.">{null}</Royxat>;
+  if (!data?.fanlar.length) return <Royxat rasm="baho" yuklanmoqda={isLoading} bosh="Bu chorakda hali baho yo'q">{null}</Royxat>;
   if (tur === "davomat") {
     const l = [...data.oquvchilar].sort((a, b) => b.sababsiz - a.sababsiz || b.sababli + b.boshqa - a.sababli - a.boshqa);
     // Hech kimda yo'q belgi ustuni chiqmaydi: telefonda ismga joy qoladi
@@ -28,7 +28,9 @@ export function SinfJadvali({ sinf, chorak, tur }: { sinf: string; chorak: strin
       </table>
     );
   }
-  const ortacha = (o: Qator) => { const b = Object.values(o.baholar).flatMap((x) => (x.baho === null ? [] : [x.baho])); return b.length ? (b.reduce((x, y) => x + y, 0) / b.length).toFixed(1) : "–"; };
+  // Chorak baholarining yarmi ham qo'yilmagan bo'lsa, o'rtacha kundalik ballardan: bitta-ikkita baho chalg'itmasin
+  const kataklar = data.oquvchilar.flatMap((o) => Object.values(o.baholar)), bahoda = kataklar.filter((x) => x.baho !== null).length * 2 >= kataklar.length;
+  const ortacha = (o: Qator) => { const b = Object.values(o.baholar).flatMap((x) => (bahoda ? x.baho : x.fb) ?? []); return b.length ? (b.reduce((x, y) => x + y, 0) / b.length).toFixed(1) : "–"; };
   return (
     <div className="space-y-2">
       <div className="overflow-x-auto rounded-2xl border bg-card" tabIndex={0} role="region" aria-label="Chorak baholari">

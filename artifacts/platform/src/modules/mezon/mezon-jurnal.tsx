@@ -8,15 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { uzKun, uzToday } from "@/lib/uz-date";
 import { useBandlik } from "@/lib/yangilanish";
-import { COMMON_SUBJECTS } from "@/modules/staff/staff-common";
-import { ClassPick } from "@/modules/students/class-pick";
 import { BahoKatak, QOIDA, TUR, qoldirganMatni, type Natija, type Tur } from "./fan-natija";
-import { ChorakTanlov } from "./mezon-oquvchi";
 import { QOTGAN } from "./sinf-jadvali";
 
 interface Ish { id: string; tur: Tur; max: number; sana: string; ustoz: string; tahrir: boolean }
@@ -32,40 +28,8 @@ function ishNomi(i: Ish, hammasi: Ish[]): string {
   return shu.length > 1 ? `${TUR[i.tur]} ${shu.indexOf(i) + 1}` : TUR[i.tur];
 }
 
-export function MezonJurnal({ joriy, dan, boshSinf }: { joriy: number; dan: number; boshSinf: string }) {
-  const [tanlov, setJoy] = useState<Joy>({ sinf: "", fan: "", chorak: String(joriy) });
-  const [boshqa, setBoshqa] = useState(false);
-  const { data, isLoading } = useQuery<{ darslar: Dars[] }>({ queryKey: ["uy-vazifa-tanlov"], queryFn: () => api("/uy-vazifa/tanlov") });
-  const darslar = (data?.darslar ?? []).filter((d) => (parseInt(d.sinf, 10) || 0) >= dan), qolda = boshqa || (!isLoading && !darslar.length);
-  // Hech narsa tanlanmagan bo'lsa birinchi dars yoki berilgan sinfning birinchi fani ochiladi: sahifa bo'sh turmasin
-  const sinf = tanlov.sinf || (qolda ? boshSinf : darslar[0]?.sinf) || "";
-  // Sinfning o'z fanlari (jadvaldan va qo'yilgan ballardan) birinchi turadi
-  const { data: sinfFanlari = [] } = useQuery<string[]>({ queryKey: ["mezon-fanlar", sinf], queryFn: () => api(`/mezon/fanlar?sinf=${encodeURIComponent(sinf)}`), enabled: qolda && !!sinf });
-  const joy: Joy = { sinf, chorak: tanlov.chorak, fan: tanlov.fan || (qolda ? sinfFanlari[0] : darslar.find((d) => d.sinf === sinf)?.fan) || "" };
-  const fanlar = [...new Set([...sinfFanlari, ...COMMON_SUBJECTS])];
-  if (isLoading) return <Loader2 className="mx-auto h-7 w-7 animate-spin text-primary" />;
-  return (
-    <div className="space-y-5">
-      <div className="space-y-3 rounded-2xl border bg-card p-4">
-        {darslar.length > 0 && (
-          <div className="space-y-1.5"><Label htmlFor="mz-dars">Darsingiz</Label>
-            <Select value={boshqa ? "boshqa" : joy.sinf && `${joy.sinf}|${joy.fan}`} onValueChange={(v) => { const d = darslar.find((x) => `${x.sinf}|${x.fan}` === v); setBoshqa(!d); setJoy({ ...joy, sinf: d?.sinf ?? "", fan: d?.fan ?? "" }); }}>
-              <SelectTrigger id="mz-dars" className="h-12 text-base"><SelectValue placeholder="Sinf va fanni tanlang" /></SelectTrigger>
-              <SelectContent>{darslar.map((d) => <SelectItem key={`${d.sinf}|${d.fan}`} value={`${d.sinf}|${d.fan}`}>{`${d.sinf}, ${d.fan}`}</SelectItem>)}<SelectItem value="boshqa">Boshqa sinf</SelectItem></SelectContent>
-            </Select></div>
-        )}
-        {qolda && (
-          <div className="grid grid-cols-2 gap-3">
-            <div className="min-w-0 space-y-1.5"><Label htmlFor="mz-sinf">Sinf</Label><ClassPick id="mz-sinf" value={joy.sinf} onChange={(v) => setJoy({ ...joy, sinf: v, fan: "" })} /></div>
-            <div className="min-w-0 space-y-1.5"><Label htmlFor="mz-fan">Fan</Label>
-              <Select value={joy.fan} onValueChange={(fan) => setJoy({ ...joy, fan })}><SelectTrigger id="mz-fan" className="h-11"><SelectValue placeholder="Tanlang" /></SelectTrigger><SelectContent>{fanlar.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
-          </div>
-        )}
-        <div><ChorakTanlov qiymat={joy.chorak} tanla={(chorak) => setJoy({ ...joy, chorak })} /></div>
-      </div>
-      {joy.sinf && joy.fan ? <Varaq key={`${joy.sinf}|${joy.fan}|${joy.chorak}`} joy={joy} /> : <p className="text-sm text-muted-foreground">{QOIDA}</p>}
-    </div>
-  );
+export function MezonJurnal({ joy }: { joy: Joy }) {
+  return <Varaq key={`${joy.sinf}|${joy.fan}|${joy.chorak}`} joy={joy} />;
 }
 
 function Varaq({ joy }: { joy: Joy }) {
@@ -94,7 +58,7 @@ function Varaq({ joy }: { joy: Joy }) {
   return (
     <>
       <section className="space-y-2">
-        <div className="flex items-center justify-between gap-3"><div className="min-w-0"><h2 className="text-lg font-bold leading-tight">{`${joy.sinf}, ${joy.fan}`}</h2>{ustoz && <p className="truncate text-sm text-muted-foreground">{ustoz}</p>}</div><Button className="h-11 shrink-0" onClick={() => setForma("yangi")}><Plus className="h-5 w-5" /> Ball qo'yish</Button></div>
+        <div className="flex items-center justify-between gap-3"><p className="min-w-0 truncate text-sm text-muted-foreground">{ustoz}</p><Button className="h-11 shrink-0" onClick={() => setForma("yangi")}><Plus className="h-5 w-5" /> Ball qo'yish</Button></div>
         {!oquvchilar.length ? <p className="text-muted-foreground">Bu sinfda o'quvchi yo'q</p> : (
           <div className="overflow-hidden rounded-2xl border bg-card">
             <div ref={surish} className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Jurnal">
