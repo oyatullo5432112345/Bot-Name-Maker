@@ -5,12 +5,15 @@ import { InlineKeyboard, InputFile, type Api } from "grammy";
 import { siteUrl } from "../lib/site-url.js";
 import { tilda, type Til } from "../lib/til.js";
 import { uzDateStr } from "../lib/tg-shared.js";
+import { PRO_REJALAR } from "../modules/tolov/pro.js";
 
-export type Taklif = "oquvchi" | "ustoz" | "sertifikat";
+export type Taklif = "oquvchi" | "ustoz" | "sertifikat" | "tanga";
+type Rasmli = "sertifikat" | "tanga"; // qolganlari video
+const rasmli = (t: Taklif): t is Rasmli => t === "sertifikat" || t === "tanga";
 
-const SONIYA: Record<Exclude<Taklif, "sertifikat">, number> = { oquvchi: 54, ustoz: 44 };
+const SONIYA: Record<Exclude<Taklif, Rasmli>, number> = { oquvchi: 54, ustoz: 44 };
 const idlar = new Map<Taklif, string>(); // Telegram bergan fayl raqami: fayl bir marta yuklanadi
-export const taklifFayli = (t: Taklif) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/bot/video", `taklif-${t}.${t === "sertifikat" ? "jpg" : "mp4"}`); // dist/ ichidan
+export const taklifFayli = (t: Taklif) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/bot/video", `taklif-${t}.${rasmli(t) ? "jpg" : "mp4"}`); // dist/ ichidan
 
 const RU: Record<Exclude<Taklif, "ustoz">, (bugun: string) => string> = {
   sertifikat: () => `🎓 <b>Такой сертификат может быть и у вас!</b>
@@ -26,6 +29,26 @@ const RU: Record<Exclude<Taklif, "ustoz">, (bugun: string) => string> = {
 Войдите на платформу и откройте раздел «Онлайн-курс».
 
 Кто в классе получит первый сертификат? 🏆`,
+  tanga: () => `🪙 <b>Зарабатывайте монеты, получайте Pro!</b>
+
+Монеты даются за учёбу:
+
+📖 Хорошие оценки: до 15 в день
+📚 Прочитали книгу и сдали тест: +25
+📅 Неделя без пропусков: +10, месяц: +30
+🏆 1-е место на олимпиаде: +100
+🚀 Каждый день, когда вы заходите: +2
+
+<b>Обменяйте монеты на Pro:</b>
+👑 7 дней Pro за ${PRO_REJALAR[0].tanga} монет
+👑 30 дней Pro за ${PRO_REJALAR[1].tanga} монет
+
+Рядом с вашим именем появится золотой знак PRO. Дни Pro не сгорают: они включатся сами, когда понадобятся.
+
+<b>Где это?</b>
+Откройте на платформе раздел «Мои монеты», затем «Магазин».
+
+Кто в классе первым получит Pro? 🔥`,
   oquvchi: (bugun) => `🎓 <b>Дорогие ученики и родители, добро пожаловать на платформу Ta'lim!</b>
 
 📅 Расписание, оценки и домашнее задание в вашем телефоне
@@ -57,6 +80,26 @@ Ta'lim platformasidagi onlayn kursni tugating, sertifikatga ismingiz yoziladi.
 Platformaga kiring va «Onlayn kurs» bo'limini oching.
 
 Sinfda birinchi sertifikatni kim oladi? 🏆`;
+  if (t === "tanga") return `🪙 <b>Tanga ishlang, Pro oling!</b>
+
+Tanga o'qiganingiz uchun beriladi:
+
+📖 Yaxshi baholar: bir kunda 15 tagacha
+📚 Kitobni o'qib, testdan o'tsangiz: +25
+📅 Bir hafta dars qoldirmasangiz: +10, bir oy: +30
+🏆 Olimpiadada 1-o'rin: +100
+🚀 Har kuni platformaga kirsangiz: +2
+
+<b>Tangani Pro ga almashtiring:</b>
+👑 7 kun Pro: ${PRO_REJALAR[0].tanga} tanga
+👑 30 kun Pro: ${PRO_REJALAR[1].tanga} tanga
+
+Ismingiz yonida oltin PRO belgisi turadi. Pro kunlaringiz kuymaydi, kerak bo'lganda o'zi yoqiladi.
+
+<b>Qayerda?</b>
+Platformada «Tangalarim» sahifasini, keyin «Do'kon»ni oching.
+
+Sinfda birinchi Pro kim bo'ladi? 🔥`;
   if (t === "ustoz") return `👩‍🏫 <b>Hurmatli ustozlar, Ta'lim platformasiga marhamat!</b>
 
 ✅ Bahoni telefondan qo'yasiz
@@ -100,7 +143,7 @@ export function taklifTugmalari(botNomi: string, til: Til = "uz"): InlineKeyboar
 export async function taklifYubor(api: Api, chatId: number, t: Taklif, botNomi: string, til: Til = "uz"): Promise<number> {
   const manba = idlar.get(t) ?? new InputFile(taklifFayli(t));
   const umumiy = { caption: taklifMatni(t, undefined, til), parse_mode: "HTML" as const, reply_markup: taklifTugmalari(botNomi, til) };
-  const m = await (t === "sertifikat" ? api.sendPhoto(chatId, manba, umumiy)
+  const m = await (rasmli(t) ? api.sendPhoto(chatId, manba, umumiy)
     : api.sendVideo(chatId, manba, { ...umumiy, supports_streaming: true, width: 960, height: 1200, duration: SONIYA[t] })
   ).catch((err: unknown) => { idlar.delete(t); throw err; });
   const id = "photo" in m ? m.photo.at(-1)?.file_id : m.video?.file_id;

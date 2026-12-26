@@ -10,13 +10,14 @@ import { toast } from "@/hooks/use-toast";
 import { API_BASE, api } from "@/lib/face";
 import { tasdiqla } from "@/lib/tasdiq";
 
-type Tur = "bellashuv" | "savol" | "sertifikat" | "oquvchi" | "ustoz";
+type Tur = "bellashuv" | "savol" | "tanga" | "sertifikat" | "oquvchi" | "ustoz";
 interface Guruhlar { sinflar: { id: string; nom: string; maktab: string; guruh: number }[]; ustozlar: number }
 interface Namuna { sinf?: string; matn?: string; fayl?: Tur; savol?: { matn: string; variantlar: string[]; togri: number } }
 
 const TURLAR: { tur: Tur; nom: string; rasm: string }[] = [
   { tur: "bellashuv", nom: "Sinflar bellashuvi", rasm: "olimpiada" },
   { tur: "savol", nom: "Kun savoli", rasm: "oyinlar" },
+  { tur: "tanga", nom: "Tanga ishlang, Pro oling", rasm: "tanga" },
   { tur: "sertifikat", nom: "Sertifikat oling", rasm: "sertifikat" },
   { tur: "oquvchi", nom: "Taklif videosi", rasm: "video" },
   { tur: "ustoz", nom: "Ustozlarga video", rasm: "xodim" },
@@ -39,7 +40,8 @@ function Korinish({ n }: { n: Namuna }) {
   const fayl = n.fayl && `${API_BASE}/announcements/tayyor/fayl/${n.fayl}`;
   return (
     <div className="space-y-2.5 rounded-2xl rounded-bl-md border bg-muted/50 p-3">
-      {fayl && (n.fayl === "sertifikat"
+      {fayl && (n.fayl === "tanga" ? <img src={fayl} alt="Tanga ishlang, Pro oling" width={1080} height={1350} className="mx-auto h-auto max-h-96 w-auto max-w-full rounded-lg" />
+        : n.fayl === "sertifikat"
         ? <img src={fayl} alt="Sertifikat namunasi" width={1400} height={991} className="h-auto w-full rounded-lg" />
         : <video key={fayl} src={fayl} controls playsInline preload="metadata" className="mx-auto aspect-[4/5] max-h-72 rounded-lg bg-black" />)}
       {n.matn && <TgMatn matn={n.matn} />}
