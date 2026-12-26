@@ -1,12 +1,12 @@
 // Production: Telegram yangilanishlarni shu manzilga yuboradi.
 // Har so'rovda maxfiy sarlavha tekshiriladi — boshqa birov Telegram nomidan so'rov yubora olmaydi.
 import { createHmac } from "node:crypto";
-import type { Express, NextFunction, Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { webhookCallback, type Bot } from "grammy";
+import { BOT_YOLI, botYoli } from "../lib/bot-yoli.js";
 import { logger } from "../lib/logger.js";
 import { sleep } from "../lib/tg-shared.js";
 
-const PATH = "/api/telegram/webhook";
 const RETRY_FIRST_MS = 5_000;
 const RETRY_MAX_MS = 5 * 60_000;
 
@@ -33,15 +33,15 @@ async function register(bot: Bot, url: string, secret: string): Promise<void> {
   }
 }
 
-export function startWebhook(app: Express, bot: Bot, websiteUrl: string): void {
+export function startWebhook(bot: Bot, websiteUrl: string): void {
   const secret = webhookSecret(bot.token);
   const handle = webhookCallback(bot, "express", {
     secretToken: secret,
     // Uzoq ish (ommaviy xabar) davom etaveradi; xato qaytarilsa Telegram uni qayta yuborib, xabar ikki marta ketardi
     onTimeout: "return",
   });
-  app.use(PATH, (req: Request, res: Response, next: NextFunction) => {
+  botYoli.use((req: Request, res: Response, next: NextFunction) => {
     handle(req, res).catch(next);
   });
-  void register(bot, `${websiteUrl}${PATH}`, secret);
+  void register(bot, `${websiteUrl}${BOT_YOLI}`, secret);
 }
