@@ -1,7 +1,7 @@
 // Baholarni eMaktab'dan olish: jurnal fayli tanlanadi, nima qo'shilishi ko'rsatiladi, keyin saqlanadi
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileDown, Loader2 } from "lucide-react";
+import { ChevronRight, FileUp, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -66,7 +66,7 @@ export function EmaktabYuklash({ yoqaOladi }: { yoqaOladi: boolean }) {
       if (ikki.length) toast({ variant: "destructive", title: `Saqlanmadi: ${ikki.join(", ")}`, description: "Bitta o'quvchi ikki marta tanlangan" });
       else setOchiq(false);
     } catch (e) { xato(e); }
-    await Promise.all(["mezon-holat", "mezon-jurnal", "mezon-fanlar"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
+    await Promise.all(["mezon-holat", "mezon-jurnal", "mezon-fanlar", "mezon-sinf"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
     setBand(null);
   }
 
@@ -77,14 +77,14 @@ export function EmaktabYuklash({ yoqaOladi }: { yoqaOladi: boolean }) {
   const kiritish = <input ref={fayl} type="file" multiple accept=".xls,.xlsx,.zip,application/vnd.ms-excel,application/zip" className="hidden" aria-label="eMaktab jurnali" onChange={(e) => { const l = [...(e.target.files ?? [])]; e.target.value = ""; void tanla(l); }} />;
   return (
     <>
-      <button type="button" onClick={() => { setOqilgan(null); setJavob(null); setOchiq(true); }} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left">
-        <FileDown className="h-5 w-5 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 flex-1"><span className="block font-semibold">eMaktab'dan baholarni olish</span><span className="block text-sm text-muted-foreground">Jurnal fayli yoki arxivi</span></span>
-        <span className="shrink-0 text-sm font-medium text-primary">Boshlash</span>
+      <button type="button" onClick={() => { setOqilgan(null); setJavob(null); setOchiq(true); }} className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-left text-primary-foreground shadow-md transition active:scale-[.99]">
+        <FileUp className="h-7 w-7 shrink-0" />
+        <span className="min-w-0 flex-1"><span className="block text-lg font-bold leading-tight">eMaktab faylini yuklash</span><span className="block text-sm opacity-90">Baho va davomat birdan qo'shiladi</span></span>
+        <ChevronRight className="h-5 w-5 shrink-0" />
       </button>
       <Dialog open={ochiq} onOpenChange={(o) => { if (band === null) setOchiq(o); }}>
         <DialogContent className="flex max-h-[92dvh] max-w-md flex-col gap-4 overflow-hidden">
-          <DialogHeader><DialogTitle>eMaktab'dan baholarni olish</DialogTitle><DialogDescription>{javob ? "Tekshiring, keyin qo'shing. O'quvchilarga xabar bormaydi." : "eMaktab'dan olingan jurnal faylini tanlang."}</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>eMaktab faylini yuklash</DialogTitle><DialogDescription>{javob ? "Tekshiring, keyin qo'shing. O'quvchilarga xabar bormaydi." : "eMaktab'dan olingan jurnal faylini tanlang."}</DialogDescription></DialogHeader>
           {kiritish}
           <div className="-mx-2 min-h-0 flex-1 space-y-4 overflow-y-auto px-2">
             {band !== null ? <p className="flex items-center gap-2 py-6 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> <span>{`Kuting, ${band}%`}</span></p> : <>

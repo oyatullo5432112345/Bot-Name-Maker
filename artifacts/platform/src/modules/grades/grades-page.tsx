@@ -21,13 +21,20 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { getListClassesQueryKey, useListClasses } from "@workspace/api-client-react";
 import { Plus, Search } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Tanlov } from "@/components/forma";
 import { api } from "@/lib/face";
+import { currentViewMaktab } from "@/lib/view-school";
+import { HaftaKundaligi } from "@/modules/mezon/hafta-kundaligi";
+import { MaktabTanlash } from "@/modules/mezon/maktab-tanlash";
+import { SinfJadvali } from "@/modules/mezon/sinf-jadvali";
+import { YillikJadval } from "@/modules/mezon/yillik-jadval";
+import { ClassPick } from "@/modules/students/class-pick";
 import { MezonJurnal } from "@/modules/mezon/mezon-jurnal";
 import { MezonMaktablar } from "@/modules/mezon/mezon-maktablar";
-import { MezonOquvchi } from "@/modules/mezon/mezon-oquvchi";
+import { ChorakTanlov, MezonOquvchi } from "@/modules/mezon/mezon-oquvchi";
 import { EmaktabYuklash } from "@/modules/mezon/emaktab-yuklash";
 import { MezonSozlama } from "@/modules/mezon/mezon-sozlama";
 import { COMMON_SUBJECTS, TEACHING_ROLES } from "@/modules/staff/staff-common";
@@ -65,6 +72,7 @@ const RANG: Record<number, string> = {
   2: "from-red-500 to-red-800", 1: "from-slate-500 to-slate-700",
 };
 const BAHOLAR: [number, string][] = [[5, "A'lo"], [4, "Yaxshi"], [3, "Qoniqarli"], [2, "Qoniqarsiz"], [1, "Juda yomon"]];
+type Bolim = "kundalik" | "fanlar" | "yil" | "davomat" | "jurnal" | "baho" | "tizim";
 /** Bir martada chiqadigan baholar soni */
 const QADAM = 60;
 
@@ -247,6 +255,18 @@ export default function BaholashPage() {
   const { data: mezon, isLoading: mezonYuklanmoqda } = useQuery<{ dan: number | null; chorak: number; yoqilgan: boolean }>({ queryKey: ["mezon-holat"], queryFn: () => api("/mezon/holat"), enabled: isTeacher || isStudent, retry: false });
   const [tur, setTur] = useState<"mezon" | "besh">("mezon");
 
+  // Bo'limlar: o'quvchida kundalik birinchi, xodimda jurnal
+  const maktabsiz = user?.role === "admin" && !currentViewMaktab();
+  const tablar: [Bolim, string][] = isStudent ? [["kundalik", "Hafta"], ["fanlar", "Fanlar"], ...(mezon?.yoqilgan ? [["yil", "Chorak"], ["davomat", "Davomat"]] as [Bolim, string][] : [])]
+    : mezon ? [["jurnal", "Jurnal"], ...(mezon.yoqilgan ? [["baho", "Baholar"], ["davomat", "Davomat"]] as [Bolim, string][] : []), ...(rahbariyat ? [["tizim", "Tizim"]] as [Bolim, string][] : [])] : [["jurnal", "Jurnal"]];
+  const [bolim, setBolim] = useState<Bolim | null>(null), faol = tablar.some(([k]) => k === bolim) ? bolim! : tablar[0]![0];
+  const [sinfQ, setSinf] = useState(""), [chorakQ, setChorakQ] = useState("");
+  const { data: sinflar = [] } = useListClasses({ query: { queryKey: getListClassesQueryKey(), enabled: isTeacher && !!mezon?.yoqilgan } });
+  const birinchi = sinflar.map((c) => c.name).filter((n) => (parseInt(n, 10) || 0) >= (mezon?.dan ?? 1)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))[0];
+  // Fan o'qituvchisi faqat o'zi dars beradigan sinfni ko'radi
+  const { data: darslarim } = useQuery<{ darslar: { sinf: string }[] }>({ queryKey: ["uy-vazifa-tanlov"], queryFn: () => api("/uy-vazifa/tanlov"), enabled: isTeacher && !!mezon });
+  const sinf = sinfQ || (rahbariyat ? "" : user?.class_name) || (rahbariyat ? birinchi : darslarim?.darslar[0]?.sinf) || "", chorak = chorakQ || String(mezon?.chorak ?? 1);
+
   const { data: grades = [], isLoading } = useQuery<Grade[]>({
     queryKey: ["grades"],
     queryFn: async () => {
@@ -295,17 +315,30 @@ export default function BaholashPage() {
   return (
     <div className="space-y-6">
       <BolimSarlavha rasm="baho" nom="Kundalik.com" izoh={isStudent ? "Baholarim va qoldirgan darslarim" : "Baholar, BSB va CHSB, qoldirilgan darslar"} />
-      {isTeacher && (mezon || user?.role === "admin") && (
-        <div className="divide-y rounded-2xl border bg-card">
-          {mezon && <EmaktabYuklash yoqaOladi={rahbariyat} />}
-          {mezon && rahbariyat && <MezonSozlama dan={mezon.dan} />}
-          {user?.role === "admin" && <MezonMaktablar />}
-          {!mezon && !mezonYuklanmoqda && <p className="px-4 py-3 text-sm text-muted-foreground">eMaktab'dan baholarni olish uchun menyudagi ro'yxatdan maktabni tanlang.</p>}
+      {isTeacher && (mezon ? <EmaktabYuklash yoqaOladi={rahbariyat} /> : maktabsiz && <><MaktabTanlash /><div className="rounded-2xl border bg-card"><MezonMaktablar /></div></>)}
+      {tablar.length > 1 && (
+        <div role="tablist" aria-label="Kundalik.com bo'limlari" className="grid auto-cols-fr grid-flow-col gap-1 rounded-2xl bg-muted p-1">
+          {tablar.map(([k, nom]) => <button key={k} type="button" role="tab" aria-selected={faol === k} onClick={() => setBolim(k)} className={`min-h-11 rounded-xl px-1 text-sm font-semibold transition-colors ${faol === k ? "bg-card text-foreground shadow" : "text-muted-foreground"}`}>{nom}</button>)}
         </div>
       )}
-      {mezon?.yoqilgan && (isTeacher || grades.length > 0) && <Tanlov nom="Baholash turi" qiymat={tur} tanla={(v) => setTur(v)} variantlar={[["mezon", "BSB va CHSB"], ["besh", "5 ballik"]]} />}
+      {isStudent && faol === "kundalik" && <HaftaKundaligi />}
+      {isStudent && faol === "yil" && <YillikJadval tur="baho" />}
+      {isStudent && faol === "davomat" && <YillikJadval tur="davomat" />}
+      {isTeacher && mezon && (faol === "baho" || faol === "davomat") && (
+        <div className="space-y-4">
+          <div className="grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-2">
+            <div className="space-y-1.5"><Label htmlFor="kd-sinf">Sinf</Label><ClassPick id="kd-sinf" value={sinf} onChange={setSinf} /></div>
+            <div className="self-end"><ChorakTanlov qiymat={chorak} tanla={setChorakQ} /></div>
+          </div>
+          <SinfJadvali sinf={sinf} chorak={chorak} tur={faol} />
+        </div>
+      )}
+      {isTeacher && mezon && faol === "tizim" && (
+        <div className="divide-y rounded-2xl border bg-card"><MezonSozlama dan={mezon.dan} />{user?.role === "admin" && <MezonMaktablar />}</div>
+      )}
+      {(faol === "jurnal" || faol === "fanlar") && <>
       {mezonYuklanmoqda ? <Royxat rasm="baho" yuklanmoqda>{null}</Royxat> : mezon?.yoqilgan && (tur === "mezon" || (!isTeacher && !grades.length))
-        ? (isStudent ? <MezonOquvchi joriy={mezon.chorak} /> : <MezonJurnal joriy={mezon.chorak} dan={mezon.dan ?? 1} />) : <>
+        ? (isStudent ? <MezonOquvchi joriy={mezon.chorak} /> : <MezonJurnal joriy={mezon.chorak} dan={mezon.dan ?? 1} boshSinf={sinf} />) : <>
       <div className="empty:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {isTeacher && (
           <AddGradeDialog onAdded={() => queryClient.invalidateQueries({ queryKey: ["grades"] })} />
@@ -367,6 +400,9 @@ export default function BaholashPage() {
           Yana ko'rsatish ({filtered.length - limit} ta qoldi)
         </Button>
       )}
+      </>}
+      {/* Boshlang'ich sinflar va eski baholar 5 ballikda qoladi */}
+      {mezon?.yoqilgan && (isTeacher || grades.length > 0) && <Tanlov nom="Baholash turi" qiymat={tur} tanla={(v) => setTur(v)} variantlar={[["mezon", "BSB va CHSB"], ["besh", "5 ballik"]]} />}
       </>}
     </div>
   );
