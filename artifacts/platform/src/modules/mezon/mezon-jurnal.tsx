@@ -1,5 +1,5 @@
 // O'qituvchi jurnali: sinf va fan tanlanadi, ish (kundalik, BSB, loyiha, CHSB) qo'shiladi va ball qo'yiladi
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, Loader2, Pencil, Plus } from "lucide-react";
 import { Tanlov } from "@/components/forma";
@@ -15,8 +15,9 @@ import { uzKun, uzToday } from "@/lib/uz-date";
 import { useBandlik } from "@/lib/yangilanish";
 import { COMMON_SUBJECTS } from "@/modules/staff/staff-common";
 import { ClassPick } from "@/modules/students/class-pick";
-import { BahoKatak, QOIDA, Qismlar, TUR, type Natija, type Tur } from "./fan-natija";
+import { BahoKatak, QOIDA, TUR, qoldirganMatni, type Natija, type Tur } from "./fan-natija";
 import { ChorakTanlov } from "./mezon-oquvchi";
+import { QOTGAN } from "./sinf-jadvali";
 
 interface Ish { id: string; tur: Tur; max: number; sana: string; ustoz: string; tahrir: boolean }
 interface Oquvchi { id: string; ism: string; ballar: Record<string, number>; natija: Natija | null }
@@ -31,13 +32,16 @@ function ishNomi(i: Ish, hammasi: Ish[]): string {
   return shu.length > 1 ? `${TUR[i.tur]} ${shu.indexOf(i) + 1}` : TUR[i.tur];
 }
 
-export function MezonJurnal({ joriy, dan }: { joriy: number; dan: number }) {
-  const [joy, setJoy] = useState<Joy>({ sinf: "", fan: "", chorak: String(joriy) });
+export function MezonJurnal({ joriy, dan, boshSinf }: { joriy: number; dan: number; boshSinf: string }) {
+  const [tanlov, setJoy] = useState<Joy>({ sinf: "", fan: "", chorak: String(joriy) });
   const [boshqa, setBoshqa] = useState(false);
   const { data, isLoading } = useQuery<{ darslar: Dars[] }>({ queryKey: ["uy-vazifa-tanlov"], queryFn: () => api("/uy-vazifa/tanlov") });
   const darslar = (data?.darslar ?? []).filter((d) => (parseInt(d.sinf, 10) || 0) >= dan), qolda = boshqa || (!isLoading && !darslar.length);
+  // Hech narsa tanlanmagan bo'lsa birinchi dars yoki berilgan sinfning birinchi fani ochiladi: sahifa bo'sh turmasin
+  const sinf = tanlov.sinf || (qolda ? boshSinf : darslar[0]?.sinf) || "";
   // Sinfning o'z fanlari (jadvaldan va qo'yilgan ballardan) birinchi turadi
-  const { data: sinfFanlari = [] } = useQuery<string[]>({ queryKey: ["mezon-fanlar", joy.sinf], queryFn: () => api(`/mezon/fanlar?sinf=${encodeURIComponent(joy.sinf)}`), enabled: qolda && !!joy.sinf });
+  const { data: sinfFanlari = [] } = useQuery<string[]>({ queryKey: ["mezon-fanlar", sinf], queryFn: () => api(`/mezon/fanlar?sinf=${encodeURIComponent(sinf)}`), enabled: qolda && !!sinf });
+  const joy: Joy = { sinf, chorak: tanlov.chorak, fan: tanlov.fan || (qolda ? sinfFanlari[0] : darslar.find((d) => d.sinf === sinf)?.fan) || "" };
   const fanlar = [...new Set([...sinfFanlari, ...COMMON_SUBJECTS])];
   if (isLoading) return <Loader2 className="mx-auto h-7 w-7 animate-spin text-primary" />;
   return (
@@ -52,12 +56,12 @@ export function MezonJurnal({ joriy, dan }: { joriy: number; dan: number }) {
         )}
         {qolda && (
           <div className="grid grid-cols-2 gap-3">
-            <div className="min-w-0 space-y-1.5"><Label htmlFor="mz-sinf">Sinf</Label><ClassPick id="mz-sinf" value={joy.sinf} onChange={(sinf) => setJoy({ ...joy, sinf })} /></div>
+            <div className="min-w-0 space-y-1.5"><Label htmlFor="mz-sinf">Sinf</Label><ClassPick id="mz-sinf" value={joy.sinf} onChange={(v) => setJoy({ ...joy, sinf: v, fan: "" })} /></div>
             <div className="min-w-0 space-y-1.5"><Label htmlFor="mz-fan">Fan</Label>
               <Select value={joy.fan} onValueChange={(fan) => setJoy({ ...joy, fan })}><SelectTrigger id="mz-fan" className="h-11"><SelectValue placeholder="Tanlang" /></SelectTrigger><SelectContent>{fanlar.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
           </div>
         )}
-        <div className="space-y-1.5"><p className="text-sm font-medium">Chorak</p><ChorakTanlov qiymat={joy.chorak} tanla={(chorak) => setJoy({ ...joy, chorak })} /></div>
+        <div><ChorakTanlov qiymat={joy.chorak} tanla={(chorak) => setJoy({ ...joy, chorak })} /></div>
       </div>
       {joy.sinf && joy.fan ? <Varaq key={`${joy.sinf}|${joy.fan}|${joy.chorak}`} joy={joy} /> : <p className="text-sm text-muted-foreground">{QOIDA}</p>}
     </div>
@@ -71,13 +75,16 @@ function Varaq({ joy }: { joy: Joy }) {
   const { data, isLoading, error } = useQuery<Jurnal, Error>({ queryKey: kalit, queryFn: () => api(`/mezon/jurnal?${new URLSearchParams({ ...joy })}`) });
   const [forma, setForma] = useState<Ish | "yangi" | null>(null);
   const [ochiq, setOchiq] = useState("");
-  const [hammasi, setHammasi] = useState(false);
+  const [hammasi, setHammasi] = useState(false), surish = useRef<HTMLDivElement>(null);
+  // Jurnal oxirgi kunlardan ochiladi, yakuniy ustunlar (ball, baho, qoldirgan) o'ngda turadi
+  useEffect(() => { const e = surish.current; const yakun = e?.querySelector<HTMLElement>("th[data-yakun]"); if (e && yakun) e.scrollLeft = yakun.offsetLeft - e.clientWidth; }, [data?.ishlar.length]);
   if (error) return <p role="alert" className="text-destructive">{error.message}</p>;
   if (!data) return <Royxat rasm="baho" yuklanmoqda={isLoading}>{null}</Royxat>;
   const { ishlar, oquvchilar } = data, yangila = () => qc.invalidateQueries({ queryKey: kalit });
   const nomi = (i: Ish) => ishNomi(i, ishlar), qoyilgan = (i: Ish) => oquvchilar.filter((o) => o.ballar[i.id] !== undefined).length;
   // Yangi ish tepada; kundalik baholar ko'p bo'ladi, oxirgi uchtasi chiqadi
   const kundalik = ishlar.filter((i) => i.tur === "fb").reverse(), korinadi = [...ishlar.filter((i) => i.tur !== "fb").reverse(), ...(hammasi ? kundalik : kundalik.slice(0, 3))];
+  const ustoz = [...new Set(ishlar.map((i) => i.ustoz).filter(Boolean))].slice(0, 2).join(", ");
   const ochilgan = ishlar.find((i) => i.id === ochiq);
 
   async function ochir(i: Ish) {
@@ -86,8 +93,29 @@ function Varaq({ joy }: { joy: Joy }) {
   }
   return (
     <>
-      <section className="space-y-3">
-        <Button className="h-12 w-full text-base" onClick={() => setForma("yangi")}><Plus className="h-5 w-5" /> Ball qo'yish</Button>
+      <section className="space-y-2">
+        <div className="flex items-center justify-between gap-3"><div className="min-w-0"><h2 className="text-lg font-bold leading-tight">{`${joy.sinf}, ${joy.fan}`}</h2>{ustoz && <p className="truncate text-sm text-muted-foreground">{ustoz}</p>}</div><Button className="h-11 shrink-0" onClick={() => setForma("yangi")}><Plus className="h-5 w-5" /> Ball qo'yish</Button></div>
+        {!oquvchilar.length ? <p className="text-muted-foreground">Bu sinfda o'quvchi yo'q</p> : (
+          <div className="overflow-hidden rounded-2xl border bg-card">
+            <div ref={surish} className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Jurnal">
+              <table className="w-full border-separate border-spacing-0 text-center [&_td]:border-b [&_th]:border-b [&_tr:last-child>*]:border-b-0">
+                <thead><tr className="text-xs"><th scope="col" className={`${QOTGAN} h-14 font-semibold`}>O'quvchi</th>
+                  {ishlar.map((i) => <th key={i.id} scope="col" className="min-w-11 p-0"><button type="button" title={nomi(i)} className={`h-14 w-full px-1 leading-tight ${i.tur === "fb" ? "text-muted-foreground" : "bg-primary/15 font-bold"}`} onClick={() => setOchiq(i.id)}><span className="block tabular-nums">{i.sana.slice(8)}.{i.sana.slice(5, 7)}</span>{i.tur !== "fb" && <span className="block">{TUR[i.tur].split(" ")[0]}</span>}</button></th>)}
+                  <th data-yakun scope="col" className="min-w-14 border-l px-1 font-semibold">Ball</th><th scope="col" className="min-w-14 px-1 font-semibold">Baho</th><th scope="col" className="min-w-16 px-1 font-semibold">Qoldirgan</th></tr></thead>
+                <tbody>{oquvchilar.map((o) => (
+                  <tr key={o.id}><th scope="row" className={`${QOTGAN} break-words py-1.5 text-sm font-medium leading-snug`}>{o.ism}</th>
+                    {ishlar.map((i) => <td key={i.id} className={`tabular-nums ${i.tur === "fb" ? "" : "bg-primary/10 font-semibold"}`}>{o.ballar[i.id]}</td>)}
+                    <td className="border-l font-bold tabular-nums">{o.natija && o.natija.mumkin > 0 && (o.natija.bsb === null && o.natija.chsb === null ? o.natija.fb : o.natija.jami)}</td>
+                    <td className="p-1">{o.natija?.baho != null && <span className="inline-block align-middle"><BahoKatak baho={o.natija.baho} /></span>}</td>
+                    <td className="tabular-nums" title={o.natija?.qoldirgan ? qoldirganMatni(o.natija.qoldirgan) : undefined}>{o.natija?.qoldirgan && <span className={o.natija.qoldirgan.sababsiz ? "font-semibold text-rose-700 dark:text-rose-300" : ""}>{o.natija.qoldirgan.sababsiz + o.natija.qoldirgan.sababli + o.natija.qoldirgan.boshqa}</span>}</td></tr>
+                ))}</tbody>
+              </table>
+            </div>
+          </div>
+        )}
+        <p className="text-sm text-muted-foreground"><span>Ball qo'yish yoki tuzatish uchun sanani bosing.</span> <span>{QOIDA}</span></p>
+      </section>
+      {ishlar.length > 0 && <section className="space-y-3"><h2 className="text-lg font-bold">Qo'yilgan ishlar</h2>
         {korinadi.length > 0 && (
           <ul className="divide-y rounded-2xl border bg-card">
             {korinadi.map((i) => (
@@ -103,23 +131,7 @@ function Varaq({ joy }: { joy: Joy }) {
           </ul>
         )}
         {kundalik.length > 3 && <Button variant="outline" className="h-11 w-full" onClick={() => setHammasi(!hammasi)}>{hammasi ? "Yig'ish" : `Hamma kundalik baholar (${kundalik.length})`}</Button>}
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-lg font-bold">Natijalar</h2>
-        {!oquvchilar.length ? <p className="text-muted-foreground">Bu sinfda o'quvchi yo'q</p> : (
-          <ul className="divide-y rounded-2xl border bg-card px-4">
-            {oquvchilar.map((o) => (
-              <li key={o.id} className="flex items-center gap-3 py-2.5">
-                <div className="min-w-0 flex-1"><p className="break-words font-medium leading-snug">{o.ism}</p>{o.natija && <Qismlar n={o.natija} />}</div>
-                {o.natija ? o.natija.mumkin > 0 && <b className="shrink-0 text-xl tabular-nums">{o.natija.jami}</b> : <span className="shrink-0 text-sm text-muted-foreground">ball yo'q</span>}
-                {o.natija?.baho != null && <BahoKatak baho={o.natija.baho} />}
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mt-3 text-sm text-muted-foreground"><span>{QOIDA}</span> <span>Baho kundalik, BSB (jami 50 ball) va CHSB qo'yilgandan keyin chiqadi. Bu tavsiya, chorak bahosini o'qituvchi qo'yadi.</span></p>
-      </section>
+      </section>}
 
       {forma && <IshOyna joy={joy} ish={forma === "yangi" ? null : forma} ishlar={ishlar} yop={() => setForma(null)} tayyor={async (id) => { await yangila(); setForma(null); if (id) setOchiq(id); }} />}
       {ochilgan && <BallOyna key={ochilgan.id} ish={ochilgan} nom={nomi(ochilgan)} oquvchilar={oquvchilar} yop={() => setOchiq("")} tayyor={async () => { await yangila(); setOchiq(""); }} />}
