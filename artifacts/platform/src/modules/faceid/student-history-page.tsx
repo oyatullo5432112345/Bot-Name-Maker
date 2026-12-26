@@ -1,11 +1,10 @@
 // Face ID — o'quvchi profili: davomat tarixi (arxivdan). Kun / hafta / oy / yil / hammasi.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { api } from "@/lib/face";
-import { addDays, uzToday } from "@/lib/uz-date";
+import { addDays, uzDayText, uzToday } from "@/lib/uz-date";
+import { Chiziq, Holat, KARTA, Kataklar, Kutish, Xato, type Rang } from "./report-parts";
 
 interface ProfileRow {
   date: string;
@@ -35,6 +34,15 @@ function rangeFor(preset: keyof typeof PERIOD_DAYS | "hammasi"): { from: string;
   return { from: preset === "hammasi" ? "2000-01-01" : addDays(to, 1 - PERIOD_DAYS[preset]), to };
 }
 
+/** Bir kunning holati; kech kelib, erta ketgan bo'lsa ikkalasi ham yoziladi */
+function kunHolati(r: ProfileRow): [string, Rang][] {
+  if (!r.arrived_time) return [r.excused ? ["Sababli", "sariq"] : ["Sababsiz", "qizil"]];
+  const out: [string, Rang][] = [r.status === "late" ? ["Kech keldi", "sariq"] : ["Keldi", "yashil"]];
+  if (r.left_early) out.push(r.excused ? ["Ruxsat bilan ketdi", "kulrang"] : ["Erta ketdi", "qizil"]);
+  else if (r.no_exit) out.push(["Chiqishi belgilanmagan", "kulrang"]);
+  return out;
+}
+
 export default function FaceOquvchiPage() {
   const login = useMemo(() => new URLSearchParams(window.location.search).get("login") ?? "", []);
   const [preset, setPreset] = useState<"kun" | "hafta" | "oy" | "yil" | "hammasi">("oy");
@@ -61,74 +69,52 @@ export default function FaceOquvchiPage() {
     { k: "yil", label: "Yil" }, { k: "hammasi", label: "Hammasi" },
   ];
 
+  const buYil = uzToday().slice(0, 4);
+
   return (
-    <div className="space-y-5">
-      <Link href="/faceid/hisobot" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground min-h-11">
-        <ArrowLeft className="h-4 w-4" /> Kunlik hisobot
-      </Link>
+    <div className="mx-auto max-w-3xl space-y-4">
+      <header className="flex items-center gap-2">
+        <Link href="/faceid/hisobot" aria-label="Kunlik hisobotga qaytish" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"><ArrowLeft className="h-5 w-5" /></Link>
+        <div className="min-w-0">
+          <h1 className="break-words text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">{data?.full_name ?? "O'quvchi davomati"}</h1>
+          {data && <p className="text-sm text-muted-foreground">{data.class_name}</p>}
+        </div>
+      </header>
 
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{data?.full_name ?? "O'quvchi profili"}</h1>
-        {data && <p className="text-sm text-muted-foreground mt-1">{data.class_name} · {data.from} — {data.to}</p>}
+      <div className="flex gap-1 rounded-xl bg-muted p-1">
+        {presets.map((p) => <button key={p.k} type="button" aria-pressed={preset === p.k} onClick={() => setPreset(p.k)} className={`h-10 flex-auto rounded-lg px-1.5 text-sm font-semibold transition-colors ${preset === p.k ? "bg-background shadow-sm" : "text-muted-foreground"}`}>{p.label}</button>)}
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {presets.map((p) => (
-          <Button key={p.k} size="sm" variant={preset === p.k ? "default" : "outline"} onClick={() => setPreset(p.k)}>
-            {p.label}
-          </Button>
-        ))}
-      </div>
-
-      {loading && <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>}
-      {!loading && error && <div className="rounded-md border border-red-400/40 p-4 text-sm text-red-500">{error}</div>}
+      {loading && <Kutish />}
+      {!loading && error && <Xato matn={error} />}
 
       {!loading && data && s && (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Card><CardHeader className="pb-1"><CardTitle className="text-xs font-medium text-muted-foreground">Keldi</CardTitle></CardHeader>
-              <CardContent><div className="text-2xl font-bold tabular-nums">{s.arrived} / {s.days}</div></CardContent></Card>
-            <Card><CardHeader className="pb-1"><CardTitle className="text-xs font-medium text-muted-foreground">Kech kelgan</CardTitle></CardHeader>
-              <CardContent><div className="text-2xl font-bold tabular-nums">{s.late}</div></CardContent></Card>
-            <Card><CardHeader className="pb-1"><CardTitle className="text-xs font-medium text-muted-foreground">Erta ketgan</CardTitle></CardHeader>
-              <CardContent><div className="text-2xl font-bold tabular-nums">{s.left_early}</div></CardContent></Card>
-            <Card><CardHeader className="pb-1"><CardTitle className="text-xs font-medium text-muted-foreground">Sababli / sababsiz</CardTitle></CardHeader>
-              <CardContent><div className="text-2xl font-bold tabular-nums">{s.excused_absent} / {s.unexcused_absent}</div></CardContent></Card>
-          </div>
-          <Card>
-            <CardHeader className="pb-1"><CardTitle className="text-sm">Dars qoldirish (dars jadvali bo'yicha)</CardTitle></CardHeader>
-            <CardContent className="text-sm tabular-nums">
-              Jami: <b>{s.hours_missed}</b> soat · Sababli: <b>{s.hours_excused}</b> · Sababsiz: <b>{s.hours_unexcused}</b>
-            </CardContent>
-          </Card>
+          <section className={`${KARTA} space-y-3 p-4`}>
+            <p className="text-sm tabular-nums text-muted-foreground"><span data-ru="Пришли">Keldi</span> <b className="text-lg text-foreground">{s.arrived}</b> / {s.days} <span>kun</span></p>
+            <Chiziq jami={s.days} bolaklar={[["yashil", s.arrived], ["sariq", s.excused_absent], ["qizil", s.unexcused_absent]]} />
+            <Kataklar qator={[["sababsiz", "Sababsiz", s.unexcused_absent, "qizil"], ["sababli", "Sababli", s.excused_absent, "sariq"], ["kech", "Kechikkan", s.late, "sariq"]]} />
+            {(s.hours_missed > 0 || s.left_early > 0) && <p className="border-t pt-3 text-sm">{`Qoldirilgan dars: ${s.hours_missed} soat`}{s.hours_missed > 0 && <span className="block text-muted-foreground">{`Sababli ${s.hours_excused}, sababsiz ${s.hours_unexcused}`}</span>}{s.left_early > 0 && <span className="block text-muted-foreground">{`Erta ketgan: ${s.left_early} marta`}</span>}</p>}
+          </section>
 
-          <Card>
-            <CardHeader><CardTitle className="text-sm">Kunlar bo'yicha</CardTitle></CardHeader>
-            <CardContent>
-              {data.rows.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-4 text-center">Bu davrda yozuv yo'q</p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="text-left text-xs text-muted-foreground">
-                      <tr><th className="py-2">Sana</th><th>Keldi</th><th>Ketdi</th><th>Holat</th><th>Sabab</th></tr>
-                    </thead>
-                    <tbody>
-                      {data.rows.map((r) => (
-                        <tr key={r.date} className="border-t">
-                          <td className="py-2 tabular-nums">{r.date}</td>
-                          <td className="tabular-nums">{r.arrived_time ?? "—"}</td>
-                          <td className="tabular-nums">{r.left_time ?? "—"}</td>
-                          <td>{!r.arrived_time ? (r.excused ? "Sababli" : "Sababsiz") : r.left_early && r.excused ? "Ruxsat bilan ketdi" : r.left_early ? "Erta ketdi" : r.no_exit ? "Chiqishi belgilanmagan" : r.status === "late" ? "Kech" : "Keldi"}</td>
-                          <td className="text-xs text-muted-foreground">{r.excuse_reason ? `${r.excuse_reason}${r.excused_by ? ` (${r.excused_by})` : ""}` : ""}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <section className={KARTA}>
+            <h2 className="px-4 py-3 font-bold">Kunlar bo'yicha</h2>
+            <ul className="divide-y border-t">
+              {data.rows.map((r) => (
+                <li key={r.date} className="px-4 py-2.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-medium">{uzDayText(r.date)}{r.date.slice(0, 4) !== buYil && ` ${r.date.slice(0, 4)}`}</span>
+                    {r.arrived_time && <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{r.arrived_time}{r.left_time && ` – ${r.left_time}`}</span>}
+                  </div>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[13px]">
+                    {kunHolati(r).map(([nom, rang]) => <Holat key={nom} nom={nom} rang={rang} />)}
+                    {r.excuse_reason && <span className="text-muted-foreground">{r.excuse_reason}{r.excused_by && ` (${r.excused_by})`}</span>}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            {data.rows.length === 0 && <p className="border-t px-4 py-8 text-center text-sm text-muted-foreground">Bu davrda yozuv yo'q</p>}
+          </section>
         </>
       )}
     </div>

@@ -1,11 +1,11 @@
 // Face ID — kunlik hisobot: istalgan kun, sinf va holat bo'yicha; Excel yoki Word qilib yuklab olish.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, CalendarDays, CalendarOff, ChevronLeft, ChevronRight, ClipboardList, Download, Loader2 } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Download, Loader2 } from "lucide-react";
+import { ClassChips } from "@/components/class-chips";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
@@ -13,7 +13,7 @@ import { useAuth } from "@/lib/use-auth";
 import { addDays, uzDayText, uzToday } from "@/lib/uz-date";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { downloadDayReport } from "./report-download";
-import { AMBER, GRAY, GREEN, RED } from "./report-tones";
+import { Chiziq, HukmsizKun, Holat, KARTA, Kataklar, Kutish, Qidiruv, Xato, type Katak, type Rang } from "./report-parts";
 import { StaffReportTab } from "./staff-report";
 
 interface Student {
@@ -47,14 +47,16 @@ const MATCH: Record<Filter, (s: Student) => boolean> = {
 };
 
 /** Kelishi va ketishi alohida: kech kelib, erta ketgan bola ikkala belgini ham oladi */
-function badges(s: Student, noVerdict: boolean, today: boolean): [string, string][] {
-  if (!s.arrived_time) return [s.excused ? ["Sababli", AMBER] : noVerdict ? ["Belgilanmagan", GRAY] : s.pending ? ["Darsi boshlanmagan", GRAY] : today ? ["Kelmagan", RED] : ["Sababsiz", RED]];
-  const out: [string, string][] = [s.status === "late" ? ["Kech keldi", AMBER] : ["Keldi", GREEN]];
-  if (s.left_time && permitted(s)) out.push(["Ruxsat bilan ketdi", GRAY]);
-  else if (s.left_early) out.push(["Erta ketdi", RED]);
-  else if (s.no_exit) out.push(["Chiqishi belgilanmagan", GRAY]);
+function badges(s: Student, noVerdict: boolean, today: boolean): [string, Rang][] {
+  if (!s.arrived_time) return [s.excused ? ["Sababli", "sariq"] : noVerdict ? ["Belgilanmagan", "kulrang"] : s.pending ? ["Darsi boshlanmagan", "kulrang"] : today ? ["Kelmagan", "qizil"] : ["Sababsiz", "qizil"]];
+  const out: [string, Rang][] = [s.status === "late" ? ["Kech keldi", "sariq"] : ["Keldi", "yashil"]];
+  if (s.left_time && permitted(s)) out.push(["Ruxsat bilan ketdi", "kulrang"]);
+  else if (s.left_early) out.push(["Erta ketdi", "qizil"]);
+  else if (s.no_exit) out.push(["Chiqishi belgilanmagan", "kulrang"]);
   return out;
 }
+
+const BIR_SAFAR = 60; // ro'yxatda birdaniga ko'rinadigan o'quvchilar
 
 export default function FaceHisobotPage() {
   const { user } = useAuth();
@@ -67,6 +69,8 @@ export default function FaceHisobotPage() {
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [saving, setSaving] = useState(false);
+  const [yuklash, setYuklash] = useState(false);
+  const [nechta, setNechta] = useState(BIR_SAFAR);
   const today = uzToday();
 
   useEffect(() => {
@@ -83,6 +87,7 @@ export default function FaceHisobotPage() {
     setSaving(true);
     try {
       await downloadDayReport(date, format);
+      setYuklash(false);
     } catch (e) {
       toast({ variant: "destructive", title: "Yuklab bo'lmadi", description: (e as Error).message });
     } finally {
@@ -90,121 +95,84 @@ export default function FaceHisobotPage() {
     }
   };
 
-  const s = data?.summary;
   // Ta'tilda yoki hech kim belgilanmagan kunda "sababsiz" degan hukm chiqarilmaydi
   const noVerdict = !!data && (data.holiday || data.summary.arrived === 0);
+  const sinf = noVerdict ? "" : cls; // bunday kunda sinf tanlovi ko'rinmaydi
+  // Sinf tanlansa, sonlar ham shu sinfniki bo'ladi
+  const s = useMemo(() => {
+    if (!data || !sinf) return data?.summary;
+    const l = data.students.filter((x) => x.class_name === sinf), son = (f: (x: Student) => boolean) => l.filter(f).length;
+    return { total: l.length, arrived: son((x) => !!x.arrived_time), left: son((x) => !!x.left_time), late: son(MATCH.late), left_early: son(MATCH.early), no_exit: son(MATCH.no_exit), excused_absent: son(MATCH.excused), unexcused_absent: son(MATCH.unexcused) };
+  }, [data, sinf]);
+  useEffect(() => setNechta(BIR_SAFAR), [date, cls, filter, search]);
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (data?.students ?? []).filter((x) =>
-      (!cls || x.class_name === cls) && (!q || x.full_name.toLowerCase().includes(q)) &&
+      (!sinf || x.class_name === sinf) && (!q || x.full_name.toLowerCase().includes(q)) &&
       (noVerdict ? !!x.arrived_time || x.excused : MATCH[filter](x)));
-  }, [data, cls, search, filter, noVerdict]);
+  }, [data, sinf, search, filter, noVerdict]);
 
-  const tiles: [Filter, string, number][] = s ? [
-    ["unexcused", date === today ? "Kelmagan" : "Sababsiz", s.unexcused_absent],
-    ["excused", "Sababli", s.excused_absent],
-    ["late", "Kech kelgan", s.late],
-    ["early", "Erta ketgan", s.left_early],
-    ["no_exit", "Chiqishi belgilanmagan", s.no_exit],
+  const kataklar: Katak<Filter>[] = s ? [
+    ["all", "Jami", s.total],
+    ["unexcused", date === today ? "Kelmagan" : "Sababsiz", s.unexcused_absent, "qizil"],
+    ["excused", "Sababli", s.excused_absent, "sariq"],
+    ["late", "Kechikkan", s.late, "sariq"],
+    ["early", "Erta ketgan", s.left_early, "qizil"],
+    ["no_exit", "Chiqmagan", s.no_exit, "kulrang"],
   ] : [];
+  const yil = date.slice(0, 4) !== today.slice(0, 4) ? ` ${date.slice(0, 4)}` : "";
 
   const students = (
     <>
-      {error && <div className="rounded-md border border-red-400/40 p-4 text-sm text-red-500">{error}</div>}
-      {!data && !error && <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>}
-
+      {error && <Xato matn={error} />}
+      {!data && !error && <Kutish />}
       {data && s && (
         <>
-          {noVerdict ? (
-            <div role="status" className="flex items-center gap-3 rounded-xl border p-4">
-              <CalendarOff className="h-6 w-6 shrink-0 text-muted-foreground" />
-              <div>
-                <div className="font-semibold">{data.holiday ? "Ta'til kuni" : "Hech kim belgilanmagan"}</div>
-                <div className="text-sm text-muted-foreground">
-                  {data.holiday ? "Kelmaganlar hisoblanmaydi." : date === today ? "Bugun hali yozuv yo'q." : "Bu kuni yozuv yo'q, kelmaganlar hisoblanmaydi."}
-                  {s.arrived > 0 && ` Belgilangan: ${s.arrived} ta.`}
+          {!noVerdict && <ClassChips hammasi={{ done: data.summary.arrived, total: data.summary.total }} classes={data.classes.map((c) => ({ class_name: c.class_name, done: c.arrived, total: c.total }))} value={cls} onChange={setCls} />}
+          <section className={KARTA}>
+            <div className="space-y-3 p-4">
+              <div className="flex min-h-11 items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-lg font-bold leading-tight">{sinf || (data.classes.length > 1 ? "Hamma sinf" : data.classes[0]?.class_name ?? "O'quvchilar")}</h2>
+                  <p className="text-sm tabular-nums text-muted-foreground"><span data-ru="Пришли">Keldi</span> <b className="text-foreground">{s.arrived}</b> / {s.total}{s.left > 0 && <>, <span data-ru="ушли">ketdi</span> <b className="text-foreground">{s.left}</b></>}</p>
                 </div>
+                {isManager && !noVerdict && <Button variant="outline" onClick={() => setYuklash(true)} className="h-11 shrink-0 rounded-xl"><Download className="mr-1.5 h-4 w-4" /> Yuklash</Button>}
               </div>
+              {noVerdict ? (
+                <HukmsizKun nom={data.holiday ? "Ta'til kuni" : "Hech kim belgilanmagan"} izoh={data.holiday ? "Kelmaganlar hisoblanmaydi." : date === today ? "Bugun hali yozuv yo'q." : "Bu kuni yozuv yo'q, kelmaganlar hisoblanmaydi."} />
+              ) : (
+                <>
+                  <Chiziq jami={s.total} bolaklar={[["yashil", s.arrived], ["sariq", s.excused_absent], ["qizil", s.unexcused_absent]]} />
+                  <Kataklar qator={kataklar} tanlangan={filter} tanla={(k) => setFilter(k)} />
+                </>
+              )}
             </div>
-          ) : (
-            <>
-              {isManager && (
-                <div className="flex gap-2">
-                  <Button className="flex-1 gap-2" disabled={saving} onClick={() => void download("xlsx")}>
-                    {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Excel yuklash
-                  </Button>
-                  <Button variant="outline" className="flex-1" disabled={saving} onClick={() => void download("doc")}>Word yuklash</Button>
-                </div>
-              )}
-
-              <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-3xl font-bold tabular-nums">{s.percent}%</span>
-                    <span className="text-sm text-muted-foreground"><span data-ru="Пришли">Keldi</span> <b className="text-foreground">{s.arrived}</b> / {s.total} · <span data-ru="Ушли">Ketdi</span> <b className="text-foreground">{s.left}</b></span>
-                  </div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-emerald-500" style={{ width: `${s.percent}%` }} /></div>
-                  <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
-                    {tiles.map(([k, label, n]) => (
-                      <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(filter === k ? "all" : k)}
-                        className={`rounded-lg border p-3 text-left transition ${filter === k ? "border-primary bg-primary/10" : "hover:bg-muted/50"}`}>
-                        <div className="text-xl font-bold tabular-nums">{n}</div>
-                        <div className="text-xs text-muted-foreground">{label}</div>
-                      </button>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {data.classes.length > 1 && (
-                <Card>
-                  <CardContent className="grid gap-x-6 p-4 sm:grid-cols-2">
-                    {data.classes.map((c) => (
-                      <button key={c.class_name} type="button" aria-pressed={cls === c.class_name} onClick={() => setCls(cls === c.class_name ? "" : c.class_name)}
-                        className={`flex items-center gap-3 rounded-md px-2 py-2 text-sm ${cls === c.class_name ? "bg-primary/10" : "hover:bg-muted/50"}`}>
-                        <span className="w-14 shrink-0 text-left font-medium">{c.class_name}</span>
-                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"><span className="block h-full bg-emerald-500" style={{ width: `${c.percent}%` }} /></span>
-                        <span className="w-24 text-right tabular-nums">{c.arrived}/{c.total} · {c.percent}%</span>
-                      </button>
-                    ))}
-                  </CardContent>
-                </Card>
-              )}
-            </>
-          )}
-
-          {(!noVerdict || data.students.some((x) => x.arrived_time || x.excused)) && (
-            <section className="space-y-2">
-              <div className="flex gap-2">
-                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Ism bo'yicha qidirish…" className="min-w-0 flex-1" />
-                {data.classes.length > 1 && (
-                  <select value={cls} onChange={(e) => setCls(e.target.value)} aria-label="Sinf" className="w-32 rounded-md border bg-background px-2 text-sm">
-                    <option value="">Hamma sinf</option>
-                    {data.classes.map((c) => <option key={c.class_name} value={c.class_name}>{c.class_name}</option>)}
-                  </select>
-                )}
-              </div>
-              <div className="text-sm text-muted-foreground">
-                {!noVerdict && filter !== "all" ? `${tiles.find(([k]) => k === filter)?.[1]}: ` : ""}{shown.length} ta o'quvchi
-              </div>
-              <div className="divide-y rounded-xl border">
-                {shown.map((x) => (
-                  <Link key={x.login} href={`/faceid/oquvchi?login=${encodeURIComponent(x.login)}`} className="block px-3 py-2.5 hover:bg-muted/50">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="min-w-0 truncate font-medium">{x.full_name}</span>
-                      <span className="shrink-0 text-sm text-muted-foreground">{x.class_name}</span>
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                      {badges(x, noVerdict, date === today).map(([text, tone]) => <span key={text} className={`rounded-full px-2 py-0.5 font-medium ${tone}`}>{text}</span>)}
-                      {x.arrived_time && <span className="tabular-nums text-muted-foreground">{x.arrived_time}{x.left_time && ` – ${x.left_time}`}</span>}
-                      {x.excuse_reason && <span className="text-muted-foreground">{x.excuse_reason}{x.excused_by && ` (${x.excused_by})`}</span>}
-                    </div>
-                  </Link>
-                ))}
-                {shown.length === 0 && <div className="py-8 text-center text-sm text-muted-foreground">O'quvchi topilmadi</div>}
-              </div>
-            </section>
-          )}
+            {(!noVerdict || data.students.some((x) => x.arrived_time || x.excused)) && (
+              <>
+                <div className="border-t px-4 py-3"><Qidiruv qiymat={search} yoz={setSearch} /></div>
+                <ul className="divide-y border-t">
+                  {shown.slice(0, nechta).map((x) => (
+                    <li key={x.login}>
+                      <Link href={`/faceid/oquvchi?login=${encodeURIComponent(x.login)}`} className="flex min-h-14 items-center gap-2 py-2 pl-4 pr-3 transition-colors hover:bg-muted/50">
+                        <span className="min-w-0 flex-1">
+                          <span className="block break-words font-medium leading-snug">{x.full_name}</span>
+                          <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[13px]">
+                            {!sinf && data.classes.length > 1 && <span className="text-muted-foreground">{x.class_name}</span>}
+                            {badges(x, noVerdict, date === today).map(([nom, rang]) => <Holat key={nom} nom={nom} rang={rang} />)}
+                            {x.arrived_time && <span className="tabular-nums text-muted-foreground">{x.arrived_time}{x.left_time && ` – ${x.left_time}`}</span>}
+                            {x.excuse_reason && <span className="text-muted-foreground">{x.excuse_reason}{x.excused_by && ` (${x.excused_by})`}</span>}
+                          </span>
+                        </span>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                {shown.length > nechta && <button type="button" onClick={() => setNechta(nechta + 200)} className="h-12 w-full border-t text-sm font-semibold text-primary hover:bg-muted/50">{`Yana ko'rsatish: ${shown.length - nechta}`}</button>}
+                {shown.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted-foreground">O'quvchi topilmadi</p>}
+              </>
+            )}
+          </section>
         </>
       )}
     </>
@@ -212,19 +180,17 @@ export default function FaceHisobotPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="flex items-center gap-1 text-xl font-bold">
-          {isManager && <Link href="/faceid"><Button variant="ghost" size="icon" aria-label="Face ID"><ArrowLeft className="h-5 w-5" /></Button></Link>}
-          Kunlik hisobot
-        </h1>
-        <Link href="/faceid/sorov"><Button size="sm" variant="outline" className="gap-2"><ClipboardList className="h-4 w-4" /> So'rovlar</Button></Link>
-      </div>
+      <header className="flex items-center gap-2">
+        {isManager && <Link href="/faceid" aria-label="Face ID bo'limiga qaytish" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"><ArrowLeft className="h-5 w-5" /></Link>}
+        <h1 className="min-w-0 flex-1 text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">Kunlik hisobot</h1>
+        <Button asChild variant="outline" className="h-11 shrink-0 rounded-xl"><Link href="/faceid/sorov"><ClipboardList className="mr-1.5 h-4 w-4" /> So'rovlar</Link></Button>
+      </header>
 
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="icon" aria-label="Oldingi kun" onClick={() => setDate(addDays(date, -1))}><ChevronLeft className="h-4 w-4" /></Button>
+      <div className="flex h-12 items-stretch overflow-hidden rounded-xl border bg-card">
+        <button type="button" aria-label="Oldingi kun" onClick={() => setDate(addDays(date, -1))} className="flex w-12 shrink-0 items-center justify-center hover:bg-muted"><ChevronLeft className="h-5 w-5" /></button>
         <Popover open={picking} onOpenChange={setPicking}>
           <PopoverTrigger asChild>
-            <Button variant="outline" className="min-w-0 flex-1 gap-2"><CalendarDays className="h-4 w-4 shrink-0" /><span className="truncate">{uzDayText(date)}{date.slice(0, 4) !== today.slice(0, 4) && ` ${date.slice(0, 4)}`}</span></Button>
+            <button type="button" className="flex min-w-0 flex-1 items-center justify-center gap-2 border-x text-[15px] font-semibold hover:bg-muted"><CalendarDays className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="truncate">{uzDayText(date)}{yil}</span></button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0" align="center">
             <Calendar
@@ -237,19 +203,29 @@ export default function FaceHisobotPage() {
             {date !== today && <Button variant="ghost" className="w-full" onClick={() => { setDate(today); setPicking(false); }}>Bugunga qaytish</Button>}
           </PopoverContent>
         </Popover>
-        <Button variant="outline" size="icon" aria-label="Keyingi kun" disabled={date >= today} onClick={() => setDate(addDays(date, 1))}><ChevronRight className="h-4 w-4" /></Button>
+        <button type="button" aria-label="Keyingi kun" disabled={date >= today} onClick={() => setDate(addDays(date, 1))} className="flex w-12 shrink-0 items-center justify-center hover:bg-muted disabled:opacity-35"><ChevronRight className="h-5 w-5" /></button>
       </div>
 
       {isManager ? (
         <Tabs defaultValue="students" className="space-y-4">
-          <TabsList className="grid h-11 w-full grid-cols-2">
-            <TabsTrigger value="students" className="h-9">O'quvchilar</TabsTrigger>
-            <TabsTrigger value="staff" className="h-9">O'qituvchilar</TabsTrigger>
+          <TabsList className="grid h-12 w-full grid-cols-2 rounded-xl">
+            <TabsTrigger value="students" className="h-10 rounded-lg">O'quvchilar</TabsTrigger>
+            <TabsTrigger value="staff" className="h-10 rounded-lg">O'qituvchilar</TabsTrigger>
           </TabsList>
           <TabsContent value="students" className="mt-0 space-y-4">{students}</TabsContent>
           <TabsContent value="staff" className="mt-0"><StaffReportTab date={date} /></TabsContent>
         </Tabs>
       ) : students}
+
+      <Dialog open={yuklash} onOpenChange={setYuklash}>
+        <DialogContent aria-describedby={undefined} className="w-[calc(100%-1.5rem)] max-w-md rounded-2xl p-4">
+          <DialogHeader className="pr-8 text-left"><DialogTitle>Hisobotni yuklash</DialogTitle><p className="text-sm text-muted-foreground">{uzDayText(date)}{yil}</p></DialogHeader>
+          <div className="grid grid-cols-2 gap-2">
+            <Button className="h-12 rounded-xl" disabled={saving} onClick={() => void download("xlsx")}>{saving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Download className="mr-1.5 h-4 w-4" />} Excel</Button>
+            <Button variant="outline" className="h-12 rounded-xl" disabled={saving} onClick={() => void download("doc")}>Word</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
