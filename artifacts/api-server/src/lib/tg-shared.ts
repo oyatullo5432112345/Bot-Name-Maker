@@ -233,6 +233,18 @@ export async function sendDocumentToChat(
   }
 }
 
+/** Rasmni tagidagi matni bilan yuboradi (matn 1024 belgidan oshmasin) */
+export async function sendPhotoToChat(chatId: number, fayl: string, caption: string): Promise<boolean> {
+  if (!tgApi) return false;
+  try {
+    await tgApi.sendPhoto(chatId, new InputFile(fayl), { caption, parse_mode: "HTML" });
+    return true;
+  } catch (err) {
+    await handleSendError(chatId, err);
+    return false;
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  QO'LDA TUZATISH — XABARNI ALMASHTIRISH
 //  Har o'quvchi/sana/chat/kind bo'yicha oxirgi yuborilган xabar id si saqlanadi.
