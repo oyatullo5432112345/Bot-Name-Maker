@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { Royxat } from "@/components/royxat";
 import { api } from "@/lib/face";
-import { Chiziq } from "./fan-natija";
+import { Belgi, Chiziq, Shkala } from "./fan-natija";
 
 interface Sinf { sinf: string; oquvchi: number; baholangan: number; foiz: number | null; bsb: number | null; chsb: number | null; sababsiz: number }
 const foiz = (n: number | null) => (n === null ? "–" : `${n}%`);
@@ -28,12 +28,13 @@ export function SinflarUmumiy({ chorak, och }: { chorak: string; och: (sinf: str
         <tbody className="divide-y">{l.map((s) => (
           <tr key={s.sinf} className="cursor-pointer transition-colors hover:bg-muted/60" onClick={() => och(s.sinf)}>
             <th scope="row" className="pl-3 text-left sm:pl-4"><button type="button" className="min-h-14 text-base font-bold">{s.sinf}</button></th>
-            <td className="px-2"><b className="block tabular-nums leading-tight">{foiz(s.foiz)}</b><span className="mx-auto mt-1 block max-w-40"><Chiziq foiz={s.foiz ?? 0} /></span></td>
-            {summativ.map((k) => <td key={k} className="tabular-nums">{foiz(s[k])}</td>)}
+            <td className="px-2"><Belgi foiz={s.foiz} /></td>
+            {summativ.map((k) => <td key={k} className="text-sm sm:text-base"><Belgi foiz={s[k]} /></td>)}
             <td className={`tabular-nums ${s.sababsiz ? "text-rose-700 dark:text-rose-300" : "text-muted-foreground"}`}>{s.sababsiz}</td>
             <td className="hidden sm:table-cell"><ChevronRight aria-hidden className="h-4 w-4 text-muted-foreground" /></td></tr>
         ))}</tbody>
       </table>
+      <Shkala />
       {!summativ.length && umumiy !== null && <p className="text-sm text-muted-foreground">Bu chorakda BSB va CHSB ballari hali yo'q. Fan jurnali fayli yuklansa chiqadi.</p>}
     </div>
   );

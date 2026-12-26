@@ -12,6 +12,11 @@ export const QOIDA = "Kundalik baholar o'rtachasi 10 ball, BSB 50 ball, CHSB 40 
 export const RIM = ["", "I", "II", "III", "IV"];
 /** O'zlashtirish darajasi: 86, 66 va 30 foiz chegaralari (100 ballik shkalaniki) */
 export const daraja = (foiz: number) => (foiz >= 86 ? "bg-emerald-500" : foiz >= 66 ? "bg-sky-500" : foiz >= 30 ? "bg-amber-500" : "bg-rose-500");
+const TUS = (foiz: number) => (foiz >= 86 ? "bg-emerald-500/20 text-emerald-800 dark:text-emerald-300" : foiz >= 66 ? "bg-sky-500/20 text-sky-800 dark:text-sky-300" : foiz >= 30 ? "bg-amber-500/20 text-amber-800 dark:text-amber-300" : "bg-rose-500/20 text-rose-800 dark:text-rose-300");
+/** Darajasi rangida turadigan ball yoki foiz. Matn berilmasa foizning o'zi, qiymat bo'lmasa chiziqcha */
+export const Belgi = ({ foiz, matn }: { foiz: number | null; matn?: string | number }) => (foiz === null ? <span className="text-muted-foreground">–</span> : <span className={`inline-grid min-h-8 min-w-9 place-items-center rounded-lg px-1.5 font-bold tabular-nums ${TUS(foiz)}`}>{matn ?? `${foiz}%`}</span>);
+/** Ranglar nimani bildirishi */
+export const Shkala = () => <ul aria-label="Ranglar" className="flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums text-muted-foreground">{([[86, "86–100%"], [66, "66–85%"], [30, "30–65%"], [0, "0–29%"]] as const).map(([f, m]) => <li key={f} className="flex items-center gap-1.5"><span aria-hidden className={`h-3 w-3 rounded ${daraja(f)}`} />{m}</li>)}</ul>;
 export const orta = (l: (number | null | undefined)[]): number | null => { const b = l.filter((x): x is number => x != null); return b.length ? Math.round(b.reduce((a, x) => a + x, 0) / b.length) : null; };
 export const Chiziq = ({ foiz, qalin }: { foiz: number; qalin?: boolean }) => <span aria-hidden className={`block overflow-hidden rounded-full bg-foreground/10 ${qalin ? "h-2.5" : "h-1.5"}`}><span className={`block h-full rounded-full ${daraja(foiz)}`} style={{ width: `${Math.min(100, foiz)}%` }} /></span>;
 
@@ -67,7 +72,7 @@ export function FanNatijalar({ fanlar }: { fanlar: FanNatija[] }) {
               <span className="flex items-center gap-3">
                 <span className="min-w-0 flex-1 break-words font-semibold leading-snug">{f.fan}</span>
                 {!summativ && f.fb !== null && <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{`${f.fb} / 10`}</span>}
-                <b className="w-14 shrink-0 text-right text-xl leading-none tabular-nums">{f.foiz === null ? "–" : `${f.foiz}%`}</b>
+                <span className="shrink-0 text-lg"><Belgi foiz={f.foiz} /></span>
                 <ChevronDown aria-hidden className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform ${ochiq === f.fan ? "rotate-180" : ""}`} />
               </span>
               {summativ ? <Qismlar n={f} /> : <Chiziq foiz={f.foiz ?? 0} />}
@@ -75,8 +80,8 @@ export function FanNatijalar({ fanlar }: { fanlar: FanNatija[] }) {
             </button>
             {ochiq === f.fan && (
               <div className="mb-3 space-y-3 rounded-xl bg-muted/50 p-3 text-sm">
-                {katta.length > 0 && <ul className="space-y-1.5">{katta.map((i, k) => <li key={k} className="flex items-baseline justify-between gap-3"><span className="min-w-0"><span className="font-medium">{TUR[i.tur]}</span> <span className="text-muted-foreground">{uzKun(i.sana)}</span></span><b className="shrink-0 tabular-nums">{`${i.ball} / ${i.max}`}</b></li>)}</ul>}
-                {kundalik.length > 0 && <div><p className="font-medium">Kundalik baholar</p><ul className="mt-1.5 flex flex-wrap gap-1.5">{kundalik.map((i, k) => <li key={k} className="w-12 rounded-lg border bg-card py-1 text-center"><b className="block text-base leading-tight tabular-nums">{i.ball}</b><span className="block text-xs tabular-nums text-muted-foreground">{`${i.sana.slice(8)}.${i.sana.slice(5, 7)}`}</span></li>)}</ul></div>}
+                {katta.length > 0 && <ul className="space-y-1.5">{katta.map((i, k) => <li key={k} className="flex items-baseline justify-between gap-3"><span className="min-w-0"><span className="font-medium">{TUR[i.tur]}</span> <span className="text-muted-foreground">{uzKun(i.sana)}</span></span><Belgi foiz={(i.ball / i.max) * 100} matn={`${i.ball} / ${i.max}`} /></li>)}</ul>}
+                {kundalik.length > 0 && <div><p className="font-medium">Kundalik baholar</p><ul className="mt-1.5 flex flex-wrap gap-1.5">{kundalik.map((i, k) => <li key={k} className="w-12 text-center"><span className="block text-base"><Belgi foiz={(i.ball / i.max) * 100} matn={i.ball} /></span><span className="block text-xs tabular-nums text-muted-foreground">{`${i.sana.slice(8)}.${i.sana.slice(5, 7)}`}</span></li>)}</ul></div>}
                 {f.baho !== null && <p className="text-muted-foreground">{`eMaktab'dagi chorak bahosi: ${f.baho}`}</p>}
                 {!f.ishlar.length && f.baho === null && <p className="text-muted-foreground">Hali baho qo'yilmagan</p>}
               </div>

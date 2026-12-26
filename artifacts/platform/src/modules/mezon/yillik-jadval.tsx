@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Royxat } from "@/components/royxat";
 import { api } from "@/lib/face";
-import { RIM, orta, type Natija } from "./fan-natija";
+import { Belgi, RIM, Shkala, orta, type Natija } from "./fan-natija";
 
 type Qoldirgan = NonNullable<Natija["qoldirgan"]>;
 interface Yillik { yil: number; fanlar: { fan: string; choraklar: { foiz: number | null; qoldirgan: Qoldirgan | null }[] }[] }
@@ -25,12 +25,13 @@ export function YillikJadval({ tur }: { tur: "baho" | "davomat" }) {
         </table>
       )}
       <table className="w-full overflow-hidden rounded-2xl border bg-card text-center">
-        <thead className="bg-muted text-sm"><tr><th scope="col" className="px-4 py-2 text-left font-semibold">Fan</th>{[1, 2, 3, 4].map((c) => <th key={c} scope="col" className="w-14 font-semibold">{RIM[c]}</th>)}</tr></thead>
-        <tbody className="divide-y">{tur === "baho" && <tr className="bg-primary/10 text-base font-bold"><th scope="row" className="px-4 py-2.5 text-left">Hamma fan</th>{[0, 1, 2, 3].map((c) => { const f = orta(fanlar.map((x) => x.choraklar[c]!.foiz)); return <td key={c} className="tabular-nums">{f === null ? "–" : `${f}%`}</td>; })}</tr>}{fanlar.map((f) => (
-          <tr key={f.fan}><th scope="row" className="break-words px-4 py-2.5 text-left font-medium leading-snug">{f.fan}</th>
-            {f.choraklar.map((c, n) => <td key={n} className="py-1 tabular-nums">{tur === "davomat" ? <span className={jamiQ(c.qoldirgan) ? "font-semibold" : "text-muted-foreground"}>{jamiQ(c.qoldirgan) || "–"}</span> : c.foiz !== null ? <span className="font-semibold">{`${c.foiz}%`}</span> : <span className="text-muted-foreground">–</span>}</td>)}</tr>
+        <thead className="bg-muted text-sm"><tr><th scope="col" className="px-4 py-2 text-left font-semibold">Fan</th>{[1, 2, 3, 4].map((c) => <th key={c} scope="col" className="w-[3.6rem] font-semibold">{RIM[c]}</th>)}</tr></thead>
+        <tbody className="divide-y">{tur === "baho" && <tr className="bg-primary/10 text-base font-bold"><th scope="row" className="px-4 py-2.5 text-left">Hamma fan</th>{[0, 1, 2, 3].map((c) => { const f = orta(fanlar.map((x) => x.choraklar[c]!.foiz)); return <td key={c} className="py-1.5"><Belgi foiz={f} /></td>; })}</tr>}{fanlar.map((f) => (
+          <tr key={f.fan}><th scope="row" className="break-words py-2.5 pl-4 pr-1 text-left font-medium leading-snug">{f.fan}</th>
+            {f.choraklar.map((c, n) => <td key={n} className="py-1 tabular-nums">{tur === "davomat" ? <span className={jamiQ(c.qoldirgan) ? "font-semibold" : "text-muted-foreground"}>{jamiQ(c.qoldirgan) || "–"}</span> : <Belgi foiz={c.foiz} />}</td>)}</tr>
         ))}</tbody>
       </table>
+      {tur === "baho" && <Shkala />}
       {tur === "baho" && <p className="text-sm text-muted-foreground">O'zlashtirish foizi: qo'yilgan kundalik, BSB va CHSB ballaridan nechtasi olingani.</p>}
     </div>
   );

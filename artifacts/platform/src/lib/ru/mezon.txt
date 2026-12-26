@@ -138,3 +138,4 @@ Bu faylda BSB va CHSB ballari yo'q. Ular fan jurnali faylida bo'ladi. => В эт
 eMaktab'da fan jurnalini va chorakni oching, tepadagi yashil Excel belgisini bosing. Har fan alohida fayl bo'ladi, hammasini birdan tanlasa bo'ladi. => Откройте в eMaktab журнал предмета и четверть, нажмите зелёный значок Excel вверху. Каждый предмет скачивается отдельным файлом, выбрать можно сразу все.
 Hamma fanning kundalik bahosi va davomati => Текущие оценки и посещаемость по всем предметам
 Ta'lim, Jurnallar, "Yuklab olish"ni bosing va sinflarni tanlang. Bu arxivda BSB va CHSB bo'lmaydi. => Откройте Обучение, Журналы, нажмите «Скачать» и выберите классы. СОР и СОЧ в этом архиве нет.
+Ranglar => Цвета
