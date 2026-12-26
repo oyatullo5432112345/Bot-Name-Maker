@@ -1,6 +1,7 @@
 // Maktab olami — tanga bilan o'z milliy shaharchangni qurasan va kuchaytirasan.
 // Urush yo'q; har bino daraja oshgani sari ko'rinishi boyib, Registon uslubidagi
 // gumbaz va oltin bezaklar paydo bo'ladi.
+import { UnvonMedal } from "@/components/unvon-medal";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Loader2, Snowflake } from "lucide-react";
@@ -17,7 +18,7 @@ const TEAL = "#1EA896";
 
 interface Building { key: string; name: string; emoji: string; level: number; max: number; income: number; next_cost: number | null }
 interface Avatar { id: string; name: string; emoji: string }
-interface Unvon { title: string; emoji: string; color: string }
+interface Unvon { id: string; title: string; emoji: string; color: string }
 interface GameState { total: number; buildings: Building[]; avatar: string; avatars: Avatar[]; unvon?: Unvon; income_per_hour: number; accrued: number; cap_hours: number }
 
 // Hali qurilmagan bino rasmi (qulflangan). Birinchi darajadan boshlab binoning o'zi ko'rinadi
@@ -115,7 +116,7 @@ export default function MaktabOlami() {
         {/* Sarlavha */}
         <div style={{ textAlign: "center", marginBottom: 4 }}>
           <h1 style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.01em", margin: 0 }}>Maktab olami</h1>
-          {st?.unvon && <p style={{ margin: "4px 0 0", fontSize: 13, color: st.unvon.color, fontWeight: 600 }}>{st.unvon.emoji} {st.unvon.title}</p>}
+          {st?.unvon && <p style={{ margin: "4px 0 0", fontSize: 13, color: st.unvon.color, fontWeight: 600 }}><UnvonMedal id={st.unvon.id} className="mr-1 h-6 w-6 align-middle" />{st.unvon.title}</p>}
         </div>
 
         {loading ? (

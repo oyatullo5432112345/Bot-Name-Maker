@@ -192,7 +192,7 @@ export function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
           </Fold>
 
           {ozgardi && (
-            <div className="sticky bottom-24 z-20 flex gap-2 rounded-2xl border bg-card p-2 shadow-lg md:bottom-4">
+            <div className="sticky bottom-24 z-20 flex gap-2 rounded-2xl border bg-card p-2 shadow-lg min-[600px]:bottom-4">
               <Button variant="ghost" onClick={() => setF(saqlangan)} disabled={saving} className="h-11 rounded-xl">Bekor qilish</Button>
               <Button onClick={() => void save()} disabled={saving} className="h-11 flex-1 rounded-xl">{saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Saqlash</Button>
             </div>

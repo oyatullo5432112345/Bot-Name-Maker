@@ -50,7 +50,7 @@ export default function TangaPage() {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto space-y-4">
+  <div className="space-y-4">
       {/* Header */}
       {isStudent ? <Hisobim my={myData} /> : <BolimSarlavha rasm="tanga" nom="Tanga tizimi" izoh="Baholar, faollik va yutuqlar uchun tanga to'pla!" />}
 

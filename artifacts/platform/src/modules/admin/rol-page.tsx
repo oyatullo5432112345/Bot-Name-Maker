@@ -4,7 +4,7 @@ import { RolTanlash } from "@/components/rol-tanlash";
 
 export default function RolPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <BolimSarlavha rasm="xodim" nom="Rol bo'yicha ko'rish" izoh="Rolni bosing, platforma uning ko'zi bilan ochiladi" />
       <RolTanlash />
     </div>

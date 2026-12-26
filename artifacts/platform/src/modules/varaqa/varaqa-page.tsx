@@ -90,7 +90,7 @@ export default function VaraqaSahifa() {
   ];
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-8">
+  <div className="space-y-4 pb-8">
       {orqaga}
       <header className="flex items-center gap-4 rounded-3xl bg-[linear-gradient(120deg,#0f2a66,#2b5fc0)] p-5 text-white shadow-lg shadow-blue-950/20">
         {v.ozi ? <ProfilRasmi className="h-16 w-16 rounded-full border-[3px] border-white/80 bg-[#2b77e0] text-2xl text-white" /> : <Harflar ism={v.full_name} rasm={rasm} />}
@@ -100,6 +100,7 @@ export default function VaraqaSahifa() {
         </div>
       </header>
 
+      <div className="grid items-start gap-4 lg:grid-cols-2">
       <section className="rounded-2xl border bg-card px-4 py-2">
         <dl className="divide-y text-sm">
           {qatorlar.map(([nom, q], i) => (
@@ -113,6 +114,7 @@ export default function VaraqaSahifa() {
         {!oquvchi && !v.arxiv && <Button variant="outline" className="my-2 h-11 w-full" onClick={() => setIsh(true)}><Pencil className="h-4 w-4" /> Ish boshlagan sana va toifa</Button>}
       </section>
 
+      <div className="min-w-0 space-y-4">
       <Hujjatlar key={sorov} v={v} sorov={sorov} />
       <OilaBolimi sorov={sorov} />
 
@@ -121,6 +123,8 @@ export default function VaraqaSahifa() {
           <IdKarta full_name={v.full_name} class_name={v.class_name} id={String(v.telegram_id ?? "")} maktab={v.maktab} tuman={v.tuman || "Toshloq"} rasm={rasm} />
         </Fold>
       )}
+      </div>
+      </div>
       {ish && <IshOynasi v={v} sorov={sorov} yop={() => setIsh(false)} />}
     </div>
   );

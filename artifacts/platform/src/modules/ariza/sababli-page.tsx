@@ -24,7 +24,7 @@ export default function SababliSahifa() {
     queryKey: ["sababli", user?.login, sinf, tur], queryFn: () => api(`/sababli?${new URLSearchParams({ sinf, tur })}`), retry: false, staleTime: 0, placeholderData: (o) => o,
   });
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <BolimSarlavha rasm="faollik" nom="Sababli kunlar" izoh="Qachon va nima sababdan kelmagan" />
       {data && !data.ozi && (
         <div className="space-y-3 rounded-2xl border bg-card p-4">

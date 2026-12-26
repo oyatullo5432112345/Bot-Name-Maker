@@ -45,7 +45,7 @@ export default function KursHisobotPage() {
   const [bolim, setBolim] = useState<"modul" | "sertifikat">("modul");
   const sinfRahbari = CLASS_HEADS.includes(user?.role ?? "");
   return (
-    <div className="mx-auto max-w-4xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <BolimSarlavha rasm="kurs" nom={sinfRahbari ? "Sinfim natijalari" : "Kurs hisoboti"} izoh="Kim sertifikat olgani va kim olmagani" />
       {!sinfRahbari && <Tanlov nom="Bo'lim" qiymat={bolim} tanla={(v) => setBolim(v)} variantlar={BOLIMLAR} />}
       {sinfRahbari || bolim === "modul" ? <ModulHisobot /> : <SertifikatHisoboti />}

@@ -28,7 +28,7 @@ export default function ReytingPage() {
   const savol = doira === "tuman" ? "" : `?maktab=${maktabim}${doira === "sinf" ? `&sinf=${encodeURIComponent(sinfim!)}` : ""}`;
 
   return (
-    <div className="relative z-10 mx-auto max-w-2xl space-y-4 pb-12 text-white">
+  <div className="relative z-10 space-y-4 pb-12 text-white">
       <Link href="/intellektual" className="orqaga-havola inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white">
         <ArrowLeft className="h-4 w-4" /> O'yinlarga qaytish
       </Link>

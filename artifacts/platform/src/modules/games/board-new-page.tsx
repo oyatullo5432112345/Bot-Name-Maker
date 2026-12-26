@@ -309,7 +309,7 @@ Javob: A`;
 
   const tolgan = cells.filter((c) => c.type !== "question" || c.question.trim()).length;
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <button type="button" onClick={() => setStep(1)} className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary cursor-pointer"><ChevronLeft className="h-5 w-5" /> Sozlamalar</button>
       <BolimSarlavha rasm="oyinlar" nom={title} izoh={`${teamCount} jamoa, ${cellCount} katak. To'ldirildi: ${tolgan}/${cellCount}`} />
 

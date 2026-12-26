@@ -1,4 +1,5 @@
 // "Tangalarim" bo'laklari: balans va unvon, tanga qanday ishlanadi, so'nggi harakatlar
+import { UnvonMedal } from "@/components/unvon-medal";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 import { BolimSarlavha, bolimRasmi } from "@/components/bolim-sarlavha";
@@ -12,7 +13,7 @@ export function Hisobim({ my }: { my?: MyTanga }) {
     <BolimSarlavha rasm="tanga" nom="Tangalarim">
       {!my ? <div className="h-[5.25rem]" /> : (
         <>
-          <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5"><b className="text-5xl font-black leading-tight tracking-tight text-[#ffd257] tabular-nums">{my.total}</b><span className="font-bold">{my.unvon.emoji} <span>{my.unvon.title}</span></span></p>
+          <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5"><b className="text-5xl font-black leading-tight tracking-tight text-[#ffd257] tabular-nums">{my.total}</b><span className="inline-flex items-center gap-1.5 font-bold"><UnvonMedal id={my.unvon.id} className="h-8 w-8" /><span>{my.unvon.title}</span></span></p>
           {keyingi && (
             <div className="mt-1 max-w-sm">
               <div className="h-2 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-[linear-gradient(90deg,#fde68a,#f59e0b)]" style={{ width: `${Math.min(100, Math.max(2, ((my.total - boshi) / (keyingi.min_tanga - boshi)) * 100))}%` }} /></div>

@@ -68,7 +68,7 @@ export default function BrainGamesPage() {
     : <>{h.info ? (h.info.passed ? `Davom etish, ${h.info.opened}-daraja` : "O'ynash") : "Kirish"} <ArrowRight className="h-5 w-5" /></>;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 pb-4">
+  <div className="space-y-4 pb-4">
       <header className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">Intellektual o'yinlar</h1>

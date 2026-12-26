@@ -52,7 +52,7 @@ export default function ChorakSahifa() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-12">
+  <div className="space-y-5 pb-12">
       <BolimSarlavha rasm="faollik" nom="Chorak hisoboti" izoh="Sinfning baholari va davomati bitta varaqda" />
       <div className="space-y-4 rounded-2xl border bg-card p-4">
         {!rahbar && <div className="space-y-1.5"><Label htmlFor="ch-sinf">Sinf</Label><ClassPick id="ch-sinf" value={sinf} onChange={setSinf} /></div>}
@@ -78,7 +78,7 @@ export default function ChorakSahifa() {
           </div>
           {!h.baholar_soni && <p className="rounded-xl bg-amber-500/15 p-3">Bu davrda baho qo'yilmagan, hisobotda faqat davomat chiqadi.</p>}
           {!!h.mezon && h.baholar_soni > 0 && <p className="text-sm text-muted-foreground">{`${h.mezon}-chorak ballari, 100 ballik tizim. Qavsda tavsiya etilgan baho.`}</p>}
-          <ul className="space-y-2.5">
+          <ul className="grid items-start gap-2.5 md:grid-cols-2 2xl:grid-cols-3">
             {h.oquvchilar.map((q, i) => (
               <li key={i} className="rounded-2xl border bg-card p-4">
                 <div className="flex items-start justify-between gap-3"><h3 className="min-w-0 break-words font-semibold leading-snug">{q.ism}</h3>{q.ortacha !== null && <span className="shrink-0 text-xl font-bold tabular-nums" aria-label="O'rtacha baho">{son(q.ortacha)}</span>}</div>

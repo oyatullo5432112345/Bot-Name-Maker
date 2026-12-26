@@ -1,4 +1,4 @@
-// Telefon va planshetda ekran pastidagi qator: har rol eng ko'p ochadigan bo'limlar.
+// Telefonda ekran pastidagi qator: har rol eng ko'p ochadigan bo'limlar.
 // Bu yerdagi bo'limlar bosh sahifa tugmalarida (modules/dashboard/bolim-tugmalar.tsx) takrorlanmaydi.
 import { Link } from "wouter";
 import { Activity, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, Gamepad2, GraduationCap, Megaphone, NotebookPen, Trophy, type LucideIcon } from "lucide-react";
@@ -39,7 +39,7 @@ function tugmalar(role: string): Tugma[] {
 export function PastkiQator({ role, faol, elon }: { role: string; faol: (href: string) => boolean; /** O'qilmagan e'lonlar soni */ elon: number }) {
   if (role === "tuman_rahbari") return null; // hamma narsasi bosh sahifada
   return (
-    <nav aria-label="Asosiy bo'limlar" className="fixed inset-x-0 bottom-0 z-30 border-t bg-background pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-10px_rgba(0,0,0,.5)] lg:hidden">
+    <nav aria-label="Asosiy bo'limlar" className="fixed inset-x-0 bottom-0 z-30 border-t bg-background pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-10px_rgba(0,0,0,.5)] min-[600px]:hidden">
       <ul className="mx-auto grid max-w-xl auto-cols-fr grid-flow-col px-1 py-1.5">
         {tugmalar(role).map(([href, Icon, nom]) => {
           const tanlangan = faol(href);

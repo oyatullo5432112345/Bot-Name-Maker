@@ -205,7 +205,7 @@ export default function AnnouncementsPage() {
         </Card>
       )}
 
-      <div className="space-y-3">
+      <div className={`grid items-start gap-3 ${announcements.length > 1 ? "lg:grid-cols-2" : ""}`}>
         {announcements.map(a => {
           const pcfg = PRIORITY_CONFIG[a.priority ?? "normal"];
           const PIcon = pcfg.icon;

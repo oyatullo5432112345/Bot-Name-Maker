@@ -175,7 +175,7 @@ export default function AnalyticsPage() {
   ].filter((c) => c.show);
 
   return (
-    <div className="space-y-5 max-w-6xl">
+    <div className="space-y-5">
       {/* Sarlavha */}
       <BolimSarlavha rasm="faollik" nom="Faollik" izoh={`${isAdmin ? "Tuman bo'yicha" : "Maktabingiz bo'yicha"}: foydalanuvchilar saytdan qanchalik faol foydalanmoqda`} />
       <div className="empty:hidden flex flex-col sm:flex-row sm:items-end justify-between gap-3">

@@ -119,7 +119,7 @@ export default function SayohatAdminQuestions() {
               return qs.length > 0 && (
                 <section key={d.id} className="space-y-2">
                   <h2 className="px-1 font-semibold">{d.title} <span className="font-normal text-muted-foreground">{qs.length} ta</span></h2>
-                  <ul className="space-y-2">
+                  <ul className="grid items-start gap-2 md:grid-cols-2">
                     {qs.map((q) => (
                       <li key={q.id} className="flex items-start gap-2 rounded-2xl border bg-card p-4">
                         <div className="min-w-0 flex-1">

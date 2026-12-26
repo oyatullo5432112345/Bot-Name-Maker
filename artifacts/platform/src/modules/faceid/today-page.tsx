@@ -229,7 +229,7 @@ export default function FaceTodayPage() {
   );
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+  <div className="space-y-4">
       <header className="flex items-center gap-2">
         {isManager && <Link href="/faceid" aria-label="Face ID bo'limiga qaytish" className="orqaga-havola -ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"><ArrowLeft className="h-5 w-5" /></Link>}
         <div className="min-w-0 flex-1">
@@ -284,7 +284,7 @@ export default function FaceTodayPage() {
           </div>
           {isManager && time && <p className="-mt-1 px-4 pb-3 text-[13px] text-amber-700 dark:text-amber-400">{`Hamma belgi ${time} vaqti bilan yoziladi`}</p>}
 
-          <ul className="divide-y border-t">
+          <ul className="border-t lg:grid lg:grid-cols-2 [&>li]:border-b lg:[&>li:nth-child(odd)]:border-r">
             {visible.map((r) => {
               const b = busy.startsWith(`${r.login}:`), h = holati(r);
               return (

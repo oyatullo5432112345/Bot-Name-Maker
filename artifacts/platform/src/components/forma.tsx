@@ -14,7 +14,7 @@ export function FormaSahifa({ rasm, nom, izoh, orqaga, children }: {
   rasm: BolimRasm; nom: ReactNode; izoh?: ReactNode; orqaga: { href: string; nom: string }; children: ReactNode;
 }) {
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-12">
+  <div className="space-y-4 pb-12">
       <Link href={orqaga.href} className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> {orqaga.nom}</Link>
       <BolimSarlavha rasm={rasm} nom={nom} izoh={izoh} />
       {children}
@@ -34,7 +34,7 @@ export function Eslatma({ tus = "kok", children }: { tus?: keyof typeof TUS; chi
 
 export function Saqlash({ band, children, onClick, disabled }: { band: boolean; children: ReactNode; onClick?: () => void; disabled?: boolean }) {
   return (
-    <Button type={onClick ? "button" : "submit"} onClick={onClick} disabled={band || disabled} className="h-12 w-full text-base">
+    <Button type={onClick ? "button" : "submit"} onClick={onClick} disabled={band || disabled} className="h-12 w-full text-base min-[600px]:w-auto min-[600px]:min-w-56">
       {band ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus className="h-5 w-5" />} {children}
     </Button>
   );
