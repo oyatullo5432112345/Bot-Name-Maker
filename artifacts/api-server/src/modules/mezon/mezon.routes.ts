@@ -2,6 +2,7 @@
 // Besh ballik baholar (grades) va tanga hisobiga tegilmaydi.
 import { Router, type IRouter } from "express";
 import { z } from "zod";
+import { KUNDALIK_MAKTABLARI } from "../../bot/taklif.js";
 import { query, queryOne } from "../../lib/db.js";
 import { fanRu } from "../../lib/fanlar-ru.js";
 import { logger } from "../../lib/logger.js";
@@ -68,7 +69,7 @@ router.get("/mezon/holat", allow([...USTOZ, "student"], async (u) => {
   if (u.role === "student") {
     const o = await queryOne<{ maktab_id: number; class_name: string }>("SELECT maktab_id, class_name FROM users WHERE login = $1", [u.login]);
     const dan = o ? await mezonDan(o.maktab_id) : null;
-    return { ...hozir, dan, yoqilgan: mezonli(dan, o?.class_name) };
+    return { ...hozir, dan, yoqilgan: mezonli(dan, o?.class_name), video: !!o && KUNDALIK_MAKTABLARI.includes(o.maktab_id) };
   }
   const dan = await mezonDan(chosenSchool(u));
   return { ...hozir, dan, yoqilgan: dan !== null };

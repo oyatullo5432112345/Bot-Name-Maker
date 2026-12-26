@@ -10,11 +10,14 @@ import { toast } from "@/hooks/use-toast";
 import { API_BASE, api } from "@/lib/face";
 import { tasdiqla } from "@/lib/tasdiq";
 
-type Tur = "bellashuv" | "savol" | "tanga" | "sertifikat" | "oquvchi" | "ustoz";
-interface Guruhlar { sinflar: { id: string; nom: string; maktab: string; guruh: number }[]; ustozlar: number }
+type Tur = "kundalik" | "qoldirgan" | "bellashuv" | "savol" | "tanga" | "sertifikat" | "oquvchi" | "ustoz";
+interface Guruhlar { sinflar: { id: string; nom: string; maktab: string; guruh: number; kundalik: boolean }[]; ustozlar: number }
 interface Namuna { sinf?: string; matn?: string; fayl?: Tur; savol?: { matn: string; variantlar: string[]; togri: number } }
 
+const KUNDALIK: Tur[] = ["kundalik", "qoldirgan"];
 const TURLAR: { tur: Tur; nom: string; rasm: string }[] = [
+  { tur: "kundalik", nom: "Ballar tahlili", rasm: "emaktab" },
+  { tur: "qoldirgan", nom: "Nechta dars qoldirdingiz?", rasm: "video" },
   { tur: "bellashuv", nom: "Sinflar bellashuvi", rasm: "olimpiada" },
   { tur: "savol", nom: "Kun savoli", rasm: "oyinlar" },
   { tur: "tanga", nom: "Tanga ishlang, Pro oling", rasm: "tanga" },
@@ -40,10 +43,10 @@ function Korinish({ n }: { n: Namuna }) {
   const fayl = n.fayl && `${API_BASE}/announcements/tayyor/fayl/${n.fayl}`;
   return (
     <div className="space-y-2.5 rounded-2xl rounded-bl-md border bg-muted/50 p-3">
-      {fayl && (n.fayl === "tanga" ? <img src={fayl} alt="Tanga ishlang, Pro oling" width={1080} height={1350} className="mx-auto h-auto max-h-96 w-auto max-w-full rounded-lg" />
+      {fayl && (n.fayl === "tanga" || n.fayl === "kundalik" ? <img src={fayl} alt={n.fayl === "tanga" ? "Tanga ishlang, Pro oling" : "Ballar tahlili"} width={1080} height={1350} className="mx-auto h-auto max-h-96 w-auto max-w-full rounded-lg" />
         : n.fayl === "sertifikat"
         ? <img src={fayl} alt="Sertifikat namunasi" width={1400} height={991} className="h-auto w-full rounded-lg" />
-        : <video key={fayl} src={fayl} controls playsInline preload="metadata" className="mx-auto aspect-[4/5] max-h-72 rounded-lg bg-black" />)}
+        : <video key={fayl} src={fayl} controls playsInline preload="metadata" className={`mx-auto max-h-72 ${n.fayl === "qoldirgan" ? "aspect-[9/16]" : "aspect-[4/5]"} rounded-lg bg-black`} />)}
       {n.matn && <TgMatn matn={n.matn} />}
       {n.savol && (
         <>
@@ -71,10 +74,11 @@ export function TayyorXabar() {
   const q = `tur=${tur}${sinf !== "all" && tur !== "ustoz" ? `&sinf=${sinf}` : ""}`;
   const bor = !!g && g.sinflar.length + g.ustozlar > 0;
   const namuna = useQuery<Namuna>({ queryKey: ["tayyor-namuna", q], queryFn: () => api(`/announcements/tayyor/namuna?${q}`), enabled: ochiq && bor });
-  const turlar = TURLAR.filter((t) => (t.tur === "ustoz" ? !!g?.ustozlar : !!g?.sinflar.length));
-  const kopMaktab = new Set(g?.sinflar.map((s) => s.maktab)).size > 1;
-  const tanlangan = g?.sinflar.find((s) => s.id === sinf);
-  const soni = !g ? 0 : tur === "ustoz" ? g.ustozlar : tanlangan ? tanlangan.guruh : g.sinflar.reduce((a, s) => a + s.guruh, 0);
+  const turlar = TURLAR.filter((t) => (t.tur === "ustoz" ? !!g?.ustozlar : KUNDALIK.includes(t.tur) ? g?.sinflar.some((s) => s.kundalik) : !!g?.sinflar.length));
+  const sinflar = (g?.sinflar ?? []).filter((s) => s.kundalik || !KUNDALIK.includes(tur));
+  const kopMaktab = new Set(sinflar.map((s) => s.maktab)).size > 1;
+  const tanlangan = sinflar.find((s) => s.id === sinf);
+  const soni = !g ? 0 : tur === "ustoz" ? g.ustozlar : tanlangan ? tanlangan.guruh : sinflar.reduce((a, s) => a + s.guruh, 0);
   const kimga = tur === "ustoz" ? `Ustozlar guruhlari: ${soni} ta` : tanlangan ? `${tanlangan.nom} sinf guruhi${kopMaktab ? `, ${tanlangan.maktab}` : ""}`
     : `${kopMaktab ? "Barcha maktablarning sinf guruhlari" : "Sinf guruhlari"}: ${soni} ta`;
 
@@ -103,18 +107,18 @@ export function TayyorXabar() {
               <div className="-mr-2 min-h-0 flex-1 space-y-3 overflow-y-auto pr-2">
                 <div role="radiogroup" aria-label="Xabar turi" className="grid grid-cols-2 gap-2">
                   {turlar.map((t) => (
-                    <button key={t.tur} type="button" role="radio" aria-checked={tur === t.tur} onClick={() => setTur(t.tur)}
+                    <button key={t.tur} type="button" role="radio" aria-checked={tur === t.tur} onClick={() => { setTur(t.tur); if (KUNDALIK.includes(t.tur) && !g.sinflar.find((s) => s.id === sinf)?.kundalik) setSinf("all"); }}
                       className={`flex min-h-12 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left text-sm font-medium leading-tight transition-colors ${tur === t.tur ? "border-primary bg-primary/10" : "hover:bg-muted"}`}>
                       <img src={bolimRasmi(t.rasm)} alt="" width={28} height={28} className="h-7 w-7 shrink-0 object-contain" />{t.nom}
                     </button>
                   ))}
                 </div>
-                {tur !== "ustoz" && g.sinflar.length > 1 && (
+                {tur !== "ustoz" && sinflar.length > 1 && (
                   <Select value={sinf} onValueChange={setSinf}>
                     <SelectTrigger aria-label="Kimga"><SelectValue /></SelectTrigger>
                     <SelectContent className="max-h-72">
                       <SelectItem value="all">Hamma sinflar</SelectItem>
-                      {g.sinflar.map((s) => <SelectItem key={s.id} value={s.id}>{s.nom}{kopMaktab ? `, ${s.maktab}` : ""}</SelectItem>)}
+                      {sinflar.map((s) => <SelectItem key={s.id} value={s.id}>{s.nom}{kopMaktab ? `, ${s.maktab}` : ""}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 )}

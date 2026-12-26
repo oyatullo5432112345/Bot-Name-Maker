@@ -18,13 +18,14 @@ import { MezonJurnal } from "@/modules/mezon/mezon-jurnal";
 import { MezonMaktablar } from "@/modules/mezon/mezon-maktablar";
 import { ChorakTanlov, MezonOquvchi } from "@/modules/mezon/mezon-oquvchi";
 import { MezonSozlama } from "@/modules/mezon/mezon-sozlama";
+import { QollanmaVideo } from "@/modules/mezon/qollanma-video";
 import { SinfJadvali } from "@/modules/mezon/sinf-jadvali";
 import { SinflarUmumiy } from "@/modules/mezon/sinflar-umumiy";
 import { YillikJadval } from "@/modules/mezon/yillik-jadval";
 import { COMMON_SUBJECTS } from "@/modules/staff/staff-common";
 import { BeshBallik, useBaholar } from "./besh-ballik";
 
-interface Holat { dan: number | null; chorak: number; yoqilgan: boolean }
+interface Holat { dan: number | null; chorak: number; yoqilgan: boolean; video?: boolean }
 const RAHBARIYAT = ["admin", "director", "zam_direktor", "zavuch"];
 const yagona = (l: (string | null | undefined)[]) => [...new Set(l.filter((x): x is string => !!x))];
 const tartib = (l: string[]) => l.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -57,6 +58,7 @@ export default function BaholashPage() {
   return (
     <div className="space-y-4">
       <BolimSarlavha rasm="emaktab" nom="Kundalik.com" izoh={oquvchi ? "Baholarim va qoldirgan darslarim" : undefined}>
+        {oquvchi && holat?.video && <div className="mt-3 [text-shadow:none]"><QollanmaVideo /></div>}
         {!oquvchi && holat && <div className="mt-3 flex gap-2 [text-shadow:none]"><EmaktabYuklash yoqaOladi={rahbar} />{rahbar && <Sozlama dan={holat.dan} admin={user?.role === "admin"} />}</div>}
       </BolimSarlavha>
       {isLoading ? <Loader2 className="mx-auto h-7 w-7 animate-spin text-primary" />
