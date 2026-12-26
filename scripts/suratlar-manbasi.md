@@ -49,3 +49,5 @@ Asl surat: `https://images.unsplash.com/photo-<raqam>`
 
 `qish/shox-chap`, `qish/shox-ong`: Poly Haven "Fir Sapling" modelidan (CC0, https://polyhaven.com/a/fir_sapling) Blender'da yig'ilgan (`scripts/blender/burchak.py`).
 `oyin/karta-*` 3D rasmlari o'zimizniki (Blender).
+
+`public/orol/*`: Blender'da chizilgan orol (`scripts/oyin-oroli`). Devor, yo'l, maysa sirtlari va o'simliklar Poly Haven'dan (CC0, https://polyhaven.com), ro'yxati shu papkadagi README.md da.
