@@ -281,7 +281,9 @@ def chiroq(x,y,z,rot=0):
 chiroq(-.35,.14,.785)
 # kreslo (deraza yonida) va stul
 for x,y,r in((-3.0,1.72,52),(-3.0,-1.62,128)): model('ArmChair_01',x,y,0,1.02,math.radians(r),rang='#2c6a55')
-sx,sy=-3.2,.06; model('round_wooden_table_02',sx,sy,0,.85); model('tea_set_01',sx-.06,sy-.06,.639,.95,.4,'teapot'); model('tea_set_01',sx+.08,sy+.08,.639,1,0,'saucer'); model('tea_set_01',sx+.08,sy+.08,.646,1,.9,'cup_small')
+sx,sy=-3.2,.06; model('round_wooden_table_02',sx,sy,0,.85); model('tea_set_01',sx-.06,sy-.06,.639,.95,.4,'teapot');
+# ikki piyola, har biri o'z likopchasida (bandi hisobiga siljigan markaz to'g'rilanadi)
+for x,y,r in((sx-.05,sy+.17,.9),(sx+.17,sy+.06,2.3)): model('tea_set_01',x,y,.639,1,0,'saucer_circular_04'); model('tea_set_01',x-.013*math.sin(r),y+.013*math.cos(r),.646,1,r,'cup_small_01')
 for x,y,r in((-.95,-.9,math.pi-.15),(-.05,-.92,math.pi+.12),(-.5,.62,.05)): model('dining_chair_02',x,y,0,.95,r)
 model('vintage_grandfather_clock_01',3.62,-2.62,0,1.02,math.radians(-52))
 # globus
@@ -350,12 +352,24 @@ if args[0]=='prev':
     for n,rz in [x.split(':') for x in args[4:]]:
         cam.location=NUQTA[n]; cam.rotation_euler=(math.radians(86),0,math.radians(float(rz))); S.render.filepath=f'{D}/prev_{n}_{rz}.png'; bpy.ops.render.render(write_still=True)
 else:
+    BOLAK=args[0]=='bolak'  # faqat choy stoli usti: yuz_<n>_<yuz>.png ustiga qo'yiladigan bo'lak_... fayllar
+    if BOLAK: args[0]='44'
     cam.data.angle=math.pi/2; S.render.image_settings.file_format='PNG'; h=math.pi/2
     # three.js kub yuzlari: x = o'ng, y(three) = z(blender), z(three) = -y(blender)
     YUZ={'px':(h,0,-h),'nx':(h,0,h),'pz':(h,0,math.pi),'nz':(h,0,0),'py':(math.pi,0,0),'ny':(0,0,0)}
     for n in args[1:]:
         for f,r in YUZ.items():
             p=f'{D}/yuz_{n}_{f}.png'
-            if os.path.exists(p): continue
+            if os.path.exists(p) and not BOLAK: continue
             q=1536 if f not in('py','ny') else 1024; S.render.resolution_x=S.render.resolution_y=q; cy.samples=int(args[0]) if f not in('py',) else 48
-            cam.location=NUQTA[n]; cam.rotation_euler=r; S.render.filepath=p; bpy.ops.render.render(write_still=True); print('TAYYOR',n,f,flush=True)
+            cam.location=NUQTA[n]; cam.rotation_euler=r; S.render.filepath=p
+            if BOLAK:
+                from bpy_extras.object_utils import world_to_camera_view as wc
+                bpy.context.view_layer.update(); k=[wc(S,cam,Vector((sx+a*.31,sy+b*.31,z))) for a in(-1,1) for b in(-1,1) for z in(.62,.85)]
+                if min(v.z for v in k)<=0: continue
+                x0,x1,y0,y1=max(0,min(v.x for v in k)),min(1,max(v.x for v in k)),max(0,min(v.y for v in k)),min(1,max(v.y for v in k))
+                if x1-x0<.004 or y1-y0<.004: continue
+                x0,x1,y0,y1=[round(v*q) for v in(x0,x1,y0,y1)]; S.render.use_border=S.render.use_crop_to_border=True
+                S.render.border_min_x,S.render.border_max_x,S.render.border_min_y,S.render.border_max_y=x0/q,x1/q,y0/q,y1/q
+                S.render.filepath=f'{D}/bolak_{n}_{f}_{x0}_{q-y1}.png'
+            bpy.ops.render.render(write_still=True); print('TAYYOR',n,f,flush=True)
