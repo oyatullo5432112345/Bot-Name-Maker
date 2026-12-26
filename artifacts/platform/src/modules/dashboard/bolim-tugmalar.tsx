@@ -9,7 +9,7 @@ const B = {
   olimpiada: ["/olimpiada", "olimpiada", "Olimpiada"],
   kutubxona: ["/kutubxona", "kutubxona", "Kutubxona"],
   monitoring: ["/monitoring", "monitoring", "Monitoring"],
-  tanga: ["/tanga", "tanga", "Tanga"],
+  dokon: ["/tanga?bolim=dokon", "tanga", "Do'kon"], // "Tanga" ning o'zi yuqoridagi katta kartada (tanga-chorlov.tsx)
   oquvchi: ["/students", "oquvchi", "O'quvchilar"],
   sinf: ["/classes", "sinflar", "Sinflar"],
   xodim: ["/staff", "xodim", "Xodimlar"],
@@ -19,7 +19,7 @@ const B = {
 // Telefonda pastki qatorda turgan bo'limlar (components/pastki-qator.tsx) bu yerda takrorlanmaydi
 function bolimlar(role: string): Bolim[] {
   switch (role) {
-    case "student": return [B.monitoring, B.olimpiada, B.tanga, B.kutubxona];
+    case "student": return [B.monitoring, B.olimpiada, B.dokon, B.kutubxona];
     case "teacher":
     case "sinf_rahbari":
     case "boshlangich_oqituvchi": return [B.monitoring, B.oyin, B.olimpiada, B.kutubxona];
