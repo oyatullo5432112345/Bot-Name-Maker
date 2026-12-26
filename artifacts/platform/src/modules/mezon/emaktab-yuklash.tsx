@@ -102,15 +102,14 @@ export function EmaktabYuklash({ yoqaOladi }: { yoqaOladi: boolean }) {
           <div className="-mx-2 min-h-0 flex-1 space-y-4 overflow-y-auto px-2">
             {band !== null ? <p className="flex items-center gap-2 py-6 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> <span>{`Kuting, ${band}%`}</span></p> : <>
               {!oqilgan && (
-                <ol className="list-decimal space-y-1.5 pl-5 text-sm">
-                  <li>Kompyuterda eMaktab.uz ga o'z loginingiz bilan kiring.</li>
-                  <li>Ta'lim, keyin Jurnallar bo'limini oching.</li>
-                  <li>"Yuklab olish"ni bosib, chorak va sinflarni tanlang.</li>
-                  <li>Tushgan arxivni shu yerga yuklang. Haftada bir marta qilsangiz yetadi.</li>
-                </ol>
+                <div className="space-y-4 text-sm">
+                  <section><h3 className="font-semibold">BSB va CHSB ballari</h3><p className="mt-1">eMaktab'da fan jurnalini va chorakni oching, tepadagi yashil Excel belgisini bosing. Har fan alohida fayl bo'ladi, hammasini birdan tanlasa bo'ladi.</p></section>
+                  <section><h3 className="font-semibold">Hamma fanning kundalik bahosi va davomati</h3><p className="mt-1">Ta'lim, Jurnallar, "Yuklab olish"ni bosing va sinflarni tanlang. Bu arxivda BSB va CHSB bo'lmaydi.</p></section>
+                </div>
               )}
               {javob && !javob.yoqilgan && yoqaOladi && yaxshi.length > 0 && <p role="alert" className="rounded-xl bg-sky-500/15 p-3 text-sm">Maktabingiz hozir 5 ballik tizimda. Fayl 100 ballik, shuning uchun 5–11-sinflar BSB va CHSB tizimiga o'tadi. Eski baholar o'chmaydi.</p>}
               {javob && !javob.yoqilgan && !yoqaOladi && <p role="alert" className="rounded-xl bg-amber-500/15 p-3 text-sm">Maktabingiz hali 5 ballik tizimda. Avval direktor yoki zavuch BSB va CHSB tizimini yoqsin.</p>}
+              {yaxshi.length > 0 && !oqilgan?.jurnallar.some((j) => j.ishlar.some((i) => i.tur !== "fb")) && <p className="rounded-xl bg-sky-500/15 p-3 text-sm">Bu faylda BSB va CHSB ballari yo'q. Ular fan jurnali faylida bo'ladi.</p>}
               {yaxshi.length > 0 && (
                 <ul className="divide-y rounded-2xl border px-4">
                   {[...sinflar].map(([sinf, l]) => {
