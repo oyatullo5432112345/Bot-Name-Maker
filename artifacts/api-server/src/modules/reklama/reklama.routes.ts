@@ -109,12 +109,12 @@ router.get("/reklama/boshqaruv", adminOnly(async () => {
 
 router.put("/reklama/sozlama", adminOnly(async (req) => {
   const b = (req.body ?? {}) as Record<string, unknown>, s = await sozlama();
-  const son = (v: unknown, eski: number, nom: string) => {
+  const son = (v: unknown, eski: number, nom: string, max: number) => {
     if (v === undefined) return eski;
-    if (typeof v !== "number" || !Number.isInteger(v) || v < 1 || v > 5) throw new Refusal(400, `${nom} 1 dan 5 gacha bo'ladi`);
+    if (typeof v !== "number" || !Number.isInteger(v) || v < 1 || v > max) throw new Refusal(400, `${nom} 1 dan ${max} gacha bo'ladi`);
     return v;
   };
-  const tanga = son(b["tanga"], s.tanga, "Tanga"), kunlik = son(b["kunlik"], s.kunlik, "Kunlik soni");
+  const tanga = son(b["tanga"], s.tanga, "Tanga", 5), kunlik = son(b["kunlik"], s.kunlik, "Kunlik soni", 10);
   const blok = b["blok"] === undefined ? s.blok : String(b["blok"] ?? "").trim() || null;
   if (blok && !/^\d{1,12}$/.test(blok)) throw new Refusal(400, "BlockID faqat raqamlardan iborat (Reward turi)");
   const yoqilgan = !!blok && (typeof b["yoqilgan"] === "boolean" ? b["yoqilgan"] : s.yoqilgan), yondi = yoqilgan && !s.yoqilgan;

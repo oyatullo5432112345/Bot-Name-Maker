@@ -19,6 +19,7 @@ interface Boshqaruv {
   bugun: { soni: number; bola: number; tanga: number; server: boolean };
 }
 const SONLAR = ["1", "2", "3", "4", "5"].map((n) => [n, n] as const);
+const KUNLIK = ["1", "2", "3", "5", "10"].map((n) => [n, n] as const);
 const xat = (bot: string, sayt: string) => `Hello! Our Mini App is a school platform, the audience is children (grades 1-11). Please turn off Gambling and Adult advertisers on our platform, and also crypto, betting and game ads if possible. Bot ID: ${bot}, web app: ${sayt}. Please confirm in writing when it is done. Thank you!`;
 
 function Nusxa({ nom, qiymat }: { nom: string; qiymat: string }) {
@@ -72,7 +73,7 @@ export default function ReklamaBoshqaruv() {
       <section className={`space-y-4 rounded-2xl border bg-card p-4 ${data.blok ? "" : "order-last"}`}>
         <div className="flex min-h-11 items-center justify-between gap-3"><Label htmlFor="r-yoq" className="text-base font-semibold">O'quvchilarga ko'rsatish</Label><Switch id="r-yoq" checked={data.yoqilgan} disabled={band || !data.blok} onCheckedChange={(v) => void yoq(v)} /></div>
         <div className="space-y-2"><p className="text-sm font-medium">Bitta video uchun tanga</p><Tanlov nom="Bitta video uchun tanga" qiymat={String(data.tanga)} tanla={(v) => void saqla({ tanga: Number(v) })} variantlar={SONLAR} /></div>
-        <div className="space-y-2"><p className="text-sm font-medium">Bir kunda nechta video</p><Tanlov nom="Bir kunda nechta video" qiymat={String(data.kunlik)} tanla={(v) => void saqla({ kunlik: Number(v) })} variantlar={SONLAR} /></div>
+        <div className="space-y-2"><p className="text-sm font-medium">Bir kunda nechta video</p><Tanlov nom="Bir kunda nechta video" qiymat={String(data.kunlik)} tanla={(v) => void saqla({ kunlik: Number(v) })} variantlar={KUNLIK} /></div>
         {data.yoqilgan && <p className="border-t pt-3 text-sm text-muted-foreground">Bugun {data.bugun.bola} o'quvchi {data.bugun.soni} marta ko'rdi, {data.bugun.tanga} tanga berildi.</p>}
         {data.yoqilgan && data.bugun.soni > 0 && !data.bugun.server && <Eslatma tus="sariq">Adsgram serveridan tasdiq kelmayapti. 3-qadamdagi Reward URL qo'yilganini tekshiring.</Eslatma>}
       </section>
