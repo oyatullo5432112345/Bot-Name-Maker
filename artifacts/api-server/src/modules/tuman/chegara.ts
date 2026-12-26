@@ -8,7 +8,7 @@ import { rahbarFaol, TUMAN_ROL } from "./rahbarlar.js";
 const KORADI = [
   /^\/tuman\/umumiy$/, /^\/tuman\/maktab\/\d+$/,
   /^\/auth\/me$/, /^\/maktablar\/(mine|public|lavha)$/, /^\/maktablar\/\d+\/rasm$/,
-  /^\/kuzatuv\/maktablar$/, // ulanishning o'zini watch-hub.ts tekshiradi
+  /^\/kuzatuv\/(maktablar|kameralar)$/, // ulanishning o'zini watch-hub.ts tekshiradi
   /^\/iqtiboslar$/, /^\/healthz?$/,
 ];
 

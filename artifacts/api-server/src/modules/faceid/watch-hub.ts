@@ -10,6 +10,7 @@ import { korishda } from "../admin/korish.js";
 import { getAuthUser, schoolOf } from "../auth/session.js";
 import { rahbarFaol, TUMAN_ROL } from "../tuman/rahbarlar.js";
 import { MANAGE, nameOf, type AuthUser } from "./access.js";
+import { qurilmaBelgila } from "../kamera/qurilmalar.js";
 import { aloqadaBelgila, koprikTop, royxatOl, type KoprikKamera, kameraId } from "../kamera/koprik.js";
 import { dutyOf, logAnswer, logCall, openLog, touchLog, type Answer } from "./watch-log.js";
 
@@ -28,9 +29,9 @@ const MAX_KIOSKS = 10;
 const MAX_KORUVCHI = 4; // bitta kamerani birdaniga ko'radiganlar: maktab interneti va kamera ko'tarsin
 
 /** Manba: Face ID kioski yoki (kam bo'lsa) maktabdagi dastur orqali ulangan kuzatuv kamerasi */
-interface Kiosk { id: string; mid: number; ws: WebSocket; yubor: (msg: object) => void; camera: boolean; watch: Watch | null; kam?: KoprikKamera;
+interface Kiosk { id: string; mid: number; ws: WebSocket; yubor: (msg: object) => void; camera: boolean; watch: Watch | null; kam?: KoprikKamera; /** Face ID qurilmasining doimiy belgisi va turi (iPad, Android) */ qurilma?: { id: string; tur: string };
   /** Kamerani bir necha kishi ko'ra oladi: har biriga alohida manba. Joy qolmasa null */ ulush?: () => Kiosk | null; koruvchi?: () => number; yop?: () => void }
-interface Watch { ws: WebSocket; kiosk: Kiosk; logId: string; ring: NodeJS.Timeout | null; talking: boolean; timers: NodeJS.Timeout[] }
+interface Watch { ws: WebSocket; kim: string; kiosk: Kiosk; logId: string; ring: NodeJS.Timeout | null; talking: boolean; timers: NodeJS.Timeout[] }
 type Msg = Record<string, unknown> & { t?: unknown };
 
 const kiosks = new Map<string, Kiosk>(); // "maktab:qurilma"
@@ -42,7 +43,7 @@ const refuse = (ws: WebSocket, matn: string) => { send(ws, { t: "xato", matn });
 
 export const kameralarOf = (mid: number) => kiosksOf(mid).filter((k) => "nom" in k);
 export const kiosksOf = (mid: number) =>
-  [...kiosks.values()].filter((k) => k.mid === mid).map((k) => ({ id: k.id, kamera: k.camera, band: k.koruvchi ? k.koruvchi() >= MAX_KORUVCHI : !!k.watch, ...(k.kam && { nom: k.kam.nom, ptz: k.kam.ptz }) }));
+  [...kiosks.values()].filter((k) => k.mid === mid).map((k) => ({ id: k.id, kamera: k.camera, band: k.koruvchi ? k.koruvchi() >= MAX_KORUVCHI : !!k.watch, ...(k.qurilma && { qurilma: k.qurilma.id }), ...(k.kam && { nom: k.kam.nom, ptz: k.kam.ptz }) }));
 
 /** To'g'ridan-to'g'ri ulanmaydigan tarmoqlar uchun TURN manzilini Render sozlamasidan berish mumkin */
 function iceServers() {
@@ -69,18 +70,25 @@ function joinKiosk(ws: WebSocket, msg: Msg): Kiosk | null {
   if (old?.kam) { refuse(ws, "Ruxsat yo'q"); return null; }
   if (old) { if (old.watch) stop(old.watch, "Kiosk qayta ulandi. Yana bir marta bosing"); old.ws.close(); }
   const k: Kiosk = { id, mid, ws, yubor: (m) => send(ws, m), camera: msg["kamera"] === true, watch: null };
+  const qid = String(msg["qurilma"] ?? "");
+  if (/^[\w-]{8,40}$/.test(qid)) k.qurilma = { id: qid, tur: String(msg["tur"] ?? "").slice(0, 20) };
+  qurilmaYoz(k);
   kiosks.set(key, k);
   ws.on("close", () => {
+    qurilmaYoz(k);
     if (kiosks.get(key) === k) kiosks.delete(key);
     if (k.watch) stop(k.watch, "Kiosk bilan aloqa uzildi");
   });
   return k;
 }
 
+/** Faqat Face ID kamerasi ochilgan qurilma sanaladi, sahifani shunchaki ochgan telefon emas */
+const qurilmaYoz = (k: Kiosk) => { if (k.camera && k.qurilma) qurilmaBelgila(k.mid, k.qurilma.id, k.qurilma.tur); };
+
 function fromKiosk(k: Kiosk, msg: Msg): void {
   if (msg.t === "holat") {
     const kamera = msg["kamera"] === true;
-    if (!k.kam) k.camera = kamera; // kuzatuv kamerasining uzilishi faqat shu ko'rishga tegishli, keyingi safar qayta ulanadi
+    if (!k.kam && k.camera !== kamera) { qurilmaYoz(k); k.camera = kamera; qurilmaYoz(k); } // kuzatuv kamerasining uzilishi faqat shu ko'rishga tegishli, keyingi safar qayta ulanadi
     if (k.watch) send(k.watch.ws, { t: "holat", kamera, sabab: String(msg["sabab"] ?? "") });
     return;
   }
@@ -176,12 +184,14 @@ async function joinWatcher(ws: WebSocket, msg: Msg): Promise<Watch | null> {
   if (ws.readyState !== ws.OPEN) return null; // tekshirguncha uzilib ketdi: kiosk band bo'lib qolmasin
   const manba = kiosks.get(`${mid}:${kioskId}`);
   if (!manba) { refuse(ws, "Ulanmagan. Maktabdagi qurilma yoqilgan va internetga ulangan bo'lishi kerak"); return null; }
+  const kim = `${u.role}:${String(u["id"])}`;
+  if (manba.watch?.kim === kim) stop(manba.watch, "Boshqa oynada ochildi"); // kichik oynadan kattasiga o'tganda o'ziga o'zi xalaqit bermasin
   if (manba.watch) { refuse(ws, "Bu kioskni hozir boshqa odam ko'ryapti"); return null; }
   const kiosk = manba.ulush ? manba.ulush() : manba;
   if (!kiosk) { refuse(ws, "Bu kamerani hozir ko'p odam ko'ryapti. Birozdan keyin oching"); return null; }
 
   // Jurnalga yozilmasa, kuzatuv ham boshlanmaydi. Joy oldindan band qilinadi: ikki kishi birga kirmasin
-  const w: Watch = { ws, kiosk, logId: "", ring: null, talking: false, timers: [] };
+  const w: Watch = { ws, kim, kiosk, logId: "", ring: null, talking: false, timers: [] };
   kiosk.watch = w;
   ws.on("close", () => stop(w));
   let duty: string | null;

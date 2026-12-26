@@ -38,7 +38,7 @@ function toliqEkran(v: (HTMLVideoElement & { webkitEnterFullscreen?: () => void 
   if (v?.requestFullscreen) void v.requestFullscreen().then(yonbosh).catch(() => {}); else v?.webkitEnterFullscreen?.();
 }
 
-export function WatchView({ school, kiosk, onClose }: { school: { id: number; nom: string }; kiosk: string; onClose: () => void }) {
+export function WatchView({ school, kiosk, nom, onClose }: { school: { id: number; nom: string }; kiosk: string; /** Face ID qurilmasining nomi */ nom?: string; onClose: () => void }) {
   const [error, setError] = useState("");
   const [blocked, setBlocked] = useState(false); // video yo'li ochilmadi, chaqiruv baribir ishlaydi
   const [live, setLive] = useState(false);
@@ -133,7 +133,7 @@ export function WatchView({ school, kiosk, onClose }: { school: { id: number; no
     <section ref={quti} className="scroll-mt-20 overflow-hidden rounded-2xl border bg-card" aria-label={`${school.nom}: jonli ko'rish`}>
       <header className="flex items-center gap-3 p-3 pl-4">
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-bold">{kam?.nom ?? school.nom}</h2>
+          <h2 className="truncate text-lg font-bold">{kam?.nom ?? nom ?? school.nom}</h2>
           <p className="truncate text-sm text-muted-foreground">{kam ? school.nom : joined ? `Navbatchi: ${duty ?? "belgilanmagan"}` : " "}</p>
         </div>
         <Button variant="outline" className="h-11 shrink-0" onClick={onClose}><X className="h-4 w-4" /> Yopish</Button>

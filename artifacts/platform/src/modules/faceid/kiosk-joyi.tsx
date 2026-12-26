@@ -6,7 +6,7 @@ import { api } from "@/lib/face";
 
 const HAR_MS = 30 * 60_000, KALIT = "talim_qurilma";
 let xotira = "";
-function qurilmaId(): string {
+export function qurilmaId(): string {
   try {
     const bor = localStorage.getItem(KALIT);
     if (bor) return bor;
@@ -15,7 +15,7 @@ function qurilmaId(): string {
   try { localStorage.setItem(KALIT, xotira); } catch { /* sahifa ochiq turguncha ishlaydi */ }
   return xotira;
 }
-const turi = () => (/iPad|Macintosh/.test(navigator.userAgent) ? "iPad" : /Android/.test(navigator.userAgent) ? "Android" : /Windows/.test(navigator.userAgent) ? "Windows" : "");
+export const turi = () => (/iPad|Macintosh/.test(navigator.userAgent) ? "iPad" : /Android/.test(navigator.userAgent) ? "Android" : /Windows/.test(navigator.userAgent) ? "Windows" : "");
 
 export function KioskJoyi() {
   const [uzoq, setUzoq] = useState<number | null>(null);

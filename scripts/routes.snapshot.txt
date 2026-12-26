@@ -436,6 +436,7 @@ PUT /elib/oqish/:id  requireAuth
 PUT /grades/:id  -
 PUT /kuzatuv/kameralar/:id/nom  -
 PUT /kuzatuv/navbatchi  -
+PUT /kuzatuv/qurilmalar/:id  -
 PUT /maktab-periods  -
 PUT /maktab-smena  -
 PUT /maktablar/:id  -

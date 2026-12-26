@@ -107,7 +107,7 @@ const queryClient = new QueryClient({
 });
 
 /** Tuman rahbariga ochiq sahifalar. Qolgan hammasidan bosh sahifaga qaytariladi */
-const TUMAN_SAHIFA = /^\/(dashboard|tuman(\/maktab\/\d+)?)\/?$/;
+const TUMAN_SAHIFA = /^\/(dashboard|kuzatuv(\/\d+)?|tuman(\/maktab\/\d+)?)\/?$/;
 
 function ProtectedRoute({ component: Component, roles, faceLock, oyin }: { component: React.ComponentType; roles?: string[]; faceLock?: boolean; oyin?: OyinId }) {
   const { user } = useAuth();
