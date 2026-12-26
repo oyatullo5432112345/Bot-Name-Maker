@@ -49,3 +49,5 @@ Asl surat: `https://images.unsplash.com/photo-<raqam>`
 
 `qish/shox-chap`, `qish/shox-ong`: Poly Haven "Fir Sapling" modelidan (CC0, https://polyhaven.com/a/fir_sapling) Blender'da yig'ilgan (`scripts/blender/burchak.py`).
 `oyin/karta-*` 3D rasmlari o'zimizniki (Blender).
+
+`public/kutubxona/*`: Blender'da chizilgan xona (`scripts/kutubxona-xona`). Mebel, o'simlik, sirt va bog' manzarasi Poly Haven'dan (CC0, https://polyhaven.com), ro'yxati shu papkadagi README.md da. Globus xaritasi: Natural Earth (ochiq mulk).

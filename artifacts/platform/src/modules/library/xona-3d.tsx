@@ -17,10 +17,10 @@ const NUQTA: Record<Nuqta, { nom: string; joy: [number, number, number]; qara: [
   d: { nom: "O'qish burchagi", joy: [-1.6, 1.45, -0.05], qara: [Math.PI / 2 - 0.5, -0.12] },
 };
 const YUZLAR = ["px", "nx", "py", "ny", "pz", "nz"] as const;
-const POLKA = [1.95, 1.44, 0.93], YORUG = [1.06, 0.86, 0.74], QATORDA = 7, SIGIM = POLKA.length * QATORDA;
+const POLKA = [1.95, 1.44, 0.93], YORUG = [1.06, 1, 0.96], QATORDA = 7, SIGIM = POLKA.length * QATORDA;
 const ENI = 0.285, BOYI = 0.4275, QALIN = 0.03;
 
-const manzil = (n: Nuqta, tur: "k" | "t") => YUZLAR.map((y) => `${import.meta.env.BASE_URL}kutubxona/${n}-${y}-${tur}.webp`);
+const manzil = (n: Nuqta, tur: "k" | "t") => YUZLAR.map((y) => `${import.meta.env.BASE_URL}kutubxona/${n}-${y}-${tur}.webp?v2`); // xona qayta chizilsa, raqam oshiriladi
 
 /** Muqovasi yo'q yoki ochilmagan kitob uchun nomi yozilgan yuz */
 function nomliYuz(nom: string): HTMLCanvasElement {
