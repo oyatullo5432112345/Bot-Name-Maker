@@ -24,6 +24,7 @@ import { startScheduler } from "./scheduler.js";
 import { registerSchoolToday } from "./school-today.js";
 import { getF, setF } from "./state.js";
 import { TUMAN_LAVOZIM } from "../modules/tuman/rahbarlar.js";
+import { registerShaxsiyKanal } from "./shaxsiy-kanal.js";
 import { registerTimetable } from "./timetable.js";
 import { registerStaffSummary } from "./staff-summary.js";
 import { menuRole, setAdminId, whoIs } from "./who.js";
@@ -62,6 +63,7 @@ export function registerTelegramFeatures(bot: Bot, opts: { adminId: number }): v
   registerStaffSummary(priv);
   registerBroadcast(priv);
   registerChannels(priv);
+  registerShaxsiyKanal(priv);
   registerPendingMessage(priv);
   registerGroup(group);
   registerGameControl(priv);

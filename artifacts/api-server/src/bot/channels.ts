@@ -30,7 +30,7 @@ export async function makeChannelMandatory(api: any, chatId: number, title: stri
 const TAKEN_TEXT = "⛔ Bu kanal yoki guruh boshqa maktabga ulangan. Avval o'sha maktab uni uzsin.";
 export async function takenByOtherSchool(who: Who, chatId: number): Promise<boolean> {
   const linked = await getLinkedChat(chatId);
-  return !!linked && !sameSchool(who, linked.maktab_id);
+  return !!linked && (linked.purpose === "shaxsiy" ? who.maktab_id !== null : !sameSchool(who, linked.maktab_id));
 }
 
 export function registerChannels(priv: Composer<Context>): void {
@@ -76,7 +76,7 @@ export function registerChannels(priv: Composer<Context>): void {
     const who = await whoIs(ctx.from.id);
     const chatId = Number(ctx.match[1]);
     const linked = await getLinkedChat(chatId);
-    if (!linked) { await ctx.answerCallbackQuery("Bu guruh allaqachon uzilgan"); return; }
+    if (!linked || linked.purpose === "shaxsiy") { await ctx.answerCallbackQuery("Bu guruh allaqachon uzilgan"); return; }
     const allowed = isManagement(who) ? sameSchool(who, linked.maktab_id) : !!who && !!linked.class_id && (await canUseClass(who, linked.class_id));
     if (!allowed) { await ctx.answerCallbackQuery("⛔"); return; }
     await unlinkChat(chatId);
