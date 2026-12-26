@@ -3,19 +3,21 @@
 // node yasa.cjs <ish papkasi> yoz <modul> [boshi oxiri]   sahnalarni mp4 qiladi
 const fs = require("fs"), path = require("path"), { spawn, execFileSync } = require("child_process");
 const { chromium } = require("playwright");
-const R = path.resolve(__dirname, "../..") + "/artifacts/", S = require("./sahnalar.cjs");
+const R = path.resolve(__dirname, "../..") + "/artifacts/", S = { ...require("./sahnalar.cjs"), ...require("./sahnalar-qurilma.cjs") };
 const [, , ISH, amal, ...qolgan] = process.argv;
 const sharp = require("module").createRequire(R + "api-server/package.json")("sharp");
 const FPS = 25, OXIR = 0.7, BOSH = 2.4;
 const b64 = (p) => `data:image/${path.extname(p).slice(1).replace("jpg", "jpeg")};base64,` + fs.readFileSync(p).toString("base64");
 const kesh = {}, rasm = (p) => (kesh[p] ??= b64(p));
 const stiker = (n) => rasm(`${R}platform/public/imagine/bolim/${n}.webp`), logo = rasm(`${R}platform/public/imagine/belgi.webp`);
-const foto = (n) => rasm(`${ISH}/foto/${n}.jpg`);
+const uchlar = (n) => fs.readdirSync(`${ISH}/uch`).filter((f) => f.startsWith(n + "-") && f.endsWith(".jpg")).sort().map((f) => `${ISH}/uch/${f}`); // Blender chizgan kadrlar
+const foto = (n) => rasm(fs.existsSync(`${ISH}/foto/${n}.jpg`) ? `${ISH}/foto/${n}.jpg` : uchlar(n).at(-1));
 const ekran = (n) => rasm(`${ISH}/ekran/${n}.png`);
 const M = {};
 for (const f of ["oquvchi", "oqituvchi", "sinf_rahbari", "rahbariyat"]) for (const m of JSON.parse(fs.readFileSync(`${R}api-server/src/modules/courses/modullar/${f}.json`))) M[m.id] = m;
+if (fs.existsSync(`${ISH}/ovoz/qurilma.json`)) for (const m of JSON.parse(fs.readFileSync(`${ISH}/ovoz/qurilma.json`))) M[m.id] = { ...m, qurilma: true };
 const davom = {}; // ovoz fayllari uzunligi
-const uzun = (f) => (davom[f] ??= Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", `${R}platform/public${f}`])));
+const uzun = (f) => (davom[f] ??= Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f.startsWith("/audio/") ? `${R}platform/public${f}` : `${ISH}/ovoz/${f}`])));
 const uz = (m, i) => (i === 0 ? BOSH : Math.round((uzun(m.slaydlar[i - 1].ovozlar.ayol.fayl) + OXIR) * FPS) / FPS);
 
 const an = (n, t, d = 0.45, e = "cubic-bezier(.2,.8,.3,1)") => `${n} ${d}s ${e} ${Math.max(0, t).toFixed(2)}s both`;
@@ -26,20 +28,37 @@ const CROSS = '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="non
 const belgi = (b) => (b === "ok" ? `<i class="b ok">${TICK}</i>` : b === "no" ? `<i class="b no">${CROSS}</i>` : typeof b === "number" ? `<i class="b">${b}</i>` : `<img class=s src="${stiker(b.slice(1))}">`);
 const karta = ([t, matn, b, izoh]) => `<div class=k ${A(an("chiq", t))}>${belgi(b)}<div><b>${matn}</b>${izoh ? `<small>${izoh}</small>` : ""}</div></div>`;
 
-const EN = 346, K = EN / 390, TBOY = 664;
-function telefon(o, dur) {
-  const L = o.tel;
+function telefon(o, dur, L = o.tel, EN = 346, keng = 390, sinf = "tel") {
+  const K = EN / keng, boshi = L[0][1], tugar = sinf === "tel" && o.tab ? o.tab[0][1] : 0, meniki = (t) => (sinf === "tel" ? !tugar || t < tugar : t >= boshi);
   const y = (t) => { let r = 0; for (const [, b, y0 = 0, y1 = y0] of L) if (t >= b) r = t > b + 1.2 ? y1 : y0; return r; };
   const ek = L.map(([r, t, y0 = 0, y1 = y0], i) => {
     const k = "s" + ++N, ket = L[i + 1]?.[1] ?? dur;
     return `<style>@keyframes ${k}{from{transform:translateY(${-y0 * K}px)}to{transform:translateY(${-y1 * K}px)}}</style><div class=ek ${t ? A(an("yon", t, 0.4)) : ""}><img src="${ekran(r)}" style="animation:${k} ${Math.min(1.6, Math.max(0.6, ket - t - 0.4)).toFixed(2)}s ease-in-out ${(t + 0.6).toFixed(2)}s both"></div>`;
   }).join("");
-  const ram = (o.ram ?? []).map(([x, yy, en, b, t]) => `<div class=ram style="left:${x * K}px;top:${(yy - y(t)) * K}px;width:${en * K}px;height:${b * K}px;animation:${an("ram", t, 0.5)}"></div>`).join("");
-  const bos = (o.bos ?? []).map(([x, yy, t]) => {
+  const ram = (o.ram ?? []).filter((x) => meniki(x[4])).map(([x, yy, en, b, t, u = L.find((q) => q[1] > t)?.[1]]) => `<div class=ram style="left:${x * K}px;top:${(yy - y(t)) * K}px;width:${en * K}px;height:${b * K}px;animation:${an("ram", t, 0.5)}${u ? `,yoq .2s linear ${u}s forwards` : ""}"></div>`).join("");
+  const bos = (o.bos ?? []).filter((x) => meniki(x[2])).map(([x, yy, t]) => {
     const k = "q" + ++N, X = x * K, Y = (yy - y(t)) * K;
     return `<style>@keyframes ${k}{0%{transform:translate(${X + 90}px,${Y + 150}px);opacity:0}25%{opacity:1}100%{transform:translate(${X}px,${Y}px);opacity:1}}</style><i class=halqa style="left:${X}px;top:${Y}px;animation:${an("halqa", t, 0.6, "ease-out")}"></i><div class=ql ${A(an(k, t - 0.8, 0.75, "cubic-bezier(.5,0,.2,1)"), `yoq .25s linear ${(t + 0.5).toFixed(2)}s forwards`)}><svg width="92" height="105" viewBox="0 0 100 114"><path d="M27 17c0-9 14-9 14 0v31l22 5c12 3 17 9 16 20l-3 26c-1 8-5 12-13 12H45c-6 0-10-3-13-8L13 74c-4-8 5-14 11-8l3 4z" fill="#fff" stroke="#1e293b" stroke-width="4.500" stroke-linejoin="round"/></svg></div>`;
   }).join("");
-  return `<div class=tel ${A(an("past", 0.05, 0.6))}><div class=oyna>${ek}${ram}${bos}</div></div>`;
+  return `<div class=${sinf} ${A(an("past", boshi + 0.05, 0.6), ...(tugar ? [`yoq .3s linear ${tugar}s forwards`] : []))}><div class=oyna>${ek}${ram}${bos}</div></div>`;
+}
+/** 3D sahna: [nomi, boshi, harakat davomi, belgi, yozuv]. Kadrlari ko'p sahna harakatlanadi, qolgani sekin yaqinlashadi */
+function uchlik(o, dur) {
+  return `<div class=uch>${o.uch.map(([n, t, d = 0, b, matn], i) => {
+    const F = uchlar(n), ket = o.uch[i + 1]?.[1] ?? dur, k = "z" + ++N;
+    const kadr = F.map((f, j) => `<img src="${rasm(f)}" ${j ? A(`kor .01s linear ${(t + 0.35 + (j / (F.length - 1)) * d).toFixed(3)}s both`) : ""}>`).join("");
+    return `<div ${t ? A(an("kor", t, 0.4)) : ""}><style>@keyframes ${k}{from{transform:none}to{transform:scale(${F.length > 1 ? 1.03 : 1.055})}}</style><div class=uch style="animation:${k} ${(ket - t + 0.4).toFixed(2)}s linear ${t}s both">${kadr}</div></div>`;
+  }).join("")}</div><div class="p u"></div>${o.uch.map(([, t, , b, matn], i) => matn ? `<div class="k tag" ${A(an("chiq", t + 0.3), ...(o.uch[i + 1] ? [`yoq .25s linear ${o.uch[i + 1][1]}s forwards`] : []))}>${belgi(b)}<b>${matn}</b></div>` : "").join("")}${(o.yor ?? []).map(([[x, y], matn, t, dx = 0, dy = -70, rang = ""]) => `<div class="yor ${rang}" style="left:${x}px;top:${y}px"><div ${A(an("sak", t, 0.4))}><i></i><span style="left:${dx}px;top:${dy}px">${matn}</span></div></div>`).join("")}`;
+}
+const olcham = (f) => { const b = fs.readFileSync(f).subarray(16, 24); return [b.readUInt32BE(0) / 2, b.readUInt32BE(4) / 2]; };
+/** Kompyuter ekrani: komp [[rasm, boshi]], zum [[vaqt, kattalik, x, y]] shu nuqtaga yaqinlashadi */
+function kompyuter(o, dur) {
+  const L = o.komp, t0 = L[0][1], K = 884 / 860, k = "z" + ++N;
+  const qara = (t, s, x, y) => { const f = [...L].reverse().find((q) => t >= q[1] - 0.05) ?? L[0], [w, h] = olcham(`${ISH}/ekran/${f[0]}.png`); const q = (m, max, oy) => -Math.max(0, Math.min(m * K * s - oy / 2, max * K * s - oy)); return `translate(${q(x, w, 884).toFixed(1)}px,${q(y, h, 668).toFixed(1)}px) scale(${s})`; };
+  const Z = [[t0, 1, 430, 320], ...(o.zum ?? [])], foiz = (t) => Math.min(100, Math.max(0, ((t - t0) / (dur - t0)) * 100)).toFixed(2);
+  const kf = Z.map((z, i) => `${i ? `${foiz(z[0])}%{transform:${qara(...Z[i - 1])}}` : ""}${foiz(z[0] + (i ? 0.7 : 0))}%{transform:${qara(...z)}}`).join("") + `100%{transform:${qara(...Z.at(-1))}}`;
+  const ram = (o.ram ?? []).filter((x) => x[4] >= t0).map(([x, y, en, b, t, u]) => `<div class=ram style="left:${x * K - 5}px;top:${y * K - 5}px;width:${en * K + 10}px;height:${b * K + 10}px;animation:${an("ram", t, 0.4)}${u ? `,yoq .25s linear ${u}s forwards` : ""}"></div>`).join("");
+  return `<style>@keyframes ${k}{${kf}}</style><div class=komp ${t0 ? A(an("kor", t0, 0.35)) : ""}><div class=mon><div class=kam style="animation:${k} ${(dur - t0).toFixed(2)}s linear ${t0}s both">${L.map(([n, t]) => `<div class=ek ${t > t0 ? A(an("kor", t, 0.3)) : ""}><img src="${ekran(n)}"></div>`).join("")}${ram}</div></div>${(o.kbelgi ?? []).map(([t, matn, b]) => `<div class="k tag" ${A(an("chiq", t))}>${belgi(b)}<b>${matn}</b></div>`).join("")}</div>`;
 }
 const chat = (L) => `<div class=chat>${L.map(([t, kim, h]) => `<div class="m m${kim}" ${A(an("chiq", t))}>${kim === 2 ? `<i class="b no">${CROSS}</i>` : ""}${h}</div>`).join("")}</div>`;
 const pinlar = (h, t) => `<div class=pin>${[..."4821"].map((r, i) => `<span ${A(an("sak", t + i * 0.45, 0.4))}>${h ? "•" : r}</span>`).join("")}</div>`;
@@ -74,7 +93,12 @@ const css = `*{box-sizing:border-box;margin:0}body{width:960px;height:890px;over
 h1.bh{font-size:58px;line-height:1.05;letter-spacing:-1.5px;margin-bottom:8px;text-shadow:0 4px 18px #0008}
 .k{display:flex;align-items:center;gap:22px;background:#fff;color:#0f1c4d;border-radius:26px;padding:15px 26px 15px 18px;box-shadow:0 14px 34px #0006;width:fit-content;max-width:100%}.k b{font-size:40px;line-height:1.12;font-weight:700;letter-spacing:-.6px;display:block}.k small{font-size:29px;color:#51608c}.t .k b{font-size:34px}.t .k{gap:16px;padding:13px 20px 13px 14px}
 .b{width:62px;height:62px;flex:none;border-radius:50%;background:#2563eb;color:#fff;display:grid;place-items:center;font:800 34px Inter}.b svg{width:42px}.ok{--r:#16a34a}.no{--r:#dc2626}.b.ok{background:#16a34a}.b.no{background:#dc2626}.t .b{width:52px;height:52px}.s{width:74px;height:74px;object-fit:contain;flex:none}.t .s{width:62px;height:62px}
-.tel{position:absolute;left:36px;top:34px;width:${EN + 24}px;height:720px;border-radius:54px 54px 0 0;border:12px solid #050a18;border-bottom:0;background:#0b1220;box-shadow:0 0 0 2px #46557f,0 30px 70px #000a}.oyna{position:absolute;inset:0;border-radius:42px 42px 0 0;overflow:hidden}.ek{position:absolute;inset:0;background:#0b1220}.ek img{width:${EN}px;display:block}
+.tel{position:absolute;left:36px;top:34px;width:370px;height:720px;border-radius:54px 54px 0 0;border:12px solid #050a18;border-bottom:0;background:#0b1220;box-shadow:0 0 0 2px #46557f,0 30px 70px #000a}.oyna{position:absolute;inset:0;border-radius:42px 42px 0 0;overflow:hidden}.ek{position:absolute;inset:0;background:#0b1220}.ek img{width:100%;display:block}
+.tab{position:absolute;left:30px;top:40px;width:436px;height:636px;border-radius:34px;border:18px solid #050a18;box-shadow:0 0 0 2px #46557f,0 30px 70px #000a}.tab .oyna{border-radius:16px}.w.t.v{left:496px}.q .tel{width:494px;left:24px;top:28px}.w.t.q{left:542px;right:20px;gap:18px}.w.t.q.v{left:492px}.w.t.q .k b{font-size:31px}.w.t.q .k{padding:12px 18px 12px 12px;gap:14px}.w.t.q .b{width:48px;height:48px}.q .tel .ram,.q .tab .ram{box-shadow:0 0 0 5px #fbbf24}
+.uch{position:absolute;inset:0;overflow:hidden}.uch img{position:absolute;inset:0;width:960px;height:740px;object-fit:cover}.p.u{background:linear-gradient(180deg,#08154200 55%,#081542b8 100%)}
+.yor{position:absolute;z-index:2}.yor i{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:#fbbf24;border:5px solid #fff;box-shadow:0 3px 10px #0008}.yor span{position:absolute;white-space:nowrap;background:#fff;color:#0f1c4d;border-radius:18px;padding:10px 20px;font-size:36px;font-weight:700;letter-spacing:-.5px;box-shadow:0 10px 24px #0006}.yor.qizil span{background:#dc2626;color:#fff}.yor.yashil span{background:#15803d;color:#fff}
+.tag{position:absolute;left:36px;bottom:30px}
+.komp{position:absolute;inset:0;background:linear-gradient(135deg,#0b2170,#081542)}.mon{position:absolute;left:24px;top:22px;width:912px;height:696px;border-radius:26px;border:14px solid #050a18;box-shadow:0 0 0 2px #46557f,0 24px 60px #000a;overflow:hidden;background:#0b1220}.kam{position:absolute;left:0;top:0;width:884px;height:668px;transform-origin:0 0}.kam .ek{background:none}
 .ram{position:absolute;border-radius:14px;box-shadow:0 0 0 5px #fbbf24,0 0 0 1200px #0003}.halqa{position:absolute;width:90px;height:90px;margin:-45px;border-radius:50%;border:8px solid #fbbf24}.ql{position:absolute;left:-30px;top:-8px;filter:drop-shadow(0 8px 10px #0009)}
 .chat{display:flex;flex-direction:column;gap:18px}.m{background:#fff;color:#0f172a;border-radius:30px 30px 30px 8px;padding:20px 30px;font-size:40px;line-height:1.22;font-weight:500;max-width:86%;width:fit-content;box-shadow:0 12px 28px #0005;align-self:flex-start}.m1{background:#d9fdd3;border-radius:30px 30px 8px 30px;align-self:flex-end}.m2{background:#dc2626;color:#fff;font-weight:800;font-size:52px;align-self:center;border-radius:30px;display:flex;align-items:center;gap:16px}.m2 .b{background:#fff3}.m3{background:#fee2e2;text-decoration:line-through;text-decoration-color:#dc2626;text-decoration-thickness:4px}
 .katta{width:210px;height:210px;object-fit:contain;align-self:center;filter:drop-shadow(0 16px 20px #0008)}.pin{display:flex;gap:20px;align-self:center;margin-bottom:14px}.pin span{width:104px;height:120px;border-radius:24px;background:#fff;color:#1537ab;display:grid;place-items:center;font:800 70px Inter;box-shadow:0 14px 30px #0006}
@@ -104,17 +128,17 @@ h1.bh{font-size:58px;line-height:1.05;letter-spacing:-1.5px;margin-bottom:8px;te
 
 const gaplar = (m) => m.match(/[^.!?]+[.!?]+/g).map((x) => x.trim());
 function html(m, i) {
-  if (!i) return `<style>${css}</style><div class=f style="background-image:url(${foto(S[m.id][m.slaydlar.length - 1]([0, 1, 2, 3, 4]).foto)})"></div><div class=p style="background:linear-gradient(#0b2170c9,#081542e6)"></div><div class=muq><img src="${logo}" ${A(an("sak", 0.1, 0.6))}><h1 ${A(an("chiq", 0.35, 0.6))}>${m.nom}</h1><p ${A(an("chiq", 0.7, 0.6))}>Video dars</p></div>`;
+  if (!i) return `<style>${css}</style><div class=f style="background-image:url(${foto(S[m.id][m.slaydlar.length - 1]([0, 1, 2, 3, 4]).foto)})"></div><div class=p style="background:linear-gradient(#0b2170c9,#081542e6)"></div><div class=muq><img src="${logo}" ${A(an("sak", 0.1, 0.6))}><h1 ${A(an("chiq", 0.35, 0.6))}>${m.nom}</h1><p ${A(an("chiq", 0.7, 0.6))}>${m.qurilma ? "Video qo'llanma" : "Video dars"}</p></div>`;
   const d = m.slaydlar[i - 1], g = d.ovozlar.ayol.vaqt, p = gaplar(d.matn), o = S[m.id][i - 1](g);
   if (p.length !== g.length) throw new Error(`gap soni: ${m.id} ${i}`);
-  const chap = o.tel || o.kiosk, xira = chap || o.ustun || o.chat || o.izoh || o.jamoa || o.mezon || o.javob;
+  const chap = o.tel || o.tab || o.kiosk, xira = chap || o.ustun || o.chat || o.izoh || o.jamoa || o.mezon || o.javob;
   const ichi = Object.keys(o).filter((x) => Q[x] && x !== "kiosk").map((x) => Q[x](o[x])).join("");
   const oldin = o.chat ? o.chat[0][0] : 0; // suhbatdan oldin chiqadigan kartalar uning tepasida turadi
   const [tepa, kartalar] = [(t) => t < oldin, (t) => t >= oldin].map((f) => (o.k ?? []).filter((x) => f(x[0])).map(karta).join(""));
-  const past = !xira && !ichi && !o.bosh;
-  return `<style>${css}</style><div id=s><div class="f${xira ? " x" : ""}" style="background-image:url(${foto(o.foto)})"></div><div class="p${xira ? " x" : ""}"></div>
-  ${o.tel ? telefon(o, uz(m, i)) : ""}${o.kiosk ? Q.kiosk(o.kiosk) : ""}<div class="w${chap ? " t" : ""}${past ? " a" : ""}">${o.bosh ? `<h1 class=bh ${A(an("chiq", 0.1))}>${o.bosh}</h1>` : ""}${tepa}${ichi}${kartalar}</div></div>
-  <div id=c>${p.map((x, j) => `<p style="animation:kor .01s linear ${g[j]}s both${j + 1 < p.length ? `,yoq .01s linear ${g[j + 1]}s forwards` : ""}">${x.replace(/\S+-\S+/g, "<span style='white-space:nowrap'>$&</span>")}</p>`).join("")}</div>`;
+  const past = !xira && !ichi && !o.bosh, dur = uz(m, i);
+  return `<style>${css}</style><div id=s class="${m.qurilma ? "q" : ""}">${o.uch ? uchlik(o, dur) : `<div class="f${xira ? " x" : ""}" style="background-image:url(${foto(o.foto)})"></div><div class="p${xira ? " x" : ""}"></div>`}
+  ${o.tel ? telefon(o, dur, o.tel, m.qurilma ? 470 : 346) : ""}${o.tab ? telefon(o, dur, o.tab, 400, 600, "tab") : ""}${o.kiosk ? Q.kiosk(o.kiosk) : ""}<div class="w${chap ? " t" : ""}${m.qurilma ? " q" : ""}${o.tab ? " v" : ""}${past ? " a" : ""}">${o.bosh ? `<h1 class=bh ${A(an("chiq", 0.1))}>${o.bosh}</h1>` : ""}${tepa}${ichi}${kartalar}</div>${o.komp ? kompyuter(o, dur) : ""}</div>
+  <div id=c>${p.map((x, j) => `<p style="animation:kor .01s linear ${g[j]}s both${j + 1 < p.length ? `,yoq .01s linear ${g[j + 1]}s forwards` : ""}"><span>${x.replace(/\S+-\S+/g, "<span style='white-space:nowrap'>$&</span>")}</span></p>`).join("")}</div>`;
 }
 const ber = (p, t) => p.evaluate((t) => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = t * 1000; } }, t);
 /** Harakat bor oraliqlar: qolgan paytda kadr takrorlanadi, tezroq yasaladi */

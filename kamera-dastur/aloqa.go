@@ -12,7 +12,7 @@ import (
 	"github.com/pion/webrtc/v4"
 )
 
-const versiya = "1.1"
+const versiya = "1.2"
 
 // Aloqa — sayt bilan bitta chiquvchi ulanish: maktab routerida port ochilmaydi, tashqaridan bu kompyuterga kirib bo'lmaydi.
 // Shu yo'ldan faqat ulanish xabarlari yuradi, tasvir kuzatuvchining brauzeriga to'g'ridan-to'g'ri ketadi.

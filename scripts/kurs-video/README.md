@@ -12,6 +12,12 @@ Ish papkasida ikkita papka bo'ladi: `ekran/` (sinov bazasidan olingan sayt ekran
     node scripts/kurs-video/yasa.cjs <ish> yoz oquvchi-kirish
     bash scripts/kurs-video/yig.sh <ish> oquvchi-kirish
 
+Oxirgi raqamlar bilan bir qismini yozish mumkin: `yoz <modul> 0 8`. Qismlar yonma-yon ishlaydi, `yig.sh` hammasi tayyor bo'lgach ishga tushiriladi.
+
+## Qurilma videolari
+
+`qurilma-turniket`, `qurilma-kamera`, `qurilma-planshet`: matni `qurilma.json` da, sahnalari `sahnalar-qurilma.cjs` da. 3D kadrlar `scripts/blender/qurilma.py` bilan chiziladi (ish papkasidagi `uch/`), ovozi `scripts/kurs-ovozi/yarat.py` bilan (`ovoz/`). Natija `platform/public/video/qurilma` ga tushadi. Davomiyligi o'zgarsa, `components/qurilma-videosi.tsx` dagi vaqtni ham yangilang.
+
 Matn yoki ovoz o'zgarsa, video ham qayta yasaladi. Ekrandagi ismlar va raqamlar o'ylab topilgan.
 
 ## Suratlar (Unsplash, bepul litsenziya)
