@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import { api } from "@/lib/face";
 import type { Answer } from "./link";
 
-interface Row { id: string; maktab: string; kim: string; boshlandi: string; soniya: number; navbatchi: string; chaqirildi: boolean; javob: Answer | "" }
+interface Row { id: string; maktab: string; kim: string; manba: string; boshlandi: string; soniya: number; navbatchi: string; chaqirildi: boolean; javob: Answer | "" }
 const ANSWER: Record<Answer | "", string> = {
   ovoz: "gaplashildi", tugma: "ovozsiz javob berildi", rad: "navbatchi band edi", javobsiz: "javob bo'lmadi", "": "javob bo'lmadi",
 };
@@ -28,6 +28,7 @@ export function WatchLog({ withSchool }: { withSchool?: boolean }) {
           <div className="min-w-0">
             <p className="break-words font-medium">{withSchool ? r.maktab : r.kim}</p>
             {withSchool && <p className="text-muted-foreground">{r.kim}</p>}
+            {r.manba && <p className="break-words text-muted-foreground"><span>Kamera</span>: {r.manba}</p>}
             {r.chaqirildi && <p className="text-muted-foreground">Chaqiruv{r.navbatchi && ` (${r.navbatchi})`}: {ANSWER[r.javob]}</p>}
           </div>
           <div className="shrink-0 text-right tabular-nums"><p>{when(r.boshlandi)}</p><p className="text-muted-foreground">{long(r.soniya)}</p></div>

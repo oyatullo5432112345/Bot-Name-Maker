@@ -112,6 +112,8 @@ GET /grades  -
 GET /healthz  -
 GET /iqtiboslar  requireAuth
 GET /ismlar/tartib  requireRole
+GET /kamera/dastur  -
+GET /kamera/dastur-linux  -
 GET /kurs/guruh-holati  -
 GET /kurs/hisobot  -
 GET /kurs/modul-hisobot  -
@@ -134,6 +136,7 @@ GET /maktab-smena  -
 GET /maktablar  -
 GET /maktablar/:id/director  -
 GET /maktablar/:id/joy  -
+GET /maktablar/:id/kameralar  -
 GET /maktablar/:id/rasm  -
 GET /maktablar/:id/turniketlar  -
 GET /maktablar/archive  -
@@ -236,6 +239,7 @@ PATCH /classes/:id/assign-teacher  requireRole
 PATCH /classes/:id/smena  requireRole
 PATCH /classes/:id/til  requireRole
 PATCH /elib/books/:id  requireRole
+PATCH /kameralar/:id  -
 PATCH /lab/computers/:id  -
 PATCH /lab/rooms/:id  -
 PATCH /mezon/sozlama  -
@@ -317,6 +321,7 @@ POST /grades  -
 POST /iqtiboslar  requireRole
 POST /ismlar/tartib  requireRole
 POST /joylashuv/havola  -
+POST /kameralar/:id/kalit  -
 POST /kurs/modullar/:id/bosqich  -
 POST /kurs/modullar/:id/javob  -
 POST /kurs/modullar/:id/vaqt  -
@@ -335,6 +340,7 @@ POST /lab/rooms/:id/unlock  -
 POST /lab/settings  -
 POST /maktablar  -
 POST /maktablar/:id/director  -
+POST /maktablar/:id/kameralar  -
 POST /maktablar/:id/planshet  -
 POST /maktablar/:id/restore  -
 POST /maktablar/:id/smena  -
