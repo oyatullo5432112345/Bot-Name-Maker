@@ -1,6 +1,6 @@
 // Bitta maktab kartasi: holati, sonlari, ichiga kirish tugmalari va "Boshqarish" menyusi.
 import {
-  CalendarDays, CalendarOff, Camera, ChevronRight, DoorOpen, Loader2, MapPin, Pencil, ScanFace, School as SchoolIcon,
+  CalendarDays, CalendarOff, Camera, ChevronRight, DoorOpen, Loader2, MapPin, Cctv, Pencil, ScanFace, School as SchoolIcon,
   SlidersHorizontal, Tablet, TabletSmartphone, Trash2, UserRound, Users, type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -14,7 +14,7 @@ import { son, type School } from "./school-types";
 export interface SchoolActions {
   enter: (path: string) => void;
   edit: () => void; surat: () => void; director: () => void;
-  toggleActive: () => void; toggleSmena: () => void; turniket: () => void; joy: () => void; remove: () => void;
+  toggleActive: () => void; toggleSmena: () => void; turniket: () => void; kamera: () => void; joy: () => void; remove: () => void;
 }
 
 const DOORS: [string, LucideIcon, string][] = [
@@ -69,6 +69,7 @@ export function SchoolCard({ s, busy, on, kiosklar }: { s: School; busy: boolean
             <DropdownMenuItem onSelect={on.surat}><Camera /> Maktab surati</DropdownMenuItem>
             <DropdownMenuItem onSelect={on.director}><UserRound /> Direktor</DropdownMenuItem>
             <DropdownMenuItem onSelect={on.turniket}><TabletSmartphone /> Qurilmalar</DropdownMenuItem>
+            <DropdownMenuItem onSelect={on.kamera}><Cctv /> Kuzatuv kameralari</DropdownMenuItem>
             <DropdownMenuItem onSelect={on.joy}><MapPin /> Joylashuvi</DropdownMenuItem>
             <DropdownMenuSeparator className="!min-h-0" />
             <DropdownMenuCheckboxItem checked={!!s.ikki_smena} onCheckedChange={on.toggleSmena}>Ikki smenali</DropdownMenuCheckboxItem>

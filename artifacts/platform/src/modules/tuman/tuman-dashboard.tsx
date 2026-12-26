@@ -42,7 +42,7 @@ function TumanDavomati({ list }: { list: TumanMaktab[] }) {
   );
 }
 
-/** Hozir Face ID ekrani ochiq maktablar: kamerasini ko'rish va navbatchini chaqirish shu yerda */
+/** Hozir Face ID ekrani yoki kuzatuv kameralari ulangan maktablar: ko'rish va navbatchini chaqirish shu yerda */
 function JonliKuzatuv({ list }: { list: TumanMaktab[] }) {
   const { data, error } = useJonliMaktablar(true);
   const korilgan = useRef(new Set<number>()); // ulangani uzilsa ham qatori turadi, sababi ko'rinib qolsin
@@ -60,7 +60,7 @@ function JonliKuzatuv({ list }: { list: TumanMaktab[] }) {
               </li>
             ))}
           </ul>
-        ) : <p className="mt-1 text-sm text-muted-foreground">{error ? (error as Error).message : !data ? "Tekshirilmoqda…" : "Hozir hech bir maktabda Face ID ekrani ochiq emas. Planshet yoqilsa, shu yerda chiqadi."}</p>}
+        ) : <p className="mt-1 text-sm text-muted-foreground">{error ? (error as Error).message : !data ? "Tekshirilmoqda…" : "Hozir hech bir maktabda planshet yoki kamera ulangan emas. Ulansa, shu yerda chiqadi."}</p>}
       </CardContent>
     </Card>
   );

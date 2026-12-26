@@ -4,10 +4,10 @@ import { API_BASE } from "@/lib/face";
 export type Answer = "ovoz" | "tugma" | "rad" | "javobsiz";
 type Signal = { sdp: RTCSessionDescriptionInit } | { ice: RTCIceCandidateInit };
 export type ServerMsg =
-  | { t: "ulandi"; kamera: boolean; navbatchi: string | null; ice: RTCIceServer[] }
+  | { t: "ulandi"; kamera: boolean; navbatchi: string | null; ice: RTCIceServer[]; /** Faqat kuzatuv kamerasida */ nom?: string; ptz?: boolean; aniq?: boolean }
   | { t: "boshla"; ice: RTCIceServer[] }
   | { t: "signal"; data: Signal }
-  | { t: "holat"; kamera: boolean }
+  | { t: "holat"; kamera: boolean; sabab?: string }
   | { t: "korinish"; ekran: boolean }
   | { t: "jiringlayapti"; telegram: boolean }
   | { t: "javob"; tur: Answer }

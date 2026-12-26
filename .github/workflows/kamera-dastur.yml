@@ -1,0 +1,46 @@
+# Maktab kompyuteri uchun kamera dasturi: tekshiradi, yig'adi va "kamera-dastur" nashriga joylaydi.
+# Saytdagi /api/kamera/dastur manzili shu yerdagi faylga olib boradi.
+name: Kamera dasturi
+on:
+  pull_request:
+    paths: ["kamera-dastur/**", ".github/workflows/kamera-dastur.yml"]
+  push:
+    branches: [main]
+    paths: ["kamera-dastur/**", ".github/workflows/kamera-dastur.yml"]
+permissions:
+  contents: read
+jobs:
+  yigish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: kamera-dastur
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: kamera-dastur/go.mod
+          cache-dependency-path: kamera-dastur/go.sum
+      - run: go vet ./... && go test ./...
+      - name: Yig'ish
+        env:
+          CGO_ENABLED: 0
+        run: |
+          mkdir -p ../tmp-kamera
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o ../tmp-kamera/talim-kamera.exe .
+          GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o ../tmp-kamera/talim-kamera-linux .
+          GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o ../tmp-kamera/talim-kamera-linux-arm64 .
+          # Ochiq kutubxonalar litsenziyalari dastur bilan birga beriladi
+          go list -deps -f '{{with .Module}}{{.Path}} {{.Dir}}{{end}}' . | sort -u | while read -r nom yol; do
+            [ -n "$yol" ] && [ "$nom" != "talim/kamera" ] && { echo "== $nom"; cat "$yol"/LICENSE* 2>/dev/null || true; echo; }
+          done > ../tmp-kamera/litsenziyalar.txt || true
+          cd ../tmp-kamera && sha256sum * > sha256.txt && cat sha256.txt
+      - name: Nashr
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view kamera-dastur >/dev/null 2>&1 || gh release create kamera-dastur --title "Ta'lim kamera dasturi" --notes "Maktab kompyuteriga o'rnatiladigan dastur: kuzatuv va PTZ kameralarini platformaning Jonli kuzatuv bo'limiga ulaydi. Yozib olmaydi." --latest=false
+          gh release upload kamera-dastur ../tmp-kamera/* --clobber

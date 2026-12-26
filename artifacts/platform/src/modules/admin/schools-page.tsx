@@ -14,6 +14,7 @@ import { WatchLog } from "@/modules/faceid/watch/watch-log";
 import { SchoolCard } from "./school-card";
 import { DirectorDialog, SchoolForm } from "./school-dialogs";
 import { SuratOynasi } from "./surat-oynasi";
+import { KameraDialog } from "./kamera-dialog";
 import { TurniketDialog } from "./turniket-dialog";
 import { post, showError, son, type School } from "./school-types";
 import { tasdiqla } from "@/lib/tasdiq";
@@ -22,7 +23,7 @@ import { MaktabJoyi } from "@/modules/joylashuv/maktab-joyi";
 import { MaktablarXaritasi } from "@/modules/joylashuv/maktablar-xaritasi";
 
 interface Archived { id: number; nom: string; tuman: string; purge_in_days: number }
-type Oyna = { tur: "yangi" } | { tur: "tahrir" | "surat" | "direktor" | "turniket" | "joy"; school: School };
+type Oyna = { tur: "yangi" } | { tur: "tahrir" | "surat" | "direktor" | "turniket" | "kamera" | "joy"; school: School };
 
 export default function MaktablarPage() {
   const [list, setList] = useState<School[]>([]);
@@ -71,6 +72,7 @@ export default function MaktablarPage() {
     surat: () => setOyna({ tur: "surat", school: s }),
     director: () => setOyna({ tur: "direktor", school: s }),
     turniket: () => setOyna({ tur: "turniket", school: s }),
+    kamera: () => setOyna({ tur: "kamera", school: s }),
     joy: () => setOyna({ tur: "joy", school: s }),
     toggleActive: () => void act(s.id, () => api(`/maktablar/${s.id}`, { method: "PUT", body: JSON.stringify({ is_active: !s.is_active }) }),
       s.is_active ? `${s.nom} kirish sahifasidan yashirildi` : `${s.nom} kirish sahifasida ko'rinadi`),
@@ -172,6 +174,7 @@ export default function MaktablarPage() {
       {oyna?.tur === "tahrir" && <SchoolForm school={oyna.school} onClose={yop} onSaved={refresh} />}
       {oyna?.tur === "surat" && <SuratOynasi school={oyna.school} onClose={yop} />}
       {oyna?.tur === "turniket" && <TurniketDialog school={oyna.school} onClose={yop} onSaved={refresh} />}
+      {oyna?.tur === "kamera" && <KameraDialog school={oyna.school} onClose={yop} />}
       {oyna?.tur === "joy" && (
         <Dialog open onOpenChange={(o) => { if (!o) { yop(); void refresh(); } }}>
           <DialogContent className="max-h-[92dvh] overflow-y-auto [&>*]:min-w-0">

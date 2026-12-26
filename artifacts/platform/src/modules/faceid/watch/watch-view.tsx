@@ -1,16 +1,40 @@
-// Tanlangan maktab kioskini jonli ko'rish va navbatchi bilan gaplashish
+// Tanlangan maktab kioskini yoki kuzatuv kamerasini jonli ko'rish. Kioskda navbatchi bilan gaplashiladi, PTZ kamera buriladi
 import { useEffect, useRef, useState } from "react";
-import { Camera, Loader2, Mic, MicOff, MonitorUp, PhoneCall, PhoneOff, VideoOff, X } from "lucide-react";
+import { Camera, Loader2, Maximize, Mic, MicOff, MonitorUp, PhoneCall, PhoneOff, Gauge, Sparkles, VideoOff, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { audioSender, openLink, openMic, openPeer, stopStream, type Link, type Peer } from "./link";
+import { Pult } from "./pult";
 
 const CONNECT_MS = 20_000;
+/** Kuzatuv kamerasi: qurilmada chaqirish yo'q, buriladiganida pult bor */
+interface Kam { nom: string; ptz: boolean; aniq: boolean }
+const KAMERA_XATO: Record<string, string> = {
+  parol: "Kamera parolni qabul qilmadi. Maktab kompyuteridagi dasturda paroli yangilansin",
+  kodek: "Bu brauzer kamera tasvirini ocholmaydi. Kamera sozlamasida video turi H.264 bo'lsin",
+  ulanmadi: "Kamera javob bermayapti. Tok va kabelini tekshirish kerak",
+};
 type Call = "yoq" | "jiringlayapti" | "suhbat";
 const ANSWERS = {
   tugma: "Navbatchi qurilma oldida, ovozsiz javob berdi",
   rad: "Navbatchi hozir band",
   javobsiz: "Hech kim javob bermadi",
 } as const;
+
+const Almash = ({ qator, tanlangan, tanla }: { qator: [boolean, LucideIcon, string][]; tanlangan: boolean; tanla: (on: boolean) => void }) => (
+  <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1" role="group" aria-label="Ko'rinish">
+    {qator.map(([on, Icon, label]) => (
+      <button key={label} type="button" aria-pressed={tanlangan === on} onClick={() => tanla(on)}
+        className={`flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium ${tanlangan === on ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+        <Icon className="h-4 w-4" /> {label}
+      </button>
+    ))}
+  </div>
+);
+
+/** iPhone'da faqat videoning o'zi to'liq ochiladi */
+function toliqEkran(v: (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null) {
+  if (v?.requestFullscreen) void v.requestFullscreen().catch(() => {}); else v?.webkitEnterFullscreen?.();
+}
 
 export function WatchView({ school, kiosk, onClose }: { school: { id: number; nom: string }; kiosk: string; onClose: () => void }) {
   const [error, setError] = useState("");
@@ -23,6 +47,8 @@ export function WatchView({ school, kiosk, onClose }: { school: { id: number; no
   const [call, setCall] = useState<Call>("yoq");
   const [micOff, setMicOff] = useState(false);
   const [note, setNote] = useState("");
+  const [kam, setKam] = useState<Kam | null>(null);
+  const [sabab, setSabab] = useState("");
   const link = useRef<Link | null>(null);
   const peer = useRef<Peer | null>(null);
   const mic = useRef<MediaStream | null>(null);
@@ -31,7 +57,7 @@ export function WatchView({ school, kiosk, onClose }: { school: { id: number; no
 
   // Tugma pastda bosilgan bo'lishi mumkin: tasvir to'liq ko'rinadigan joyga suriladi
   const quti = useRef<HTMLElement>(null);
-  useEffect(() => quti.current?.scrollIntoView({ block: "start", behavior: "smooth" }), []);
+  useEffect(() => { void quti.current?.scrollIntoView({ block: "start", behavior: "smooth" }); }, []); // yangi Chrome Promise qaytaradi
 
   const endCall = () => {
     setCall("yoq");
@@ -59,9 +85,9 @@ export function WatchView({ school, kiosk, onClose }: { school: { id: number; no
     const end = () => { clearTimeout(slow); endCall(); peer.current?.close(); peer.current = null; setLive(false); setJoined(false); };
     link.current = openLink(() => ({ t: "kor", maktab_id: school.id, kiosk }), (m) => {
       switch (m.t) {
-        case "ulandi": setJoined(true); setCamera(m.kamera); setDuty(m.navbatchi); begin(m.ice); break;
+        case "ulandi": setJoined(true); setKam(m.nom ? { nom: m.nom, ptz: !!m.ptz, aniq: !!m.aniq } : null); setCamera(m.kamera); setDuty(m.navbatchi); begin(m.ice); break;
         case "signal": peer.current?.receive(m.data); break;
-        case "holat": setCamera(m.kamera); break;
+        case "holat": setCamera(m.kamera); setSabab(m.sabab ?? ""); break;
         case "jiringlayapti": setNote(m.telegram ? "Navbatchiga Telegram xabar ham ketdi" : "Telegram xabar bormadi, faqat qurilmada jiringlayapti"); break;
         case "javob":
           if (m.tur !== "ovoz") { setNote(ANSWERS[m.tur]); endCall(); break; }
@@ -96,6 +122,8 @@ export function WatchView({ school, kiosk, onClose }: { school: { id: number; no
   };
 
   const placeholder = error ? null
+    : kam && !camera ? KAMERA_XATO[sabab] ?? KAMERA_XATO["ulanmadi"]
+    : blocked && kam ? "Maktab tarmog'i jonli tasvirni o'tkazmayapti"
     : blocked ? "Maktab tarmog'i jonli tasvirni o'tkazmayapti. Chaqiruv signali baribir ishlaydi."
     : !live ? "Ulanmoqda…" : !camera ? "Kioskda kamera hali yoqilmagan" : null;
 
@@ -103,8 +131,8 @@ export function WatchView({ school, kiosk, onClose }: { school: { id: number; no
     <section ref={quti} className="scroll-mt-20 overflow-hidden rounded-2xl border bg-card" aria-label={`${school.nom}: jonli ko'rish`}>
       <header className="flex items-center gap-3 p-3 pl-4">
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-bold">{school.nom}</h2>
-          <p className="text-sm text-muted-foreground">{joined ? `Navbatchi: ${duty ?? "belgilanmagan"}` : " "}</p>
+          <h2 className="truncate text-lg font-bold">{kam?.nom ?? school.nom}</h2>
+          <p className="truncate text-sm text-muted-foreground">{kam ? school.nom : joined ? `Navbatchi: ${duty ?? "belgilanmagan"}` : " "}</p>
         </div>
         <Button variant="outline" className="h-11 shrink-0" onClick={onClose}><X className="h-4 w-4" /> Yopish</Button>
       </header>
@@ -112,23 +140,25 @@ export function WatchView({ school, kiosk, onClose }: { school: { id: number; no
         <video ref={video} autoPlay playsInline muted className={`max-h-[60vh] w-full object-contain ${live && camera ? "" : "invisible absolute"}`} />
         {placeholder && (
           <div className="grid justify-items-center gap-3 p-6 text-center">
-            {live || blocked ? <VideoOff className="h-8 w-8 opacity-70" /> : <Loader2 className="h-8 w-8 animate-spin opacity-70" />}
+            {live || blocked || (kam && !camera) ? <VideoOff className="h-8 w-8 opacity-70" /> : <Loader2 className="h-8 w-8 animate-spin opacity-70" />}
             <p className="max-w-xs text-sm">{placeholder}</p>
           </div>
         )}
         {error && <p role="alert" className="max-w-xs p-6 text-center">{error}</p>}
+        {kam && live && camera && !error && (
+          <button type="button" aria-label="To'liq ekran" onClick={() => toliqEkran(video.current)} className="absolute bottom-2 right-2 grid h-11 w-11 place-items-center rounded-xl bg-black/55 hover:bg-black/75"><Maximize className="h-5 w-5" /></button>
+        )}
       </div>
       <audio ref={sound} autoPlay />
-      {joined && (
+      {joined && kam && (kam.ptz || kam.aniq) && (
+        <div className="space-y-4 p-4">
+          {kam.aniq && <Almash tanlangan={screen} tanla={show} qator={[[false, Gauge, "Tez"], [true, Sparkles, "Tiniq"]]} />}
+          {kam.ptz && <Pult ochiq={live && camera} bur={(x, y, z) => link.current?.send({ t: "bur", x, y, z })} />}
+        </div>
+      )}
+      {joined && !kam && (
         <div className="space-y-3 p-4">
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1" role="group" aria-label="Ko'rinish">
-            {([[false, Camera, "Kamera"], [true, MonitorUp, "Ekran"]] as const).map(([on, Icon, label]) => (
-              <button key={label} type="button" aria-pressed={screen === on} onClick={() => show(on)}
-                className={`flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium ${screen === on ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
-                <Icon className="h-4 w-4" /> {label}
-              </button>
-            ))}
-          </div>
+          <Almash tanlangan={screen} tanla={show} qator={[[false, Camera, "Kamera"], [true, MonitorUp, "Ekran"]]} />
           {call === "yoq" ? (
             <Button className="h-12 w-full text-base" onClick={() => void ring()}><PhoneCall className="h-5 w-5" /> Chaqirish</Button>
           ) : (

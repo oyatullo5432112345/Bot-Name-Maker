@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ta'lim kameralari</title>
+<style>
+:root{color-scheme:dark;--fon:#0b1220;--karta:#121a2b;--chiz:#25304a;--matn:#eef2f9;--xira:#96a3bd;--asos:#38b6f8;--yashil:#22c58b;--sariq:#f5a524;--qizil:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:var(--fon);color:var(--matn);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 16px 48px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 12px}p{margin:0}.x{color:var(--xira)}
+section{background:var(--karta);border:1px solid var(--chiz);border-radius:16px;padding:18px;margin-top:16px}
+input{width:100%;height:46px;border-radius:10px;border:1px solid var(--chiz);background:var(--fon);color:inherit;font:inherit;padding:0 12px}
+label{display:block;margin-top:10px;font-size:14px;color:var(--xira)}label input{margin-top:4px;color:var(--matn)}
+button{min-height:44px;border-radius:10px;border:1px solid var(--chiz);background:transparent;color:inherit;font:600 15px "Segoe UI",system-ui,sans-serif;padding:0 16px;cursor:pointer}
+button.asos{background:var(--asos);border-color:var(--asos);color:#04121d}button:disabled{opacity:.5}:focus-visible{outline:2px solid var(--asos);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--chiz)}li:first-child{border:0}li input{flex:1;min-width:0}
+.q{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.n{width:10px;height:10px;border-radius:50%;background:var(--sariq);flex:none}.n.y{background:var(--yashil)}
+#xato{color:var(--qizil);margin-top:10px;min-height:1.5em}.bel{font-size:13px;color:var(--xira);white-space:nowrap}.ch{display:flex;gap:10px;align-items:center;color:inherit;font-size:16px;margin:0}.ch input{width:20px;height:20px;margin:0}
+</style></head><body><main>
+<h1>Ta'lim kameralari</h1><p class="x">Maktab kameralarini saytdagi "Jonli kuzatuv"ga ulaydi. Video yozib olinmaydi.</p>
+<section><div style="display:flex;gap:10px;align-items:center"><span class="n" id="n"></span><b id="holat">Tekshirilmoqda</b></div>
+<form id="kf" hidden><label>Saytdan olingan kalit<input id="kalit" type="password" autocomplete="off"></label><div class="q"><button class="asos">Saqlash</button></div></form>
+<div class="q" id="kb" hidden><button type="button" id="ka">Kalitni almashtirish</button></div></section>
+<section id="ks" hidden><h2>Kameralar</h2><ul id="royxat"></ul><p class="x" id="yoq">Hali kamera qo'shilmagan.</p></section>
+<section id="qs" hidden><h2>Kamera qo'shish</h2><p class="x">Yozuv qurilmasi (NVR) manzili kiritilsa, undagi hamma kamera birdan qo'shiladi.</p>
+<div class="q"><button type="button" id="qidir">Tarmoqdan qidirish</button></div><div class="q" id="topildi"></div>
+<form id="qf"><label>Kamera manzili<input id="manzil" placeholder="192.168.1.64 yoki rtsp:// havola" autocomplete="off"></label><label>Kamera logini<input id="login" autocomplete="off"></label><label>Kamera paroli<input id="parol" type="password" autocomplete="new-password"></label>
+<div class="q"><button class="asos" id="qosh">Qo'shish</button></div></form><p id="xato" role="alert"></p><p class="x">Login va parol faqat shu kompyuterda qoladi, saytga yuborilmaydi.</p></section>
+<section id="ws" hidden><label class="ch"><input type="checkbox" id="oy"> Kompyuter yonganda o'zi ishga tushsin</label><p class="x" style="margin-top:8px">Belgilashdan oldin dastur faylini doimiy papkaga qo'ying.</p></section>
+<div class="q"><button type="button" id="toxta">Dasturni to'xtatish</button></div>
+</main><script>
+const $=i=>document.getElementById(i);let almash=false,yozilyapti=false;
+async function so(y,b){const r=await fetch(y,{method:b===undefined?"GET":"POST",headers:{"X-Talim":"1","Content-Type":"application/json"},body:b===undefined?undefined:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw Error(j.xato);return j}
+async function amal(t,f){t.disabled=true;$("xato").textContent="";try{await f()}catch(e){$("xato").textContent=e.message}t.disabled=false;await yangila()}
+async function yangila(){let j;try{j=await so("/holat")}catch{$("holat").textContent="Dastur to'xtagan";$("n").className="n";return}
+$("n").className="n"+(j.holat?"":" y");$("holat").textContent=j.holat||("Saytga ulangan"+(j.maktab?": "+j.maktab:""));
+$("kf").hidden=j.kalit&&!almash;$("kb").hidden=!j.kalit||almash;$("ks").hidden=$("qs").hidden=!j.kalit;$("ws").hidden=!j.windows;$("oy").checked=j.oziyonar;$("yoq").hidden=j.kameralar.length>0;
+if(yozilyapti)return;$("royxat").replaceChildren(...j.kameralar.map(k=>{const li=document.createElement("li"),i=document.createElement("input"),s=document.createElement("span"),b=document.createElement("button");
+i.value=k.nom;i.maxLength=40;i.setAttribute("aria-label","Kamera nomi");i.onfocus=()=>yozilyapti=true;i.onblur=async()=>{yozilyapti=false;if(i.value.trim()&&i.value!==k.nom)await so("/nom",{ID:k.id,Nom:i.value}).catch(()=>{});yangila()};i.onkeydown=e=>e.key==="Enter"&&i.blur();
+s.className="bel";s.textContent=k.ptz?"PTZ, buriladi":k.manzil;b.type="button";b.textContent="Olib tashlash";b.onclick=()=>confirm(k.nom+" olib tashlansinmi?")&&amal(b,()=>so("/olib",{ID:k.id}));li.append(i,s,b);return li}))}
+$("kf").onsubmit=e=>{e.preventDefault();amal(e.submitter||$("kalit"),async()=>{try{await so("/kalit",{Kalit:$("kalit").value});$("kalit").value="";almash=false}catch(x){alert(x.message)}})};
+$("ka").onclick=()=>{almash=true;yangila()};
+$("qidir").onclick=e=>amal(e.target,async()=>{$("topildi").textContent="Qidirilmoqda…";const l=await so("/qidir",{});$("topildi").replaceChildren(...l.map(m=>{const b=document.createElement("button");b.type="button";b.textContent=m;b.onclick=()=>{$("manzil").value=m;$("login").focus()};return b}));if(!l.length)$("topildi").textContent="Topilmadi. Manzilini qo'lda yozing."});
+$("qf").onsubmit=e=>{e.preventDefault();amal($("qosh"),async()=>{await so("/qurilma",{Manzil:$("manzil").value,Login:$("login").value,Parol:$("parol").value});e.target.reset()})};
+$("oy").onchange=e=>amal(e.target,()=>so("/oziyonar",{Yoq:e.target.checked}));
+$("toxta").onclick=e=>confirm("To'xtatilsa, kameralar saytda ko'rinmaydi. To'xtatilsinmi?")&&amal(e.target,()=>so("/toxta",{}));
+yangila();setInterval(yangila,3000);
+</script></body></html>
