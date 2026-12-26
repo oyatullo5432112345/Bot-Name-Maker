@@ -1,10 +1,10 @@
-// To'lov muddati tugagan o'quvchi: kabineti yopiladi. Kirish, to'lov, testlar, davomat, e'lonlar va yordam doim ochiq.
+// To'lov muddati tugagan o'quvchi: kabineti yopiladi. Kirish, to'lov, tangani Pro ga almashtirish, testlar, davomat, e'lonlar va yordam doim ochiq.
 import type { NextFunction, Request, Response } from "express";
 import { logger } from "../../lib/logger.js";
 import { getAuthUser } from "../auth/session.js";
 import { holati } from "./hisob.js";
 
-const OCHIQ = /^\/(auth|tolov|maktablar|monitoring|support|announcements|faceid|iqtiboslar|healthz?|public|activity|oila|settings|classes|ota-ona|sababli|oquv-markaz)(\/|$)/i;
+const OCHIQ = /^\/(auth|tolov|maktablar|monitoring|support|announcements|faceid|iqtiboslar|healthz?|public|activity|oila|settings|classes|ota-ona|sababli|oquv-markaz|tanga\/(my|shop|pro))(\/|$)/i;
 
 export function tolovChegarasi(req: Request, res: Response, next: NextFunction): void {
   if (OCHIQ.test(req.path)) { next(); return; }

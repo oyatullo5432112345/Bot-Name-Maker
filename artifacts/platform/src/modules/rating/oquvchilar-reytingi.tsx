@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
 import { GoldCoin } from "@/components/gold-coin";
 import { api } from "@/lib/face";
-import { backgroundStyle, frameStyle, type Look } from "@/modules/games/player-look";
+import { ProBelgi, backgroundStyle, type Look } from "@/modules/games/player-look";
 import { Holat, Qator, Sarlavha } from "./reyting-qismlari";
 
 interface LeaderEntry { rank: number; men: boolean; name: string; class_name: string; maktab: string; total: number; unvon: { emoji: string }; look: Look }
@@ -36,7 +36,7 @@ export function OquvchilarReytingi({ nom, izoh, savol, tepa, orqaga, maktabKorin
             <Qator key={e.rank} orin={e.rank} men={e.men} belgi="Siz" qiymat={e.total} birlik="tanga"
               nom={<>{e.unvon.emoji} {e.name} {e.look.emoji}</>}
               izoh={<>{[maktabKorinsin && e.maktab, e.class_name].filter(Boolean).join(", ")}{e.look.boost_until && <span className="text-amber-200"> 📈 Ro'yxat boshida</span>}</>}
-              style={backgroundStyle(e.look.bg)} ramka={frameStyle(e.look.frame)} />
+              style={backgroundStyle(e.look.bg)} ramka={e.look.frame} yonida={e.look.pro && <ProBelgi />} />
           ))}
         </div>
       )}

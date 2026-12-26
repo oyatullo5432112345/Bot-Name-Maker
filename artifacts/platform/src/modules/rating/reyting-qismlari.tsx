@@ -1,5 +1,6 @@
 // Reyting ro'yxatlarining umumiy bo'laklari
 import type { CSSProperties, ReactNode } from "react";
+import { RamkaRasmi, frameStyle, rasmliRamka } from "@/modules/games/player-look";
 import { ChevronRight, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -29,17 +30,18 @@ const MEDAL = ["🥇", "🥈", "🥉"];
 const CHEGARA = ["border-amber-300/50", "border-slate-300/40", "border-orange-400/40"];
 
 /** Bitta qator. `orin` null — hali tangasi yo'q */
-export function Qator({ orin, nom, izoh, qiymat, birlik, men, belgi, href, style, ramka }: {
-  orin: number | null; nom: ReactNode; izoh: ReactNode; qiymat: number; birlik: string; men?: boolean; belgi?: string; href?: string; style?: CSSProperties; ramka?: CSSProperties;
+export function Qator({ orin, nom, izoh, qiymat, birlik, men, belgi, href, style, ramka, yonida }: {
+  orin: number | null; nom: ReactNode; izoh: ReactNode; qiymat: number; birlik: string; men?: boolean; belgi?: string; href?: string; style?: CSSProperties; ramka?: string | null; yonida?: ReactNode;
 }) {
   const ich = (
     <>
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-sm font-bold tabular-nums text-slate-200" style={ramka}>
+      <span className={`relative grid h-10 w-10 shrink-0 place-items-center bg-white/10 text-sm font-bold tabular-nums text-slate-200 ${rasmliRamka(ramka) ? "mx-1.5 my-1 rounded-full" : "rounded-xl"}`} style={frameStyle(ramka)}>
+        <RamkaRasmi frame={ramka} />
         {orin === null ? "–" : MEDAL[orin - 1] ? <span className="text-xl" role="img" aria-label={`${orin}-o'rin`}>{MEDAL[orin - 1]}</span> : orin}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-1.5 font-bold"><span className="truncate">{nom}</span>{men && belgi && <span className="shrink-0 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-slate-950">{belgi}</span>}</span>
-        <span className="block text-[13px] leading-snug text-slate-300">{izoh}</span>
+        <span className="block text-[13px] leading-snug text-slate-300">{izoh}{yonida && <span className="ml-1.5 inline-block align-middle">{yonida}</span>}</span>
       </span>
       <span className="shrink-0 text-right"><b className="block text-lg leading-tight tabular-nums text-amber-300">{son(qiymat)}</b><span className="block text-xs text-slate-300">{birlik}</span></span>
       {href && <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" />}

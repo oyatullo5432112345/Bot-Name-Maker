@@ -6,6 +6,7 @@ import { oquvchiTili, tilda } from "../../lib/til.js";
 import { esc, sendToChat, uzDateStr } from "../../lib/tg-shared.js";
 import { addDays, dotDate } from "../faceid/clock.js";
 import { otaOnaTelegramlari } from "../ota-ona/telegram.js";
+import { PRO_OXIRI, proTayyor, proYoq } from "./pro.js";
 import { tayyor } from "./schema.js";
 
 export const OYLAR = [3, 6, 12] as const;
@@ -38,7 +39,11 @@ export async function holati(login: string): Promise<Holati> {
   if (!s.ishlayapti) return { ishlayapti: false, oxiri: null, bepul_gacha: null, yopiq: false };
   let m = muddatlar.get(login);
   if (!m || Date.now() - m.vaqt > KESH_MS) {
-    const r = await queryOne<{ oxiri: string | null }>(`SELECT ${OXIRI("$1", "FALSE")} AS oxiri`, [login]);
+    await proTayyor;
+    const r = await queryOne<{ oxiri: string | null }>(`SELECT GREATEST(${OXIRI("$1", "FALSE")}, to_char(${PRO_OXIRI} $1), 'YYYY-MM-DD')) AS oxiri`, [login]);
+    const kun = uzDateStr();
+    // To'lovi ham, bepul muddati ham tugagan: tangaga olingan Pro kuni bo'lsa shu yerda yoqiladi
+    if (r && !(r.oxiri && r.oxiri >= kun) && !(s.bepul_gacha && s.bepul_gacha >= kun)) r.oxiri = (await proYoq(login)) ?? r.oxiri;
     if (muddatlar.size > 20_000) muddatlar.clear();
     muddatlar.set(login, m = { oxiri: r?.oxiri ?? null, vaqt: Date.now() });
   }
@@ -72,10 +77,11 @@ export async function tolandi(tx: Db, id: number, usul: string): Promise<boolean
   // Ikki kishi bir vaqtda bitta bola uchun to'lasa, ikkinchisining davri birinchisidan keyin boshlanadi
   for (const { login } of bolalar) await tx("SELECT pg_advisory_xact_lock(hashtext('tolov:' || $1))", [login]);
   const { bepul_gacha } = await sozlama();
+  await proTayyor;
   const bugun = uzDateStr(), eng = !b.sinov && bepul_gacha && bepul_gacha >= bugun ? addDays(bepul_gacha, 1) : bugun;
   await tx(
     `UPDATE tolov_oquvchilar t SET boshi = d.boshi, oxiri = (d.boshi + make_interval(months => $2) - INTERVAL '1 day')::date
-       FROM (SELECT x.login, GREATEST($3::date, (SELECT MAX(q.oxiri) + 1 FROM tolov_oquvchilar q JOIN tolov_buyurtmalar p ON p.id = q.buyurtma
+       FROM (SELECT x.login, GREATEST($3::date, ${b.sinov ? "NULL::date" : `${PRO_OXIRI} x.login) + 1`}, (SELECT MAX(q.oxiri) + 1 FROM tolov_oquvchilar q JOIN tolov_buyurtmalar p ON p.id = q.buyurtma
                WHERE q.login = x.login AND p.holat = 'tolandi' AND p.sinov = $4)) AS boshi FROM tolov_oquvchilar x WHERE x.buyurtma = $1) d
       WHERE t.buyurtma = $1 AND t.login = d.login`, [id, b.oy, eng, b.sinov]);
   await tx("UPDATE tolov_buyurtmalar SET holat = 'tolandi', tolandi = NOW(), usul = $2 WHERE id = $1", [id, usul]);

@@ -53,7 +53,7 @@ import { PastkiQator } from "@/components/pastki-qator";
 import { Archazor, Guirlanda } from "@/components/qish-bezak";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { backgroundStyle, frameStyle, type Look } from "@/modules/games/player-look";
+import { ProBelgi, backgroundStyle, rasmliFon, type Look } from "@/modules/games/player-look";
 import { useDailyRewards } from "@/modules/games/use-daily-rewards";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
@@ -311,25 +311,25 @@ function QuickSheet({
         <div className="max-h-[85dvh] space-y-3 overflow-y-auto px-4 pb-5 pt-1">
           {/* Kim va qaysi maktab */}
           <div
-            className="flex items-center gap-3 rounded-2xl p-3"
+            className={`flex items-center gap-4 rounded-2xl p-3 pl-4 ${rasmliFon(tanga?.look?.bg) ? "dark [&>*:not(:first-child)_*:not(span)]:!text-white" : ""}`}
             style={{
               backgroundColor: tanga ? tanga.unvon.color + "20" : "hsl(var(--muted))",
               ...backgroundStyle(tanga?.look?.bg),
               border: `1px solid ${tanga ? tanga.unvon.color + "40" : "transparent"}`,
             }}
           >
-            <ProfilRasmi className="h-14 w-14 shrink-0 rounded-2xl text-lg text-white shadow" style={{ background: tanga ? tanga.unvon.color : "#6366f1", ...frameStyle(tanga?.look?.frame) }} />
+            <ProfilRasmi className="h-14 w-14 shrink-0 rounded-full text-lg text-white shadow" style={{ background: tanga ? tanga.unvon.color : "#6366f1" }} />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-bold leading-tight">{user?.full_name} {tanga?.look?.emoji}</p>
-              <p className="truncate text-sm text-muted-foreground">{user?.class_name ? `${user.class_name} sinf` : roleDisplay[user?.role ?? ""] || user?.role}</p>
+              <p className="break-words font-bold leading-tight">{user?.full_name} {tanga?.look?.emoji}</p>
+              <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><span className="truncate">{user?.class_name ? `${user.class_name} sinf` : roleDisplay[user?.role ?? ""] || user?.role}</span>{tanga?.look?.pro && <ProBelgi />}</p>
               <SchoolBadge />
+              {tanga && <p className="text-xs" style={{ color: tanga.unvon.color }}>{tanga.unvon.emoji} {tanga.unvon.title}</p>}
             </div>
             {tanga && (
               <div className="shrink-0 text-right">
                 <p className="flex items-center justify-end gap-1 text-lg font-black tabular-nums" style={{ color: tanga.unvon.color }}>
                   <img src={bolimRasmi("tanga")} alt="tanga" className="h-6 w-6 object-contain" />{tanga.total}
                 </p>
-                <p className="text-xs" style={{ color: tanga.unvon.color }}>{tanga.unvon.emoji} {tanga.unvon.title}</p>
               </div>
             )}
           </div>
@@ -416,7 +416,7 @@ export function FaceLockGuard({ children }: { children: React.ReactNode }) {
 }
 
 /** To'lov muddati tugagan o'quvchiga ham ochiq sahifalar */
-const TOLOVSIZ = /^\/(tolov|sababli|oquv-markaz|monitoring|chat|announcements)(\/|$)/;
+const TOLOVSIZ = /^\/(tolov|tanga|sababli|oquv-markaz|monitoring|chat|announcements)(\/|$)/;
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, logout: authLogout } = useAuth();
@@ -605,10 +605,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           </Link>
         )}
-        <div className="flex items-center gap-3 px-2 py-2 rounded-lg bg-accent" style={backgroundStyle(tanga?.look?.bg)}>
-          <ProfilRasmi className="h-11 w-11 rounded-full bg-primary text-base text-primary-foreground" style={frameStyle(tanga?.look?.frame)} />
+        <div className={`flex items-center gap-4 rounded-lg bg-accent px-3 py-3 ${rasmliFon(tanga?.look?.bg) ? "dark [&>*:not(:first-child)_*:not(span)]:!text-white" : ""}`} style={backgroundStyle(tanga?.look?.bg)}>
+          <ProfilRasmi className="h-11 w-11 rounded-full bg-primary text-base text-primary-foreground" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold truncate">{user.full_name} {tanga?.look?.emoji}</p>
+            <p className="flex items-center gap-1.5 text-sm font-semibold"><span className="truncate">{user.full_name} {tanga?.look?.emoji}</span>{tanga?.look?.pro && <ProBelgi />}</p>
             <p className="text-xs text-muted-foreground truncate">{roleDisplay[user.role] || user.role}</p>
             <SchoolBadge />
             {user.class_name && <p className="text-xs text-muted-foreground">{user.class_name} sinf</p>}
