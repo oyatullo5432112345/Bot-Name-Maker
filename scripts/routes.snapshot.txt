@@ -54,6 +54,8 @@ GET /auth/bot-login  -
 GET /auth/me  -
 GET /auth/my-id  -
 GET /auth/student-ids  requireRole
+GET /avto-xabar  requireRole
+GET /avto-xabar/:tur/namuna  requireRole
 GET /birthdays/today  -
 GET /board-games  requireRole
 GET /board-games/:id  requireRole
@@ -293,6 +295,7 @@ POST /auth/student-ids/regenerate  requireRole
 POST /auth/telegram-link  -
 POST /auth/telegram-webapp  -
 POST /auth/view-school  -
+POST /avto-xabar/:tur/yubor  requireRole
 POST /board-games  requireRole
 POST /board-games/:id/cells/:cellId/resolve  requireRole
 POST /board-games/:id/cells/:cellId/reveal  requireRole
@@ -455,6 +458,7 @@ POST /wheel-games/:id/session/finish  requireRole
 POST /wheel-games/:id/session/start  requireRole
 POST /wheel-games/:id/spin  requireRole
 PUT /admin/oquv-markazlar/:id  -
+PUT /avto-xabar/:tur  requireRole
 PUT /elib/nusxa/:id  requireRole
 PUT /elib/oqish/:id  requireAuth
 PUT /grades/:id  -
@@ -509,6 +513,7 @@ GET /students/public  <  /students/:id
 /staff/bulk-new  <ProtectedRoute component={BulkNewStaff} roles={["admin","director","zam_direktor","zavuch"]} />
 /staff/:id/subjects  <ProtectedRoute component={StaffSubjectsPage} roles={["admin","director","zam_direktor","zavuch"]} />
 /orinbosar  <ProtectedRoute component={OrinbosarSahifa} roles={["admin","director","zam_direktor","zavuch"]} />
+/avto-xabarlar  <ProtectedRoute component={AvtoXabarSahifa} roles={["admin","director","zam_direktor","zavuch"]} />
 /etibor  <ProtectedRoute component={EtiborSahifa} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /chorak  <ProtectedRoute component={ChorakSahifa} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /uy-vazifa  <ProtectedRoute component={UyVazifaSahifa} roles={["student","admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} />

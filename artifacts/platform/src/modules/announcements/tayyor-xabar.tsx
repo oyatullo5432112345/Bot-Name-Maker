@@ -12,7 +12,7 @@ import { tasdiqla } from "@/lib/tasdiq";
 
 type Tur = "kundalik" | "qoldirgan" | "bellashuv" | "savol" | "tanga" | "sertifikat" | "oquvchi" | "ustoz";
 interface Guruhlar { sinflar: { id: string; nom: string; maktab: string; guruh: number; kundalik: boolean }[]; ustozlar: number }
-interface Namuna { sinf?: string; matn?: string; fayl?: Tur; savol?: { matn: string; variantlar: string[]; togri: number } }
+export interface Namuna { sinf?: string; matn?: string; fayl?: Tur; rasm?: string | null; savol?: { matn: string; variantlar: string[]; togri: number } }
 
 const KUNDALIK: Tur[] = ["kundalik", "qoldirgan"];
 const TURLAR: { tur: Tur; nom: string; rasm: string }[] = [
@@ -39,7 +39,7 @@ function TgMatn({ matn }: { matn: string }) {
   );
 }
 
-function Korinish({ n }: { n: Namuna }) {
+export function Korinish({ n }: { n: Namuna }) {
   const fayl = n.fayl && `${API_BASE}/announcements/tayyor/fayl/${n.fayl}`;
   return (
     <div className="space-y-2.5 rounded-2xl rounded-bl-md border bg-muted/50 p-3">
@@ -47,6 +47,7 @@ function Korinish({ n }: { n: Namuna }) {
         : n.fayl === "sertifikat"
         ? <img src={fayl} alt="Sertifikat namunasi" width={1400} height={991} className="h-auto w-full rounded-lg" />
         : <video key={fayl} src={fayl} controls playsInline preload="metadata" className={`mx-auto max-h-72 ${n.fayl === "qoldirgan" ? "aspect-[9/16]" : "aspect-[4/5]"} rounded-lg bg-black`} />)}
+      {n.rasm && <img src={n.rasm} alt="Sinflar reytingi" className="h-auto w-full rounded-lg" />}
       {n.matn && <TgMatn matn={n.matn} />}
       {n.savol && (
         <>

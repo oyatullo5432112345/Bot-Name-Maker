@@ -45,6 +45,7 @@ const SayohatAdminQuestions = lazy(() => import("@/modules/journey/journey-quest
 const SababliSahifa = lazy(() => import("@/modules/ariza/sababli-page"));
 const TolovSahifa = lazy(() => import("@/modules/tolov/tolov-page"));
 const Videolar = lazy(() => import("@/modules/videolar/videolar-page"));
+const AvtoXabarSahifa = lazy(() => import("@/modules/avto/avto-xabar-page"));
 const VideolarBoshqaruv = lazy(() => import("@/modules/videolar/boshqaruv-page"));
 const ReklamaBoshqaruv = lazy(() => import("@/modules/reklama/boshqaruv-page"));
 const TolovBoshqaruv = lazy(() => import("@/modules/tolov/boshqaruv-page"));
@@ -207,6 +208,7 @@ function Router() {
       <Route path="/staff/:id/subjects"><ProtectedRoute component={StaffSubjectsPage} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
 
       <Route path="/orinbosar"><ProtectedRoute component={OrinbosarSahifa} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
+      <Route path="/avto-xabarlar"><ProtectedRoute component={AvtoXabarSahifa} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
       <Route path="/etibor"><ProtectedRoute component={EtiborSahifa} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/chorak"><ProtectedRoute component={ChorakSahifa} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/uy-vazifa"><ProtectedRoute component={UyVazifaSahifa} roles={["student","admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>

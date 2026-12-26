@@ -9,7 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Pin, Loader2, AlertCircle, Zap, Star, Bell } from "lucide-react";
+import { Plus, Trash2, Pin, Loader2, AlertCircle, Zap, Star, Bell, BellRing } from "lucide-react";
+import { Link } from "wouter";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { formatDistanceToNow } from "date-fns";
@@ -170,6 +171,7 @@ export default function AnnouncementsPage() {
           </Dialog>
         )}
         {canPost && <TayyorXabar />}
+        {user && ["admin", "director", "zam_direktor", "zavuch"].includes(user.role) && <Button asChild variant="outline"><Link href="/avto-xabarlar"><BellRing className="mr-2 h-4 w-4" />Avto xabarlar</Link></Button>}
       </div>
 
       {(urgentCount > 0 || importantCount > 0) && (
