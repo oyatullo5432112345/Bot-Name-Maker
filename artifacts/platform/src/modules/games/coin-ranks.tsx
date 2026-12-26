@@ -1,5 +1,6 @@
 // Unvonlar: 13 ta medal. Nomi va tangasi server bilan bir xil (api-server: games/coins.ts)
 import { Check, Lock } from "lucide-react";
+import { bolimRasmi } from "@/components/bolim-sarlavha";
 
 const UNVONLAR: [id: string, nom: string, tanga: number][] = [
   ["boshlangich", "Boshlang'ich", 0], ["zukko", "Zukko", 30], ["intiluvchan", "Intiluvchan", 80],
@@ -38,7 +39,7 @@ export function UnvonlarList({ tanga, joriyId, keyingiId, olimpiada }: { tanga: 
                 oxirgi ? "col-span-full flex-row justify-center gap-4 py-3 text-left" : ""}`}>
               <span className="relative shrink-0">
                 <img src={`${import.meta.env.BASE_URL}imagine/unvon/${id}.webp`} alt="" width={256} height={256} loading="lazy"
-                  className={`object-contain ${oxirgi ? "h-24 w-24" : "h-[4.75rem] w-[4.75rem] sm:h-24 sm:w-24"} ${ochiq ? "drop-shadow-[0_6px_8px_rgba(0,0,0,.35)]" : keyingi ? "opacity-80" : "opacity-55 saturate-50"}`} />
+                  className={`object-contain ${oxirgi ? "h-24 w-24" : "h-[4.75rem] w-[4.75rem] sm:h-24 sm:w-24"} drop-shadow-[0_6px_8px_rgba(0,0,0,.35)] ${ochiq || keyingi ? "" : "brightness-[.82]"}`} />
                 {tanga !== null && !hozir && !keyingi && (
                   <span className={`absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full ring-2 ring-card ${ochiq ? "bg-emerald-600 text-white" : "bg-secondary text-muted-foreground"}`}>
                     {ochiq ? <Check aria-label="Olingan" className="h-3.5 w-3.5" strokeWidth={3} /> : <Lock aria-label="Yopiq" className="h-3 w-3" />}
@@ -49,12 +50,15 @@ export function UnvonlarList({ tanga, joriyId, keyingiId, olimpiada }: { tanga: 
                 <b className={`break-words leading-tight ${oxirgi ? "text-lg" : "text-sm"}`}>{nom}</b>
                 {hozir ? <span className="text-sm font-bold text-amber-700 dark:text-amber-300">Hozirgi</span>
                   : keyingi ? <span className="text-sm font-bold text-primary">{`Yana ${kerak - tanga}`}</span>
-                  : <span className="flex flex-col items-center"><Tanga n={kerak} />{!ochiq && shartli(id) && <span className="text-xs leading-tight text-muted-foreground">va olimpiada</span>}</span>}
+                  : <span className="flex items-center gap-1"><Tanga n={kerak} />{!ochiq && shartli(id) && <><span className="text-sm font-bold text-muted-foreground">+</span><img src={bolimRasmi("olimpiada")} alt="olimpiada" width={18} height={18} className="h-[18px] w-[18px] object-contain" /></>}</span>}
               </span>
             </li>
           );
         })}
       </ol>
+      {tanga !== null && shartli("zafarli") && (
+        <p className="mt-3 flex items-center gap-2 px-1 text-sm text-muted-foreground"><img src={bolimRasmi("olimpiada")} alt="" width={20} height={20} className="h-5 w-5 shrink-0 object-contain" /> Zafarli uchun olimpiadada qatnashish ham kerak</p>
+      )}
     </section>
   );
 }
