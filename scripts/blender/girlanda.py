@@ -1,9 +1,8 @@
-# Tepadagi archa guirlandasi, osilgan o'yinchoqlar, sovg'a qutilari va qor kristallari (components/qish-bezak.tsx, winter-scene.tsx)
+# Tepada osilgan sharlar, g'udda va mevalar, sovg'a qutilari va qor kristallari (components/qish-bezak.tsx, winter-scene.tsx)
 # Ishlatish: python girlanda.py <sifat> <papka> [nom ...]
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from qish import *
 import asos
-L = 5.0  # guirlanda bir bo'lagining eni: chap va o'ng cheti ulanadi
 QIZIL = (.52, .004, .012); TILLA = (1, .50, .07)
 
 def shisha(col, r=.05, naqsh=None):
@@ -65,72 +64,13 @@ def gubba(loc, s, rot, m, uch):
 def mevalar(x, y, z, m, n=5, r=.052):
     for i in range(n): a = i * 2.4 + x * 3; ball(r * random.uniform(.85, 1.1), m, (x + .085 * math.cos(a) * (i > 0), y - .03 * (i % 2), z + .08 * math.sin(a) * (i > 0)))
 
-def girlanda(lit):
-    nur(); C = bpy.context.scene.collection; random.seed(5); Z = lambda x: -.13 * math.cos(2 * math.pi * x / L); shift = (-L, 0, L)
-    sh = [igna_shox(k + 50) for k in range(5)]; ms = igna_mat(.62)
-    for m in sh: [m.materials.append(x) for x in ms]
-    # shoxlar: ichki zich qatlam, ustiga erkin uchlari chiqib turgan qatlam
-    for i in range(190):
-        x = (i / 190) * L - L / 2; q = i % 2 * 180; m = random.choice(sh); ust = i % 3 == 0; s = random.uniform(.34, .46) if ust else random.uniform(.40, .52); e = random.uniform(-58, 58) if ust else random.uniform(-30, 30); a = random.uniform(0, 360); y = random.uniform(-.16, .1)
-        for d in shift:
-            if abs(x + d) < L * .72: o = bpy.data.objects.new('g', m); C.objects.link(o); o.location = (x + d, y, Z(x)); o.rotation_euler = (math.radians(a), math.radians(e), math.radians(q)); o.scale = (s, s, s)
-    cp = mat(TILLA, .25, 1); GM = mat((.20, .085, .035), .7, coat=.1, bump=30); GU = mat((.82, .84, .88), .8, coat=0); MV = mat((.55, .004, .008), .12, coat=1); BM, BC = atlas(QIZIL), mat(TILLA, .3, .9)
-    sharlar = [(shisha(QIZIL), .115), (shisha(TILLA, .12), .10), (shisha((.8, .84, .92), .1), .085), (shisha(QIZIL, .3), .085)]
-    for d in shift:
-        for k, x in enumerate((-1.95, -.55, .95, 1.75)):
-            if abs(x + d) < L * .72: gubba((x + d, -.27, Z(x) - .04 + .05 * (-1) ** k), .36, (62 + 14 * k, 0, 40 - 70 * k), GM, GU)
-        for k in range(15):
-            x = -2.2 + k * .315 + .05 * math.sin(k * 5); z = Z(x) + .15 * math.sin(k * 2.3); random.seed(k)
-            if abs(x) > 2.12 or abs(x + d) > L * .72: continue
-            if k % 3 == 1: mevalar(x + d, -.36, z, MV, 6)
-            else: m, r = sharlar[k % 4]; ball(r, m, (x + d, -.34, z)); cyl(r * .3, r * .3, cp, (x + d, -.34, z + r * 1.04), bevel=.004)
-        for k in range(20):
-            x = (k + .5) / 20 * L - L / 2; z = Z(x) + .17 * math.sin(k * 1.9 + 1); on = k % 2 == lit
-            if abs(x + d) < L * .72: ball(.021, mat((1, .56, .17), .2, emit=16 if on else 1.2), (x + d, -.42, z)); 
-            if on and abs(x + d) < L * .72: ball(.036, mat((1, .5, .13), .2, trans=.9, emit=1.1), (x + d, -.42, z))
-        if d: guruh(lambda: bant(BM, BC), (d / 2, -.42, Z(L / 2) + .10), .66)
-    kadr(L, -.02, 0)
-def gir0(): girlanda(0)
-def gir1(): girlanda(1)
-
-# --- osilgan o'yinchoqlar: ipi yuqorida, markazi past. Kadr balandligi 1.5, ildizi tepada
-def osma(fn):
-    nur(); bpy.context.scene.view_settings.exposure = .55; area((-2, -6, 1), (.7, 1.2), 160); fn(); cyl(.006, .5, mat(TILLA, .3, 1), (0, 0, 1.36), bevel=0); kadr(1.5, .75, 0)
-def oy0():
-    def f(): ball(.42, shisha(QIZIL, .05, 'burama'), (0, 0, .46), rot=(12, 18, 0)); qopqoq(.86, 1.35)
-    osma(f)
-def oy1():
-    def f():
-        m = shisha(TILLA, .16); r = [(0, .02)] + [(.40 * math.sin(a) ** .9 * (1 + .1 * math.sin(a * 2)), .45 - .43 * math.cos(a)) for a in [i * math.pi / 24 for i in range(1, 24)]] + [(0, .88)]; lathe(r, m, n=144, wave=.045, waves=12); qopqoq(.86, 1.35)
-    osma(f)
-def oy2():
-    def f():
-        m = shisha(TILLA, .1); v = [(0, -.13, 0), (0, .13, 0)] + [((.46 if i % 2 == 0 else .20) * math.sin(i * math.pi / 5), 0, (.46 if i % 2 == 0 else .20) * math.cos(i * math.pi / 5)) for i in range(10)]
-        me = bpy.data.meshes.new('y'); me.from_pydata(v, [], [(0, 2 + i, 2 + (i + 1) % 10) for i in range(10)] + [(1, 2 + (i + 1) % 10, 2 + i) for i in range(10)]); put(bpy.data.objects.new('y', me), m, (0, 0, .47), (0, 0, 24), smooth=False); area((3, -3, 2), (1, 1), 200, (1, .9, .7), (0, 0, .5)); qopqoq(.9, .9)
-    osma(f)
-def oy3():
-    def f():
-        g = shisha(TILLA, .1); lathe([(0, .74), (.10, .735), (.17, .68), (.205, .58), (.225, .42), (.27, .28), (.36, .17), (.385, .135), (.375, .115), (.34, .14), (.24, .27), (.0, .3)], g, n=96); ball(.085, g, (0, -.02, .12)); tube([(.052 * math.cos(a), 0, .79 + .055 * math.sin(a)) for a in [i * math.pi / 6 for i in range(12)]], .014, g, cyclic=True); tube([(0, 0, .84), (0, 0, 1), (0, 0, 1.2)], .006, g)
-        guruh(lambda: bant(atlas(QIZIL), mat(TILLA, .3, .9)), (0, -.2, .74), .52)
-    osma(f)
-def oy4():
-    def f():
-        a, b = mat((.62, .006, .014), .1, coat=1), mat((.9, .92, .95), .12, coat=1); P = [(.13, 0, .06 + .66 * t) for t in [i / 90 for i in range(91)]] + [(-.05 + .18 * math.cos(x), 0, .72 + .18 * math.sin(x)) for x in [i * math.pi * 1.08 / 80 for i in range(1, 81)]]
-        k = 10; v, fs, mi = [], [], []; n = len(P); K = 48
-        for i, p in enumerate(P):
-            d = (Vector(P[min(i + 1, n - 1)]) - Vector(P[max(i - 1, 0)])).normalized(); u = Vector((0, 1, 0)); w = d.cross(u); e = .072 * (1 if 0 < i < n - 1 else .55)
-            for j in range(K): q = j / K * 2 * math.pi; v.append(tuple(Vector(p) + (u * math.cos(q) + w * math.sin(q)) * e))
-        for i in range(n - 1):
-            for j in range(K): fs.append((i * K + j, i * K + (j + 1) % K, (i + 1) * K + (j + 1) % K, (i + 1) * K + j)); mi.append(((j + int(i * .55)) // 12) % 2)
-        fs += [tuple(range(K)), tuple((n - 1) * K + j for j in range(K))]; mi += [0, 0]; me = bpy.data.meshes.new('k'); me.from_pydata(v, [], fs); me.materials.append(a); me.materials.append(b); me.polygons.foreach_set('material_index', mi); [setattr(p, 'use_smooth', True) for p in me.polygons]
-        o = bpy.data.objects.new('k', me); bpy.context.scene.collection.objects.link(o); guruh(lambda: bant(atlas((.01, .16, .05)), mat(TILLA, .3, .9)), (.13, -.1, .56), .42); tube([(0, 0, .9), (0, 0, 1.02), (0, 0, 1.15)], .006, mat(TILLA, .3, 1))
-    osma(f)
-def oy5():
-    def f():
-        ball(.42, shisha((.02, .13, .50), .08, 'zar'), (0, 0, .46)); w = mat((.88, .93, 1), .7, coat=0, bump=70); o = ball(.432, w, (0, 0, .46)); bm = bmesh.new(); bm.from_mesh(o.data)
-        from mathutils import noise
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < .20 + .13 * noise.noise(Vector((v.co.x * 7, v.co.y * 7, 1)))], context='VERTS'); bm.to_mesh(o.data); bm.free(); z = o.modifiers.new('z', 'SOLIDIFY'); z.thickness = .035; z.offset = 1; s = o.modifiers.new('s', 'SUBSURF'); s.render_levels = 2; qopqoq(.88, 1.35)
-    osma(f)
+# --- osilgan sharlar: ipi yuqorida, markazi past. Kadr balandligi 1.5, ildizi tepada
+def shar(col, r):
+    nur(); area((-2, -6, 1), (.7, 1.2), 120); ball(.42, shisha(col, r), (0, 0, .46)); qopqoq(.86, 1.2); cyl(.008, .5, mat(TILLA, .3, 1), (0, 0, 1.33), bevel=0); kadr(1.5, .75, 0)
+def oy0(): shar((.30, .003, .012), .05)
+def oy1(): shar((1, .52, .13), .22)
+def oy2(): shar((.30, .003, .012), .33)
+def oy3(): shar((1, .58, .20), .06)
 
 # --- sovg'a qutilari
 def qogoz(col, col2, tur):
@@ -167,7 +107,7 @@ def qor0(): kristall(1)
 def qor1(): kristall(2)
 def qor2(): kristall(3)
 def qor3(): kristall(6)
-O2 = dict(gir0=(1440, 288), gir1=(1440, 288), **{f'oy{i}': (220, 220) for i in range(6)}, **{f'sovga{i}': (320, 320) for i in range(3)}, **{f'qor{i}': (96, 96) for i in range(4)})
+O2 = dict(**{f'oy{i}': (120, 120) for i in range(4)}, **{f'sovga{i}': (320, 320) for i in range(3)}, **{f'qor{i}': (96, 96) for i in range(4)})
 if __name__ == "__main__":
     s, out = int(sys.argv[1]), sys.argv[2]
     for n in sys.argv[3:]: new(*O2[n], s, True); globals()[n](); save(f"{out}/{n}.png")

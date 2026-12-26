@@ -45,5 +45,7 @@ Asl surat: `https://images.unsplash.com/photo-<raqam>`
 `foto/maktab-3`, `foto/maktab-3-lavha`: 3-maktab binosi, platforma egasi bergan surat.
 `bolim/*`, `stiker-maktab`: platforma uchun Figma AI bilan yasalgan, foni BiRefNet (MIT) bilan olingan.
 
-`qish/gir0`, `qish/gir1`, `qish/oy*`, `qish/sovga*`, `qish/qor`: o'zimiz Blender'da chizganmiz (`scripts/blender/girlanda.py`).
+`qish/oy*`, `qish/sovga*`, `qish/qor`: o'zimiz Blender'da chizganmiz (`scripts/blender/girlanda.py`).
+
+`qish/shox-chap`, `qish/shox-ong`: Poly Haven "Fir Sapling" modelidan (CC0, https://polyhaven.com/a/fir_sapling) Blender'da yig'ilgan (`scripts/blender/burchak.py`).
 `oyin/karta-*` 3D rasmlari o'zimizniki (Blender).
