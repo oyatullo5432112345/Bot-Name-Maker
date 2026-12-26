@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Cctv, Copy, KeyRound, Loader2, MonitorDown, Move, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { VideoQator } from "@/components/qurilma-videosi";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Eslatma, Sorov } from "@/components/forma";
@@ -53,6 +54,7 @@ export function KameraDialog({ school, onClose }: { school: School; onClose: () 
             </>
           ) : !list ? <Loader2 className="mx-auto my-8 h-6 w-6 animate-spin text-muted-foreground" /> : (
             <>
+              <VideoQator tur="kamera" />
               {list.map((k) => (
                 <section key={k.id} className="overflow-hidden rounded-2xl border">
                   <div className="flex items-center gap-3 p-4">

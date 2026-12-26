@@ -3,6 +3,7 @@ import { faylSaqla } from "@/lib/fayl-saqla";
 import { useCallback, useEffect, useState } from "react";
 import { DoorOpen, FileSpreadsheet, KeyRound, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { VideoQator } from "@/components/qurilma-videosi";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -81,6 +82,7 @@ export function TurniketDialog({ school, onClose, onSaved }: { school: School; o
             </>
           ) : (
             <>
+              <VideoQator tur="turniket" />
               <label className="flex min-h-12 items-center justify-between gap-3 rounded-xl border px-4 py-2 font-medium">
                 Face ID plansheti bor
                 <Switch checked={planshet} disabled={band} onCheckedChange={(v) => void belgilaPlanshet(v)} />

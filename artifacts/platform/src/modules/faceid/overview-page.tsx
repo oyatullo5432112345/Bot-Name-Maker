@@ -4,6 +4,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { VideoQator } from "@/components/qurilma-videosi";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -231,6 +232,7 @@ export default function FaceIdPage() {
       )}
 
       <TabsContent value="settings" className="mt-0 space-y-4">
+        <VideoQator tur="planshet" />
         {joy && (
           <Link href="/maktab-joyi" className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card p-4 shadow-sm hover:bg-muted/50">
             <MapPin className="h-5 w-5 shrink-0 text-primary" />
