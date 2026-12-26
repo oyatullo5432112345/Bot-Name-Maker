@@ -34,15 +34,16 @@ def yigish():
         jon=q in('tana','qolch','qolo','oyoqch','oyoqo') ; charx=q in('gildirak','charxpalak') 
         def kor(p):
             n=p.normal
+            if q=='soya': return False
             if jon: return n.z>-.75
             if charx: return n.y<.6
-            return any(n.dot(k)>-.04 for k in KOR) and not(q=='yer' and max(o.data.vertices[v].co.z for v in p.vertices)<-.95)
+            return any(n.dot(k)>-.04 for k in KOR) and not(q=='zamin' and max(o.data.vertices[v].co.z for v in p.vertices)<-.95)
         ks=[kor(p) for p in o.data.polygons]
         for soya in(0,1):
             me=o.data.copy(); bm=bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[f for f in bm.faces if ks[f.index]==bool(soya)],context='FACES'); 
             if not soya: bmesh.ops.triangulate(bm,faces=bm.faces[:])
             bm.to_mesh(me); bm.free(); n=bpy.data.objects.new(q+('-soya' if soya else ''),me); C.objects.link(n)
-            if soya: yashirin.append(n)
+            if soya or q=='soya': yashirin.append(n)
             else: chiq[q]=n
     bpy.data.batch_remove([o for os_ in g.values() for o in os_]); return chiq
 if A[0]=='kartalar': # ro'yxat uchun har binoning surati
@@ -65,6 +66,7 @@ if A[0]=='pishir':
     yermat={i for i,m in enumerate(Q['yer'].data.materials) if m and m.name.startswith('yer')}
     katta={i for i,m in enumerate(Q['yer'].data.materials) if m and m.name.split('.')[0] in('sudoku','k-olma','k-orqa','k-mushuk','k-soat','k-kitob')}
     barg={i for i,m in enumerate(Q['yer'].data.materials) if m in BARG}
+    kop(Q['zamin'],lambda p,o:.4)
     kop(Q['yer'],lambda p,o:.4 if p.material_index in yermat else .72 if p.material_index in barg else 1.7 if p.material_index in katta else 1)
     for q in('tana','qolch','qolo','oyoqch','oyoqo'): kop(Q[q],lambda p,o:2.2)
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True,scale=True,margin_method='FRACTION',margin=1.6/4096,shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
@@ -83,7 +85,7 @@ if A[0]=='pishir':
         m=max(abs(x) for x in pos); P=struct.pack(f'<{len(pos)}h',*[round(x/m*32767) for x in pos]); U=struct.pack(f'<{len(uv)}H',*[max(0,min(65535,x)) for x in uv]); I=struct.pack(f'<{len(ind)}I',*ind)
         bosh.append({'nom':q,'asl':[round(asl.x,3),round(asl.z,3),round(-asl.y,3)],'m':m,'n':len(t),'i':len(ind)}); 
         for b in(P,U,I): dan+=b+b'\0'*(-len(b)%4)
-    h=json.dumps({'qismlar':bosh,'yol':[[round(p.x,2),round(-p.y,2)] for p in IZ[::2]+[IZ[-1]]],'joylar':{k:[a,-b] for k,(a,b) in JOY.items()}},separators=(',',':')).encode(); h+=b' '*(-len(h)%4); open(f'{D}/orol.bin','wb').write(struct.pack('<I',len(h))+h+dan); print('fayl',len(dan)//1024,'KB',[(b['nom'],b['n']) for b in bosh],flush=True)
+    h=json.dumps({'qismlar':bosh,'yol':[[round(p.x,2),round(-p.y,2)] for p in IZ[::2]+[IZ[-1]]],'joylar':{k:[a,-b] for k,(a,b) in JOY.items()},'osim':[[n,round(x,2),round(z,2),round(-y,2),round(k,2)] for n,x,y,z,k in OSIM]},separators=(',',':')).encode(); h+=b' '*(-len(h)%4); open(f'{D}/orol.bin','wb').write(struct.pack('<I',len(h))+h+dan); print('fayl',len(dan)//1024,'KB',[(b['nom'],b['n']) for b in bosh],flush=True)
     im=bpy.data.images.new('atlas',PX,PX,float_buffer=True,alpha=False)
     for m in bpy.data.materials:
         if m.node_tree: n=m.node_tree.nodes.new('ShaderNodeTexImage'); n.image=im; m.node_tree.nodes.active=n

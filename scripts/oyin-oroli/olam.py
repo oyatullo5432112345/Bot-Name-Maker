@@ -125,17 +125,26 @@ def toj(x,y,z,r,m,s=1):
     bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=2,radius=r); q=random.random()*50
     for v in bm.verts: v.co*=1+.32*noise.noise(v.co*(1.9/r)+Vector((q,q,0)))+.1*noise.noise(v.co*(5/r)+Vector((0,q,q))); v.co.z*=s
     me=bpy.data.meshes.new('b'); bm.to_mesh(me); bm.free(); uvquti(me); return obj(me,m,x,y,z,silliq=True)
-def daraxt(x,y,k=1,tur=None):
-    tur=tur or random.choice('ddt'); m=random.choice(BARG)
-    if tur=='t': # terak
-        sil(x,y,0,.07*k,.6*k,TANA,.05*k,8); toj(x,y,1.45*k,.42*k,m,2.3)
+# O'simliklar saytda suratli tekislik bo'lib turadi (osimlik.py), bu yerda faqat joyi yoziladi va soyasi pishiriladi
+OSIM=[]; sys.path.insert(0,D); import osimlik
+BSOYA=bpy.data.materials.new('barg-soya'); BSOYA.use_nodes=True; _n=BSOYA.node_tree.nodes; _l=BSOYA.node_tree.links; _g=_n.new('ShaderNodeNewGeometry'); _w=_n.new('ShaderNodeTexNoise'); _w.inputs['Scale'].default_value=9; _t=_n.new('ShaderNodeMath'); _t.operation='GREATER_THAN'; _t.inputs[1].default_value=.44; _l.new(_g.outputs['Position'],_w.inputs['Vector']); _l.new(_w.outputs[0],_t.inputs[0]); _l.new(_t.outputs[0],_n['Principled BSDF'].inputs['Alpha']); _n['Principled BSDF'].inputs['Base Color'].default_value=(.08,.16,.04,1)
+def osim(nom,x,y,z=0,k=1):
+    global QISM
+    p=Vector((OX,OY,OZ))+TR@Vector((x,y,z)); OSIM.append((nom,p.x,p.y,p.z,k)); q=QISM; QISM='soya'
+    if nom[0]=='o' and A[0]=='pishir': QISM=q; return
+    if A[0] in('rasm','kartalar'): osimlik.qoy(nom,Matrix.Translation(p)@Matrix.Scale(k,4)); QISM=q; return
+    if nom[0]=='g': toj(x,y,z+.12*k,.3*k,BSOYA,.45)
     else:
-        sil(x,y,0,.11*k,.8*k,TANA,.07*k,8); toj(x,y,1.25*k,.62*k,m,.88); toj(x+.33*k,y-.16*k,1.02*k,.4*k,random.choice(BARG),.85); toj(x-.32*k,y+.1*k,1.1*k,.42*k,m,.85)
-def buta(x,y,r=.28): toj(x,y,r*.6,r,random.choice(BARG),.75)
+        a,qi,bal,en,*_=osimlik.T[nom]; r=dict(d=.82,t=.42,a=.6,b=.68)[nom[0]]*k*(1 if nom[0]!='d' else en/.72); h=bal*k
+        if nom[0]=='b': toj(x,y,z+h*.24,r,BSOYA,.5)
+        else: sil(x,y,z,.07*k,h*.5,TANA,.05*k,8); toj(x,y,z+h*.62,r,BSOYA,h*.4/r); toj(x+.2*k,y,z+h*.45,r*.7,BSOYA,h*.3/r)
+    QISM=q
+def daraxt(x,y,k=1,tur=None):
+    osim(tur or random.choice(('d0','d1','d2','d3','d0','d2','t0','t1','a0','a1','d4','d5')),x,y,0,k); return
+def buta(x,y,r=.28): osim(random.choice(('b0','b1','b2','b0','b1','b2','b3')),x,y,0,r*1.7)
 GUL=[QIZIL,SARIQ,PUSHTI,BINAF,OQ]
 def gulzor(x,y,a,b,n):
-    for _ in range(n):
-        gx,gy=x+random.uniform(-a,a)/2,y+random.uniform(-b,b)/2; h=random.uniform(.1,.2); toj(gx,gy,h*.5,.08,random.choice(BARG),.8); shar(gx,gy-.03,h,.055,random.choice(GUL),seg=6)
+    for _ in range(max(1,n//3)): osim(random.choice(('g0','g1','g2','g3','g4')),x+random.uniform(-a,a)/2,y+random.uniform(-b,b)/2,0,random.uniform(.6,.85))
 def chiroq(x,y):
     sil(x,y,0,.11,.1,QORA,.08,10); sil(x,y,.1,.032,1.35,QORA,.025,8); sil(x,y,1.42,.09,.05,QORA,.12,8); sil(x,y,1.47,.1,.22,LAMPA,.12,8); aylana(x,y,1.69,[(.16,0),(.05,.12),(0,.16)],QORA,8)
 def orindiq(x,y,rot=0):

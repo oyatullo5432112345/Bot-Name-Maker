@@ -1,4 +1,4 @@
-yer(); yol(IZ,2.0,mat('#c4a877',.95),.012); yol(IZ,1.7,TOSH,.026)
+QISM='zamin'; yer(); QISM='yer'; yol(IZ,2.0,mat('#c4a877',.95),.012); yol(IZ,1.7,TOSH,.026)
 JOY={'hisob':(-9.3,-8.3),'sonlar':(-3,-8.2),'sudoku':(3.1,-8.2),'xotira':(8.9,-8.0),'sozlar':(9.2,.1),'suv':(3.2,.2),'zukko':(-3,.1),'olam':(-9.4,.2),
      'hunar':(-9.3,8.3),'jamoa':(-3.6,8.5),'charx':(1.7,8.3),'reyting':(6.6,8.4),'sovga':(11,8.0)}
 def joy(id):
@@ -46,7 +46,7 @@ def yogustun(x,y,z,h,r=.09):
 def fonus(x,y,z):
     quti(x,y+.05,z+.2,.04,.16,.04,QORA,0); aylana(x,y-.03,z-.08,[(.0,-.05),(.05,0),(.075,.2),(.03,.27),(0,.33)],ILIQ,6); quti(x,y-.03,z+.13,.17,.17,.025,QORA,0)
 def tuvak(x,y,z,k=1,b=None):
-    aylana(x,y,z,[(0,0),(.12*k,0),(.17*k,.2*k),(.19*k,.2*k),(.19*k,.26*k),(.15*k,.26*k),(.14*k,.22*k),(0,.22*k)],TERRA,12); toj(x,y,z+.42*k,.2*k,random.choice(BARG),1.05)
+    aylana(x,y,z,[(0,0),(.12*k,0),(.17*k,.2*k),(.19*k,.2*k),(.19*k,.26*k),(.15*k,.26*k),(.14*k,.22*k),(0,.22*k)],TERRA,12); osim(random.choice(('b0','b1','b2','g0','g2','g4')),x,y,z+.22*k,.34*k)
     for _ in range(5): a=random.uniform(0,6.28); shar(x+.17*k*math.cos(a),y+.17*k*math.sin(a),z+random.uniform(.36,.55)*k,.04*k,b or random.choice(GUL),seg=6)
 def qiyalik(a,b,c,d,m,qad=.13,qat=.2):
     """Cherepitsali tom yuzasi: a,b etagi (chap,o'ng), d,c tepasi"""
@@ -238,7 +238,7 @@ for x in(-.45,0,.45): deraza(x,1.25,z+2.08,.26,.62,None,True,False)
 sil(2.62,.35,0,.045,3.6,OQT,.03,10); shar(2.62,.35,3.66,.07,OLTIN,seg=8); sil(2.62,.35,0,.2,.16,MARMAR,.16,12)
 for k,m in enumerate((mat('#1eb53a',.7,0,.05),OQ,mat('#0099b5',.7,0,.05))):
     v=[(i*.1,.05*math.sin(i*.75),j*.2) for j in(0,1) for i in range(12)]; me=bpy.data.meshes.new('b'); me.from_pydata(v,[],[(i,i+1,i+13,i+12) for i in range(11)]); uvquti(me); obj(me,m,2.66,.33,2.95+k*.2)
-for x in(-2.5,-1.9,-1.3,1.3,1.9): toj(x,1.2,.55,.24,BARG[k%3],.9)
+for x in(-2.5,-1.9,-1.3,1.3,1.9): osim(('b0','b1','b2')[k%3],x,1.2,.3,.36)
 # 9. Milliy hunar: savdo toqi
 joy('hunar'); z=poy(5.4,3.6,.22,2.1,1.5,2); GT=mat('#cfa268',.85,0,.16)
 hujra(0,1.75,z,4.8,4,1,1.9,2.0,'eshik'); karniz(0,3.0,z+1.9,4.9,2.4,GANCH); peshtoq(0,1.2,z,1.7,2.75,1.05,1.25,1.95,.7,GISHT,SOYA,.5); eshik(0,1.64,z,.8,1.1); quti(0,1.18,z+2.3,1.55,.04,.28,HOSHIYA,0); karniz(0,1.6,z+2.75,1.72,.75,GANCH)
@@ -350,10 +350,13 @@ for _ in range(1400):
     x,y=random.uniform(-RX,RX),random.uniform(-RY,RY); r=random.choice((.75,.9,1.05))
     if not ichida(x,y,.9) or band(x,y,.9) or any((x-a)**2+(y-b)**2<1.5 for a,b in ekildi): continue
     if y<-10.8 and random.random()<.75: continue
-    ekildi.append((x,y)); daraxt(x,y,r)
+    ekildi.append((x,y)); daraxt(x,y,r*1.05)
 for _ in range(170):
     x,y=random.uniform(-RX,RX),random.uniform(-RY,RY)
     if ichida(x,y,.9) and not band(x,y,.1): random.choice((lambda:buta(x,y,random.uniform(.18,.34)),lambda:gulzor(x,y,.9,.6,7)))()
+for _ in range(900): # maysa tutamlari va siyrak gullar
+    x,y=random.uniform(-RX,RX),random.uniform(-RY,RY)
+    if ichida(x,y,.86) and yolgacha(x,y)>1.05 and not any(a-3<x<a+3 and b-.6<y<b+4.2 for a,b in JOY.values()): osim(random.choice(('o0','o1','o2')) if random.random()<.88 else random.choice(('g0','g1','g2','g3','g4')),x,y,0,random.uniform(.5,.95))
 for i in range(16,len(IZ)-6,22):
     p,q=IZ[i],IZ[i+1]; d=(q-p).normalized(); s=1 if i//22%2 else -1; x,y=p.x-d.y*1.15*s,p.y+d.x*1.15*s
     if not any(a-2.6<x<a+2.6 and b-.3<y<b+4 for a,b in JOY.values()): chiroq(x,y)
@@ -390,10 +393,10 @@ for pts,m in(([(-.05,.35),(-1.2,.45),(-.05,2.7)],OQ),([(.1,.35),(1.25,.4),(.1,2.
 # --- bola (o'yinchi): qismlari alohida, saytda yuradi
 TERI=mat('#f0b88e',.6,0,.04); FORMA=mat('#1f4fa3',.7,0,.05); SHIM=mat('#1c2742',.75,0,.05); ETIK=mat('#2a1c16',.5)
 qism('tana',0,-24,0); aylana(0,0,.36,[(0,0),(.15,0),(.19,.06),(.185,.3),(.13,.42),(.06,.46)],FORMA,18); quti(0,-.165,.5,.09,.05,.26,OQ,.01); quti(0,-.195,.46,.045,.03,.26,QIZIL,.01); sil(0,0,.8,.055,.08,TERI,.055,10)
-shar(0,0,1.05,.225,TERI,1,.95,1,22); shar(0,.035,1.085,.232,mat('#2b1a12',.7),1,.95,.92,20); shar(0,-.2,1.03,.035,TERI,seg=8)
+shar(0,0,1.05,.225,TERI,1,.95,1,22); shar(0,.035,1.085,.232,mat('#3a2416',.75),1,.95,.92,20); shar(0,-.2,1.03,.035,TERI,seg=8)
 for s in(-1,1): shar(s*.082,-.2,1.075,.034,QORA,.8,.5,1.1,10); shar(s*.225,0,1.04,.045,TERI,.5,1,1,8); quti(s*.085,-.212,1.135,.07,.02,.016,mat('#2b1a12',.7),0)
 quti(0,-.212,.965,.075,.02,.014,mat('#a83c34',.6),0)
-aylana(0,.02,1.13,[(.236,-.01),(.238,.1),(.2,.17),(0,.2)],rasm('doppi',2.7,3.8,.8),24)
+aylana(0,.02,1.2,[(.205,-.02),(.212,.085),(.185,.135),(0,.15)],rasm('doppi',1.5,4.6,.8),28)
 quti(0,.2,.42,.3,.17,.36,QIZIL,.05); quti(0,.29,.46,.2,.06,.17,SARIQ,.03)
 for q,s in(('qolch',-1),('qolo',1)): qism(q,3+s,-24,1); aylana(0,0,0,[(0,-.36),(.035,-.35),(.05,-.3),(.065,-.05),(.05,.03),(0,.045)],FORMA,12); shar(0,0,-.37,.05,TERI,seg=10)
 for s,q in enumerate(('oyoqch','oyoqo')): qism(q,6+s,-24,1); aylana(0,0,0,[(0,-.33),(.055,-.33),(.075,0),(.05,.05),(0,.05)],SHIM,12); quti(0,-.03,-.39,.11,.2,.08,ETIK,.03)

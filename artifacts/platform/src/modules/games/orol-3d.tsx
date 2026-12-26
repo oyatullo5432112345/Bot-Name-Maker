@@ -6,24 +6,47 @@ import * as THREE from "three";
 
 export type Joy = { id: string; nom: string; /** Bino ustidagi belgi: yulduzlar soni yoki qulf */ belgi: string; yopiq: boolean };
 interface Qism { nom: string; asl: [number, number, number]; m: number; n: number; i: number }
-interface Bosh { qismlar: Qism[]; yol: [number, number][]; joylar: Record<string, [number, number]> }
+/** O'simlik: nomi, joyi (x, y, z) va kattaligi */
+type Osimlik = [string, number, number, number, number];
+interface Bosh { osim: Osimlik[]; qismlar: Qism[]; yol: [number, number][]; joylar: Record<string, [number, number]> }
 interface Boshqaruv { bor: (id: string) => void; joylar: (j: Joy[]) => void; yop: () => void }
 
 const MANZIL = `${import.meta.env.BASE_URL}orol/`;
-const NASHR = "v1"; // orol qayta pishirilsa oshiriladi: rasm va shakl bir-biriga mos bo'lishi shart
+const NASHR = "v2"; // orol qayta pishirilsa oshiriladi: rasm va shakl bir-biriga mos bo'lishi shart
 const QIYA = THREE.MathUtils.degToRad(40), BALAND = 4.2;
 
-const DENGIZ_V = "varying vec2 p; void main(){ p=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }";
-// Qirg'oq shakli orol bilan bir xil formula: sayoz suv och rangda, ko'pik qirg'oqqa keladi
-const DENGIZ_F = `uniform float t; varying vec2 p;
-float h(vec2 v){ return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5); }
-float n(vec2 v){ vec2 i=floor(v),f=fract(v); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
-void main(){ vec2 q=p/vec2(17.2,14.4); float a=atan(q.y,q.x), d=length(q)/(1.+.055*sin(3.*a+.6)+.035*sin(5.*a+2.)+.02*sin(9.*a));
-  float tol=n(p*.55+vec2(t*.12,t*.07))*.6+n(p*1.6-vec2(t*.2,-t*.1))*.4;
-  vec3 c=mix(vec3(.36,.80,.83),vec3(.10,.50,.70),smoothstep(1.02,1.34,d+tol*.07)); c=mix(c,vec3(.07,.40,.62),smoothstep(1.3,2.3,d)); c+=.05*(tol-.5);
-  c+=.10*smoothstep(.70,1.05,n(p*vec2(1.6,4.6)+vec2(t*.3,0.))*n(p*vec2(2.4,6.2)-vec2(t*.2,t*.25))*1.6);
-  float k=d+.012*sin(a*40.+t)+.02*tol; c=mix(c,vec3(.95,.99,1.),.75*smoothstep(.018,.0,abs(k-1.068-.012*sin(t*.9)))+.3*smoothstep(.012,.0,abs(k-1.125-.02*sin(t*.6+1.))));
+const SHOVQIN = `float h(vec2 v){ v=fract(v*vec2(.1031,.1130)); v+=dot(v,v.yx+33.33); return fract((v.x+v.y)*v.y); }
+float n(vec2 v){ vec2 i=floor(v),f=fract(v); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }`;
+const DENGIZ_V = "varying vec2 p; varying vec3 q; void main(){ p=position.xy; vec4 w=modelMatrix*vec4(position,1.); q=cameraPosition-w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }";
+// Qirg'oq shakli orol bilan bir xil formula. Sayozda qum va yorug'lik to'ri ko'rinadi, ko'pik qirg'oqqa kelib qaytadi, quyosh to'lqinda yaltiraydi
+const DENGIZ_F = `uniform float t; varying vec2 p; varying vec3 q;
+${SHOVQIN}
+float to(vec2 v){ return n(v*.55+vec2(t*.16,t*.09))*.9+n(v*1.35-vec2(t*.21,-t*.13))*.45+n(v*3.1+vec2(-t*.33,t*.28))*.2; }
+float tor(vec2 v){ float a=abs(n(v*1.5+vec2(t*.22,t*.1))-.5), b=abs(n(v*1.7-vec2(t*.17,-t*.2)+9.)-.5); return pow(1.-min(1.,(a+b)*2.2),4.); }
+void main(){ vec2 u=p/vec2(17.2,14.4); float a=atan(u.y,u.x), d=length(u)/(1.+.055*sin(3.*a+.6)+.035*sin(5.*a+2.)+.02*sin(9.*a));
+  float e=.09, w=to(p); vec3 N=normalize(vec3((w-to(p+vec2(e,0.)))/e*.34,1.,-(w-to(p+vec2(0.,e)))/e*.34)); vec3 V=normalize(q);
+  float chuq=smoothstep(1.03,1.42,d+.035*(n(p*.35)-.5));
+  vec3 qum=vec3(.86,.78,.56)*(.92+.16*n(p*2.3+N.xz*2.)); qum+=vec3(.30,.32,.24)*tor(p+N.xz*1.5);
+  vec3 c=mix(mix(qum,vec3(.30,.78,.76),.55+.45*smoothstep(1.03,1.13,d)),vec3(.05,.47,.62),chuq); c=mix(c,vec3(.025,.30,.50),smoothstep(1.35,2.5,d)); c+=vec3(.10,.13,.10)*tor(p*.8)*(1.-chuq);
+  float fr=.03+.97*pow(1.-max(dot(N,V),0.),5.); c=mix(c,vec3(.72,.86,.96),clamp(fr*1.7,0.,.6)); c*=.93+.16*(w-.55);
+  vec3 H=normalize(V+normalize(vec3(-.45,.68,.58))); float y=pow(max(dot(N,H),0.),260.); c+=vec3(1.,.95,.82)*y*1.5;
+  float k=d+.010*sin(a*23.+t*.5)+.016*(n(p*1.2+t*.1)-.5), kel=.018*sin(t*.55+3.*n(vec2(a*3.,1.)));
+  float zich=.45+.55*n(p*5.5+vec2(t*.25,-t*.2)); float f1=smoothstep(.019,.001,abs(k-1.050-kel))*zich, f2=smoothstep(.013,.0,abs(k-1.105-kel*1.6))*smoothstep(.45,.75,n(p*2.6-t*.12))*.55;
+  c=mix(c,vec3(.97,.99,1.),clamp(f1+f2,0.,.9));
+  c*=1.-.14*smoothstep(.52,.78,n(p*vec2(.085,-.085)+vec2(t*.022,t*.012)));
   gl_FragColor=vec4(c,1.); }`;
+// Pishgan rasm ustiga: suzib o'tayotgan bulut soyasi; yerda maysa va qumning mayda tuzilishi
+const jonla = (m: THREE.Material, vaqt: { value: number }, tuzilish?: THREE.Texture) => {
+  m.onBeforeCompile = (s) => {
+    s.uniforms.t = vaqt; if (tuzilish) s.uniforms.tz = { value: tuzilish };
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 dunyo;").replace("#include <project_vertex>", "#include <project_vertex>\n#ifdef USE_INSTANCING\n dunyo=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\n dunyo=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 dunyo; uniform float t; ${tuzilish ? "uniform sampler2D tz;" : ""}\n${SHOVQIN}`)
+      .replace("#include <map_fragment>", `#include <map_fragment>
+        ${tuzilish ? "{ vec2 u=dunyo.xz; vec3 a=texture2D(tz,u*.42).rgb, b=texture2D(tz,vec2(u.y,-u.x)*.17+.3).rgb; float yashil=smoothstep(.0,.05,diffuseColor.g-diffuseColor.r); float g=mix(a.g,a.r*.62+b.r*.38,yashil); diffuseColor.rgb*=mix(1.,g*2.,mix(.30,.95,yashil)); }" : ""}
+        diffuseColor.rgb*=1.-.17*smoothstep(.52,.78,n(dunyo.xz*.085+vec2(t*.022,t*.012)));`);
+  };
+  m.customProgramCacheKey = () => (tuzilish ? "yer" : "oddiy");
+};
 
 async function yukla(): Promise<{ bosh: Bosh; shakl: Map<string, THREE.BufferGeometry> }> {
   const j = await fetch(`${MANZIL}orol.bin.gz?${NASHR}`);
@@ -59,6 +82,28 @@ function bola(yasa: (nom: string) => THREE.Object3D, soya: THREE.Material) {
     qc.rotation.z = -0.12; qo.rotation.z = 0.12;
     g.position.y = Math.abs(Math.cos(qadam)) * 0.05 * kuch;
   } };
+}
+
+/** Daraxt, buta va gullar: kamera burchagida olingan suratlar, hammasi bitta chaqiruvda chiziladi va shabadada tebranadi */
+function osimliklar(royxat: Osimlik[], kesim: Record<string, number[]>, rasm: THREE.Texture, vaqt: { value: number }, tinch: boolean, tashla: { dispose: () => void }[]) {
+  const pos: number[] = [], uv: number[] = [], tol: number[] = [], ind: number[] = [];
+  for (const [nom, x, y, z, k] of [...royxat].sort((a, b) => b[3] - a[3])) { // yaqindagisi avval: orqadagisi ortiqcha chizilmaydi
+    const q = kesim[nom];
+    if (!q) continue;
+    const [u, v, uw, vh, ox, oy, w, h] = q as [number, number, number, number, number, number, number, number], i = pos.length / 3, faza = (x * 0.7 + z * 0.4) % 6.28, kuch = nom[0] === "g" ? 0.012 : 0.022;
+    for (const [a, c] of [[0, 0], [1, 0], [1, 1], [0, 1]] as const) { pos.push(x + (ox + a * w) * k, y + (oy + c * h) * k, z); uv.push(u + a * uw, v + c * vh); tol.push(Math.max(0, oy + c * h) * k * kuch, faza); }
+    ind.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("tol", new THREE.Float32BufferAttribute(tol, 2)); g.setIndex(ind);
+  rasm.colorSpace = THREE.SRGBColorSpace; rasm.anisotropy = 2;
+  const m = new THREE.MeshBasicMaterial({ map: rasm, alphaTest: 0.32, alphaToCoverage: true, side: THREE.DoubleSide });
+  jonla(m, vaqt);
+  const asl = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => { asl.call(m, s, r); if (!tinch) s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 tol; uniform float t;").replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed.x+=tol.x*(sin(t*1.5+tol.y)+.5*sin(t*3.1+tol.y*2.));"); };
+  m.customProgramCacheKey = () => "osimlik";
+  tashla.push(g, m);
+  return new THREE.Mesh(g, m);
 }
 
 function qur(el: HTMLElement, belgilar: HTMLElement, boshJoy: string, hodisa: { tanlandi: (id: string) => void; tayyor: () => void; xato: () => void }): Boshqaruv {
@@ -139,18 +184,23 @@ function qur(el: HTMLElement, belgilar: HTMLElement, boshJoy: string, hodisa: { 
 
   // --- yuklash
   const katta = gl.capabilities.maxTextureSize >= 4096 && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) > 2;
-  Promise.all([yukla(), new THREE.TextureLoader().loadAsync(`${MANZIL}orol-${katta ? "t" : "k"}.webp?${NASHR}`)]).then(([{ bosh: b, shakl }, rang]) => {
-    shakl.forEach((g) => tashla.push(g)); tashla.push(rang);
+  const rasm = (nom: string) => new THREE.TextureLoader().loadAsync(`${MANZIL}${nom}?${NASHR}`);
+  Promise.all([yukla(), rasm(`orol-${katta ? "t" : "k"}.webp`), rasm("osimlik.webp"), rasm("yer.webp"), fetch(`${MANZIL}osimlik.json?${NASHR}`).then((r) => r.json() as Promise<Record<string, number[]>>)]).then(([{ bosh: b, shakl }, rang, barg, tuzilish, kesim]) => {
+    shakl.forEach((g) => tashla.push(g)); tashla.push(rang, barg, tuzilish);
     if (!tirik) { tashla.forEach((x) => x.dispose()); return; }
     rang.colorSpace = THREE.SRGBColorSpace; rang.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
     const mat = new THREE.MeshBasicMaterial({ map: rang });
     const ikki = new THREE.MeshBasicMaterial({ map: rang, side: THREE.DoubleSide });
     const soyaRasm = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d")!, r = x.createRadialGradient(32, 32, 4, 32, 32, 30); r.addColorStop(0, "rgba(20,14,8,.55)"); r.addColorStop(1, "rgba(20,14,8,0)"); x.fillStyle = r; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
     const soya = new THREE.MeshBasicMaterial({ map: soyaRasm, transparent: true, depthWrite: false });
-    tashla.push(mat, ikki, soyaRasm, soya);
+    tuzilish.wrapS = tuzilish.wrapT = THREE.RepeatWrapping; tuzilish.anisotropy = 4;
+    const zamin = new THREE.MeshBasicMaterial({ map: rang });
+    jonla(mat, vaqt); jonla(zamin, vaqt, tuzilish);
+    tashla.push(mat, ikki, zamin, soyaRasm, soya);
     const yasa = (nom: string) => { const o = new THREE.Mesh(shakl.get(nom)!, nom === "yer" ? mat : ikki); o.scale.setScalar(b.qismlar.find((q) => q.nom === nom)!.m); return o; };
     const asl = (nom: string) => b.qismlar.find((q) => q.nom === nom)!.asl;
-    sahna.add(yasa("yer"));
+    sahna.add(yasa("yer")); const z = yasa("zamin"); z.material = zamin; sahna.add(z);
+    sahna.add(osimliklar(b.osim, kesim, barg, vaqt, tinch, tashla));
     gildirak = yasa("gildirak"); gildirak.position.set(...asl("gildirak")); sahna.add(gildirak);
     charxpalak = yasa("charxpalak"); charxpalak.position.set(...asl("charxpalak")); sahna.add(charxpalak);
     for (let k = 0; k < 8; k++) { const o = yasa(`savat${k % 4}`); savatlar.push(o); sahna.add(o); }
