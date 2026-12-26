@@ -1,4 +1,4 @@
-// O'qituvchining ro'yxatdan o'tishi: rahbariyat bergan ID → platforma tanidi → o'zi yaratgan parol.
+// Xodimning (o'qituvchi yoki rahbar) ro'yxatdan o'tishi: rahbariyat bergan ID → platforma tanidi → o'zi yaratgan parol.
 import { useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, LockKeyhole } from "lucide-react";
 import { BOSH_TELEFON, TelefonMaydoni, toliqTelefon } from "./telefon-maydoni";
@@ -76,7 +76,7 @@ export function StaffSignup({ onSuccess, onLogin }: { onSuccess: (d: Session) =>
 
   const tekshir = (e: FormEvent) => {
     e.preventDefault();
-    if (kutish || natija?.tur === "togri" || loginId.length < 4) return;
+    if (kutish || natija?.tur === "togri" || loginId.length < 5) return;
     void bajar(async () => {
       const d = await yubor<Men>("/check", { login_id: loginId });
       if (!d) return;
@@ -152,10 +152,10 @@ export function StaffSignup({ onSuccess, onLogin }: { onSuccess: (d: Session) =>
   return (
     <form data-kod onSubmit={tekshir} noValidate>
       {xato}
-      <p className="mb-2 text-white/80 text-sm">Direktor yoki zavuch bergan 5 xonali ID ni yozing</p>
-      <KodKataklar katak={5} maxLength={8} natija={natija} value={loginId} onChange={(v) => { setLoginId(v); if (!kutish) setError(""); }}
+      <p className="mb-2 text-white/80 text-sm">Sizga berilgan 5 xonali ID ni yozing</p>
+      <KodKataklar katak={5} natija={natija} value={loginId} onChange={(v) => { setLoginId(v); if (!kutish) setError(""); }}
         autoComplete="off" autoFocus aria-label="Kirish ID" aria-invalid={!!error} disabled={kutish > 0} />
-      <button type="submit" data-kod-tugma disabled={kutish > 0 || loginId.length < 4 || (loading && natija?.tur !== "togri")} className={`${TUGMA} mt-4`}>
+      <button type="submit" data-kod-tugma disabled={kutish > 0 || loginId.length < 5 || (loading && natija?.tur !== "togri")} className={`${TUGMA} mt-4`}>
         {kutish > 0 ? <><LockKeyhole className="h-5 w-5" /> <span className="tabular-nums">{soat(kutish)}</span></> : <>{loading && <Loader2 className="w-5 h-5 animate-spin" />} Tekshirish</>}
         <TogriMuhr natija={natija} />
       </button>

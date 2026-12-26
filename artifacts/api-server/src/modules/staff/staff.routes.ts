@@ -28,7 +28,7 @@ interface StaffRow {
   birthday: string | null; created_at: string; login_id: string; self_password: boolean;
 }
 
-/** Kirish ID va tug'ilgan sana faqat rahbariyatga ko'rinadi */
+/** Kirish ID va tug'ilgan sana faqat rahbariyatga ko'rinadi. ID bilan parol yaratiladi, shuning uchun direktorning ID sini undan pastdagilar ko'rmaydi */
 async function present(row: StaffRow, req: Request, sinfi?: ClassRef | null) {
   const role = String(getAuthUser(req.headers.authorization)?.["role"] ?? "");
   const cls = sinfi === undefined ? await classOfStaff(row.id, row.class_id) : sinfi;
@@ -36,7 +36,7 @@ async function present(row: StaffRow, req: Request, sinfi?: ClassRef | null) {
   return {
     ...rest, class_id: cls?.id ?? null, class_name: cls?.name ?? null,
     subjects: row.subjects ?? [], can_teach: row.can_teach ?? false,
-    ...(MANAGE_ROLES.includes(role) ? { login_id, birthday, self_password } : {}),
+    ...(MANAGE_ROLES.includes(role) ? { login_id: mayChangeAccess(req, row.role) ? login_id : "", birthday, self_password } : {}),
   };
 }
 
@@ -105,7 +105,7 @@ router.post("/staff/bulk", requireManager, async (req, res): Promise<void> => {
     const parts = (s.full_name ?? "").trim().toLowerCase().split(" ");
     const base = parts[0] ?? "staff";
     const login = `${base}${Math.floor(100 + Math.random() * 900)}`;
-    const password = SELF_SIGNUP_ROLES.includes(s.role) ? "" : newPassword(); // o'qituvchi parolni o'zi yaratadi
+    const password = SELF_SIGNUP_ROLES.includes(s.role) ? "" : newPassword(); // parolni o'zi yaratadi
     const can_teach = s.can_teach ?? (s.role === "teacher" || s.role === "sinf_rahbari" || s.role === "boshlangich_oqituvchi");
     try {
       const login_id = await genUniqueLoginId(mid);
@@ -136,7 +136,7 @@ router.post("/staff", requireManager, async (req, res): Promise<void> => {
   const parts = parsed.data.full_name.trim().toLowerCase().split(" ");
   const base = parts[0] ?? "staff";
   const login = `${base}${Math.floor(100 + Math.random() * 900)}`;
-  const password = SELF_SIGNUP_ROLES.includes(parsed.data.role) ? "" : newPassword(); // o'qituvchi parolni o'zi yaratadi
+  const password = SELF_SIGNUP_ROLES.includes(parsed.data.role) ? "" : newPassword(); // parolni o'zi yaratadi
   const mid = schoolOf(getAuthUser(req.headers.authorization)) ?? 3; // yaratuvchining maktabi
   const classId = parsed.data.class_id ?? null;
   if (classId && !(await classAllowed(classId, mid))) { res.status(400).json({ error: "Sinf topilmadi" }); return; }
@@ -215,6 +215,10 @@ router.patch("/staff/:id", requireManager, async (req, res): Promise<void> => {
       res.status(403).json({ error: "Bu xodimning login va parolini almashtirishga ruxsatingiz yo'q" });
       return;
     }
+    if (raw["role"] != null && raw["role"] !== target.role && !(mayChangeAccess(req, target.role) && mayChangeAccess(req, String(raw["role"])))) {
+      res.status(403).json({ error: "Bu lavozimni almashtirishga ruxsatingiz yo'q" });
+      return;
+    }
     if (classId && !(await classAllowed(classId, target.maktab_id))) { res.status(400).json({ error: "Sinf topilmadi" }); return; }
 
     if (setClauses.length > 0) await query(`UPDATE staff SET ${setClauses.join(", ")} WHERE id = $${idx}`, [...values, target.id]);
@@ -252,7 +256,8 @@ router.post("/staff/:id/open-signup", requireManager, async (req, res): Promise<
     "SELECT id, role, full_name FROM staff WHERE id::text = $1 AND ($2::int IS NULL OR maktab_id = $2)", [req.params["id"], mid]
   );
   if (!s) { res.status(404).json({ error: "Xodim topilmadi" }); return; }
-  if (!SELF_SIGNUP_ROLES.includes(s.role)) { res.status(403).json({ error: "Rahbariyat hisobiga parol beriladi, o'zi yaratmaydi" }); return; }
+  if (!SELF_SIGNUP_ROLES.includes(s.role)) { res.status(403).json({ error: "Bu xodimga parol beriladi, o'zi yaratmaydi" }); return; }
+  if (!mayChangeAccess(req, s.role)) { res.status(403).json({ error: "Bu xodimning parolini almashtirishga ruxsatingiz yo'q" }); return; }
   await query("UPDATE staff SET password = '', self_password = FALSE WHERE id = $1", [s.id]);
   res.json({ full_name: s.full_name, login_id: await ensureLoginId("staff", s.id), password: "" });
 });

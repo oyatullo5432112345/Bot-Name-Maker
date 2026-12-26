@@ -109,7 +109,7 @@ Sinfda birinchi Pro kim bo'ladi? 🔥`;
 
 <b>Birinchi marta kirish:</b>
 1. Pastdagi «Platformaga kirish»ni bosing
-2. «Ro'yxatdan o'tish», keyin «O'qituvchiman»
+2. «Ro'yxatdan o'tish», keyin «O'qituvchi yoki rahbarman»
 3. Rahbariyat bergan 5 xonali ID ni yozing
 4. Telefon raqamingizni yozib, o'zingizga parol yarating
 

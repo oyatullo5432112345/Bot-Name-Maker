@@ -37,7 +37,7 @@ export function IdPasswordForm({ onSuccess, onLegacy, onRegister }: Props) {
       });
       const d = (await r.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; token?: string };
       if (!r.ok || !d.token) {
-        setError(d.error || "Kirishda xatolik. Qayta urinib ko'ring.");
+        setError(r.status === 401 && onRegister ? "ID yoki parol noto'g'ri. Hali parol yaratmagan bo'lsangiz, avval ro'yxatdan o'ting." : d.error || "Kirishda xatolik. Qayta urinib ko'ring.");
         setPassword("");
         if (r.status === 401) setNatija({ tur: "xato", kod: loginId });
         pwRef.current?.focus();

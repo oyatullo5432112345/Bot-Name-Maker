@@ -425,9 +425,9 @@ export default function StaffList() {
       {isAdmin && selfSignup.length > 0 && (
         <div className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="font-semibold">Ro'yxatdan o'tgan o'qituvchilar: {selfSignup.length - waiting.length} / {selfSignup.length}</div>
+            <div className="font-semibold">Ro'yxatdan o'tgan xodimlar: {selfSignup.length - waiting.length} / {selfSignup.length}</div>
             <div className="text-sm text-muted-foreground">
-              {waiting.length ? "Qolganlari saytda \"Ro'yxatdan o'tish\" → \"O'qituvchiman\" ni bosib, ID bilan o'ziga parol yaratadi." : "Hamma o'z parolini yaratgan."}
+              {waiting.length ? "Qolganlari saytda \"Ro'yxatdan o'tish\" → \"O'qituvchi yoki rahbarman\" ni bosib, ID bilan o'ziga parol yaratadi." : "Hamma o'z parolini yaratgan."}
             </div>
           </div>
           {waiting.length > 0 && (
