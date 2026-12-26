@@ -27,6 +27,7 @@ import { Tanlov } from "@/components/forma";
 import { api } from "@/lib/face";
 import { MezonJurnal } from "@/modules/mezon/mezon-jurnal";
 import { MezonOquvchi } from "@/modules/mezon/mezon-oquvchi";
+import { EmaktabYuklash } from "@/modules/mezon/emaktab-yuklash";
 import { MezonSozlama } from "@/modules/mezon/mezon-sozlama";
 import { COMMON_SUBJECTS, TEACHING_ROLES } from "@/modules/staff/staff-common";
 
@@ -292,7 +293,9 @@ export default function BaholashPage() {
   return (
     <div className="space-y-6">
       <BolimSarlavha rasm="baho" nom="Baholash tizimi" izoh={isStudent ? "Mening baholarim" : "O'quvchilar baholari"} />
-      {rahbariyat && mezon && <MezonSozlama dan={mezon.dan} />}
+      {mezon && (rahbariyat || (isTeacher && mezon.yoqilgan)) && (
+        <div className="grid gap-3 lg:grid-cols-2">{rahbariyat && <MezonSozlama dan={mezon.dan} />}<EmaktabYuklash yoqaOladi={rahbariyat} /></div>
+      )}
       {mezon?.yoqilgan && (isTeacher || grades.length > 0) && <Tanlov nom="Baholash turi" qiymat={tur} tanla={(v) => setTur(v)} variantlar={[["mezon", "BSB va CHSB"], ["besh", "5 ballik"]]} />}
       {mezonYuklanmoqda ? <Royxat rasm="baho" yuklanmoqda>{null}</Royxat> : mezon?.yoqilgan && (tur === "mezon" || (!isTeacher && !grades.length))
         ? (isStudent ? <MezonOquvchi joriy={mezon.chorak} /> : <MezonJurnal joriy={mezon.chorak} dan={mezon.dan ?? 1} />) : <>

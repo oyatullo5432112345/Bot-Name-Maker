@@ -36,6 +36,9 @@ export function MezonJurnal({ joriy, dan }: { joriy: number; dan: number }) {
   const [boshqa, setBoshqa] = useState(false);
   const { data, isLoading } = useQuery<{ darslar: Dars[] }>({ queryKey: ["uy-vazifa-tanlov"], queryFn: () => api("/uy-vazifa/tanlov") });
   const darslar = (data?.darslar ?? []).filter((d) => (parseInt(d.sinf, 10) || 0) >= dan), qolda = boshqa || (!isLoading && !darslar.length);
+  // Sinfning o'z fanlari (jadvaldan va qo'yilgan ballardan) birinchi turadi
+  const { data: sinfFanlari = [] } = useQuery<string[]>({ queryKey: ["mezon-fanlar", joy.sinf], queryFn: () => api(`/mezon/fanlar?sinf=${encodeURIComponent(joy.sinf)}`), enabled: qolda && !!joy.sinf });
+  const fanlar = [...new Set([...sinfFanlari, ...COMMON_SUBJECTS])];
   if (isLoading) return <Loader2 className="mx-auto h-7 w-7 animate-spin text-primary" />;
   return (
     <div className="space-y-5">
@@ -51,7 +54,7 @@ export function MezonJurnal({ joriy, dan }: { joriy: number; dan: number }) {
           <div className="grid grid-cols-2 gap-3">
             <div className="min-w-0 space-y-1.5"><Label htmlFor="mz-sinf">Sinf</Label><ClassPick id="mz-sinf" value={joy.sinf} onChange={(sinf) => setJoy({ ...joy, sinf })} /></div>
             <div className="min-w-0 space-y-1.5"><Label htmlFor="mz-fan">Fan</Label>
-              <Select value={joy.fan} onValueChange={(fan) => setJoy({ ...joy, fan })}><SelectTrigger id="mz-fan" className="h-11"><SelectValue placeholder="Tanlang" /></SelectTrigger><SelectContent>{COMMON_SUBJECTS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
+              <Select value={joy.fan} onValueChange={(fan) => setJoy({ ...joy, fan })}><SelectTrigger id="mz-fan" className="h-11"><SelectValue placeholder="Tanlang" /></SelectTrigger><SelectContent>{fanlar.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
           </div>
         )}
         <div className="space-y-1.5"><p className="text-sm font-medium">Chorak</p><ChorakTanlov qiymat={joy.chorak} tanla={(chorak) => setJoy({ ...joy, chorak })} /></div>

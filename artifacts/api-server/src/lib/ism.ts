@@ -40,3 +40,8 @@ export function ismTozala(xom: unknown): string {
 export function ismKaliti(ism: string): string[] {
   return ismTozala(ism).toLowerCase().replace(/ (o'g'li|qizi)$/, "").replace(/'/g, "").replace(/kh/g, "h").replace(/x/g, "h").replace(/y(?=e)/g, "").replace(/dj/g, "j").split(" ");
 }
+
+/** Kaliti ham mos kelmaganda: "Mo'sinova" va "Mosinova", "Ma'murov" va "Mammurov" bitta. Familya va ism, qolgani farq qilmaydi */
+export function ismOzagi(ism: string): string {
+  return ismKaliti(ism).slice(0, 2).join(" ").replace(/u/g, "o").replace(/y/g, "").replace(/(\p{L})\1+/gu, "$1");
+}
