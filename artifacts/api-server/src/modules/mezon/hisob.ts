@@ -1,13 +1,14 @@
 // 100 ballik baho: kundalik baholarning o'rtachasi (10) + BSB va loyiha ishlari yig'indisi (50) + CHSB (40).
 // Manba: eMaktab yo'riqnomasi, 14-qadam (ballar) va 18-qadam (besh ballikka o'girish).
 import { query, queryOne } from "../../lib/db.js";
+import { fanYozuvi } from "../../lib/fanlar-ru.js";
 import { tayyor } from "./schema.js";
 
 export type Tur = "fb" | "bsb" | "loyiha" | "chsb";
 export const MAX = { fb: 10, bsb: 50, loyiha: 50, chsb: 40 } as const;
 
 export interface Ish { id: string; fan: string; tur: Tur; max: number; sana: string }
-export interface Natija { fb: number | null; bsb: number | null; bsb_max: number; chsb: number | null; jami: number; mumkin: number; baho: number | null }
+export interface Natija { fb: number | null; bsb: number | null; bsb_max: number; chsb: number | null; jami: number; mumkin: number; /** O'zlashtirish: qo'yilgan qismlardan olingan ball ulushi */ foiz: number | null; baho: number | null }
 
 export const bahoga = (foiz: number): number => (foiz >= 86 ? 5 : foiz >= 66 ? 4 : foiz >= 30 ? 3 : 2);
 
@@ -23,9 +24,9 @@ export function natija(qoyilgan: { tur: Tur; max: number; ball: number }[]): Nat
   const yig = (l: typeof qoyilgan, k: "ball" | "max") => l.reduce((a, b) => a + b[k], 0);
   const fbl = qoyilgan.filter((q) => q.tur === "fb"), bsbl = qoyilgan.filter((q) => q.tur === "bsb" || q.tur === "loyiha"), chsbl = qoyilgan.filter((q) => q.tur === "chsb").slice(-1);
   const fb = fbl.length ? yig(fbl, "ball") / fbl.length : null, bsb = bsbl.length ? yig(bsbl, "ball") : null, chsb = chsbl.length ? chsbl[0]!.ball : null;
-  const bsb_max = yig(bsbl, "max"), jami = Math.round((fb ?? 0) + (bsb ?? 0) + (chsb ?? 0));
+  const bsb_max = yig(bsbl, "max"), aniq = (fb ?? 0) + (bsb ?? 0) + (chsb ?? 0), jami = Math.round(aniq), mumkin = (fb === null ? 0 : MAX.fb) + bsb_max + (chsb === null ? 0 : MAX.chsb);
   return {
-    fb: fb === null ? null : Math.round(fb * 10) / 10, bsb, bsb_max, chsb, jami, mumkin: (fb === null ? 0 : MAX.fb) + bsb_max + (chsb === null ? 0 : MAX.chsb),
+    fb: fb === null ? null : Math.round(fb * 10) / 10, bsb, bsb_max, chsb, jami, mumkin, foiz: mumkin ? Math.round((aniq / mumkin) * 100) : null,
     baho: fb !== null && chsb !== null && bsb_max === MAX.bsb ? bahoga(jami) : null,
   };
 }
@@ -57,7 +58,7 @@ export async function choraklik(loginlar: string[], yil: number, chorak: number,
     `SELECT login, fan, baho::int AS baho, sababsiz::int AS sababsiz, sababli::int AS sababli, kech::int AS kech, boshqa::int AS boshqa
        FROM mezon_chorak WHERE login = ANY($1) AND yil = $2 AND chorak = $3 AND ($4::text IS NULL OR fan = $4)`, [loginlar, yil, chorak, fan]);
 }
-const BOSH: Natija = { fb: null, bsb: null, bsb_max: 0, chsb: null, jami: 0, mumkin: 0, baho: null };
+const BOSH: Natija = { fb: null, bsb: null, bsb_max: 0, chsb: null, jami: 0, mumkin: 0, foiz: null, baho: null };
 /** Qo'yilgan chorak bahosi hisoblangan tavsiyadan ustun turadi */
 export const toliq = (n: Natija | null, c: Choraklik | undefined): (Natija & { qoldirgan: Qoldirgan | null }) | null =>
   n || c ? { ...(n ?? BOSH), baho: c?.baho ?? n?.baho ?? null, qoldirgan: c && c.sababsiz + c.sababli + c.kech + c.boshqa ? { sababsiz: c.sababsiz, sababli: c.sababli, kech: c.kech, boshqa: c.boshqa } : null } : null;
@@ -65,7 +66,7 @@ export const toliq = (n: Natija | null, c: Choraklik | undefined): (Natija & { q
 export interface FanNatija extends Natija { fan: string; qoldirgan: Qoldirgan | null; ishlar: { tur: Tur; max: number; ball: number; sana: string; ustoz: string }[] }
 /** O'quvchi va ota-ona ko'radigan ko'rinish: har fan alohida */
 export async function bolaMezoni(login: string, yil: number, chorak: number): Promise<FanNatija[]> {
-  const [qoyilgan, chorakliklar] = await Promise.all([ballar([login], yil, chorak), choraklik([login], yil, chorak)]);
+  const [qoyilgan, chorakliklar] = (await Promise.all([ballar([login], yil, chorak), choraklik([login], yil, chorak)])).map((l) => l.map((x) => ({ ...x, fan: fanYozuvi(x.fan) }))) as [Qoyilgan[], Choraklik[]];
   const fanlar = new Map<string, Qoyilgan[]>(chorakliklar.map((c) => [c.fan, []]));
   for (const q of qoyilgan) fanlar.set(q.fan, [...(fanlar.get(q.fan) ?? []), q]);
   return [...fanlar].map(([fan, l]) => ({ fan, ...toliq(natija(l), chorakliklar.find((c) => c.fan === fan))!, ishlar: l.map(({ tur, max, ball, sana, ustoz }) => ({ tur, max, ball, sana, ustoz })).reverse() }))

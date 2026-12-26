@@ -56,7 +56,7 @@ export default function BaholashPage() {
   const oquvchi = user?.role === "student", rahbar = RAHBARIYAT.includes(user?.role ?? ""), maktabsiz = user?.role === "admin" && !currentViewMaktab();
   return (
     <div className="space-y-4">
-      <BolimSarlavha rasm="baho" nom="Kundalik.com" izoh={oquvchi ? "Baholarim va qoldirgan darslarim" : undefined}>
+      <BolimSarlavha rasm="emaktab" nom="Kundalik.com" izoh={oquvchi ? "Baholarim va qoldirgan darslarim" : undefined}>
         {!oquvchi && holat && <div className="mt-3 flex gap-2 [text-shadow:none]"><EmaktabYuklash yoqaOladi={rahbar} />{rahbar && <Sozlama dan={holat.dan} admin={user?.role === "admin"} />}</div>}
       </BolimSarlavha>
       {isLoading ? <Loader2 className="mx-auto h-7 w-7 animate-spin text-primary" />

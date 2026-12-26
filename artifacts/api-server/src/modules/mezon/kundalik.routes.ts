@@ -2,7 +2,7 @@
 import { Router, type IRouter } from "express";
 import { z } from "zod";
 import { query, queryOne } from "../../lib/db.js";
-import { fanKaliti } from "../../lib/fanlar-ru.js";
+import { fanKaliti, fanYozuvi } from "../../lib/fanlar-ru.js";
 import { SHIFT_SQL, shiftTimesFor } from "../../lib/period-times.js";
 import { Refusal } from "../../lib/reply-error.js";
 import { holidaysBetween } from "../../lib/tatil.js";
@@ -11,7 +11,7 @@ import { namunami } from "../admin/namuna.js";
 import { CLASS_ROLES, MANAGE, allow, chosenSchool, isManager } from "../faceid/access.js";
 import { DATE_RE, addDays } from "../faceid/clock.js";
 import { tayyor as vazifaTayyor } from "../uy-vazifa/schema.js";
-import { ballar, chorakOf, choraklik, mezonDan, natija, toliq, type Tur } from "./hisob.js";
+import { ballar, chorakOf, choraklik, mezonDan, natija, toliq, type Natija, type Tur } from "./hisob.js";
 import { tayyor } from "./schema.js";
 
 const router: IRouter = Router();
@@ -56,9 +56,9 @@ router.get("/mezon/kundalik", allow(["student"], async (u, req) => {
         olindi.add(k);
         return { vazifa: ol(v, fan).map((x) => x.matn), baholar: ol(b, fan).map(({ tur, ball, max }) => ({ tur, ball, max })) };
       };
-      const darslar = tatil.has(kun) ? [] : jadval.filter((d) => d.kun === n + 1).map((d) => ({ dars: d.dars as number | null, fan: d.fan, ustoz: d.ustoz, vaqt: vaqtlar[d.dars] ?? "", ...qism(d.fan) }));
+      const darslar = tatil.has(kun) ? [] : jadval.filter((d) => d.kun === n + 1).map((d) => ({ dars: d.dars as number | null, fan: fanYozuvi(d.fan), ustoz: d.ustoz, vaqt: vaqtlar[d.dars] ?? "", ...qism(d.fan) }));
       // Jadvalda yo'q fandan qo'yilgan baho ham yo'qolmasin
-      for (const fan of [...b, ...v].map((x) => x.fan)) if (!olindi.has(fanKaliti(fan))) darslar.push({ dars: null, fan, ustoz: "", vaqt: "", ...qism(fan) });
+      for (const fan of [...b, ...v].map((x) => x.fan)) if (!olindi.has(fanKaliti(fan))) darslar.push({ dars: null, fan: fanYozuvi(fan), ustoz: "", vaqt: "", ...qism(fan) });
       return { sana: kun, tatil: tatil.has(kun), darslar };
     }),
   };
@@ -68,10 +68,10 @@ router.get("/mezon/kundalik", allow(["student"], async (u, req) => {
 router.get("/mezon/yillik", allow(["student"], async (u) => {
   const { yil } = chorakOf(uzDateStr());
   const choraklar = await Promise.all([1, 2, 3, 4].map(async (c) => ({ q: await ballar([u.login], yil, c), k: await choraklik([u.login], yil, c) })));
-  const fanlar = [...new Set(choraklar.flatMap(({ q, k }) => [...q, ...k].map((x) => x.fan)))].sort((a, b) => a.localeCompare(b, "uz"));
+  const fanlar = [...new Set(choraklar.flatMap(({ q, k }) => [...q, ...k].map((x) => fanYozuvi(x.fan))))].sort((a, b) => a.localeCompare(b, "uz"));
   return { yil, fanlar: fanlar.map((fan) => ({ fan, choraklar: choraklar.map(({ q, k }) => {
-    const n = toliq(natija(q.filter((x) => x.fan === fan)), k.find((x) => x.fan === fan));
-    return { baho: n?.baho ?? null, qoldirgan: n?.qoldirgan ?? null };
+    const n = toliq(natija(q.filter((x) => fanYozuvi(x.fan) === fan)), k.find((x) => fanYozuvi(x.fan) === fan));
+    return { foiz: n?.foiz ?? null, qoldirgan: n?.qoldirgan ?? null };
   }) })) };
 }));
 
@@ -89,41 +89,35 @@ router.get("/mezon/sinf", allow([...MANAGE, "teacher", ...CLASS_ROLES], async (u
   const oquvchilar = await query<{ id: string; login: string; ism: string }>("SELECT id::text AS id, login, full_name AS ism FROM users WHERE maktab_id = $1 AND class_name = $2 ORDER BY full_name", [mid, sinf]);
   const loginlar = oquvchilar.map((o) => o.login), korinadi = (x: { fan: string }) => hammasi || ozi.includes(x.fan);
   const [q, k] = await Promise.all([ballar(loginlar, yil, chorak), choraklik(loginlar, yil, chorak)]);
-  const b = q.filter(korinadi), c = k.filter(korinadi), fanlar = [...new Set([...b, ...c].map((x) => x.fan))].sort((x, y) => x.localeCompare(y, "uz"));
+  const nom = <T extends { fan: string }>(x: T): T => ({ ...x, fan: fanYozuvi(x.fan) }), b = q.filter(korinadi).map(nom), c = k.filter(korinadi).map(nom), fanlar = [...new Set([...b, ...c].map((x) => x.fan))].sort((x, y) => x.localeCompare(y, "uz"));
   return { fanlar, oquvchilar: oquvchilar.map(({ id, ism, login }) => {
-    const bb = b.filter((x) => x.login === login), cc = c.filter((x) => x.login === login), baholar: Record<string, { baho: number | null; fb: number | null }> = {};
+    const bb = b.filter((x) => x.login === login), cc = c.filter((x) => x.login === login), baholar: Record<string, Pick<Natija, "foiz" | "fb" | "bsb" | "bsb_max" | "chsb">> = {};
     for (const fan of fanlar) {
       const n = toliq(natija(bb.filter((x) => x.fan === fan)), cc.find((x) => x.fan === fan));
-      if (n && (n.baho !== null || n.fb !== null)) baholar[fan] = { baho: n.baho, fb: n.fb };
+      if (n?.foiz != null) baholar[fan] = { foiz: n.foiz, fb: n.fb, bsb: n.bsb, bsb_max: n.bsb_max, chsb: n.chsb };
     }
     const yig = (kalit: "sababsiz" | "sababli" | "kech" | "boshqa") => cc.reduce((a, x) => a + x[kalit], 0);
     return { id, ism, baholar, sababsiz: yig("sababsiz"), sababli: yig("sababli"), kech: yig("kech"), boshqa: yig("boshqa") };
   }) };
 }));
 
-// GET /mezon/umumiy?chorak= — rahbariyatga: har sinfning o'rtachasi, davomati va yil bo'yi birorta ham bahosi yo'q o'quvchilar
+// GET /mezon/umumiy?chorak= — rahbariyatga: har sinfning o'zlashtirishi, BSB va CHSB natijasi (foizda) va qoldirilgan darslar
 router.get("/mezon/umumiy", allow([...MANAGE], async (u, req) => {
   const c = z.coerce.number().int().min(1).max(4).safeParse(req.query["chorak"]);
   if (!c.success) throw new Refusal(400, "Chorakni tanlang");
   const mid = chosenSchool(u), dan = await mezonDan(mid), { yil } = chorakOf(uzDateStr());
-  if (dan === null) return { sinflar: [], bahosiz: [] };
-  const l = await query<{ sinf: string; ism: string; baho_soni: number; baho: number; yaxshi: number; sababsiz: number; qoldirgan: number; ball_soni: number; ball: number; bor: boolean }>(
-    `WITH o AS (SELECT login, full_name, class_name FROM users WHERE maktab_id = $1 AND COALESCE(substring(class_name FROM '^[0-9]+')::int, 0) >= $2),
-          k AS (SELECT login, count(baho) AS n, sum(baho) AS s, count(*) FILTER (WHERE baho >= 4) AS y, sum(sababsiz) AS a, sum(sababsiz + sababli + boshqa) AS q FROM mezon_chorak WHERE yil = $3 AND chorak = $4 AND login IN (SELECT login FROM o) GROUP BY login),
-          b AS (SELECT b.login, count(*) FILTER (WHERE i.chorak = $4 AND i.tur = 'fb') AS n, sum(b.ball) FILTER (WHERE i.chorak = $4 AND i.tur = 'fb') AS s FROM mezon_ballar b JOIN mezon_ishlar i ON i.id = b.ish_id WHERE i.yil = $3 AND i.ochirildi IS NULL AND b.login IN (SELECT login FROM o) GROUP BY b.login)
-     SELECT o.class_name AS sinf, o.full_name AS ism, COALESCE(k.n, 0)::int AS baho_soni, COALESCE(k.s, 0)::int AS baho, COALESCE(k.y, 0)::int AS yaxshi, COALESCE(k.a, 0)::int AS sababsiz, COALESCE(k.q, 0)::int AS qoldirgan,
-            COALESCE(b.n, 0)::int AS ball_soni, COALESCE(b.s, 0)::int AS ball,
-            (b.login IS NOT NULL OR EXISTS (SELECT 1 FROM mezon_chorak x WHERE x.login = o.login AND x.yil = $3 AND x.baho IS NOT NULL)) AS bor
-       FROM o LEFT JOIN k ON k.login = o.login LEFT JOIN b ON b.login = o.login ORDER BY o.full_name`, [mid, dan, yil, c.data]);
-  const nomlar = [...new Set(l.map((x) => x.sinf))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  return {
-    sinflar: nomlar.map((sinf) => {
-      const s = l.filter((x) => x.sinf === sinf), yig = (k: "baho_soni" | "baho" | "yaxshi" | "sababsiz" | "qoldirgan" | "ball_soni" | "ball") => s.reduce((a, x) => a + x[k], 0);
-      return { sinf, oquvchi: s.length, baho_soni: yig("baho_soni"), baho: yig("baho"), yaxshi: yig("yaxshi"), ball_soni: yig("ball_soni"), ball: yig("ball"), sababsiz: yig("sababsiz"), qoldirgan: yig("qoldirgan") };
-    }),
-    // Hali hech narsa yuklanmagan maktabda hammani sanab chiqish befoyda
-    bahosiz: l.some((x) => x.bor) ? nomlar.flatMap((sinf) => l.filter((x) => x.sinf === sinf && !x.bor).map(({ ism }) => ({ sinf, ism }))) : [],
-  };
+  if (dan === null) return { sinflar: [] };
+  // hisob.ts dagi natija() bilan bir xil: fan foizi, keyin o'quvchining o'rtachasi, keyin sinfniki
+  const sinflar = await query<{ sinf: string; oquvchi: number; baholangan: number; foiz: number | null; bsb: number | null; chsb: number | null; sababsiz: number }>(
+    `WITH o AS (SELECT login, class_name FROM users WHERE maktab_id = $1 AND COALESCE(substring(class_name FROM '^[0-9]+')::int, 0) >= $2),
+          f AS (SELECT b.login, i.fan, avg(b.ball) FILTER (WHERE i.tur = 'fb') AS fb, sum(b.ball) FILTER (WHERE i.tur IN ('bsb', 'loyiha')) AS bsb, sum(i.max_ball) FILTER (WHERE i.tur IN ('bsb', 'loyiha')) AS bsb_max, max(b.ball) FILTER (WHERE i.tur = 'chsb') AS chsb
+                  FROM mezon_ballar b JOIN mezon_ishlar i ON i.id = b.ish_id WHERE i.yil = $3 AND i.chorak = $4 AND i.ochirildi IS NULL AND b.login IN (SELECT login FROM o) GROUP BY b.login, i.fan),
+          b AS (SELECT login, avg(100.0 * (COALESCE(fb, 0) + COALESCE(bsb, 0) + COALESCE(chsb, 0)) / NULLIF((fb IS NOT NULL)::int * 10 + COALESCE(bsb_max, 0) + (chsb IS NOT NULL)::int * 40, 0)) AS foiz,
+                       avg(100.0 * bsb / NULLIF(bsb_max, 0)) AS bsb, avg(100.0 * chsb / 40) AS chsb FROM f GROUP BY login),
+          k AS (SELECT login, sum(sababsiz) AS n FROM mezon_chorak WHERE yil = $3 AND chorak = $4 AND login IN (SELECT login FROM o) GROUP BY login)
+     SELECT o.class_name AS sinf, count(*)::int AS oquvchi, count(b.foiz)::int AS baholangan, round(avg(b.foiz))::int AS foiz, round(avg(b.bsb))::int AS bsb, round(avg(b.chsb))::int AS chsb, COALESCE(sum(k.n), 0)::int AS sababsiz
+       FROM o LEFT JOIN b ON b.login = o.login LEFT JOIN k ON k.login = o.login GROUP BY o.class_name`, [mid, dan, yil, c.data]);
+  return { sinflar: sinflar.sort((a, b) => a.sinf.localeCompare(b.sinf, undefined, { numeric: true })) };
 }));
 
 export default router;

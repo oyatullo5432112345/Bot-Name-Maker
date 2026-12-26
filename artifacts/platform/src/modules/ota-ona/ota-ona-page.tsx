@@ -9,7 +9,7 @@ import { Link } from "wouter";
 import { Sorov, Tanlov } from "@/components/forma";
 import { Button } from "@/components/ui/button";
 import { API_BASE } from "@/lib/face";
-import { FanNatijalar, QOIDA, RIM, type FanNatija } from "@/modules/mezon/fan-natija";
+import { FanNatijalar, QOIDA, RIM, UmumiyNatija, type FanNatija } from "@/modules/mezon/fan-natija";
 import { addDays, uzDayText, uzKun, uzWeekday } from "@/lib/uz-date";
 import { muddatMatni, type OquvchiVazifa } from "@/modules/uy-vazifa/shared";
 import { OtaOnaAriza } from "@/modules/ariza/ota-ona-ariza";
@@ -143,7 +143,7 @@ function Bola({ d, eskirgan, children }: { d: Malumot; eskirgan: boolean; childr
       {!yopiq && <Vazifalar vazifalar={d.vazifalar} bugun={d.bugun} />}
       <Davomat kunlar={d.davomat} />
       {children}
-      {!yopiq && d.mezon && <Bolim nom="Ballar" izoh={`${RIM[d.mezon.chorak]} chorak`}>{d.mezon.fanlar.length ? <><FanNatijalar fanlar={d.mezon.fanlar} /><p className="mt-2 text-sm text-muted-foreground">{QOIDA}</p></> : <Yoq>Bu chorakda hali ball qo'yilmagan.</Yoq>}</Bolim>}
+      {!yopiq && d.mezon && <Bolim nom="Ballar" izoh={`${RIM[d.mezon.chorak]} chorak`}>{d.mezon.fanlar.length ? <><UmumiyNatija ichki fanlar={d.mezon.fanlar} /><FanNatijalar fanlar={d.mezon.fanlar} /><p className="mt-2 text-sm text-muted-foreground">{QOIDA}</p></> : <Yoq>Bu chorakda hali ball qo'yilmagan.</Yoq>}</Bolim>}
       {!yopiq && (!d.mezon || d.baholar.length > 0) && <Baholar baholar={d.baholar} />}
       {!yopiq && <Jadval jadval={d.jadval} bugun={d.bugun} />}
     </>

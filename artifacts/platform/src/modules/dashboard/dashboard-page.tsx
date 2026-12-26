@@ -173,7 +173,7 @@ export default function Dashboard() {
       <div className="flex flex-wrap gap-2.5">
         {(isStudent || isTeacher || isAdminOrDir) && (
           <Yolak href="/baholash" rang="kok" nom="Kundalik.com" izoh={isStudent ? "Baholarim va qoldirgan darslarim" : "Baholar, BSB va CHSB, qoldirilgan darslar"} yangi={!localStorage.getItem("talim_kundalik_ochildi")}
-            rasm={<img src={bolimRasmi("baho")} alt="" className="h-full w-full object-contain" />} />
+            rasm={<img src={bolimRasmi("emaktab")} alt="" className="h-full w-full object-contain" />} />
         )}
         {isStudent && <TangaChorlov />}
         {isStudent && <CoinCard />}

@@ -4,7 +4,7 @@
 import type { ReactNode } from "react";
 
 export type BolimRasm = "jadval" | "baho" | "kutubxona" | "olimpiada" | "kurs" | "monitoring" | "elon" | "video"
-  | "xodim" | "sinflar" | "faollik" | "maktablar" | "oyinlar" | "xabar" | "tanga" | "oquvchi";
+  | "xodim" | "sinflar" | "faollik" | "maktablar" | "oyinlar" | "xabar" | "tanga" | "oquvchi" | "emaktab";
 
 const SURATLI = new Set<BolimRasm>(["kutubxona", "sinflar", "maktablar", "oyinlar", "kurs"]);
 

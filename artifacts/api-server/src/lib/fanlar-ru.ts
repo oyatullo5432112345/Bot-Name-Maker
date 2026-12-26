@@ -18,3 +18,10 @@ export const fanKaliti = (s: string) => s.toLowerCase().replace(/ç/g, "ch").rep
 
 /** Noma'lum fan o'z holicha qoladi */
 export const fanRu = (fan: string): string => (Object.hasOwn(RU, fanKaliti(fan)) ? RU[fanKaliti(fan)]! : fan);
+
+/** Jadvalda xato yozilgan nomning to'g'risi. Faqat ko'rsatish uchun: bazadagi yozuvga tegilmaydi */
+const TOGRI: Record<string, string> = {
+  infarmatika: "Informatika", astranomiya: "Astronomiya", geometrya: "Geometriya", jaxontarixi: "Jahon tarixi", kelajaksoat: "Kelajak soati", texnalogiya: "Texnologiya",
+  chizmachilik: "Chizmachilik", chqbt: "ChQBT", ozbekistontarixi: "O'zbekiston tarixi", ozbektili: "O'zbek tili", musiqamadanyati: "Musiqa madaniyati", kasibtalimi: "Kasbiy ta'lim", kasibiytalimi: "Kasbiy ta'lim",
+};
+export const fanYozuvi = (fan: string): string => (Object.hasOwn(TOGRI, fanKaliti(fan)) ? TOGRI[fanKaliti(fan)]! : fan);
