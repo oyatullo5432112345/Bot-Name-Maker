@@ -54,7 +54,7 @@ function VideoBlok({ v, tanga }: { v: Video; tanga: number }) {
     <article className="overflow-hidden rounded-2xl border bg-card">
       <h2 className="break-words px-4 py-3 text-lg font-bold leading-snug">{v.sarlavha}</h2>
       {v.fayl && <video ref={video} src={`${API_BASE}/videolar/fayl/${v.fayl}`} poster={`${API_BASE}/videolar/rasm/${v.fayl}`} controls controlsList="nodownload" playsInline preload="none"
-        onPlay={boshla} onEnded={() => setTugadi(true)} aria-label={v.sarlavha} className="aspect-video max-h-[65vh] w-full bg-black object-contain" />}
+        onPlay={boshla} onEnded={() => setTugadi(true)} aria-label={v.sarlavha} className="max-h-[60vh] min-h-44 w-full bg-black object-contain" />}
       {v.savol && (
         <div className="p-4">
           {v.olindi ? <p className="flex items-center gap-2 font-semibold text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="h-5 w-5 shrink-0" /> {tanga} tanga oldingiz</p>
