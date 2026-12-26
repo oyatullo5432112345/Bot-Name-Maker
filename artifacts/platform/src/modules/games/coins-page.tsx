@@ -1,8 +1,7 @@
 import { uzKun } from "@/lib/uz-date";
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChevronRight, Coins, Loader2, Trophy, ShoppingBag, Crown } from "lucide-react";
@@ -22,6 +21,8 @@ export interface Harakat { reason: string; amount: number; source: string; creat
 export interface MyTanga {
   grade_tanga: number; bonus_tanga: number; spent: number; total: number;
   unvon: Unvon; next_unvon: Unvon | null;
+  /** Olimpiadada qatnashgan: "Zafarli" unvoni shunga bog'liq */
+  olimpiada?: boolean;
   history: Harakat[];
   pro_rejalar?: ProReja[];
 }
@@ -31,7 +32,8 @@ export default function TangaPage() {
   const { user } = useAuth();
   const isStudent = user?.role === "student";
   const [, otish] = useLocation();
-  const [tab, setTab] = useState<Tab>(!isStudent ? "unvonlar" : (["dokon", "unvonlar"] as const).find((b) => b === new URLSearchParams(location.search).get("bolim")) ?? "mening");
+  const bolim = new URLSearchParams(useSearch()).get("bolim");
+  const tab: Tab = !isStudent ? "unvonlar" : (["dokon", "unvonlar"] as const).find((b) => b === bolim) ?? "mening";
 
   const { data: myData, isLoading: myLoading } = useQuery<MyTanga>({
     queryKey: ["tanga-my"],
@@ -57,7 +59,7 @@ export default function TangaPage() {
         {tabs.map(t => (
           <button
             key={t.id}
-            onClick={() => (t.id === "reyting" ? otish("/reyting") : setTab(t.id))}
+            onClick={() => (t.id === "reyting" ? otish("/reyting") : otish(t.id === "mening" ? "/tanga" : `/tanga?bolim=${t.id}`, { replace: true }))}
             className={`flex-1 flex flex-col min-[420px]:flex-row items-center justify-center min-h-11 gap-1 min-[420px]:gap-1.5 py-2 px-1 rounded-lg text-sm font-medium transition-all ${
               tab === t.id ? "bg-background shadow text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
@@ -73,7 +75,7 @@ export default function TangaPage() {
           <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
         ) : myData ? (
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-            <Link href="/tanga?bolim=dokon" onClick={() => setTab("dokon")} className="block rounded-2xl border border-amber-400/50 bg-[linear-gradient(135deg,#3a2a08,#17130c_70%)] p-4 text-white transition active:scale-[.99] lg:col-start-1">
+            <Link href="/tanga?bolim=dokon" className="block rounded-2xl border border-amber-400/50 bg-[linear-gradient(135deg,#3a2a08,#17130c_70%)] p-4 text-white transition active:scale-[.99] lg:col-start-1">
               <span className="flex items-center gap-2 text-lg font-extrabold leading-snug"><ProBelgi className="text-sm" /><span className="min-w-0 flex-1">Tangani Pro ga almashtiring</span><ChevronRight className="h-5 w-5 shrink-0 text-amber-200" /></span>
               {myData.pro_rejalar?.[0] && <span className="mt-3 block"><ProYol jami={myData.total} reja={myData.pro_rejalar[0]} /></span>}
               <span className="mt-3 grid grid-cols-2 gap-2">
@@ -99,7 +101,7 @@ export default function TangaPage() {
 
       {/* ===================== UNVONLAR ===================== */}
       {tab === "unvonlar" && (
-        <UnvonlarList userCoins={isStudent ? (myData?.total ?? 0) : 0} />
+        <UnvonlarList tanga={isStudent ? myData?.total ?? 0 : null} joriyId={myData?.unvon.id} keyingiId={myData?.next_unvon?.id} olimpiada={!!myData?.olimpiada} />
       )}
     </div>
   );

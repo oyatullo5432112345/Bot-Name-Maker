@@ -1,4 +1,5 @@
 // Olimpiada va nazorat uchun qog'oz varaqa: savollar tanlanadi, chop etiladi, javoblar alohida betda
+import { useOrqaga } from "@/lib/orqaga";
 import { useEffect, useState } from "react";
 import { ChevronLeft, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ const harf = (i: number) => "ABCD"[i] ?? "";
 export default function SavollarTab() {
   const [savollar, setSavollar] = useState<BankSavol[]>([]);
   const [nom, setNom] = useState("Matematika olimpiadasi");
+  useOrqaga(savollar.length ? () => setSavollar([]) : null);
   useEffect(() => { if (savollar.length) window.scrollTo({ top: 0 }); }, [savollar]);
 
   if (!savollar.length) return (
@@ -27,7 +29,7 @@ export default function SavollarTab() {
   const shubhali = savollar.filter((s) => s.holat !== "tekshirilgan").length;
   return (
     <div className="space-y-4">
-      <button type="button" onClick={() => setSavollar([])} className="-ml-1 inline-flex min-h-11 cursor-pointer items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Qayta tanlash</button>
+      <button type="button" onClick={() => setSavollar([])} className="orqaga-havola -ml-1 inline-flex min-h-11 cursor-pointer items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Qayta tanlash</button>
       <div className="space-y-1.5">
         <Label htmlFor="varaqa-nomi">Varaqa nomi</Label>
         <Input id="varaqa-nomi" value={nom} onChange={(e) => setNom(e.target.value)} className="h-11" />

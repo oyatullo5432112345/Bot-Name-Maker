@@ -195,7 +195,7 @@ export default function FaceHisobotPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <header className="flex items-center gap-2">
-        {isManager && <Link href="/faceid" aria-label="Face ID bo'limiga qaytish" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"><ArrowLeft className="h-5 w-5" /></Link>}
+        {isManager && <Link href="/faceid" aria-label="Face ID bo'limiga qaytish" className="orqaga-havola -ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"><ArrowLeft className="h-5 w-5" /></Link>}
         <h1 className="min-w-0 flex-1 text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">Kunlik hisobot</h1>
         <Button asChild variant="outline" className="h-11 shrink-0 rounded-xl"><Link href="/faceid/sorov"><ClipboardList className="mr-1.5 h-4 w-4" /> So'rovlar</Link></Button>
       </header>

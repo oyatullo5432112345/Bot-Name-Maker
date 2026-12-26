@@ -42,7 +42,7 @@ export default function BoardGameListPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 pb-10">
-      <Link href="/intellektual" className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Intellektual o'yinlar</Link>
+      <Link href="/intellektual" className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Intellektual o'yinlar</Link>
       <BolimSarlavha rasm="oyinlar" nom="Zukko jamoalar" izoh="Jamoalar savolli kataklarni navbat bilan ochadi" />
 
       <Button asChild className="h-12 w-full text-base sm:w-auto"><Link href="/games/board/new"><Plus className="h-5 w-5" /> Yangi o'yin</Link></Button>

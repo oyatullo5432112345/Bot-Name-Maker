@@ -56,7 +56,7 @@ export function SinflarReytingi({ id, sinfim, ochiladi }: { id: number; sinfim: 
   const { data, isLoading, error } = useQuery<{ nom: string; sinflar: Tangalar[] }>({ queryKey: ["tanga-maktablar", id], queryFn: () => api(`/tanga/maktablar/${id}`), staleTime: 60_000, retry: false });
   return (
     <section className="space-y-3">
-      <Link href={`/reyting?tab=maktablar&tur=${tur}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-amber-300"><ArrowLeft className="h-4 w-4" /> Hamma maktablar</Link>
+      <Link href={`/reyting?tab=maktablar&tur=${tur}`} className="orqaga-havola inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-amber-300"><ArrowLeft className="h-4 w-4" /> Hamma maktablar</Link>
       <Chiplar nom="Nima bo'yicha" qiymat={tur} variantlar={TURLAR} tanla={setTur} />
       <Sarlavha nom={data ? `${data.nom}: sinflar` : "Sinflar"} izoh={IZOH[tur]} />
       {!data?.sinflar.length ? <Holat yuklanmoqda={isLoading} xato={(error as Error | null)?.message} bosh="Bu maktabda sinflar hali yo'q" /> : (

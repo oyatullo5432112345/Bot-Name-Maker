@@ -135,7 +135,7 @@ export default function WheelListPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 pb-10">
-      <Link href="/intellektual" className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Intellektual o'yinlar</Link>
+      <Link href="/intellektual" className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Intellektual o'yinlar</Link>
       <BolimSarlavha rasm="oyinlar" nom="Omadli charxpalak" izoh="Charxpalak aylanadi, tushgan bo'limdan savol chiqadi" />
 
       <div className="flex gap-2">

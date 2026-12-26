@@ -15,7 +15,7 @@ export function FormaSahifa({ rasm, nom, izoh, orqaga, children }: {
 }) {
   return (
     <div className="mx-auto max-w-2xl space-y-4 pb-12">
-      <Link href={orqaga.href} className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> {orqaga.nom}</Link>
+      <Link href={orqaga.href} className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> {orqaga.nom}</Link>
       <BolimSarlavha rasm={rasm} nom={nom} izoh={izoh} />
       {children}
     </div>

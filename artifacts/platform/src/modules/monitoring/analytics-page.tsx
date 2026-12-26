@@ -1,4 +1,5 @@
 // Monitoring tahlili: maktab, sinflar va o'quvchilar reytingi (faqat testlar bo'yicha)
+import { useOrqaga } from "@/lib/orqaga";
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState } from "react";
 import { Link } from "wouter";
@@ -34,6 +35,7 @@ function Empty() {
 export default function MonitoringAnalyticsPage() {
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
   const [tab, setTab] = useState<"classes" | "students">("classes");
+  useOrqaga(selectedClass ? () => setSelectedClass(null) : null);
 
   const overview = useQuery<Overview>({
     queryKey: ["monitoring-analytics-overview"],
@@ -54,7 +56,7 @@ export default function MonitoringAnalyticsPage() {
     const d = detail.data;
     return (
       <div className="space-y-5 max-w-2xl">
-        <button onClick={() => setSelectedClass(null)} className="flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <button onClick={() => setSelectedClass(null)} className="orqaga-havola flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="w-4 h-4" /> Sinflar ro'yxatiga qaytish
         </button>
         <div>
@@ -101,7 +103,7 @@ export default function MonitoringAnalyticsPage() {
   const o = overview.data;
   return (
     <div className="space-y-6 max-w-2xl">
-      <Link href="/monitoring/admin" className="flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link href="/monitoring/admin" className="orqaga-havola flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="w-4 h-4" /> Monitoringga qaytish
       </Link>
 

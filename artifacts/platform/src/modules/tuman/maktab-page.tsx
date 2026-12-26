@@ -21,7 +21,7 @@ export default function TumanMaktabPage() {
   const { data: m, isLoading, error } = useQuery<Javob>({ queryKey: ["tuman-maktab", id], queryFn: () => api(`/tuman/maktab/${encodeURIComponent(id)}`), staleTime: 60_000, retry: false });
   const jonli = useJonliMaktablar(!!m);
   const orqaga = (
-    <Link href={user?.role === "admin" ? "/tuman" : "/dashboard"} className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Hamma maktablar</Link>
+    <Link href={user?.role === "admin" ? "/tuman" : "/dashboard"} className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Hamma maktablar</Link>
   );
   if (isLoading) return <Loader2 className="mx-auto my-16 h-7 w-7 animate-spin text-primary" />;
   if (error || !m) return <div>{orqaga}<p className="py-12 text-center text-muted-foreground">{(error as Error | null)?.message ?? "Maktab topilmadi"}</p></div>;

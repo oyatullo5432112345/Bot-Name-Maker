@@ -469,18 +469,18 @@ GET /orinbosar/mening  <  /orinbosar/:ustoz
 GET /students/public  <  /students/:id
 
 ## Sahifalar (tartibi bilan)
-/login  {user ? <Redirect to="/dashboard" /> : ( <Ochiq sahifa={Login} /> )}
+/login  {user ? <Redirect replace to="/dashboard" /> : ( <Ochiq sahifa={Login} /> )}
 /markaz  <Ochiq sahifa={MarkazPanel} />
 /ota-ona  <Ochiq sahifa={OtaOnaSahifa} />
 /tekshir/:kod  <Ochiq sahifa={SertifikatTekshir} />
-/register  <Redirect to={user ? "/dashboard" : "/login?register=1"} />
-/  {user ? (user.role === "mudir" ? <Redirect to="/olimpiada" /> : <Redirect to="/dashboard" />) : <Redirect to="/login" />}
-/dashboard  {user?.role === "mudir" ? <Redirect to="/olimpiada" /> : <ProtectedRoute component={Dashboard} />}
+/register  <Redirect replace to={user ? "/dashboard" : "/login?register=1"} />
+/  {user ? (user.role === "mudir" ? <Redirect replace to="/olimpiada" /> : <Redirect replace to="/dashboard" />) : <Redirect replace to="/login" />}
+/dashboard  {user?.role === "mudir" ? <Redirect replace to="/olimpiada" /> : <ProtectedRoute component={Dashboard} />}
 /students  <ProtectedRoute component={StudentsList} roles={["admin","director","mudir","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /oquv-yili  <ProtectedRoute component={OquvYiliSahifa} roles={["admin", "mudir", "director", "zam_direktor", "zavuch"]} />
 /arxiv  <ProtectedRoute component={ArxivSahifa} roles={["admin", "mudir", "director", "zam_direktor", "zavuch"]} />
 /varaqa  <ProtectedRoute component={VaraqaSahifa} />
-/students/id-card  <Redirect to="/varaqa" />
+/students/id-card  <Redirect replace to="/varaqa" />
 /students/new  <ProtectedRoute component={NewStudent} roles={["admin","director","zam_direktor","zavuch"]} />
 /students/bulk-new  <ProtectedRoute component={BulkNewStudents} roles={["admin","director","zam_direktor","zavuch"]} />
 /classes  <ProtectedRoute component={ClassesList} roles={["admin","director","mudir","zam_direktor","zavuch"]} />
@@ -502,11 +502,11 @@ GET /students/public  <  /students/:id
 /kurs  <ProtectedRoute component={KursPage} />
 /kurs/modul/:id  <ProtectedRoute component={ModulPage} />
 /kurs/hisobot  <ProtectedRoute component={KursHisobotPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
-/admin/codes  <Redirect to="/admin/login-ids" />
+/admin/codes  <Redirect replace to="/admin/login-ids" />
 /admin/reset  <ProtectedRoute component={AdminResetPage} roles={["admin"]} />
 /kuzatuv/:id  <ProtectedRoute component={KameralarPage} roles={["admin","tuman_rahbari","director"]} />
 /kuzatuv  <ProtectedRoute component={KuzatuvPage} roles={["tuman_rahbari"]} />
-/admin/kuzatuv  <Redirect to="/admin/maktablar" />
+/admin/kuzatuv  <Redirect replace to="/admin/maktablar" />
 /admin/maktablar  <ProtectedRoute component={MaktablarPage} roles={["admin"]} />
 /admin/foydalanuvchilar  <ProtectedRoute component={FoydalanuvchilarPage} roles={["admin"]} />
 /admin/tuman-rahbari  <ProtectedRoute component={TumanRahbariPage} roles={["admin"]} />
@@ -539,7 +539,7 @@ GET /students/public  <  /students/:id
 /sayohat/admin  <ProtectedRoute component={SayohatAdmin} roles={["admin","director","zam_direktor","zavuch"]} />
 /sayohat/:region  <ProtectedRoute component={SayohatPlay} />
 /sayohat  <ProtectedRoute component={SayohatIndex} />
-/pro  <Redirect to="/dashboard" />
+/pro  <Redirect replace to="/dashboard" />
 /oquv-markaz  <ProtectedRoute component={OquvMarkazPage} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /sababli  <ProtectedRoute component={SababliSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /tolov  <ProtectedRoute component={TolovSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
@@ -549,4 +549,4 @@ GET /students/public  <  /students/:id
 /intellektual  <ProtectedRoute component={Intellektual} />
 /oyin/merge  <ProtectedRoute oyin="hunar" component={MergeGame} />
 /oyin  <ProtectedRoute oyin="olam" component={MaktabOlami} />
-/games  <Redirect to="/intellektual" />
+/games  <Redirect replace to="/intellektual" />
