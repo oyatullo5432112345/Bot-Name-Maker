@@ -12,6 +12,7 @@ import { oquvchiTili, tilTayyor } from "../../lib/til.js";
 import { requireAuth, requireManager, getAuthUser, schoolOf } from "../auth/session.js";
 import { egasizlarniOchir } from "../rasmlar/ombor.js";
 import { IS_HEAD, setClassTeacher } from "../staff/class-teacher.js";
+import { compareClass } from "../../lib/class-name.js";
 import { replyError } from "../../lib/reply-error.js";
 
 const router: IRouter = Router();
@@ -117,10 +118,10 @@ router.get("/classes/smenalar", requireAuth, async (req, res): Promise<void> => 
   const mid = schoolOf(getAuthUser(req.headers.authorization));
   const wsql = mid !== null ? "WHERE maktab_id = $1 AND name <> ''" : "WHERE name <> ''";
   const rows = await query<{ id: string; name: string; smena: number }>(
-    `SELECT id, name, COALESCE(smena, 1) AS smena FROM classes ${wsql} ORDER BY name`,
+    `SELECT id, name, COALESCE(smena, 1) AS smena FROM classes ${wsql}`,
     mid !== null ? [mid] : []
   ).catch(() => [] as { id: string; name: string; smena: number }[]);
-  res.json(rows);
+  res.json(rows.sort((a, b) => compareClass(a.name, b.name)));
 });
 
 // #13: sinf smenasini belgilash (1/2 yoki null). Faqat 2 smenali maktablarda ishlatiladi.

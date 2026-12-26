@@ -5,6 +5,7 @@ import { z } from "zod";
 import { query, queryOne } from "../../lib/db.js";
 import { Refusal } from "../../lib/reply-error.js";
 import { holidaysBetween } from "../../lib/tatil.js";
+import { compareClass } from "../../lib/class-name.js";
 import { uzDateStr } from "../../lib/tg-shared.js";
 import { MANAGE, allow, chosenSchool, isManager, nameOf, type AuthUser } from "../faceid/access.js";
 import { DATE_RE, addDays } from "../faceid/clock.js";
@@ -71,7 +72,8 @@ router.get("/uy-vazifa/tanlov", allow(BERUVCHI, async (u) => {
        FROM (SELECT class_id, subject, day_of_week AS kun FROM timetable WHERE teacher_id::text = $1
              UNION ALL SELECT class_id, subject, NULL FROM teacher_subjects WHERE teacher_id::text = $1) t
        JOIN classes c ON c.id = t.class_id AND c.maktab_id = $2
-      GROUP BY c.name, t.subject ORDER BY c.name, t.subject`, [String(u["id"] ?? ""), mid]);
+      GROUP BY c.name, t.subject ORDER BY t.subject`, [String(u["id"] ?? ""), mid]);
+  rows.sort((a, b) => compareClass(a.sinf, b.sinf));
   const tatil = rows.length ? await holidaysBetween(mid, bugun, addDays(bugun, 45)) : new Set<string>();
   const keyingi = (kunlar: number[]): string | null => {
     for (let n = 1; kunlar.length && n <= 45; n++) {
