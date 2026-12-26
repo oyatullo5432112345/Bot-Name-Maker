@@ -139,3 +139,9 @@ eMaktab'da fan jurnalini va chorakni oching, tepadagi yashil Excel belgisini bos
 Hamma fanning kundalik bahosi va davomati => Текущие оценки и посещаемость по всем предметам
 Ta'lim, Jurnallar, "Yuklab olish"ni bosing va sinflarni tanlang. Bu arxivda BSB va CHSB bo'lmaydi. => Откройте Обучение, Журналы, нажмите «Скачать» и выберите классы. СОР и СОЧ в этом архиве нет.
 Ranglar => Цвета
+Qanday ko'raman? => Как посмотреть?
+Baholarni qanday ko'raman? => Как посмотреть оценки?
+Video, 44 soniya => Видео, 44 секунды
+Sizniki chiqmasa, bizga yozing => Нет ваших оценок? Напишите нам
+Ballar tahlili => Анализ баллов
+Nechta dars qoldirdingiz? => Сколько уроков вы пропустили?

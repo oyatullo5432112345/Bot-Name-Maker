@@ -4,18 +4,53 @@ import { fileURLToPath } from "node:url";
 import { InlineKeyboard, InputFile, type Api } from "grammy";
 import { siteUrl } from "../lib/site-url.js";
 import { tilda, type Til } from "../lib/til.js";
-import { uzDateStr } from "../lib/tg-shared.js";
+import { esc, uzDateStr } from "../lib/tg-shared.js";
 import { PRO_REJALAR } from "../modules/tolov/pro.js";
 
-export type Taklif = "oquvchi" | "ustoz" | "sertifikat" | "tanga";
-type Rasmli = "sertifikat" | "tanga"; // qolganlari video
-const rasmli = (t: Taklif): t is Rasmli => t === "sertifikat" || t === "tanga";
+export type Taklif = "oquvchi" | "ustoz" | "sertifikat" | "tanga" | "kundalik" | "qoldirgan";
+type Rasmli = "sertifikat" | "tanga" | "kundalik"; // qolganlari video
+const rasmli = (t: Taklif): t is Rasmli => t === "sertifikat" || t === "tanga" || t === "kundalik";
 
-const SONIYA: Record<Exclude<Taklif, Rasmli>, number> = { oquvchi: 54, ustoz: 44 };
+/** Kundalik.com tahlili haqidagi xabar va video hozircha faqat shu maktablarda: qolganlarida baholar hali yuklanmagan */
+export const KUNDALIK_MAKTABLARI = [3];
+/** "qoldirgan" xabari uchun: sinf ikki chorakda jami nechta dars qoldirgani. Ismlar yozilmaydi */
+export interface SinfDarslari { sinf: string; soat: number }
+
+const SONIYA: Record<Exclude<Taklif, Rasmli>, number> = { oquvchi: 54, ustoz: 44, qoldirgan: 44 };
+const OLCHAM: Partial<Record<Taklif, [number, number]>> = { qoldirgan: [720, 1280] };
 const idlar = new Map<Taklif, string>(); // Telegram bergan fayl raqami: fayl bir marta yuklanadi
 export const taklifFayli = (t: Taklif) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/bot/video", `taklif-${t}.${rasmli(t) ? "jpg" : "mp4"}`); // dist/ ichidan
 
-const RU: Record<Exclude<Taklif, "ustoz">, (bugun: string) => string> = {
+const RU: Record<Exclude<Taklif, "ustoz">, (bugun: string, s?: SinfDarslari) => string> = {
+  kundalik: () => `📊 <b>Ваши баллы за 1 и 2 четверть проанализированы!</b>
+
+Оценки из электронного журнала eMaktab (Kundalik.com) перенесены на платформу Ta'lim.
+
+<b>Что вы увидите:</b>
+📈 Процент усвоения по каждому предмету
+🏆 Самый сильный предмет и предмет, над которым стоит поработать
+🗓 1 и 2 четверть рядом
+⏰ Сколько уроков пропущено
+
+<b>Как посмотреть?</b>
+1. Нажмите «Войти на платформу»
+2. В первый раз: «Регистрация», ID даёт классный руководитель
+3. Откройте раздел «Kundalik.com»
+
+❓ Ваших оценок нет? Напишите на платформе в «Поддержку».`,
+  qoldirgan: (_, s) => `😱 <b>Ого, сколько уроков пропущено!</b>
+${s?.soat ? `
+${esc(s.sinf)} класс за 1 и 2 четверть пропустил уроков: <b>${s.soat}</b>.
+` : ""}
+🤔 А сколько из них ваших? Посмотрите сами:
+
+1. Войдите на платформу
+2. Откройте раздел «Kundalik.com»
+3. Нажмите «Пропуски»: видно по каждому предмету
+
+📈 Там же процент усвоения по всем предметам. На видео показано, как посмотреть.
+
+❓ Ваших данных нет? Напишите на платформе в «Поддержку».`,
   sertifikat: () => `🎓 <b>Такой сертификат может быть и у вас!</b>
 
 Пройдите онлайн-курс на платформе Ta'lim, и в сертификате будет ваше имя.
@@ -65,8 +100,37 @@ ${bugun < "2026-12-31" ? "🎁 31 декабря откроется праздн
 ID и ссылку для родителей даёт классный руководитель. Не пишите ID в группу и никому не говорите.`,
 };
 
-export function taklifMatni(t: Taklif, bugun = uzDateStr(), til: Til = "uz"): string {
-  if (til === "ru" && t !== "ustoz") return RU[t](bugun);
+export function taklifMatni(t: Taklif, bugun = uzDateStr(), til: Til = "uz", s?: SinfDarslari): string {
+  if (til === "ru" && t !== "ustoz") return RU[t](bugun, s);
+  if (t === "kundalik") return `📊 <b>1 va 2-chorak ballaringiz tahlil qilindi!</b>
+
+eMaktab (Kundalik.com) jurnalidagi baholaringiz Ta'lim platformasiga o'tkazildi.
+
+<b>Nimalarni ko'rasiz?</b>
+📈 Har bir fandan o'zlashtirish foizi
+🏆 Eng kuchli faningiz va ko'proq ishlash kerak bo'lgani
+🗓 1 va 2-chorak yonma-yon
+⏰ Nechta dars qoldirganingiz
+
+<b>Qanday ko'raman?</b>
+1. «Platformaga kirish»ni bosing
+2. Birinchi marta bo'lsa, «Ro'yxatdan o'tish». ID ni sinf rahbari beradi
+3. «Kundalik.com» bo'limini oching
+
+❓ Sizniki chiqmasa, platformadagi «Qo'llab-quvvatlash»ga yozing.`;
+  if (t === "qoldirgan") return `😱 <b>Voy-bo', shuncha soat dars qoldirib yuboribsizku!</b>
+${s?.soat ? `
+${esc(s.sinf)} sinf 1 va 2-chorakda jami <b>${s.soat} soat</b> dars qoldiribdi.
+` : ""}
+🤔 Shundan nechtasi sizniki? O'zingiz ko'ring:
+
+1. Platformaga kiring
+2. «Kundalik.com» bo'limini oching
+3. «Davomat»ni bosing, har bir fandan ko'rinadi
+
+📈 O'sha yerda hamma fandan o'zlashtirish foizingiz ham bor. Qanday ko'rish videoda.
+
+❓ Sizniki chiqmasa, platformadagi «Qo'llab-quvvatlash»ga yozing.`;
   if (t === "sertifikat") return `🎓 <b>Bunday sertifikat sizda ham bo'lishi mumkin!</b>
 
 Ta'lim platformasidagi onlayn kursni tugating, sertifikatga ismingiz yoziladi.
@@ -140,14 +204,15 @@ export function taklifTugmalari(botNomi: string, til: Til = "uz"): InlineKeyboar
 
 /** Rus sinf guruhiga ruscha matn bilan boradi, o'zbekchasi pastidan alohida (rasm va video izohiga ikkalasi sig'maydi).
  *  Bitta chatga yuboradi (ko'rib chiqish uchun yuboruvchining o'ziga ham), xabar raqamini qaytaradi */
-export async function taklifYubor(api: Api, chatId: number, t: Taklif, botNomi: string, til: Til = "uz"): Promise<number> {
+export async function taklifYubor(api: Api, chatId: number, t: Taklif, botNomi: string, til: Til = "uz", s?: SinfDarslari): Promise<number> {
   const manba = idlar.get(t) ?? new InputFile(taklifFayli(t));
-  const umumiy = { caption: taklifMatni(t, undefined, til), parse_mode: "HTML" as const, reply_markup: taklifTugmalari(botNomi, til) };
+  const [width, height] = OLCHAM[t] ?? [960, 1200];
+  const umumiy = { caption: taklifMatni(t, undefined, til, s), parse_mode: "HTML" as const, reply_markup: taklifTugmalari(botNomi, til) };
   const m = await (rasmli(t) ? api.sendPhoto(chatId, manba, umumiy)
-    : api.sendVideo(chatId, manba, { ...umumiy, supports_streaming: true, width: 960, height: 1200, duration: SONIYA[t] })
+    : api.sendVideo(chatId, manba, { ...umumiy, supports_streaming: true, width, height, duration: SONIYA[t] })
   ).catch((err: unknown) => { idlar.delete(t); throw err; });
   const id = "photo" in m ? m.photo.at(-1)?.file_id : m.video?.file_id;
   if (id) idlar.set(t, id);
-  if (til === "ru" && t !== "ustoz") await api.sendMessage(chatId, taklifMatni(t), { parse_mode: "HTML", reply_markup: taklifTugmalari(botNomi) });
+  if (til === "ru" && t !== "ustoz") await api.sendMessage(chatId, taklifMatni(t, undefined, "uz", s), { parse_mode: "HTML", reply_markup: taklifTugmalari(botNomi) });
   return m.message_id;
 }
