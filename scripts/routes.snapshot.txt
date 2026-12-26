@@ -187,6 +187,9 @@ GET /ota-ona/kurslar  -
 GET /ota-ona/sorovlar  requireRole
 GET /rasm/:kalit  -
 GET /rasmlar  requireAuth
+GET /reklama  requireRole
+GET /reklama/adsgram  -
+GET /reklama/boshqaruv  -
 GET /sababli  -
 GET /sababli/:id/varaq  -
 GET /savollar-banki/:tur  requireRole
@@ -382,6 +385,8 @@ POST /ota-ona/havolalar/almashtir  requireRole
 POST /ota-ona/kurslar  -
 POST /ota-ona/kurslar/:id/bekor  -
 POST /ota-ona/sorovlar/:id/qaror  requireRole
+POST /reklama/boshla  requireRole
+POST /reklama/tugat  requireRole
 POST /sayohat/admin/questions  -
 POST /sayohat/admin/regions/:id  -
 POST /sayohat/progress  -
@@ -450,6 +455,7 @@ PUT /monitoring/tests/:id  -
 PUT /oquv-yili/kollej  requireAuth
 PUT /rasmlar/men  requireAuth
 PUT /rasmlar/sinf/:id  requireAuth
+PUT /reklama/sozlama  -
 PUT /sayohat/admin/questions/:id  -
 PUT /timetable/:id  requireRole
 PUT /tolov/narx  -
@@ -537,6 +543,7 @@ GET /students/public  <  /students/:id
 /oquv-markaz  <ProtectedRoute component={OquvMarkazPage} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /sababli  <ProtectedRoute component={SababliSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
 /tolov  <ProtectedRoute component={TolovSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} />
+/admin/reklama  <ProtectedRoute component={ReklamaBoshqaruv} roles={["admin"]} />
 /admin/tolov  <ProtectedRoute component={TolovBoshqaruv} roles={["admin"]} />
 /intellektual/:game  <ProtectedRoute component={BrainPlay} />
 /intellektual  <ProtectedRoute component={Intellektual} />

@@ -59,7 +59,7 @@ const jsonOl = <T,>(p: URLSearchParams | null, nom: string): T | null => {
   try { return JSON.parse(p?.get(nom) ?? "null") as T | null; } catch { return null; }
 };
 
-function verifyInitData(initData: string): TgUser | null {
+export function verifyInitData(initData: string): TgUser | null {
   const user = jsonOl<TgUser>(imzoli(initData), "user");
   return user?.id ? user : null;
 }

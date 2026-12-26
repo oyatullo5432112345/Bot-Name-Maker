@@ -44,6 +44,7 @@ const SayohatAdmin = lazy(() => import("@/modules/journey/journey-admin-page"));
 const SayohatAdminQuestions = lazy(() => import("@/modules/journey/journey-questions-page"));
 const SababliSahifa = lazy(() => import("@/modules/ariza/sababli-page"));
 const TolovSahifa = lazy(() => import("@/modules/tolov/tolov-page"));
+const ReklamaBoshqaruv = lazy(() => import("@/modules/reklama/boshqaruv-page"));
 const TolovBoshqaruv = lazy(() => import("@/modules/tolov/boshqaruv-page"));
 const BaholashPage = lazy(() => import("@/modules/grades/grades-page"));
 const DarsJadvaliPage = lazy(() => import("@/modules/timetable/timetable-page"));
@@ -263,6 +264,7 @@ function Router() {
       <Route path="/oquv-markaz"><ProtectedRoute component={OquvMarkazPage} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/sababli"><ProtectedRoute component={SababliSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/tolov"><ProtectedRoute component={TolovSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
+      <Route path="/admin/reklama"><ProtectedRoute component={ReklamaBoshqaruv} roles={["admin"]} /></Route>
       <Route path="/admin/tolov"><ProtectedRoute component={TolovBoshqaruv} roles={["admin"]} /></Route>
       <Route path="/intellektual/:game"><ProtectedRoute component={BrainPlay} /></Route>
       <Route path="/intellektual"><ProtectedRoute component={Intellektual} /></Route>
