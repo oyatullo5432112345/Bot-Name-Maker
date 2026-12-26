@@ -4,10 +4,7 @@ import { query, queryOne } from "../../lib/db.js";
 import { Refusal } from "../../lib/reply-error.js";
 import { TUMAN_ROL } from "../tuman/rahbarlar.js";
 
-const NOMLAR: Record<string, string> = {
-  student: "O'quvchi", ota_ona: "O'quvchi", teacher: "O'qituvchi", sinf_rahbari: "Sinf rahbari", boshlangich_oqituvchi: "Boshlang'ich o'qituvchi",
-  kutubxonachi: "Kutubxonachi", zavuch: "O'quv ishlari mudiri", zam_direktor: "MMTB", director: "Direktor", mudir: "Mudir", [TUMAN_ROL]: "Tuman rahbari",
-};
+const ROLLAR = ["student", "ota_ona", "teacher", "sinf_rahbari", "boshlangich_oqituvchi", "kutubxonachi", "zavuch", "zam_direktor", "director", "mudir", TUMAN_ROL];
 const SINFLI = ["student", "ota_ona", "sinf_rahbari", "boshlangich_oqituvchi"];
 const FANLI = ["teacher", "sinf_rahbari", "boshlangich_oqituvchi"];
 
@@ -21,10 +18,9 @@ interface Sinf { id: string; name: string }
 const raqam = (nom: string) => parseInt(nom, 10) || 99;
 
 export async function namunaPayload(rol: string, tanlangan: number | null) {
-  const nom = NOMLAR[rol];
-  if (!nom || !Object.hasOwn(NOMLAR, rol)) throw new Refusal(400, "Bunday rol yo'q");
-  const id = BOSHI + String(Object.keys(NOMLAR).indexOf(rol) + 1).padStart(2, "0");
-  const umumiy = { id, full_name: `Namuna ${nom}`, telegram_id: null, pro_expires_at: null };
+  if (!ROLLAR.includes(rol)) throw new Refusal(400, "Bunday rol yo'q");
+  const id = BOSHI + String(ROLLAR.indexOf(rol) + 1).padStart(2, "0");
+  const umumiy = { id, full_name: rol === "student" || rol === "ota_ona" ? "Namuna O'quvchi" : "Namuna Profil", telegram_id: null, pro_expires_at: null };
   if (rol === TUMAN_ROL) return { ...umumiy, role: rol, login: `tuman:${id}`, class_name: null, class_id: null, maktab_id: null };
 
   // Admin tepada maktab tanlagan bo'lsa o'sha, bo'lmasa o'quvchisi eng ko'p maktab

@@ -27,8 +27,8 @@ export function RolTanlash() {
     <div className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-3">
       {ROLLAR.map(({ rol, nom, Belgi, rang }) => (
         <button key={rol} type="button" disabled={!!band} aria-pressed={hozir === rol} onClick={() => void och(rol)}
-          className={`flex min-h-14 min-w-0 items-center gap-2.5 rounded-2xl border px-2.5 py-2 text-left text-sm font-semibold leading-tight transition active:scale-[.97] ${hozir === rol ? "border-primary bg-primary/10" : "bg-card hover:bg-accent"}`}>
-          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3),0_2px_5px_rgba(0,0,0,.25)] ${rang}`}>
+          className={`flex min-h-14 min-w-0 items-center gap-2 rounded-2xl border px-2 py-2 text-left text-sm font-semibold leading-tight transition active:scale-[.97] ${hozir === rol ? "border-primary bg-primary/10" : "bg-card hover:bg-accent"}`}>
+          <span className={`grid h-8 w-8 shrink-0 min-[400px]:h-9 min-[400px]:w-9 place-items-center rounded-xl bg-gradient-to-br text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3),0_2px_5px_rgba(0,0,0,.25)] ${rang}`}>
             {band === rol ? <Loader2 className="h-5 w-5 animate-spin" /> : <Belgi className="h-5 w-5" />}
           </span>
           <span className="min-w-0 break-words">{nom}</span>
