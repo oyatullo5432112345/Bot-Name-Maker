@@ -1,18 +1,20 @@
 // Baholarni eMaktab'dan olish: jurnal fayli tanlanadi, nima qo'shilishi ko'rsatiladi, keyin saqlanadi
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, FileUp, Loader2 } from "lucide-react";
+import { FileUp, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import type { EmaktabJurnal, Oqilgan } from "./emaktab-fayl";
 import { TUR, type Tur } from "./fan-natija";
 
-interface Hisobot { sinf: string; fan: string; chorak: number; ballar: number; baholar: number; qoldirgan: number; oquvchilar: number; ismlar: { kalit: string; ism: string; id: string }[]; otkazildi: Tur[]; xato: string | null }
-interface Javob { yoqilgan: boolean; jurnallar: Hisobot[]; sinflar: Record<string, { id: string; ism: string }[]> }
+interface Hisobot { sinf: string; fan: string; chorak: number; ballar: number; baholar: number; qoldirgan: number; oquvchilar: number; ismlar: { kalit: string; ism: string; id: string; soni: number }[]; otkazildi: Tur[]; xato: string | null }
+interface Javob { yoqilgan: boolean; jurnallar: Hisobot[]; sinflar: Record<string, { id: string; ism: string; bahosiz: boolean }[]> }
 const BOLAK = 30, YOQ = "yoq";
+/** Shundan kam bali bor topilmagan ism odatda maktabdan ketgan yoki yangi kelgan bola */
+const KAM = 40;
 
 function guruhla<T>(l: T[], kalit: (x: T) => string): Map<string, T[]> {
   const m = new Map<string, T[]>();
@@ -33,7 +35,7 @@ async function yubor(jurnallar: EmaktabJurnal[], saqla: boolean, mosliklar: Reco
 
 // Qo'lda tanlangan ismlar shu qurilmada eslab qolinadi: keyingi safar qaytadan tanlanmaydi
 const XOTIRA = "talim_emaktab_ismlar";
-const eslangan = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(XOTIRA) ?? "{}") as Record<string, string>; } catch { return {}; } };
+const eslangan = (): Record<string, string> => { try { return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(XOTIRA) ?? "{}") as Record<string, string>).filter(([, id]) => id)); } catch { return {}; } };
 
 export function EmaktabYuklash({ yoqaOladi }: { yoqaOladi: boolean }) {
   const qc = useQueryClient(), { toast } = useToast(), fayl = useRef<HTMLInputElement>(null);
@@ -59,28 +61,39 @@ export function EmaktabYuklash({ yoqaOladi }: { yoqaOladi: boolean }) {
     setBand(0);
     try {
       if (!javob.yoqilgan) await api("/mezon/sozlama", { method: "PATCH", body: JSON.stringify({ dan: 5 }) });
-      const r = await yubor(oqilgan.jurnallar, true, mos, setBand), n = r.jurnallar.reduce((a, j) => a + (j.xato ? 0 : j.ballar + j.baholar), 0);
+      const r = await yubor(oqilgan.jurnallar, true, { ...Object.fromEntries(ismlar.filter((i) => i.id).map((i) => [i.kalit, i.id])), ...mos }, setBand), n = r.jurnallar.reduce((a, j) => a + (j.xato ? 0 : j.ballar + j.baholar), 0);
       toast({ title: `${n} ta baho saqlandi` });
       localStorage.setItem(XOTIRA, JSON.stringify(mos));
       const ikki = [...new Set(r.jurnallar.filter((j, i) => j.xato && !javob.jurnallar[i]?.xato).map((j) => j.sinf))];
       if (ikki.length) toast({ variant: "destructive", title: `Saqlanmadi: ${ikki.join(", ")}`, description: "Bitta o'quvchi ikki marta tanlangan" });
       else setOchiq(false);
     } catch (e) { xato(e); }
-    await Promise.all(["mezon-holat", "mezon-jurnal", "mezon-fanlar", "mezon-sinf"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
+    await Promise.all(["mezon-holat", "mezon-jurnal", "mezon-fanlar", "mezon-sinf", "mezon-umumiy"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
     setBand(null);
   }
 
   const yaxshi = javob?.jurnallar.filter((j) => !j.xato) ?? [], jami = yaxshi.reduce((a, j) => a + j.ballar + j.baholar + j.qoldirgan, 0), sinflar = guruhla(yaxshi, (j) => j.sinf);
   const xatolar = [...guruhla([...(javob?.jurnallar.filter((j) => j.xato).map((j) => ({ nom: `${j.sinf} ${j.fan}`, sabab: j.xato! })) ?? []), ...(oqilgan?.xatolar ?? [])], (x) => x.sabab)]
     .map(([sabab, l]) => ({ sabab, nomlar: [...new Set(l.map((x) => x.nom))] }));
-  const ismlar = [...new Map(yaxshi.flatMap((j) => j.ismlar.map((i) => [i.kalit, { ...i, sinf: j.sinf }] as const))).values()];
+  // Bir ism ko'p varaqda uchraydi. Guruh varag'ida ikkilanilgan bo'lsa ham, to'liq varaqda topilgani olinadi. Ko'p ballisi tepada
+  const ismlar = [...guruhla(yaxshi.flatMap((j) => j.ismlar.map((i) => ({ ...i, sinf: j.sinf }))), (i) => i.kalit).values()]
+    .map((l) => ({ ...l[0]!, id: l.find((i) => i.id)?.id ?? "", soni: l.reduce((a, i) => a + i.soni, 0) })).sort((a, b) => b.soni - a.soni);
+  const qator = (i: (typeof ismlar)[number]) => {
+      const q = mos[i.kalit] ?? i.id;
+      return (
+        <li key={i.kalit} className="space-y-1"><p className="flex items-baseline justify-between gap-3 text-sm"><span className="min-w-0 break-words font-medium">{i.ism}</span> <span className="shrink-0 text-muted-foreground">{`${i.sinf}, ${i.soni} ta ball`}</span></p>
+          <Select value={q || YOQ} onValueChange={(v) => setMos({ ...mos, [i.kalit]: v === YOQ ? "" : v })}>
+            <SelectTrigger className={`h-11 ${q ? "" : "text-muted-foreground"}`} aria-label={i.ism}><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value={YOQ}>O'tkazib yuborish</SelectItem>
+              {([["Bahosi yo'qlar", true], ["Boshqalar", false]] as const).map(([g, b]) => { const r = (javob?.sinflar[i.sinf] ?? []).filter((o) => o.bahosiz === b); return r.length > 0 && <SelectGroup key={g}><SelectLabel>{g}</SelectLabel>{r.map((o) => <SelectItem key={o.id} value={o.id}>{o.ism}</SelectItem>)}</SelectGroup>; })}</SelectContent>
+          </Select></li>
+      );
+  };
   const kiritish = <input ref={fayl} type="file" multiple accept=".xls,.xlsx,.zip,application/vnd.ms-excel,application/zip" className="hidden" aria-label="eMaktab jurnali" onChange={(e) => { const l = [...(e.target.files ?? [])]; e.target.value = ""; void tanla(l); }} />;
   return (
     <>
-      <button type="button" onClick={() => { setOqilgan(null); setJavob(null); setOchiq(true); }} className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-left text-primary-foreground shadow-md transition active:scale-[.99]">
-        <FileUp className="h-7 w-7 shrink-0" />
-        <span className="min-w-0 flex-1"><span className="block text-lg font-bold leading-tight">eMaktab faylini yuklash</span><span className="block text-sm opacity-90">Baho va davomat birdan qo'shiladi</span></span>
-        <ChevronRight className="h-5 w-5 shrink-0" />
+      <button type="button" onClick={() => { setOqilgan(null); setJavob(null); setOchiq(true); }} className="flex h-11 items-center gap-2 whitespace-nowrap rounded-xl bg-white px-4 font-bold text-[#0f2a66] shadow-md transition active:scale-[.98]">
+        <FileUp className="h-5 w-5 shrink-0" /> <span data-ru="Загрузить">Fayl yuklash</span>
       </button>
       <Dialog open={ochiq} onOpenChange={(o) => { if (band === null) setOchiq(o); }}>
         <DialogContent className="flex max-h-[92dvh] max-w-md flex-col gap-4 overflow-hidden">
@@ -118,18 +131,8 @@ export function EmaktabYuklash({ yoqaOladi }: { yoqaOladi: boolean }) {
                 <section key={nom} className="space-y-2">
                   <h3 className="flex items-baseline justify-between gap-3 font-semibold"><span>{nom}</span> <span className="tabular-nums text-muted-foreground">{l.length}</span></h3>
                   <p className="text-sm text-muted-foreground">{izoh}</p>
-                  <ul className="space-y-3">
-                    {l.map((i) => {
-                      const q = mos[i.kalit] ?? i.id;
-                      return (
-                        <li key={i.kalit} className="space-y-1"><p className="flex items-baseline justify-between gap-3 text-sm"><span className="min-w-0 break-words font-medium">{i.ism}</span> <span className="shrink-0 text-muted-foreground">{i.sinf}</span></p>
-                          <Select value={q || YOQ} onValueChange={(v) => setMos({ ...mos, [i.kalit]: v === YOQ ? "" : v })}>
-                            <SelectTrigger className={`h-11 ${q ? "" : "text-muted-foreground"}`} aria-label={i.ism}><SelectValue /></SelectTrigger>
-                            <SelectContent><SelectItem value={YOQ}>O'tkazib yuborish</SelectItem>{(javob?.sinflar[i.sinf] ?? []).map((o) => <SelectItem key={o.id} value={o.id}>{o.ism}</SelectItem>)}</SelectContent>
-                          </Select></li>
-                      );
-                    })}
-                  </ul>
+                  <ul className="space-y-3">{l.filter((i) => i.id || i.soni >= KAM).map(qator)}</ul>
+                  {!l[0]!.id && l.some((i) => i.soni < KAM) && <details className="rounded-xl border px-3"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">{`Kam baho olganlar, ketgan bo'lishi mumkin (${l.filter((i) => i.soni < KAM).length})`}</summary><ul className="space-y-3 pb-3">{l.filter((i) => i.soni < KAM).map(qator)}</ul></details>}
                 </section>
               ))}
               {xatolar.length > 0 && (

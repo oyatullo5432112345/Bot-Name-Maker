@@ -11,7 +11,7 @@ import { namunami } from "../admin/namuna.js";
 import { CLASS_ROLES, MANAGE, allow, chosenSchool, isManager } from "../faceid/access.js";
 import { DATE_RE, addDays } from "../faceid/clock.js";
 import { tayyor as vazifaTayyor } from "../uy-vazifa/schema.js";
-import { ballar, chorakOf, choraklik, natija, toliq, type Tur } from "./hisob.js";
+import { ballar, chorakOf, choraklik, mezonDan, natija, toliq, type Tur } from "./hisob.js";
 import { tayyor } from "./schema.js";
 
 const router: IRouter = Router();
@@ -99,6 +99,31 @@ router.get("/mezon/sinf", allow([...MANAGE, "teacher", ...CLASS_ROLES], async (u
     const yig = (kalit: "sababsiz" | "sababli" | "kech" | "boshqa") => cc.reduce((a, x) => a + x[kalit], 0);
     return { id, ism, baholar, sababsiz: yig("sababsiz"), sababli: yig("sababli"), kech: yig("kech"), boshqa: yig("boshqa") };
   }) };
+}));
+
+// GET /mezon/umumiy?chorak= — rahbariyatga: har sinfning o'rtachasi, davomati va yil bo'yi birorta ham bahosi yo'q o'quvchilar
+router.get("/mezon/umumiy", allow([...MANAGE], async (u, req) => {
+  const c = z.coerce.number().int().min(1).max(4).safeParse(req.query["chorak"]);
+  if (!c.success) throw new Refusal(400, "Chorakni tanlang");
+  const mid = chosenSchool(u), dan = await mezonDan(mid), { yil } = chorakOf(uzDateStr());
+  if (dan === null) return { sinflar: [], bahosiz: [] };
+  const l = await query<{ sinf: string; ism: string; baho_soni: number; baho: number; yaxshi: number; sababsiz: number; qoldirgan: number; ball_soni: number; ball: number; bor: boolean }>(
+    `WITH o AS (SELECT login, full_name, class_name FROM users WHERE maktab_id = $1 AND COALESCE(substring(class_name FROM '^[0-9]+')::int, 0) >= $2),
+          k AS (SELECT login, count(baho) AS n, sum(baho) AS s, count(*) FILTER (WHERE baho >= 4) AS y, sum(sababsiz) AS a, sum(sababsiz + sababli + boshqa) AS q FROM mezon_chorak WHERE yil = $3 AND chorak = $4 AND login IN (SELECT login FROM o) GROUP BY login),
+          b AS (SELECT b.login, count(*) FILTER (WHERE i.chorak = $4 AND i.tur = 'fb') AS n, sum(b.ball) FILTER (WHERE i.chorak = $4 AND i.tur = 'fb') AS s FROM mezon_ballar b JOIN mezon_ishlar i ON i.id = b.ish_id WHERE i.yil = $3 AND i.ochirildi IS NULL AND b.login IN (SELECT login FROM o) GROUP BY b.login)
+     SELECT o.class_name AS sinf, o.full_name AS ism, COALESCE(k.n, 0)::int AS baho_soni, COALESCE(k.s, 0)::int AS baho, COALESCE(k.y, 0)::int AS yaxshi, COALESCE(k.a, 0)::int AS sababsiz, COALESCE(k.q, 0)::int AS qoldirgan,
+            COALESCE(b.n, 0)::int AS ball_soni, COALESCE(b.s, 0)::int AS ball,
+            (b.login IS NOT NULL OR EXISTS (SELECT 1 FROM mezon_chorak x WHERE x.login = o.login AND x.yil = $3 AND x.baho IS NOT NULL)) AS bor
+       FROM o LEFT JOIN k ON k.login = o.login LEFT JOIN b ON b.login = o.login ORDER BY o.full_name`, [mid, dan, yil, c.data]);
+  const nomlar = [...new Set(l.map((x) => x.sinf))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  return {
+    sinflar: nomlar.map((sinf) => {
+      const s = l.filter((x) => x.sinf === sinf), yig = (k: "baho_soni" | "baho" | "yaxshi" | "sababsiz" | "qoldirgan" | "ball_soni" | "ball") => s.reduce((a, x) => a + x[k], 0);
+      return { sinf, oquvchi: s.length, baho_soni: yig("baho_soni"), baho: yig("baho"), yaxshi: yig("yaxshi"), ball_soni: yig("ball_soni"), ball: yig("ball"), sababsiz: yig("sababsiz"), qoldirgan: yig("qoldirgan") };
+    }),
+    // Hali hech narsa yuklanmagan maktabda hammani sanab chiqish befoyda
+    bahosiz: l.some((x) => x.bor) ? nomlar.flatMap((sinf) => l.filter((x) => x.sinf === sinf && !x.bor).map(({ ism }) => ({ sinf, ism }))) : [],
+  };
 }));
 
 export default router;

@@ -27,13 +27,13 @@ export const Yuklama = z.object({
 });
 type Jurnal = z.infer<typeof Yuklama>["jurnallar"][number];
 
-interface Bola { id: string; login: string; ism: string }
+interface Bola { id: string; login: string; ism: string; bahosiz?: boolean }
 interface Sinf { id: string; name: string; bolalar: Bola[]; fanlar: { fan: string; ozi: boolean }[] }
 interface Xodim { login: string; ism: string }
 export interface Hisobot {
   sinf: string; fan: string; chorak: number; ustoz: string; ballar: number; baholar: number; qoldirgan: number; oquvchilar: number;
   /** Yozilishi farq qiladi: id bo'sh bo'lsa odam o'zi tanlaydi */
-  ismlar: { kalit: string; ism: string; id: string }[];
+  ismlar: { kalit: string; ism: string; id: string; soni: number }[];
   otkazildi: string[]; xato: string | null;
 }
 
@@ -57,16 +57,44 @@ const USULLAR: [boolean, (fayl: string, bola: string) => boolean][] = [
   [false, (f, b) => qisqa(f) && familya(f).length > 5 && masofa(ozak(familya(f)), ozak(familya(b))) <= 2 && boshHarf(f, b)],
 ];
 
+/** Bitta varaqda ikki marta uchragan ism ("Familya H.D." egizaklar) raqam bilan ajratiladi */
+export function raqamla(ismlar: string[]): string[] {
+  const n = new Map<string, number>();
+  return ismlar.map((i) => { if (ismlar.indexOf(i) === ismlar.lastIndexOf(i)) return i; n.set(i, (n.get(i) ?? 0) + 1); return `${i} (${n.get(i)})`; });
+}
+const raqamsiz = (s: string) => s.replace(/ \(\d+\)$/, "");
+
+// Harflar tartibi lotin va kirillda farq qiladi, x va h ham almashib yoziladi. Hamma holatda bir xil chiqsagina tartibga ishoniladi
+const TARTIBLAR = ["abcdefghijklmnopqrstuvyz", "abcdefgijklmnopqrstuvhyz", "abvgdejziyklmnoprstufhq", "abvgdejziyklmnoprstufqh"];
+function oldinmi(a: string, b: string): boolean {
+  const i = [...a].findIndex((c, n) => c !== b[n]), x = a[i], y = b[i];
+  return !!x && !!y && TARTIBLAR.every((t) => t.includes(x) && t.includes(y) && t.indexOf(x) < t.indexOf(y));
+}
+/** Familyasi va bosh harfi bir xil bolalar: eMaktab ro'yxati to'liq ism bo'yicha alifboda turadi, shu tartib ularni ajratadi */
+function tartibBilan(qatorlar: string[], bolalar: Bola[]): [string, Bola][] {
+  const mos = (f: string, b: Bola) => USULLAR.some(([, m]) => m(raqamsiz(f), b.ism)), ism = (b: Bola) => ismKaliti(b.ism).slice(1).join(" ");
+  // Bitta bolaga ikki marta hisob ochilgan bo'lsa, birinchisi olinadi
+  const yagona = bolalar.filter((b, n) => bolalar.findIndex((x) => ismKaliti(x.ism).join(" ") === ismKaliti(b.ism).join(" ")) === n);
+  return qatorlar.flatMap((f, n) => {
+    const l = yagona.filter((b) => mos(f, b)).sort((a, b) => (ism(a) < ism(b) ? -1 : 1)), guruh = qatorlar.filter((x) => l.some((b) => mos(x, b)));
+    if (!l.length || l.length !== guruh.length || !guruh.every((x) => l.every((b) => mos(x, b)))) return [];
+    const birXilYozuv = new Set(guruh.map((x) => /\p{Script=Cyrillic}/u.test(x))).size === 1, aniqTartib = l.every((b, i) => !i || oldinmi(ism(l[i - 1]!), ism(b)));
+    return l.length === 1 || (birXilYozuv && aniqTartib) ? [[qatorlar[n]!, l[guruh.indexOf(f)]!] as [string, Bola]] : [];
+  });
+}
+
 /** Qator va o'quvchi bir-biriga yagona mos kelsagina birlashadi. Ikkilanilsa odam tanlaydi */
 export function ismlarniTop(fayl: string[], bolalar: Bola[]): Map<string, { bola: Bola; aniq: boolean }> {
   const topildi = new Map<string, { bola: Bola; aniq: boolean }>();
   for (const [aniq, mos] of USULLAR) {
     const band = new Set([...topildi.values()].map((t) => t.bola.id)), bolaQ = bolalar.filter((b) => !band.has(b.id)), faylQ = fayl.filter((f) => !topildi.has(f));
     for (const f of faylQ) {
-      const l = bolaQ.filter((b) => mos(f, b.ism));
-      if (l.length === 1 && faylQ.filter((x) => mos(x, l[0]!.ism)).length === 1) topildi.set(f, { bola: l[0]!, aniq });
+      const l = bolaQ.filter((b) => mos(raqamsiz(f), b.ism));
+      if (l.length === 1 && faylQ.filter((x) => mos(raqamsiz(x), l[0]!.ism)).length === 1) topildi.set(f, { bola: l[0]!, aniq });
     }
   }
+  const band = new Set([...topildi.values()].map((t) => t.bola.id));
+  for (const [f, bola] of tartibBilan(fayl.filter((x) => !topildi.has(x)), bolalar.filter((b) => !band.has(b.id)))) topildi.set(f, { bola, aniq: false });
   return topildi;
 }
 
@@ -85,7 +113,8 @@ function ustozTop(ustoz: string, xodimlar: Xodim[]): string | null {
   return l.length === 1 ? l[0]!.login : null;
 }
 
-async function bitta(u: AuthUser, mid: number, dan: number | null, sinf: Sinf | undefined, xodimlar: Xodim[], j: Jurnal, saqla: boolean, mosliklar: Record<string, string>): Promise<Hisobot> {
+async function bitta(u: AuthUser, mid: number, dan: number | null, sinf: Sinf | undefined, xodimlar: Xodim[], xomJ: Jurnal, saqla: boolean, mosliklar: Record<string, string>): Promise<Hisobot> {
+  const nomlar = raqamla(xomJ.qatorlar.map((q) => q.ism)), j: Jurnal = { ...xomJ, qatorlar: xomJ.qatorlar.map((q, n) => ({ ...q, ism: nomlar[n]! })) };
   const h: Hisobot = { sinf: sinf?.name ?? j.sinf, fan: j.fan, chorak: j.chorak, ustoz: j.ustoz, ballar: 0, baholar: 0, qoldirgan: 0, oquvchilar: 0, ismlar: [], otkazildi: [], xato: null };
   const xato = (m: string) => ({ ...h, xato: m });
   if (!sinf) return xato("Bunday sinf yo'q");
@@ -101,7 +130,7 @@ async function bitta(u: AuthUser, mid: number, dan: number | null, sinf: Sinf | 
   for (const q of j.qatorlar) {
     const t = topildi.get(q.ism), kalit = `${sinf.name}|${q.ism}`, tanlangan = mosliklar[kalit];
     const b = tanlangan === undefined ? t?.bola : sinf.bolalar.find((x) => x.id === tanlangan);
-    if (!t?.aniq) h.ismlar.push({ kalit, ism: q.ism, id: b?.id ?? "" });
+    if (!t?.aniq) h.ismlar.push({ kalit, ism: q.ism, id: b?.id ?? "", soni: q.ballar.filter((x) => x !== null).length });
     if (b) egasi.set(q.ism, b);
   }
   if (new Set([...egasi.values()].map((b) => b.id)).size < egasi.size) return xato("Bitta o'quvchi ikki marta tanlangan");
@@ -159,24 +188,24 @@ async function bitta(u: AuthUser, mid: number, dan: number | null, sinf: Sinf | 
   return h;
 }
 
-export async function emaktabdan(u: AuthUser, v: z.infer<typeof Yuklama>): Promise<{ yoqilgan: boolean; jurnallar: Hisobot[]; sinflar: Record<string, { id: string; ism: string }[]> }> {
+export async function emaktabdan(u: AuthUser, v: z.infer<typeof Yuklama>): Promise<{ yoqilgan: boolean; jurnallar: Hisobot[]; sinflar: Record<string, { id: string; ism: string; bahosiz: boolean }[]> }> {
   const mid = chosenSchool(u), dan = await mezonDan(mid);
   if (v.saqla && dan === null) throw new Refusal(409, "Avval maktabda BSB va CHSB baholashini yoqing");
   const kerak = new Set(v.jurnallar.map((j) => sinfKaliti(j.sinf)));
   const topilgan = (await query<{ id: string; name: string }>("SELECT id::text AS id, name FROM classes WHERE maktab_id = $1", [mid])).filter((c) => kerak.has(sinfKaliti(c.name)));
   const [bolalar, fanlar, xodimlar] = await Promise.all([
-    query<Bola & { sinf: string }>("SELECT id::text AS id, login, full_name AS ism, class_name AS sinf FROM users WHERE maktab_id = $1 AND class_name = ANY($2) ORDER BY full_name", [mid, topilgan.map((c) => c.name)]),
+    query<Bola & { sinf: string; bahosiz: boolean }>("SELECT id::text AS id, login, full_name AS ism, class_name AS sinf, NOT EXISTS (SELECT 1 FROM mezon_ballar b WHERE b.login = users.login) AS bahosiz FROM users WHERE maktab_id = $1 AND class_name = ANY($2) ORDER BY full_name, registration_date", [mid, topilgan.map((c) => c.name)]),
     query<{ sinf: string; fan: string; ozi: boolean }>(
       `SELECT class_id::text AS sinf, subject AS fan, bool_or(teacher_id::text = $2) AS ozi FROM (SELECT class_id, subject, teacher_id FROM timetable UNION ALL SELECT class_id, subject, teacher_id FROM teacher_subjects) t
         WHERE class_id::text = ANY($1) AND subject IS NOT NULL GROUP BY 1, 2 ORDER BY 2`, [topilgan.map((c) => c.id), String(u["id"] ?? "")]),
     query<Xodim>("SELECT login, full_name AS ism FROM staff WHERE maktab_id = $1", [mid]),
   ]);
   const sinflar = new Map<string, Sinf>(topilgan.map((c) => [sinfKaliti(c.name), { ...c, bolalar: bolalar.filter((b) => b.sinf === c.name), fanlar: fanlar.filter((f) => f.sinf === c.id) }]));
-  const jurnallar: Hisobot[] = [], royxat: Record<string, { id: string; ism: string }[]> = {};
+  const jurnallar: Hisobot[] = [], royxat: Record<string, { id: string; ism: string; bahosiz: boolean }[]> = {};
   for (const j of v.jurnallar) {
     const sinf = sinflar.get(sinfKaliti(j.sinf)), h = await bitta(u, mid, dan, sinf, xodimlar, j, v.saqla, v.mosliklar);
     jurnallar.push(h);
-    if (h.ismlar.length && sinf) royxat[h.sinf] = sinf.bolalar.map(({ id, ism }) => ({ id, ism }));
+    if (h.ismlar.length && sinf) royxat[h.sinf] = sinf.bolalar.map(({ id, ism, bahosiz }) => ({ id, ism, bahosiz: !!bahosiz }));
   }
   return { yoqilgan: dan !== null, jurnallar, sinflar: royxat };
 }

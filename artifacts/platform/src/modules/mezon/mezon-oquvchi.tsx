@@ -7,10 +7,10 @@ import { FanNatijalar, QOIDA, RIM, type FanNatija } from "./fan-natija";
 
 export function ChorakTanlov({ qiymat, tanla }: { qiymat: string; tanla: (v: string) => void }) {
   return (
-    <div role="group" aria-label="Chorak" className="grid grid-cols-4 gap-1 rounded-xl bg-muted p-1 sm:max-w-md">
+    <div role="group" aria-label="Chorak" className="grid grid-cols-4 gap-1 rounded-xl border bg-card p-0.5 md:max-w-md">
       {["1", "2", "3", "4"].map((c) => (
         <button key={c} type="button" aria-pressed={qiymat === c} aria-label={`${RIM[Number(c)]} chorak`} onClick={() => tanla(c)}
-          className={`min-h-11 rounded-lg text-sm font-semibold transition-colors ${qiymat === c ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{RIM[Number(c)]}</button>
+          className={`min-h-10 rounded-lg text-sm font-semibold transition-colors ${qiymat === c ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{RIM[Number(c)]}</button>
       ))}
     </div>
   );
@@ -23,7 +23,7 @@ export function MezonOquvchi({ joriy }: { joriy: number }) {
   const qoldirgan = fanlar.reduce((a, f) => a + (f.qoldirgan ? f.qoldirgan.sababsiz + f.qoldirgan.sababli + f.qoldirgan.boshqa : 0), 0);
   return (
     <div className="space-y-4">
-      <div className="space-y-1.5"><p className="text-sm font-medium">Chorak</p><ChorakTanlov qiymat={chorak} tanla={setChorak} /></div>
+      <ChorakTanlov qiymat={chorak} tanla={setChorak} />
       {fanlar.length > 0 && (
         <dl className="grid grid-cols-3 divide-x rounded-2xl border bg-card py-3 text-center">
           {([["Fanlar", fanlar.length], ["O'rtacha baho", baholar.length ? (baholar.reduce((a, b) => a + b, 0) / baholar.length).toFixed(1) : "—"], ["Qoldirgan dars", qoldirgan]] as const).map(([k, v]) => (
