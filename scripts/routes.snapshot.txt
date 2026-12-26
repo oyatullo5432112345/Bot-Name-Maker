@@ -215,7 +215,7 @@ GET /tanga/maktablar  requireAuth
 GET /tanga/maktablar/:id  requireAuth
 GET /tanga/merge  requireAuth
 GET /tanga/my  requireRole
-GET /tanga/shop  requireAuth
+GET /tanga/shop  requireRole
 GET /teacher-subjects  requireAuth
 GET /til  requireAuth
 GET /timetable  requireAuth
@@ -406,7 +406,9 @@ POST /tanga/gift/open  requireRole
 POST /tanga/merge/buy  requireAuth
 POST /tanga/merge/claim  requireAuth
 POST /tanga/merge/save  requireAuth
+POST /tanga/pro  requireRole
 POST /tanga/shop/buy  requireRole
+POST /tanga/shop/taq  requireRole
 POST /teacher-subjects  requireRole
 POST /telegram/fayl  -
 POST /timetable  requireRole

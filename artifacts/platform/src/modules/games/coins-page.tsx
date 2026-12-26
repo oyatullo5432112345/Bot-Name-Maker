@@ -5,9 +5,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/use-auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Trophy, ShoppingBag, History, Crown } from "lucide-react";
+import { ChevronRight, Loader2, Trophy, ShoppingBag, History, Crown } from "lucide-react";
 import { api } from "@/lib/face";
 import { CoinShop } from "./coin-shop";
+import { ProBelgi } from "./player-look";
 import { UnvonSummary, UnvonlarList } from "./coin-ranks";
 
 interface Unvon {
@@ -35,7 +36,7 @@ export default function TangaPage() {
   const { user } = useAuth();
   const isStudent = user?.role === "student";
   const [, otish] = useLocation();
-  const [tab, setTab] = useState<Tab>(isStudent ? "mening" : "unvonlar");
+  const [tab, setTab] = useState<Tab>(!isStudent ? "unvonlar" : new URLSearchParams(location.search).get("bolim") === "dokon" ? "dokon" : "mening");
 
   const { data: myData, isLoading: myLoading } = useQuery<MyTanga>({
     queryKey: ["tanga-my"],
@@ -106,6 +107,10 @@ export default function TangaPage() {
                 </div>
               </div>
             </div>
+
+            <button type="button" onClick={() => setTab("dokon")} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-amber-400/50 bg-[linear-gradient(135deg,#3a2a08,#17130c_70%)] px-4 py-3 text-left text-white">
+              <ProBelgi /><span className="min-w-0 flex-1 font-bold leading-snug">Tangani yig'ing va Pro versiyaga almashtiring</span><ChevronRight className="h-5 w-5 shrink-0 text-amber-200" />
+            </button>
 
             {/* Joriy unvon va keyingi unvongacha progress */}
             <UnvonSummary userCoins={myData.total} />
