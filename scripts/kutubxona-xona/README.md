@@ -10,7 +10,7 @@ Bitta ish papkasiga (`<papka>`) `xona.py` nusxasi va quyidagilar yig'iladi:
    - `$PH/h4` 4k: symmetrical_garden_02 (deraza ortidagi bog')
 2. `node naqsh.mjs <papka>`: gilam va lagan. `python sahifa.py <papka>/sahifa.png`: stoldagi ochiq kitob.
 3. `python yer.py countries-50m.json <papka>/yer.png`: globus xaritasi (`world-atlas` npm paketi, Natural Earth, ochiq mulk).
-4. `PH=... python xona.py -- 44 a b c d` (`pip install bpy`): har nuqtadan olti tomonga surat, protsessorda har biri 10-15 daqiqa. Tez ko'rish: `-- prev 900 560 14 a:25`.
-5. `node yuz.cjs <papka> a b c d`: saytga mos webp. Keyin `xona-3d.tsx` dagi `?v2` raqamini oshiring.
+4. `PH=... python xona.py -- 44 a b c d` (`pip install bpy`): har nuqtadan olti tomonga surat, protsessorda har biri 10-15 daqiqa. Tez ko'rish: `-- prev 900 560 14 a:25`. Faqat choy stoli o'zgarsa: `-- bolak a b c d`, keyin `python bolak.py <papka>` (yarim daqiqa).
+5. `node yuz.cjs <papka> a b c d`: saytga mos webp. Keyin `xona-3d.tsx` dagi `?v3` raqamini oshiring.
 
 Nuqtalar o'rni `xona.py` va `xona-3d.tsx` da bir xil bo'lishi shart.
