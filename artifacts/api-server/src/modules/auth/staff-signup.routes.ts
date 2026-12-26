@@ -13,6 +13,8 @@ import { Refusal } from "../../lib/reply-error.js";
 import { staffByLogin, staffPayload } from "./account.js";
 import { blokTozala, urinishOl, urinishQaytar, vaqtMatni } from "./kirish-blok.js";
 import { selfPasswordReady } from "./self-password.js";
+import { kontaktRaqami } from "./telegram-login.routes.js";
+import { TELEFON_XATO, telefonRaqami, telefonSaqla } from "./telefon.js";
 import { createToken, hashPassword, SELF_SIGNUP_ROLES } from "./session.js";
 
 const router: IRouter = Router();
@@ -24,7 +26,7 @@ const HAMMASI_SOATIGA = 150; // ko'p manzildan ID terib ko'rishga qarshi
 
 const LoginId = z.string().trim().regex(/^\d{4,8}$/);
 const Tekshiruv = z.object({ login_id: LoginId });
-const Body = z.object({ login_id: LoginId, password: z.string() });
+const Body = z.object({ login_id: LoginId, password: z.string(), telefon: z.string().max(40).default(""), tg_kontakt: z.string().max(4000).optional() });
 
 /** Parol qoidasi: 8–64 belgi, bo'sh joysiz, faqat raqamdan iborat emas */
 export function passwordProblem(p: string): string | null {
@@ -87,18 +89,21 @@ router.post("/staff-signup/check", async (req, res): Promise<void> => {
   } catch (err) { rad(res, err); }
 });
 
-// POST /api/staff-signup { login_id, password }
+// POST /api/staff-signup { login_id, password, telefon, tg_kontakt? }
 router.post("/staff-signup", async (req, res): Promise<void> => {
   const parsed = Body.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "ID va parolni to'g'ri kiriting" }); return; }
   const { login_id, password } = parsed.data;
   const problem = passwordProblem(password);
   if (problem) { res.status(400).json({ error: problem }); return; }
+  const tel = telefonRaqami(parsed.data.telefon), tg = telefonRaqami(kontaktRaqami(parsed.data.tg_kontakt) ?? "");
+  if (!tel) { res.status(400).json({ code: "telefon", error: TELEFON_XATO }); return; }
   try {
     const s = await idEgasi(req, login_id);
     // NOT self_password sharti: bir vaqtda ikki kishi yuborsa, faqat birinchisi o'tadi
     const saved = await queryOne("UPDATE staff SET password = $1, self_password = TRUE WHERE id = $2 AND NOT self_password RETURNING id", [await hashPassword(password), s.id]);
     if (!saved) throw new Refusal(409, "Siz allaqachon ro'yxatdan o'tgansiz.");
+    await telefonSaqla("staff", s.id, tel, tg);
     await blokTozala([s.qurilma]);
     const payload = await staffPayload((await staffByLogin(s.login))!);
     const token = createToken(payload);

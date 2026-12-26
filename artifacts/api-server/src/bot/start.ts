@@ -9,6 +9,7 @@ import { logger } from "../lib/logger.js";
 import { esc, sendToChat } from "../lib/tg-shared.js";
 import { payloadByTelegram } from "../modules/auth/account.js";
 import { createMagicToken, createTgBindToken } from "../modules/auth/session.js";
+import { telegramRaqami } from "../modules/auth/telefon.js";
 import { rahbarUla, telefonMatni, TUMAN_LAVOZIM, TUMAN_ROL } from "../modules/tuman/rahbarlar.js";
 import { B, RAQAM_TUGMA, sendMainMenu, siteButton } from "./menu.js";
 import { channelNames, missingChannels, subscribeKeyboard } from "./membership.js";
@@ -72,6 +73,9 @@ async function sendLogin(ctx: Context, o: Options): Promise<void> {
   await noteNewUser(from.id);
 }
 
+/** Rahbar havolasidan kirib, raqamini tasdiqlamoqchi bo'lganlar: raqami ro'yxatda bo'lmasa aytiladi */
+const rahbarman = new Set<number>();
+
 export function registerStart(bot: Bot, o: Options): void {
   const start = async (ctx: Context) => {
     const missing = ctx.from!.id === o.adminId ? [] : await missingChannels(ctx, ctx.from!.id);
@@ -83,6 +87,7 @@ export function registerStart(bot: Bot, o: Options): void {
     if (!ctx.from) return;
     // Admin yuborgan rahbar havolasi: raqamini tasdiqlaydi. Allaqachon ulangan bo'lsa — odatdagi kirish
     if (ctx.match.trim() === "tuman" && ctx.chat.type === "private" && (await whoIs(ctx.from.id))?.kind !== "tuman") {
+      rahbarman.add(ctx.from.id);
       await ctx.reply(`🏛 <b>${TUMAN_LAVOZIM}</b>\n\nKirish uchun pastdagi tugma bilan telefon raqamingizni tasdiqlang 👇`,
         { parse_mode: "HTML", reply_markup: new Keyboard().requestContact(RAQAM_TUGMA).resized().oneTime() });
       return;
@@ -127,6 +132,12 @@ export function registerStart(bot: Bot, o: Options): void {
     const oziniki = contact.user_id === ctx.from.id && !ctx.message.forward_origin;
     const rahbar = oziniki ? await rahbarUla(contact.phone_number, ctx.from.id) : null;
     if (!rahbar) {
+      // Ro'yxatdan o'tishda ulashilgan raqam ham shu yerga keladi
+      if (oziniki && !rahbarman.delete(ctx.from.id)) {
+        const saqlandi = await telegramRaqami(ctx.from.id, contact.phone_number);
+        await ctx.reply(saqlandi ? "✅ Telegram raqamingiz saqlandi." : "✅ Raqamingizni oldik. Platformada ro'yxatdan o'tishni davom ettiring.", { reply_markup: { remove_keyboard: true } });
+        return;
+      }
       await ctx.reply("Bu raqam ro'yxatda yo'q. Maktab bergan ID bilan kirish uchun /start yuboring.", { reply_markup: { remove_keyboard: true } });
       return;
     }

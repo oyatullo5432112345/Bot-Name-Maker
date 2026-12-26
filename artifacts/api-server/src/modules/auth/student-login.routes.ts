@@ -1,7 +1,7 @@
 // O'quvchi: ro'yxatdan o'tish va kirish — ikkalasi ham maktab bergan 4 xonali ID bilan.
 //
 //  1. Maktab o'quvchini qo'shadi — tizim ID beradi (users.login_id).
-//  2. O'quvchi "Ro'yxatdan o'tish"da ismini tanlab, shu ID ni kiritadi (users.pin_set = TRUE).
+//  2. O'quvchi "Ro'yxatdan o'tish"da ismini tanlab, shu ID va telefon raqamini kiritadi (users.pin_set = TRUE).
 //  3. Keyin har safar shu ID bilan kiradi.
 //
 //  Eski o'quvchilar: ilgari ID o'rniga istalgan kodni o'rnatish mumkin edi. O'sha kod hozircha
@@ -14,12 +14,15 @@ import { query } from "../../lib/db.js";
 import { alertAdmin } from "../../lib/admin-alert.js";
 import { clearRateLimit, isRateLimited } from "../../lib/rate-limit.js";
 import { studentByLogin, studentPayload, type StudentAccount } from "./account.js";
+import { kontaktRaqami } from "./telegram-login.routes.js";
+import { TELEFON_XATO, telefonRaqami, telefonSaqla } from "./telefon.js";
 import { createToken, hashPassword, verifyPassword } from "./session.js";
 
 const router: IRouter = Router();
 
 const WINDOW_MS = 15 * 60_000;
 const Body = z.object({ login: z.string().min(1).max(100), pin: z.string().min(4).max(64) });
+const Royxat = Body.extend({ telefon: z.string().max(40).default(""), tg_kontakt: z.string().max(4000).optional() });
 
 function sameId(a: string, b: string | null): boolean {
   if (!b) return false;
@@ -47,7 +50,7 @@ const NO_ID = "Sizga hali ID berilmagan. Sinf rahbaringizga ayting.";
 
 // POST /api/auth/register { login, pin } — ro'yxatdan o'tish: ID mos kelsagina hisob faollashadi
 router.post("/auth/register", async (req, res): Promise<void> => {
-  const parsed = Body.safeParse(req.body);
+  const parsed = Royxat.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Noto'g'ri so'rov" }); return; }
   const login = parsed.data.login.trim(), pin = parsed.data.pin.trim();
   if (tooMany(req, login)) { res.status(429).json({ error: TOO_MANY }); return; }
@@ -60,7 +63,10 @@ router.post("/auth/register", async (req, res): Promise<void> => {
   }
   if (!s.login_id) { res.status(403).json({ error: NO_ID }); return; }
   if (!sameId(pin, s.login_id)) { res.status(401).json({ error: WRONG_ID }); return; }
+  const tel = telefonRaqami(parsed.data.telefon), tg = telefonRaqami(kontaktRaqami(parsed.data.tg_kontakt) ?? "");
+  if (!tel) { res.status(400).json({ code: "telefon", error: TELEFON_XATO }); return; }
 
+  await telefonSaqla("users", String(s.id), tel, tg);
   await query("UPDATE users SET password = $1, pin_set = TRUE WHERE id = $2", [await hashPassword(pin), s.id]);
   clearRateLimit(`student:${login.toLowerCase()}`);
   const out = await openSession(s);

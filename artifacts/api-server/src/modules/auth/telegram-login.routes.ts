@@ -29,7 +29,8 @@ interface TgUser {
   username?: string;
 }
 
-function verifyInitData(initData: string): TgUser | null {
+/** Telegram imzolagan matn (initData yoki kontakt javobi). Imzo noto'g'ri yoki eskirgan bo'lsa null */
+function imzoli(initData: string): URLSearchParams | null {
   if (!BOT_TOKEN || !initData) return null;
   const params = new URLSearchParams(initData);
   const hash = params.get("hash");
@@ -51,13 +52,21 @@ function verifyInitData(initData: string): TgUser | null {
   const authDate = Number(params.get("auth_date") ?? "0");
   if (!authDate || Date.now() / 1000 - authDate > MAX_AGE_SEC) return null;
 
-  try {
-    const user = JSON.parse(params.get("user") ?? "null") as TgUser | null;
-    return user?.id ? user : null;
-  } catch {
-    return null;
-  }
+  return params;
 }
+
+const jsonOl = <T,>(p: URLSearchParams | null, nom: string): T | null => {
+  try { return JSON.parse(p?.get(nom) ?? "null") as T | null; } catch { return null; }
+};
+
+function verifyInitData(initData: string): TgUser | null {
+  const user = jsonOl<TgUser>(imzoli(initData), "user");
+  return user?.id ? user : null;
+}
+
+/** Mini App'dagi "raqamni ulashish" javobidan telefon raqami */
+export const kontaktRaqami = (javob: unknown): string | null =>
+  typeof javob === "string" && javob.length < 4000 ? jsonOl<{ phone_number?: string }>(imzoli(javob), "contact")?.phone_number ?? null : null;
 
 // POST /api/auth/telegram-webapp  { initData }
 router.post("/auth/telegram-webapp", async (req, res): Promise<void> => {

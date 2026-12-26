@@ -68,7 +68,7 @@ Sinfda birinchi sertifikatni kim oladi? 🏆`;
 1. Pastdagi «Platformaga kirish»ni bosing
 2. «Ro'yxatdan o'tish», keyin «O'qituvchiman»
 3. Rahbariyat bergan 5 xonali ID ni yozing
-4. O'zingizga parol yarating
+4. Telefon raqamingizni yozib, o'zingizga parol yarating
 
 ID yo'qmi? Direktor yoki zavuchdan so'rang.`;
   return `🎓 <b>Aziz o'quvchilar va ota-onalar, Ta'lim platformasiga marhamat!</b>
@@ -82,7 +82,7 @@ ${bugun < "2026-12-31" ? "🎁 31-dekabrda bayram sovg'asi ochiladi\n" : ""}${bu
 1. Pastdagi «Platformaga kirish»ni bosing
 2. «Ro'yxatdan o'tish», keyin «O'quvchiman»
 3. Maktab, sinf va ismingizni tanlang
-4. 4 xonali ID ni yozing
+4. 4 xonali ID va telefon raqamingizni yozing
 
 ID va ota-ona havolasini sinf rahbari beradi. ID ni guruhga yozmang, hech kimga aytmang.`;
 }

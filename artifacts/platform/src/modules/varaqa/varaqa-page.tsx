@@ -22,7 +22,7 @@ import { IdKarta } from "./id-karta";
 import { LAVOZIM } from "./lavozim";
 
 export interface Varaqa {
-  egasi: "oquvchi" | "xodim"; id: string; ozi: boolean; login?: string; full_name: string; class_name: string; role: string; phone: string;
+  egasi: "oquvchi" | "xodim"; id: string; ozi: boolean; login?: string; full_name: string; class_name: string; role: string; telefonlar: { nom: string; raqam: string }[];
   birthday: string | null; jins: string; ish_boshladi: string | null; toifa: string; telegram_id: number | null;
   maktab: string; tuman: string; hujjat_soni: number; usul: "yuz" | "parol" | "yoq"; yuz_qoshadi: boolean; turlar: string[];
   arxiv?: { holat: string; sana: string; oquv_yili: number; izoh: string };
@@ -83,8 +83,9 @@ export default function VaraqaSahifa() {
     ["Maktab", v.maktab],
     oquvchi ? ["Sinf", v.class_name] : ["Lavozim", LAVOZIM[v.role] ?? v.role],
     ["Tug'ilgan sana", kun(v.birthday)],
-    ...(oquvchi ? [["Jinsi", v.jins], ["Telefon", v.phone && <a href={`tel:${v.phone}`} className="text-primary">{v.phone}</a>]] as [string, React.ReactNode][]
+    ...(oquvchi ? [["Jinsi", v.jins]] as [string, React.ReactNode][]
       : [["Ish boshlagan", v.ish_boshladi && `${kun(v.ish_boshladi)} (${staj(v.ish_boshladi, v.arxiv?.sana)})`], ["Toifa", v.toifa]] as [string, React.ReactNode][]),
+    ...(v.telefonlar.length ? v.telefonlar.map((t) => [t.nom, <a key={t.raqam} href={`tel:${t.raqam}`} className="tabular-nums text-primary">{t.raqam}</a>] as [string, React.ReactNode]) : [["Telefon", ""] as [string, React.ReactNode]]),
     ...(v.arxiv ? [v.arxiv.holat === "bitirgan" ? ["Bitirgan", `${v.arxiv.oquv_yili}–${v.arxiv.oquv_yili + 1} o'quv yili`] : ["Ketgan sana", kun(v.arxiv.sana)], ["Izoh", v.arxiv.izoh]] as [string, React.ReactNode][] : []),
   ];
 
@@ -101,8 +102,8 @@ export default function VaraqaSahifa() {
 
       <section className="rounded-2xl border bg-card px-4 py-2">
         <dl className="divide-y text-sm">
-          {qatorlar.map(([nom, q]) => (
-            <div key={nom} className="flex min-h-11 items-center justify-between gap-4 py-2"><dt className="shrink-0 text-muted-foreground">{nom}</dt><dd className={`min-w-0 break-words text-right ${q ? "font-medium" : "text-muted-foreground"}`}>{q || "Kiritilmagan"}</dd></div>
+          {qatorlar.map(([nom, q], i) => (
+            <div key={i} className="flex min-h-11 items-center justify-between gap-4 py-2"><dt className="shrink-0 text-muted-foreground">{nom}</dt><dd className={`min-w-0 break-words text-right ${q ? "font-medium" : "text-muted-foreground"}`}>{q || "Kiritilmagan"}</dd></div>
           ))}
           {(v.ozi || oquvchi) && !v.arxiv && (
             <div className="flex min-h-11 items-center justify-between gap-4 py-2"><dt className="text-muted-foreground">Kirish ID</dt>

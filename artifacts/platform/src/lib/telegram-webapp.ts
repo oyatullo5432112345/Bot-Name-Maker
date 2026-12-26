@@ -10,6 +10,8 @@ type TgWebApp = {
   setHeaderColor?: (color: string) => void;
   setBackgroundColor?: (color: string) => void;
   disableVerticalSwipes?: () => void;
+  /** Telegram so'raydi: raqamni ulashasizmi? Javob imzolangan, server tekshiradi */
+  requestContact?: (cb: (berdi: boolean, javob?: { response?: string; responseUnsafe?: { contact?: { phone_number?: string } } }) => void) => void;
   HapticFeedback?: { notificationOccurred: (t: "success" | "error" | "warning") => void };
 };
 
