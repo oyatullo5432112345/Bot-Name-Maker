@@ -145,6 +145,7 @@ GET /maktablar/lavha  -
 GET /maktablar/mine  -
 GET /maktablar/public  -
 GET /markaz/oquvchilar  -
+GET /mezon/fanlar  -
 GET /mezon/holat  -
 GET /mezon/jurnal  -
 GET /mezon/ozim  -
@@ -358,6 +359,7 @@ POST /maktablar/:id/turniket-davomat  -
 POST /maktablar/:id/turniket-raqamlar  -
 POST /maktablar/:id/turniketlar  -
 POST /markaz/hodisa  -
+POST /mezon/emaktab  -
 POST /mezon/ish  -
 POST /monitoring/tests  -
 POST /monitoring/tests/:id/submit  -

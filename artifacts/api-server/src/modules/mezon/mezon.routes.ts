@@ -11,6 +11,7 @@ import { uzDateStr } from "../../lib/tg-shared.js";
 import { oquvchiTili, tilda, type Til } from "../../lib/til.js";
 import { MANAGE, allow, chosenSchool, isManager, nameOf, type AuthUser } from "../faceid/access.js";
 import { DATE_RE } from "../faceid/clock.js";
+import { Yuklama, emaktabdan } from "./emaktab.js";
 import { ISH_NOMI, MAX, ballar, bolaMezoni, chorakOf, mezonDan, mezonli, natija, type Tur } from "./hisob.js";
 import { tayyor } from "./schema.js";
 
@@ -80,6 +81,17 @@ router.patch("/mezon/sozlama", allow(MANAGE, async (u, req) => {
   await query("UPDATE maktablar SET mezon_dan = $2 WHERE id = $1", [chosenSchool(u), dan]);
   return { ok: true };
 }, "Baholash tizimini maktab rahbariyati tanlaydi"));
+
+// GET /mezon/fanlar?sinf= — jadvaldagi va shu yil ball qo'yilgan fanlar
+router.get("/mezon/fanlar", allow(USTOZ, async (u, req) => {
+  const { sinf } = oqi(YangiIsh.pick({ sinf: true }), req.query, "Sinfni tanlang");
+  await tayyor;
+  return (await query<{ fan: string }>(
+    `SELECT DISTINCT fan FROM (
+       SELECT t.subject AS fan FROM classes c JOIN (SELECT class_id, subject FROM timetable UNION ALL SELECT class_id, subject FROM teacher_subjects) t ON t.class_id = c.id WHERE c.maktab_id = $1 AND c.name = $2
+       UNION ALL SELECT fan FROM mezon_ishlar WHERE maktab_id = $1 AND class_name = $2 AND yil = $3 AND ochirildi IS NULL) x
+      WHERE fan <> '' ORDER BY fan`, [chosenSchool(u), sinf, joriyYil()])).map((f) => f.fan);
+}));
 
 // GET /mezon/jurnal?sinf=&fan=&chorak= — login qaytmaydi
 router.get("/mezon/jurnal", allow(USTOZ, async (u, req) => {
@@ -158,6 +170,9 @@ router.put("/mezon/ish/:id/ballar", allow(USTOZ, async (u, req) => {
   })().catch((err) => logger.warn({ err }, "ball xabari yuborilmadi"));
   return { saqlandi: oquvchilar.length };
 }));
+
+// POST /mezon/emaktab { saqla, jurnallar, mosliklar } — saqla: false bo'lsa faqat nima qo'shilishini aytadi
+router.post("/mezon/emaktab", allow(USTOZ, async (u, req) => emaktabdan(u, oqi(Yuklama, req.body, "Fayl o'qilmadi. eMaktab'dan qayta yuklab oling"))));
 
 // GET /mezon/ozim?chorak= — o'quvchining o'z natijasi
 router.get("/mezon/ozim", allow(["student"], async (u, req) => {

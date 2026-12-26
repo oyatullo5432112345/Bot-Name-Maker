@@ -11,7 +11,7 @@ const RU: Record<string, string> = {
   chizmachilik: "Черчение", tarbiya: "Воспитание", tarbiyasoati: "Воспитательный час", kelajaksoat: "Час будущего", kelajaksoati: "Час будущего",
   kasbiytalim: "Профессиональное обучение", kasibtalimi: "Профессиональное обучение", chqbt: "ДПМ", sinfsoati: "Классный час",
 };
-const kalit = (s: string) => s.toLowerCase().replace(/ç/g, "ch").replace(/ö/g, "o").replace(/ş/g, "sh").replace(/[^a-z]/g, "");
+export const fanKaliti = (s: string) => s.toLowerCase().replace(/ç/g, "ch").replace(/ö/g, "o").replace(/ş/g, "sh").replace(/[^a-z]/g, "");
 
 /** Noma'lum fan o'z holicha qoladi */
-export const fanRu = (fan: string): string => (Object.hasOwn(RU, kalit(fan)) ? RU[kalit(fan)]! : fan);
+export const fanRu = (fan: string): string => (Object.hasOwn(RU, fanKaliti(fan)) ? RU[fanKaliti(fan)]! : fan);
