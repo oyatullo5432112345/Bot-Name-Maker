@@ -27,6 +27,24 @@ export async function sahifasiniOch(kim: { id: string } | { oquvchi: string }): 
   } catch (e) { toast({ variant: "destructive", title: "Sahifasi ochilmadi", description: (e as Error).message }); }
 }
 
+/** Namuna profil ko'rilayotgan bo'lsa roli (rol-tanlash.tsx dagi kalit), aks holda null */
+export function namunaRol(): string | null {
+  const r = korishda() ? token()._rol : null;
+  return typeof r === "string" ? r : null;
+}
+/** Namuna ota-ona sahifasining kaliti: ko'rish tokenining o'zi */
+export const namunaOtaOna = () => (namunaRol() === "ota_ona" ? localStorage.getItem(TOKEN) : null);
+
+/** Namuna profilga o'tadi. Boshqa rolda turgan bo'lsa ham admin qaytadigan joy o'zgarmaydi */
+export async function rolniOch(rol: string): Promise<void> {
+  try {
+    const r = await api<{ token: string }>("/admin/rol", { method: "POST", headers: { Authorization: `Bearer ${ozTokenim()}` }, body: JSON.stringify({ rol }) });
+    if (!korishda()) localStorage.setItem(ADMIN, JSON.stringify({ token: localStorage.getItem(TOKEN), yol: window.location.pathname + window.location.search }));
+    localStorage.setItem(TOKEN, r.token);
+    window.location.assign(`${import.meta.env.BASE_URL}${rol === "ota_ona" ? "ota-ona" : "dashboard"}`);
+  } catch (e) { toast({ variant: "destructive", title: "Ochilmadi", description: (e as Error).message }); }
+}
+
 /** Admin o'z hisobiga va turgan sahifasiga qaytadi. Qaytadigan joy bo'lmasa false */
 export function adminga(): boolean {
   const xom = localStorage.getItem(ADMIN);

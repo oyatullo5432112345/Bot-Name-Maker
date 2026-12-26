@@ -1,4 +1,5 @@
 // Uy vazifasi: o'qituvchi beradi, o'quvchi "bajardim" deb belgilaydi, ota-ona o'z sahifasida ko'radi.
+import { namunami } from "../admin/namuna.js";
 import { Router, type IRouter } from "express";
 import { z } from "zod";
 import { query, queryOne } from "../../lib/db.js";
@@ -28,6 +29,7 @@ function muddatOk(muddat: string): void {
 
 /** O'quvchining hozirgi sinfi bazadan: token eski sinfni saqlab qolgan bo'lishi mumkin */
 async function oquvchi(u: AuthUser): Promise<{ login: string; maktab_id: number; class_name: string }> {
+  if (namunami(u)) return { login: u.login, maktab_id: Number(u["maktab_id"]), class_name: String(u.class_name ?? "") };
   const o = await queryOne<{ login: string; maktab_id: number; class_name: string }>(
     "SELECT login, maktab_id, COALESCE(class_name, '') AS class_name FROM users WHERE login = $1", [u.login]);
   if (!o) throw new Refusal(404, "O'quvchi topilmadi");

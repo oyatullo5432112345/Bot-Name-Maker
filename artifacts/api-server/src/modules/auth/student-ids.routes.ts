@@ -4,6 +4,7 @@ import { Router, type IRouter, type Request, type Response } from "express";
 import crypto from "node:crypto";
 import { query, queryOne } from "../../lib/db.js";
 import { classOfStaff } from "../staff/class-teacher.js";
+import { namunaSinf } from "../admin/namuna.js";
 import { ensureLoginId, genUniqueLoginId } from "./login-id.js";
 import { getAuthUser, hashPassword, MANAGE_ROLES, requireRole, schoolOf } from "./session.js";
 
@@ -25,7 +26,7 @@ export async function scopeOf(req: Request, res: Response, wanted: unknown): Pro
   }
   // Token 30 kun yashaydi, rahbarlik esa o'zgarishi mumkin — sinfni bazadan olamiz
   const me = await queryOne<{ id: string; class_id: string | null }>("SELECT id, class_id FROM staff WHERE id::text = $1", [String(u["id"])]);
-  const cls = me ? (await classOfStaff(me.id, me.class_id))?.name : undefined;
+  const cls = me ? (await classOfStaff(me.id, me.class_id))?.name : namunaSinf(u)?.name;
   if (!cls) { res.status(400).json({ error: "Sizga sinf biriktirilmagan. Maktab ma'muriyatiga ayting." }); return null; }
   return { mid, cls };
 }
