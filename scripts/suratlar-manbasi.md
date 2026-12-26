@@ -43,5 +43,7 @@ Asl surat: `https://images.unsplash.com/photo-<raqam>`
 
 `stiker-oquvchi`, `stiker-ustoz`: Microsoft Fluent Emoji 3D (MIT).
 `foto/maktab-3`, `foto/maktab-3-lavha`: 3-maktab binosi, platforma egasi bergan surat.
-`bolim/*`, `stiker-maktab`, `qish/gir0`, `qish/gir1`: platforma uchun Figma AI bilan yasalgan, foni BiRefNet (MIT) bilan olingan.
+`bolim/*`, `stiker-maktab`: platforma uchun Figma AI bilan yasalgan, foni BiRefNet (MIT) bilan olingan.
+
+`qish/gir0`, `qish/gir1`, `qish/oy*`, `qish/sovga*`, `qish/qor`: o'zimiz Blender'da chizganmiz (`scripts/blender/girlanda.py`).
 `oyin/karta-*` 3D rasmlari o'zimizniki (Blender).

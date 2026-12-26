@@ -1,4 +1,4 @@
-# Qishki bezaklar: archa, sovg'alar, guirlanda, sahifa osti manzarasi
+# Qishki bezaklar: archa, sahifa osti manzarasi (guirlanda va sovg'alar girlanda.py da)
 # Ishlatish: python qish.py <sifat> <papka> [nom ...]
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asos import *
@@ -72,9 +72,6 @@ def archa():
     nur(); daraxt()
     for x, y, c, t, s, a in ((-.85, -.75, (.5, .006, .012), GOLD, .62, 18), (.85, -.8, (.86, .8, .68), RED, .54, -20), (.1, -1.25, (.01, .16, .06), GOLD, .46, 8)): guruh(lambda: quti(c, t), (x, y, -.05), s, (0, 0, a))
     kadr(4.75, 2.05, 2.6)
-def sovga0(): nur(); guruh(lambda: quti(RED, GOLD), rot=(0, 0, 26)); kadr(1.95, .68, 4.2)
-def sovga1(): nur(); guruh(lambda: quti(BLUE, WHITE), rot=(0, 0, 26)); kadr(1.95, .68, 4.2)
-def sovga2(): nur(); guruh(lambda: quti((.04, .45, .1), RED), rot=(0, 0, 26)); kadr(1.95, .68, 4.2)
 def notekis(o, kuch, katta, urug=0):
     """Yuzani tabiiy notekis qiladi (qo'lda dumalatilgan qor, ko'mir, sabzi)"""
     from mathutils import noise
@@ -107,32 +104,12 @@ def mandarin():
     nur(); m = mat((1, .24, .005), .35, bump=70); L = mat((.03, .35, .05), .4)
     for p in ((-.5, 0, .45), (.5, .05, .45), (0, -.45, .45), (0, 0, 1.12)): ball(.5, m, p, (1, 1, .88)); ball(.05, mat(WOOD), (p[0], p[1], p[2] + .44)); ball(.2, L, (p[0] + .16, p[1], p[2] + .47), (1.1, .5, .15), (0, -15, 20))
     kadr(2.25, .75, 5)
-def guirlanda(lit):
-    """Bir davri 6 birlik, chap va o'ng cheti ulanadi"""
-    nur(); C = bpy.context.scene.collection; Z = lambda x: .42 * math.cos(2 * math.pi * x / 3); sh = [igna_shox(k + 50) for k in range(4)]
-    for m in sh: [m.materials.append(x) for x in igna_mat()]
-    random.seed(5); cp = mat(GOLD, .25, 1); R = [mat((.62, .004, .012), .06, .85, coat=1), mat((1, .46, .07), .24, .55, coat=1)]
-    for i in range(110):
-        x = i / 110 * 6; a = random.uniform(0, 360); q = i % 2 * 180; m = random.choice(sh); s = random.uniform(.5, .72); e = random.uniform(-38, 38)
-        for d in (-6, 0, 6):
-            if -3.9 < x + d - 3 < 3.9: o = bpy.data.objects.new('g', m); C.objects.link(o); o.location = (x + d - 3, 0, Z(x)); o.rotation_euler = (math.radians(a), math.radians(e), math.radians(q)); o.scale = (s, s, s)
-    for i in range(18):
-        x = i / 3 + .16; c = [(1, .04, .02), (1, .5, .08), (.04, .22, 1), (.04, .8, .14)][i % 4 if i < 16 else (i + 1) % 4]; on = i % 2 == lit
-        for d in (-6, 0, 6):
-            if -3.4 < x + d - 3 < 3.4: X = x + d - 3; z = Z(x) - .34; cyl(.04, .1, mat((.02, .08, .03), .5), (X, -.42, z + .09)); ball(.085, mat(c, .08, emit=9 if on else .12, coat=1), (X, -.42, z - .04), (1, 1, 1.4))
-    for i in range(4):
-        x = i * 1.5 + .75
-        for d in (-6, 0, 6):
-            if -3.6 < x + d - 3 < 3.6: ball(.2, R[i % 2], (x + d - 3, -.45, Z(x) - .4)); cyl(.055, .07, cp, (x + d - 3, -.45, Z(x) - .18))
-    kadr(6, -.19, 0)
-def gir0(): guirlanda(0)
-def gir1(): guirlanda(1)
 def manzara():
     nur(); S = mat((.8, .89, 1), .7, coat=0, bump=12); ball(1, S, (0, 1.2, -1.25), (7.5, 2.6, 1.5)); ball(1, S, (-3.6, .3, -1.35), (3.6, 2, 1.45)); ball(1, S, (3.7, .4, -1.3), (3.5, 2, 1.35))
     guruh(lambda: daraxt(), (0, 1.0, .1), .92); guruh(lambda: daraxt(False, 2, .9), (-2.4, 1.2, 0), .66); guruh(lambda: daraxt(False, 3, .9), (2.5, 1.4, 0), .72); guruh(lambda: daraxt(False, 4, .9), (-4.1, 1.3, -.2), .5); guruh(lambda: daraxt(False, 5, .9), (4.3, 1.3, -.2), .52)
     guruh(qorodam, (-1.55, -.5, -.02), .52); guruh(lambda: quti(RED, GOLD), (.55, -.75, -.12), .42, (0, 0, 20)); guruh(lambda: quti(BLUE, WHITE), (1.12, -.6, -.1), .34, (0, 0, -18)); guruh(lambda: quti((.04, .45, .1), RED), (.05, -.95, -.14), .3, (0, 0, 10))
     kadr(10.2, 1.75, 2)
-O = dict(archa=(420, 460), gir0=(720, 190), gir1=(720, 190), manzara=(1100, 520))
+O = dict(archa=(420, 460), manzara=(1100, 520))
 if __name__ == "__main__":
     s, out = int(sys.argv[1]), sys.argv[2]
     for n in sys.argv[3:]: new(*O.get(n, (200, 200)), s, True); globals()[n](); save(f"{out}/{n}.png")

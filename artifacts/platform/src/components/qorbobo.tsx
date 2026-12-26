@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { SovgaOynasi, type Ochilgan } from "@/components/sovga-oynasi";
 import { useToast } from "@/hooks/use-toast";
 import { bugungiSovgalar, ochsaBoladi, sovgaBerildi, sovgaOch, sovgaQosh } from "@/lib/qorbobo-sovga";
+import { qorSoch } from "@/lib/qor";
 import { useAuth } from "@/lib/use-auth";
 
 const RASM = import.meta.env.BASE_URL + "imagine/";
@@ -61,10 +62,10 @@ export function Qorbobo() {
         if (raqam !== undefined && p > tashla[n]!) {
           tashla[n] = 2;
           if (sovgaBerildi(login, raqam)) {
-          const joy = W * [.5, .18, .82][raqam]! - 36; // uchtasi uch joyga tushadi, ustma-ust bo'lmaydi
+          const joy = W * [.5, .18, .82][raqam]! - 40; // uchtasi uch joyga tushadi, ustma-ust bo'lmaydi
           const id = Date.now();
           sovgaQosh(login, id, raqam);
-          setSovgalar((s) => [...s, { id, x: joy, dx: sx - 36 - joy, y: sy, y2: Math.max(sy + 40, H - 190 - Math.random() * 60), rang: raqam }]);
+          setSovgalar((s) => [...s, { id, x: joy, dx: sx - 40 - joy, y: sy, y2: Math.max(sy + 40, H - 190 - Math.random() * 60), rang: raqam }]);
           }
         }
       } else el.style.visibility = "hidden";
@@ -100,9 +101,9 @@ export function Qorbobo() {
         </div>
       )}
       {sovgalar.map((s) => (
-        <button key={s.id} type="button" aria-label="Sovg'ani ochish" onClick={() => och(s)} className="qor-tush fixed z-[27] h-[72px] w-[72px] print:hidden"
+        <button key={s.id} type="button" data-oyinchoq aria-label="Sovg'ani ochish" onClick={() => och(s)} className="qor-tush fixed z-[27] h-20 w-20 drop-shadow-[0_8px_8px_rgba(0,0,0,.35)] print:hidden"
           style={{ left: s.x, top: s.y2, ["--dan" as string]: `${s.y - s.y2}px`, ["--dx" as string]: `${s.dx}px`, ["--turish" as string]: `${KUTISH}ms` }}
-          onAnimationEnd={(e) => { if (e.animationName === "qor-ket") olib(s.id); }}>
+          onAnimationEnd={(e) => { if (e.animationName === "qor-ket") olib(s.id); else if (e.animationName === "qor-tush") qorSoch("bolim", e.currentTarget); }}>
           <img src={`${RASM}qish/sovga${s.rang}.webp`} alt="" className="h-full w-full" />
         </button>
       ))}
