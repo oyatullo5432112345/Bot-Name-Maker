@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Camera, Loader2, SearchCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import type { StudentRow } from "./capture-dialog";
@@ -36,14 +35,13 @@ export function SampleCheckCard({ onRetake, retaken }: { onRetake: (s: StudentRo
 
   const left = result?.issues.filter((x) => !retaken.has(x.p.login)) ?? [];
   return (
-    <Card>
-      <CardContent className="pt-5 space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex-1 min-w-[12rem]">
-            <div className="font-semibold">Kimni qayta suratga olish kerak?</div>
-            <p className="text-sm text-muted-foreground">Butun maktab namunalarini tekshiradi. Hech narsa o'chirilmaydi.</p>
+    <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-bold leading-tight">Sifatini tekshirish</h2>
+            <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">Butun maktabdan kimni qayta olish kerakligini topadi</p>
           </div>
-          <Button variant="outline" disabled={progress !== null} onClick={() => void run()}>
+          <Button variant="outline" className="h-11 shrink-0 rounded-xl" disabled={progress !== null} onClick={() => void run()}>
             {progress !== null ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <SearchCheck className="w-4 h-4 mr-1.5" />}
             {progress ?? "Tekshirish"}
           </Button>
@@ -69,7 +67,6 @@ export function SampleCheckCard({ onRetake, retaken }: { onRetake: (s: StudentRo
             ))}
           </div>
         )}
-      </CardContent>
-    </Card>
+    </section>
   );
 }

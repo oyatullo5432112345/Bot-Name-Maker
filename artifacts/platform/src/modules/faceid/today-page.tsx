@@ -1,26 +1,32 @@
 // Face ID — bugungi davomat, qo'lda to'g'rilash.
-// Faol ro'yxat: Face ID bilan aniqlanmagan (yoki hali ishlov berilmagan) o'quvchilar.
-// Arxiv: Face ID bilan aniqlanganlar va qo'lda ishlov berilganlar. Tiklab, tuzatish mumkin.
+// Belgilanmagan: Face ID tanimagan va qo'lda belgilanmagan o'quvchilar.
+// Belgilangan (serverda "archived"): Face ID tanigan yoki qo'lda belgilanganlar. "Tiklash" bilan qaytariladi.
 
 import { useEffect, useState, useMemo } from "react";
 import { Link } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ClassChips } from "@/components/class-chips";
 import {
-  ArrowLeft, Loader2, LogIn, DoorOpen, ShieldCheck, X, Clock, UserX, Download, Repeat, Palette,
-  Stethoscope, CheckCircle2, AlertTriangle, Archive, RotateCcw, ScanFace, CheckCheck,
+  ArrowLeft, Loader2, LogIn, DoorOpen, ShieldCheck, X, Download, Repeat, Palette, Search, MoreVertical,
+  Stethoscope, Archive, RotateCcw, CheckCheck, type LucideIcon,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/use-auth";
 import { api } from "@/lib/face";
 import { downloadDayReport } from "./report-download";
-import { uzToday } from "@/lib/uz-date";
+import { uzDayText, uzToday } from "@/lib/uz-date";
 import { matnSora } from "@/lib/tasdiq";
 
-interface ClassRow { class_name: string; total?: number; enrolled?: number }
+interface ClassRow { class_name: string }
+interface Bugun {
+  time: string; holiday: boolean; settings: { late_after: string };
+  classes: { class_name: string; total: number; arrived: number }[];
+  staff: { total: number; arrived: number } | null;
+}
+const XODIMLAR = "Xodimlar";
 interface TodayRow {
   login: string;
   full_name: string;
@@ -59,6 +65,8 @@ export default function FaceTodayPage() {
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<Tab>("active");
   const [dl, setDl] = useState(false);
+  const [amal, setAmal] = useState<string | null>(null); // amallar oynasi ochilgan o'quvchi
+  const [hisobot, setHisobot] = useState(false);
 
   const classes = useQuery<ClassRow[]>({
     queryKey: ["faceid-classes-today"],
@@ -69,6 +77,13 @@ export default function FaceTodayPage() {
     if (!scoped && !cls && classes.data?.length) setCls(classes.data[0]!.class_name);
   }, [scoped, cls, classes.data]);
 
+  // Sinflar bo'yicha bugun kelganlar, ta'til va kechikish vaqti (Face ID bosh sahifasi bilan bitta manba)
+  const bugun = useQuery<Bugun>({ queryKey: ["faceid-overview"], queryFn: () => api<Bugun>("/faceid/overview"), enabled: isManager, refetchInterval: 30_000 }).data;
+  const sinflar = (classes.data ?? []).map((c) => {
+    const b = c.class_name === XODIMLAR ? bugun?.staff : bugun?.classes.find((x) => x.class_name === c.class_name);
+    return { class_name: c.class_name, done: bugun?.holiday ? undefined : b?.arrived, total: b?.total };
+  });
+
   const list = useQuery<TodayRow[]>({
     queryKey: ["faceid-today", cls],
     queryFn: () => api<TodayRow[]>(`/faceid/today-list?class_name=${encodeURIComponent(cls)}`),
@@ -76,7 +91,10 @@ export default function FaceTodayPage() {
     refetchInterval: 30_000,
   });
 
-  const refresh = () => qc.invalidateQueries({ queryKey: ["faceid-today", cls] });
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ["faceid-overview"] });
+    return qc.invalidateQueries({ queryKey: ["faceid-today", cls] });
+  };
 
   // Statistika — butun sinf bo'yicha (faol + arxiv)
   const stats = useMemo(() => {
@@ -88,11 +106,7 @@ export default function FaceTodayPage() {
       else if (r.excused) excused++;
       else absent++;
     }
-    const pct = total > 0 ? Math.round(((arrived + excused) / total) * 100) : 0;
-    let color: "green" | "amber" | "red" = "green";
-    if (absent > 0) color = "red";
-    else if (excused > 0 && arrived < total) color = "amber";
-    return { total, arrived, excused, absent, pct, color };
+    return { total, arrived, excused, absent };
   }, [list.data]);
 
   const activeCount = (list.data ?? []).filter((r) => !r.archived).length;
@@ -138,7 +152,7 @@ export default function FaceTodayPage() {
     setBusy(`${login}:archive`);
     try {
       await setArchive(login, true);
-      toast({ title: `${name}: arxivga o'tkazildi` });
+      toast({ title: `${name}: belgilanganlarga o'tdi` });
       void refresh();
     } catch (e) {
       toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
@@ -151,7 +165,7 @@ export default function FaceTodayPage() {
     setBusy(`${login}:restore`);
     try {
       await setArchive(login, false);
-      toast({ title: `${name}: faol ro'yxatga qaytarildi`, description: "Endi tuzatishingiz mumkin" });
+      toast({ title: `${name}: belgilanmaganlarga qaytdi`, description: "Endi tuzatishingiz mumkin" });
       void refresh();
     } catch (e) {
       toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
@@ -193,280 +207,150 @@ export default function FaceTodayPage() {
     }
   };
 
-  const statColor = {
-    green: { bg: "bg-emerald-500/15", border: "border-emerald-500/40", text: "text-emerald-600 dark:text-emerald-400", icon: CheckCircle2 },
-    amber: { bg: "bg-amber-500/15", border: "border-amber-500/40", text: "text-amber-600 dark:text-amber-400", icon: AlertTriangle },
-    red:   { bg: "bg-rose-500/15", border: "border-rose-500/40", text: "text-rose-600 dark:text-rose-400", icon: UserX },
+  // Ta'tilda va dars boshlanguncha hech kim "kelmagan" emas
+  const erta = !!bugun && bugun.time <= bugun.settings.late_after;
+  const kutilmoqda = !!bugun?.holiday || erta;
+  const yoqNomi = bugun?.holiday ? "Ta'til" : erta ? "Hali kelmadi" : "Kelmagan";
+  const ulush = (n: number) => `${stats.total ? (n / stats.total) * 100 : 0}%`;
+
+  const holati = (r: TodayRow): { matn: string; rang: string; nuqta: string } => {
+    if (r.arrived) return r.status === "late" ? { matn: `Kech keldi: ${r.arrived}`, rang: "text-amber-700 dark:text-amber-400", nuqta: "bg-amber-500" } : { matn: `Keldi: ${r.arrived}`, rang: "text-emerald-700 dark:text-emerald-400", nuqta: "bg-emerald-500" };
+    if (r.excused && !r.left) return { matn: "Sababli", rang: "text-amber-700 dark:text-amber-400", nuqta: "bg-amber-500" };
+    if (kutilmoqda) return { matn: yoqNomi, rang: "text-muted-foreground", nuqta: "bg-muted-foreground/50" };
+    return { matn: "Kelmagan", rang: "text-rose-700 dark:text-rose-400", nuqta: "bg-rose-500" };
   };
-  const SC = statColor[stats.color];
-  const SIcon = SC.icon;
+
+  const tanlangan = (list.data ?? []).find((r) => r.login === amal);
+  /** Amallar oynasidagi tugma: oyna yopiladi, keyin amal bajariladi */
+  const Amal = ({ icon: Icon, nom, rang = "", qil, yopiq }: { icon: LucideIcon; nom: string; rang?: string; qil: () => Promise<void>; yopiq?: boolean }) => (
+    <button type="button" disabled={yopiq} onClick={() => { setAmal(null); void qil(); }} className="flex min-h-14 min-w-0 items-center gap-2.5 rounded-xl border bg-card px-3 text-left text-sm font-semibold leading-tight transition-colors hover:bg-muted disabled:opacity-45">
+      <Icon className={`h-5 w-5 shrink-0 ${rang}`} /> <span className="min-w-0">{nom}</span>
+    </button>
+  );
 
   return (
-    <div className="space-y-4 max-w-3xl mx-auto">
-      {/* Sarlavha */}
-      <div className="flex items-center gap-3">
-        {isManager && (
-          <Link href="/faceid">
-            <Button variant="ghost" size="icon" aria-label="Face ID bo'limiga qaytish"><ArrowLeft className="w-5 h-5" /></Button>
-          </Link>
-        )}
-        <div className="flex-1 min-w-0">
-          <h1 className="text-xl font-bold flex items-center gap-2">
-            <Clock className="w-5 h-5 text-primary" /> Bugungi davomat
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Face ID aniqlamagan o'quvchilarni shu yerda to'g'rilang
-          </p>
+    <div className="mx-auto max-w-3xl space-y-4">
+      <header className="flex items-center gap-2">
+        {isManager && <Link href="/faceid" aria-label="Face ID bo'limiga qaytish" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"><ArrowLeft className="h-5 w-5" /></Link>}
+        <div className="min-w-0 flex-1">
+          <h1 className="text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">Bugungi davomat</h1>
+          <p className="text-sm text-muted-foreground">{uzDayText()}</p>
         </div>
-      </div>
-      {isManager && (
-        <div className="flex items-center gap-2">
-          <Input type="date" aria-label="Hisobot kuni" value={arcDate} onChange={(e) => setArcDate(e.target.value)} className="h-9 min-w-0 flex-1 sm:max-w-44" />
-          <Button size="sm" onClick={() => void downloadArchive("xlsx")} disabled={dl || !arcDate}>
-            {dl ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Download className="w-4 h-4 mr-1" />}
-            Excel
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => void downloadArchive("doc")} disabled={dl || !arcDate}>
-            Word
-          </Button>
-        </div>
-      )}
+        {isManager && <Button variant="outline" onClick={() => setHisobot(true)} className="h-11 shrink-0 rounded-xl"><Download className="mr-1.5 h-4 w-4" /> Hisobot</Button>}
+      </header>
 
-      {/* Filtrlar */}
-      <Card>
-        <CardContent className="pt-4 space-y-3">
-          {!scoped && (
-            <div className="space-y-1.5">
-              <div className="text-sm font-medium">Sinfni tanlang</div>
-              <ClassChips classes={classes.data ?? []} value={cls} onChange={setCls} />
+      {!scoped && <ClassChips classes={sinflar} value={cls} onChange={setCls} />}
+      {classes.isError && <p className="text-sm text-destructive">{(classes.error as Error).message}</p>}
+
+      {list.isLoading && <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>}
+      {list.isError && <p className="text-sm text-destructive">{(list.error as Error).message}</p>}
+
+      {cls && list.data && (
+        <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+          <div className="space-y-3 p-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-lg font-bold">{cls}</h2>
+              <p className="text-sm tabular-nums text-muted-foreground"><b className="text-lg text-foreground">{stats.arrived}</b> / {stats.total}</p>
             </div>
-          )}
-          <div className="flex flex-col sm:flex-row gap-2">
-            <Input
-              placeholder="Ism bo'yicha qidirish…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-sm text-muted-foreground whitespace-nowrap">Vaqt:</span>
-              <Input type="time" aria-label="Kelgan vaqti" value={time} onChange={(e) => setTime(e.target.value)} className="w-32" />
-              {time && (
-                <button onClick={() => setTime("")} className="text-muted-foreground hover:text-foreground" title="Tozalash">
-                  <X className="w-4 h-4" />
-                </button>
-              )}
+            <div aria-hidden className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-muted">
+              {([[stats.arrived, "bg-emerald-500"], [stats.excused, "bg-amber-500"], [kutilmoqda ? 0 : stats.absent, "bg-rose-500"]] as const).map(([n, rang]) => n > 0 && <span key={rang} className={rang} style={{ width: ulush(n) }} />)}
             </div>
+            <dl className="grid grid-cols-3 text-center">
+              {([["Keldi", stats.arrived, "bg-emerald-500"], ["Sababli", stats.excused, "bg-amber-500"], [yoqNomi, stats.absent, kutilmoqda ? "bg-muted-foreground/50" : "bg-rose-500"]] as const).map(([nom, n, rang]) => (
+                <div key={rang} className="flex flex-col-reverse"><dt className="flex items-center justify-center gap-1.5 text-[13px] text-muted-foreground"><span className={`h-2 w-2 rounded-full ${rang}`} />{nom}</dt><dd className="text-xl font-extrabold tabular-nums">{n}</dd></div>
+              ))}
+            </dl>
+            {bugun?.holiday && <p className="rounded-xl bg-amber-500/15 px-3 py-2 text-sm text-amber-900 dark:text-amber-200">Bugun ta'til: kelmaganlar hisoblanmaydi</p>}
           </div>
-          <p className="text-xs text-muted-foreground">
-            Vaqt bo'sh bo'lsa, hozirgi vaqt yoziladi. Qo'lda belgilangan o'quvchi arxivga o'tadi.
-          </p>
-        </CardContent>
-      </Card>
 
-      {/* Sinf holati */}
-      {cls && !list.isLoading && stats.total > 0 && (
-        <Card className={`border-2 ${SC.border} ${SC.bg} overflow-hidden`}>
-          <CardContent className="pt-4">
-            <div className="flex items-center gap-3 mb-3">
-              <div className={`w-12 h-12 rounded-xl ${SC.bg} ${SC.border} border flex items-center justify-center shrink-0`}>
-                <SIcon className={`w-6 h-6 ${SC.text}`} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-bold">{`${cls}-sinf — bugungi holat`}</div>
-                <div className={`text-3xl font-black ${SC.text} tabular-nums leading-tight`}>{stats.pct}%</div>
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 p-2 text-center">
-                <div data-ru="Пришли" className="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase">Keldi</div>
-                <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{stats.arrived}</div>
-              </div>
-              <div className="rounded-lg bg-amber-500/15 border border-amber-500/30 p-2 text-center">
-                <div data-ru="Уваж." className="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase">Sababli</div>
-                <div className="text-lg font-black text-amber-600 dark:text-amber-400 tabular-nums">{stats.excused}</div>
-              </div>
-              <div className="rounded-lg bg-rose-500/15 border border-rose-500/30 p-2 text-center">
-                <div data-ru="Нет" className="text-xs font-bold text-rose-700 dark:text-rose-300 uppercase">Kelmagan</div>
-                <div className="text-lg font-black text-rose-600 dark:text-rose-400 tabular-nums">{stats.absent}</div>
-              </div>
-            </div>
-            <div className="mt-3 h-2 rounded-full bg-background/60 overflow-hidden">
-              <div
-                className={`h-full transition-all duration-500 ${
-                  stats.color === "green" ? "bg-emerald-500" : stats.color === "amber" ? "bg-amber-500" : "bg-gradient-to-r from-emerald-500 via-amber-500 to-rose-500"
-                }`}
-                style={{ width: `${stats.pct}%` }}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground mt-1.5 text-center">
-              Jami {stats.total} o'quvchi · {stats.arrived + stats.excused} ta hisobga olindi
-            </p>
-          </CardContent>
-        </Card>
-      )}
+          <div className="grid grid-cols-2 border-t">
+            {([["active", "Belgilanmagan", activeCount], ["archive", "Belgilangan", archiveCount]] as const).map(([k, nom, n]) => (
+              <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={`flex h-12 items-center justify-center gap-1.5 border-b-2 text-sm font-semibold transition-colors ${tab === k ? "border-primary" : "border-border text-muted-foreground hover:text-foreground"}`}>{nom} <span className="tabular-nums">{n}</span></button>
+            ))}
+          </div>
 
-      {/* Tablar: Faol / Arxiv */}
-      {cls && (
-        <div className="inline-flex w-full sm:w-auto rounded-xl bg-muted p-1">
-          {([
-            { k: "active" as const, label: "Faol ro'yxat", count: activeCount, icon: ShieldCheck },
-            { k: "archive" as const, label: "Arxiv", count: archiveCount, icon: Archive },
-          ]).map((t) => {
-            const on = tab === t.k;
-            const TIcon = t.icon;
-            return (
-              <button
-                key={t.k}
-                type="button"
-                onClick={() => setTab(t.k)}
-                className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition ${
-                  on ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <TIcon className="w-4 h-4" />
-                {t.label}
-                <span className={`tabular-nums rounded-full px-2 py-0.5 text-xs ${
-                  on ? "bg-primary/15 text-primary" : "bg-background/60 text-muted-foreground"
-                }`}>
-                  {t.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {tab === "archive" && cls && (
-        <p className="text-xs text-muted-foreground -mt-1">
-          Bu yerda Face ID bilan aniqlangan va qo'lda ishlov berilgan o'quvchilar turadi.
-          "Tiklash" bosilsa, o'quvchi faol ro'yxatga qaytadi va tuzatish mumkin bo'ladi.
-        </p>
-      )}
-
-      {list.isLoading && <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin" /></div>}
-      {list.isError && <div className="text-destructive text-sm">{(list.error as Error).message}</div>}
-
-      {/* Ro'yxat */}
-      <div className="space-y-2">
-        {visible.map((r) => {
-          const b = busy.startsWith(`${r.login}:`);
-          const isArrived = !!r.arrived;
-          const isExcused = !r.arrived && r.excused;
-          const cardCls = isArrived
-            ? "border-emerald-500/40 bg-emerald-500/5"
-            : isExcused
-              ? "border-amber-500/40 bg-amber-500/5"
-              : "border-rose-500/40 bg-rose-500/5";
-          return (
-            <div key={r.login} className={`rounded-xl border-2 ${cardCls} px-4 py-3 transition-colors`}>
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                  isArrived ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
-                  : isExcused ? "bg-amber-500/20 text-amber-600 dark:text-amber-400"
-                  : "bg-rose-500/20 text-rose-600 dark:text-rose-400"
-                }`}>
-                  {isArrived ? <CheckCircle2 className="w-5 h-5" />
-                    : isExcused ? <Stethoscope className="w-5 h-5" />
-                    : <UserX className="w-5 h-5" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium truncate flex items-center gap-2 flex-wrap">
-                    {r.full_name}
-                    {r.chronic && (
-                      <span className="text-xs font-bold uppercase tracking-wide text-rose-600 bg-rose-500/10 border border-rose-500/30 rounded px-1.5 py-0.5">
-                        Muntazam
-                      </span>
-                    )}
-                    {tab === "archive" && (
-                      r.face_seen
-                        ? <span className="text-xs font-bold uppercase tracking-wide text-violet-600 bg-violet-500/10 border border-violet-500/30 rounded px-1.5 py-0.5 flex items-center gap-1"><ScanFace className="w-3 h-3" />Face ID</span>
-                        : <span className="text-xs font-bold uppercase tracking-wide text-amber-600 bg-amber-500/10 border border-amber-500/30 rounded px-1.5 py-0.5">Qo'lda</span>
-                    )}
-                  </div>
-                  <div className="text-xs mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
-                    {r.arrived ? (
-                      <span className={r.status === "late" ? "text-amber-600 dark:text-amber-400 font-semibold" : "text-emerald-600 dark:text-emerald-400 font-semibold"}>
-                        {r.status === "late" ? "Kech keldi" : "Keldi"}: {r.arrived}
-                      </span>
-                    ) : r.excused && !r.left ? (
-                      <span className="text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
-                        <Stethoscope className="w-3 h-3" /> Sababli (kelmadi)
-                      </span>
-                    ) : (
-                      <span className="text-rose-600 dark:text-rose-400 font-semibold">Kelmagan</span>
-                    )}
-                    {r.left && (
-                      <span className={r.excused ? "text-violet-500" : r.early ? "text-amber-500" : "text-sky-500"}>
-                        {r.excused ? "Ruxsat bilan ketdi" : r.early ? "Erta ketdi" : "Ketdi"}: {r.left}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 mt-2.5">
-                {tab === "archive" ? (
-                  <Button size="sm" variant="default" disabled={b} onClick={restoreOne(r.login, r.full_name)}>
-                    <RotateCcw className="w-3.5 h-3.5 mr-1" /> Tiklash
-                  </Button>
-                ) : (
-                  <Button size="sm" variant="ghost" className="text-muted-foreground" disabled={b} onClick={archiveOne(r.login, r.full_name)}>
-                    <Archive className="w-3.5 h-3.5 mr-1" /> Arxivga
-                  </Button>
-                )}
-                {isManager && (
-                  <>
-                    <Button size="sm" variant="outline" className="text-emerald-600" disabled={b} onClick={act(r.login, "in", r.full_name)}>
-                      <LogIn className="w-3.5 h-3.5 mr-1" /> Keldi
-                    </Button>
-                    <Button size="sm" variant="outline" className="text-sky-600" disabled={b} onClick={act(r.login, "out", r.full_name)}>
-                      <DoorOpen className="w-3.5 h-3.5 mr-1" /> Ketdi
-                    </Button>
-                    <Button size="sm" variant="outline" className="text-violet-600" disabled={b} onClick={act(r.login, "out_excused", r.full_name)}>
-                      <ShieldCheck className="w-3.5 h-3.5 mr-1" /> Ruxsat bilan ketdi
-                    </Button>
-                  </>
-                )}
-                <Button size="sm" variant="outline" className="text-amber-600" disabled={b || (!isManager && (!!r.kutadi || r.excused || !!r.arrived))} onClick={act(r.login, "absent_excused", r.full_name)}>
-                  <Stethoscope className="w-3.5 h-3.5 mr-1" /> {isManager ? "Sababli (kelmadi)" : r.kutadi ? "Ariza ko'rilmoqda" : "Sababli: so'rov"}
-                </Button>
-                <Button size="sm" variant="outline" className="text-fuchsia-600" disabled={b} onClick={act(r.login, "club", r.full_name)}>
-                  <Palette className="w-3.5 h-3.5 mr-1" /> To'garak qoldi
-                </Button>
-                <Button size="sm" variant="outline" className={r.chronic ? "text-rose-600" : "text-muted-foreground"} disabled={b} onClick={toggleChronic(r.login, r.full_name, !r.chronic)}>
-                  <Repeat className="w-3.5 h-3.5 mr-1" /> {r.chronic ? "Muntazamdan chiqarish" : "Muntazam"}
-                </Button>
-                {isManager && (r.arrived || r.left) && (
-                  <Button size="sm" variant="ghost" className="text-muted-foreground" disabled={b} onClick={act(r.login, "clear", r.full_name)}>
-                    <X className="w-3.5 h-3.5 mr-1" /> Tozalash
-                  </Button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-
-        {cls && !list.isLoading && visible.length === 0 && (
-          <div className="flex flex-col items-center justify-center text-center py-12 text-muted-foreground">
-            {tab === "active" ? (
-              <>
-                <CheckCheck className="w-10 h-10 mb-3 text-emerald-500" />
-                <div className="font-semibold text-foreground">Faol ro'yxat bo'sh</div>
-                <div className="text-sm mt-1">Hamma o'quvchi Face ID bilan aniqlangan yoki ishlov berilgan.</div>
-              </>
-            ) : (
-              <>
-                <Archive className="w-10 h-10 mb-3 opacity-40" />
-                <div className="font-semibold text-foreground">Arxiv bo'sh</div>
-                <div className="text-sm mt-1">Bugun hali hech kim arxivga o'tkazilmagan.</div>
-              </>
+          <div className="flex items-center gap-2 px-4 py-3">
+            <label className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input placeholder="Ism bo'yicha" aria-label="Ism bo'yicha qidirish" value={search} onChange={(e) => setSearch(e.target.value)} className="h-11 rounded-xl pl-9" />
+            </label>
+            {isManager && (
+              <label className="flex h-11 shrink-0 items-center gap-1 rounded-xl border pl-3 pr-1 text-sm" title="Bo'sh bo'lsa, hozirgi vaqt yoziladi">
+                <span className="text-muted-foreground">Vaqt</span>
+                <input type="time" aria-label="Belgilanadigan vaqt" value={time} onChange={(e) => setTime(e.target.value)} className="w-24 bg-transparent tabular-nums outline-none" />
+                {time && <button type="button" onClick={() => setTime("")} aria-label="Hozirgi vaqtga qaytarish" className="flex h-9 w-8 items-center justify-center text-muted-foreground"><X className="h-4 w-4" /></button>}
+              </label>
             )}
           </div>
-        )}
-        {!cls && !list.isLoading && (
-          <div className="text-center text-sm text-muted-foreground py-8">Sinfni tanlang</div>
-        )}
-      </div>
+          {isManager && time && <p className="-mt-1 px-4 pb-3 text-[13px] text-amber-700 dark:text-amber-400">{`Hamma belgi ${time} vaqti bilan yoziladi`}</p>}
+
+          <ul className="divide-y border-t">
+            {visible.map((r) => {
+              const b = busy.startsWith(`${r.login}:`), h = holati(r);
+              return (
+                <li key={r.login} className="flex min-h-16 items-center gap-2 py-2 pl-4 pr-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words font-medium leading-snug">{r.full_name}</p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
+                      <span className={`inline-flex items-center gap-1.5 font-medium ${h.rang}`}><span className={`h-2 w-2 shrink-0 rounded-full ${h.nuqta}`} />{h.matn}</span>
+                      {r.left && <span className="text-sky-700 dark:text-sky-400">{`${r.excused ? "Ruxsat bilan ketdi" : r.early ? "Erta ketdi" : "Ketdi"}: ${r.left}`}</span>}
+                      {r.kutadi && <span className="text-violet-700 dark:text-violet-400">Ariza ko'rilmoqda</span>}
+                      {r.chronic && <span className="text-muted-foreground">Muntazam</span>}
+                      {tab === "archive" && <span className="text-muted-foreground">{r.face_seen ? "Face ID" : "Qo'lda"}</span>}
+                    </p>
+                  </div>
+                  {b ? <Loader2 className="mx-3 h-5 w-5 shrink-0 animate-spin text-muted-foreground" /> : tab === "archive" ? (
+                    <Button variant="outline" className="h-11 shrink-0 rounded-xl px-3" onClick={restoreOne(r.login, r.full_name)}><RotateCcw className="mr-1.5 h-4 w-4" /> Tiklash</Button>
+                  ) : isManager ? (
+                    !r.arrived && <Button variant="outline" className="h-11 shrink-0 rounded-xl px-3" onClick={act(r.login, "in", r.full_name)}><LogIn className="mr-1.5 h-4 w-4 text-emerald-600 dark:text-emerald-400" /> Keldi</Button>
+                  ) : (
+                    !r.arrived && !r.excused && !r.kutadi && <Button variant="outline" className="h-11 shrink-0 rounded-xl px-3" onClick={act(r.login, "absent_excused", r.full_name)}><Stethoscope className="mr-1.5 h-4 w-4 text-amber-600 dark:text-amber-400" /> Sababli</Button>
+                  )}
+                  <Button variant="ghost" size="icon" disabled={b} onClick={() => setAmal(r.login)} aria-label={`${r.full_name}: boshqa amallar`} className="h-11 w-9 shrink-0 text-muted-foreground"><MoreVertical className="h-5 w-5" /></Button>
+                </li>
+              );
+            })}
+          </ul>
+          {visible.length === 0 && (
+            <p className="flex items-center justify-center gap-2 px-4 py-8 text-center text-sm text-muted-foreground">
+              {search ? "Qidiruv bo'yicha topilmadi" : stats.total === 0 ? "O'quvchi topilmadi" : tab === "active" ? <><CheckCheck className="h-5 w-5 shrink-0 text-emerald-500" /> Hamma belgilangan</> : "Bugun hali hech kim belgilanmagan"}
+            </p>
+          )}
+        </section>
+      )}
+
+      <Dialog open={!!tanlangan} onOpenChange={(v) => !v && setAmal(null)}>
+        <DialogContent aria-describedby={undefined} className="max-h-[90vh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-2xl p-4">
+          {tanlangan && (({ login, full_name: ism, ...r }) => (
+            <>
+              <DialogHeader className="pr-8 text-left"><DialogTitle className="leading-snug">{ism}</DialogTitle><p className={`text-sm ${holati(tanlangan).rang}`}>{holati(tanlangan).matn}</p></DialogHeader>
+              <div className="grid grid-cols-2 gap-2">
+                {isManager && <>
+                  <Amal icon={LogIn} nom="Keldi" rang="text-emerald-600 dark:text-emerald-400" qil={act(login, "in", ism)} />
+                  <Amal icon={DoorOpen} nom="Ketdi" rang="text-sky-600 dark:text-sky-400" qil={act(login, "out", ism)} />
+                  <Amal icon={ShieldCheck} nom="Ruxsat bilan ketdi" rang="text-violet-600 dark:text-violet-400" qil={act(login, "out_excused", ism)} />
+                </>}
+                <Amal icon={Stethoscope} nom={isManager ? "Sababli (kelmadi)" : r.kutadi ? "Ariza ko'rilmoqda" : "Sababli: so'rov"} rang="text-amber-600 dark:text-amber-400" yopiq={!isManager && (!!r.kutadi || r.excused || !!r.arrived)} qil={act(login, "absent_excused", ism)} />
+                {cls !== XODIMLAR && <Amal icon={Palette} nom="To'garakda qoldi" rang="text-fuchsia-600 dark:text-fuchsia-400" qil={act(login, "club", ism)} />}
+                <Amal icon={Repeat} nom={r.chronic ? "Muntazamdan chiqarish" : "Muntazam kelmaydi"} qil={toggleChronic(login, ism, !r.chronic)} />
+                {!r.archived && <Amal icon={Archive} nom="Ko'rib chiqildi" qil={archiveOne(login, ism)} />}
+                {isManager && (r.arrived || r.left) && <Amal icon={X} nom="Belgini tozalash" rang="text-rose-600 dark:text-rose-400" qil={act(login, "clear", ism)} />}
+              </div>
+            </>
+          ))(tanlangan)}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={hisobot} onOpenChange={setHisobot}>
+        <DialogContent aria-describedby={undefined} className="w-[calc(100%-1.5rem)] max-w-md rounded-2xl p-4">
+          <DialogHeader className="text-left"><DialogTitle>Kunlik hisobot</DialogTitle></DialogHeader>
+          <Input type="date" aria-label="Hisobot kuni" value={arcDate} onChange={(e) => setArcDate(e.target.value)} className="h-12 rounded-xl" />
+          <div className="grid grid-cols-2 gap-2">
+            <Button onClick={() => void downloadArchive("xlsx")} disabled={dl || !arcDate} className="h-12 rounded-xl">{dl ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Download className="mr-1.5 h-4 w-4" />} Excel</Button>
+            <Button variant="outline" onClick={() => void downloadArchive("doc")} disabled={dl || !arcDate} className="h-12 rounded-xl">Word</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
-    }
+}
