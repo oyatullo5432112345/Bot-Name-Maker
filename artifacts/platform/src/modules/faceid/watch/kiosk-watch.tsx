@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Eye, Loader2, PhoneCall, PhoneOff } from "lucide-react";
 import { beep, speak } from "@/lib/face";
+import { qurilmaId, turi } from "../kiosk-joyi";
 import { audioSender, openLink, openMic, openPeer, stopStream, type Answer, type Link, type Peer } from "./link";
 import { startPicture, type Picture } from "./kiosk-picture";
 
@@ -67,7 +68,7 @@ export function KioskWatch({ videoRef, canvasRef, mirrored, camera, onWatched }:
     let retry: ReturnType<typeof setTimeout>;
     let gone = false;
     const connect = () => {
-      link.current = openLink(() => ({ t: "kiosk", id, kamera: live.current.camera }), (m) => {
+      link.current = openLink(() => ({ t: "kiosk", id, qurilma: qurilmaId(), tur: turi(), kamera: live.current.camera }), (m) => {
         switch (m.t) {
           case "boshla": begin(m.ice); break;
           case "signal": peer.current?.receive(m.data); break;

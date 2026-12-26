@@ -5,6 +5,7 @@ import { Refusal, replyError } from "../../lib/reply-error.js";
 import { isHoliday, uzToday } from "../../lib/tatil.js";
 import { botNomi } from "../../lib/telegram-api.js";
 import { adminOnly, PLANSHET_BOR, schoolId } from "../admin/schools.routes.js";
+import { qurilmaSoni, qurilmaTayyor } from "../kamera/qurilmalar.js";
 import { requireRole } from "../auth/session.js";
 import { attendance, FULL_DAY } from "../dashboard/overview.routes.js";
 import { IS_HEAD } from "../staff/class-teacher.js";
@@ -20,15 +21,15 @@ const javob = (fn: (id: number) => Promise<unknown>, idBor = false): RequestHand
 interface Maktab {
   id: number; nom: string; direktor: string; ikki_smena: boolean;
   oquvchi: number; xodim: number; sinf: number; guruh: number; oquvchi_faol: number; xodim_faol: number;
-  lat: number | null; lng: number | null;
+  lat: number | null; lng: number | null; faceid_soni: number; kamera_soni: number;
 }
 const FAOL = "EXISTS (SELECT 1 FROM user_activity a WHERE a.login = x.login AND a.last_seen > NOW() - INTERVAL '7 days')";
-const maktablar = async (id: number | null) => { await joyTayyor; return query<Maktab>(
+const maktablar = async (id: number | null) => { await Promise.all([joyTayyor, qurilmaTayyor]); return query<Maktab>(
   `SELECT m.id, m.nom, m.direktor, m.lat, m.lng, COALESCE(m.ikki_smena, false) AS ikki_smena,
           o.jami AS oquvchi, o.faol AS oquvchi_faol, s.jami AS xodim, s.faol AS xodim_faol,
           (SELECT COUNT(*)::int FROM classes c WHERE c.maktab_id = m.id) AS sinf,
           (SELECT COUNT(DISTINCT t.class_id)::int FROM tg_chats t JOIN classes c ON c.id::text = t.class_id::text
-            WHERE t.purpose = 'class' AND c.maktab_id = m.id) AS guruh
+            WHERE t.purpose = 'class' AND c.maktab_id = m.id) AS guruh, ${qurilmaSoni(PLANSHET_BOR)}
      FROM maktablar m,
           LATERAL (SELECT COUNT(*)::int AS jami, COUNT(*) FILTER (WHERE ${FAOL})::int AS faol FROM users x WHERE x.maktab_id = m.id) o,
           LATERAL (SELECT COUNT(*)::int AS jami, COUNT(*) FILTER (WHERE ${FAOL})::int AS faol FROM staff x WHERE x.maktab_id = m.id AND x.role <> 'admin') s

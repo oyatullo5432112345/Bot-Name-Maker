@@ -7,6 +7,7 @@ import { isoUtc } from "../../lib/iso-utc.js";
 import { Refusal, replyError } from "../../lib/reply-error.js";
 import { getAuthUser } from "../auth/session.js";
 import { joyTayyor } from "../joylashuv/schema.js";
+import { qurilmaSoni, qurilmaTayyor } from "../kamera/qurilmalar.js";
 import { ARCHIVE_DAYS, MAIN_SCHOOL } from "./archive.js";
 import { holati } from "../tolov/hisob.js";
 import "./maktab-ochiq.js"; // ustunlarni tayyorlaydi
@@ -72,19 +73,20 @@ router.get("/maktablar/mine", async (req, res): Promise<void> => {
   }
 });
 
-/** Belgilanmagan bo'lsa: so'nggi 90 kunda Face ID plansheti yozuv qoldirganmi */
+/** Belgilanmagan bo'lsa: so'nggi 90 kunda Face ID plansheti yozuv qoldirganmi yoki o'zi ro'yxatda bormi */
 export const PLANSHET_BOR = `COALESCE(m.planshet_bor, EXISTS (SELECT 1 FROM face_checkins_arxiv f WHERE f.maktab_id = m.id
-         AND f.date > CURRENT_DATE - 90 AND f.device NOT IN ('', 'manual', 'turniket')))`;
+         AND f.date > CURRENT_DATE - 90 AND f.device NOT IN ('', 'manual', 'turniket'))
+         OR EXISTS (SELECT 1 FROM face_qurilmalar q WHERE q.maktab_id = m.id AND NOT q.yashirin AND q.oxirgi > NOW() - INTERVAL '30 days'))`;
 
 // GET /maktablar — barcha maktablar, o'quvchi/xodim/sinf soni bilan
 router.get("/maktablar", adminOnly(async () => {
-  await joyTayyor;
+  await Promise.all([joyTayyor, qurilmaTayyor]);
   const rows = await query<{
     id: number; nom: string; tuman: string; manzil: string; direktor: string;
-    is_active: boolean; ikki_smena: boolean; turniket_bor: boolean; planshet_bor: boolean; lat: number | null; lng: number | null; oquvchi: string; xodim: string; sinf: string;
+    is_active: boolean; ikki_smena: boolean; turniket_bor: boolean; planshet_bor: boolean; lat: number | null; lng: number | null; oquvchi: string; xodim: string; sinf: string; faceid_soni: number; kamera_soni: number;
   }>(
     `SELECT m.id, m.nom, m.tuman, m.manzil, m.direktor, m.is_active, COALESCE(m.ikki_smena,false) AS ikki_smena, m.turniket_bor, m.lat, m.lng,
-       ${PLANSHET_BOR} AS planshet_bor,
+       ${PLANSHET_BOR} AS planshet_bor, ${qurilmaSoni(PLANSHET_BOR)},
        (SELECT COUNT(*) FROM users u  WHERE u.maktab_id  = m.id) AS oquvchi,
        (SELECT COUNT(*) FROM staff s  WHERE s.maktab_id  = m.id) AS xodim,
        (SELECT COUNT(*) FROM classes c WHERE c.maktab_id = m.id) AS sinf
@@ -95,7 +97,7 @@ router.get("/maktablar", adminOnly(async () => {
   return Promise.all(rows.map(async (r) => ({
     tatil: await isHoliday(r.id),
     id: r.id, nom: r.nom, tuman: r.tuman, manzil: r.manzil, direktor: r.direktor,
-    is_active: r.is_active, ikki_smena: r.ikki_smena, turniket_bor: r.turniket_bor, planshet_bor: r.planshet_bor, lat: r.lat, lng: r.lng,
+    is_active: r.is_active, ikki_smena: r.ikki_smena, turniket_bor: r.turniket_bor, planshet_bor: r.planshet_bor, faceid_soni: r.faceid_soni, kamera_soni: r.kamera_soni, lat: r.lat, lng: r.lng,
     counts: { oquvchi: Number(r.oquvchi), xodim: Number(r.xodim), sinf: Number(r.sinf) },
   })));
 }));

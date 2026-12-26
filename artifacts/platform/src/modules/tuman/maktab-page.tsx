@@ -34,6 +34,7 @@ export default function TumanMaktabPage() {
       <Card>
         <CardContent className="space-y-3 p-4">
           <div className="flex flex-wrap gap-1.5"><QurilmaBelgilari {...m} /></div>
+          <p className="flex flex-wrap gap-x-4 text-sm text-muted-foreground"><span><b className="text-lg font-bold tabular-nums text-foreground">{m.faceid_soni}</b> <span>Face ID qurilma</span></span><span><b className="text-lg font-bold tabular-nums text-foreground">{m.kamera_soni}</b> <span>kamera</span></span></p>
           <JonliQator school={m} kiosklar={jonli.data ? jonli.data.find((j) => j.id === m.id)?.kiosklar ?? [] : undefined} />
         </CardContent>
       </Card>

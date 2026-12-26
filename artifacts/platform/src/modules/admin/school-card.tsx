@@ -85,7 +85,7 @@ export function SchoolCard({ s, busy, on, kiosklar }: { s: School; busy: boolean
       </div>
 
       <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-        {([["o'quvchi", s.counts.oquvchi], ["xodim", s.counts.xodim], ["sinf", s.counts.sinf]] as const).map(([k, v]) => (
+        {([["o'quvchi", s.counts.oquvchi], ["xodim", s.counts.xodim], ["sinf", s.counts.sinf], ["Face ID qurilma", s.faceid_soni], ["kamera", s.kamera_soni]] as const).map(([k, v]) => (
           <span key={k}><b className="text-lg font-bold tabular-nums text-foreground">{son(v)}</b> {k}</span>
         ))}
       </p>
