@@ -2,16 +2,14 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarOff, Loader2, ShieldCheck, Trash2 } from "lucide-react";
+import { CalendarOff, DoorOpen, Loader2, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { Fold } from "@/components/fold";
+import { TanlovMaydoni } from "@/components/tanlov-maydoni";
 import { ShiftSettingsCard } from "@/modules/timetable/shift-settings-card";
 import { HolidayManager } from "./holiday-manager";
 import { MsgPauseCard } from "./msg-pause-card";
@@ -28,39 +26,39 @@ const THRESHOLDS = [
   { v: 0.54, label: "Yumshoq", hint: "Tez taniydi, adashish ehtimoli bor" },
 ];
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return (
-    <div className="space-y-1.5 min-w-0">
-      <Label className="text-sm font-medium">{label}</Label>
-      <div className="w-full">{children}</div>
-      {hint && <p className="text-xs leading-snug text-muted-foreground">{hint}</p>}
-    </div>
-  );
-}
+const BOSH = {
+  late_after: "08:00", notify: true, threshold: "0.48", default_end: "13:30", open_from: "06:00", close_after: "14:30",
+  quarter_start: "", quarter_end: "", hour_limit: "36", turniket_url: "",
+};
+type Forma = typeof BOSH;
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-3 border-t pt-5 first:border-t-0 first:pt-0">
-      <h2 className="font-semibold">{title}</h2>
-      <div className="grid grid-cols-2 items-start gap-x-3 gap-y-4 [&_input]:px-2 [&_input]:text-sm">{children}</div>
-    </section>
-  );
-}
+const Bolim = ({ nom, children }: { nom: string; children: ReactNode }) => (
+  <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+    <h2 className="px-4 pb-1 pt-4 font-bold">{nom}</h2>
+    <div className="divide-y px-4">{children}</div>
+  </section>
+);
+/** Chapda nomi va izohi, o'ngda qiymati */
+const Qator = ({ nom, izoh, children }: { nom: string; izoh?: string; children: ReactNode }) => (
+  <div className="flex min-h-16 items-center gap-3 py-2.5">
+    <div className="min-w-0 flex-1"><p className="font-medium leading-snug">{nom}</p>{izoh && <p className="text-[13px] leading-snug text-muted-foreground">{izoh}</p>}</div>
+    {children}
+  </div>
+);
+/** Boshi va oxiri bor oraliq: ikkita teng maydon */
+const Oraliq = ({ nom, izoh, children }: { nom: string; izoh: string; children: ReactNode }) => (
+  <div className="py-3">
+    <p className="font-medium leading-snug">{nom}</p><p className="text-[13px] leading-snug text-muted-foreground">{izoh}</p>
+    <div className="mt-2 grid grid-cols-2 gap-2">{children}</div>
+  </div>
+);
 
 export function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
   const qc = useQueryClient();
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
-  const [lateAfter, setLateAfter] = useState("08:00");
-  const [notify, setNotify] = useState(true);
-  const [threshold, setThreshold] = useState("0.48");
-  const [defaultEnd, setDefaultEnd] = useState("13:30");
-  const [openFrom, setOpenFrom] = useState("06:00");
-  const [closeAfter, setCloseAfter] = useState("14:30");
-  const [quarterStart, setQuarterStart] = useState("");
-  const [quarterEnd, setQuarterEnd] = useState("");
-  const [hourLimit, setHourLimit] = useState("36");
-  const [turniketUrl, setTurniketUrl] = useState("");
+  const [f, setF] = useState<Forma>(BOSH);
+  const [saqlangan, setSaqlangan] = useState<Forma>(BOSH);
   const [isTwoShift, setIsTwoShift] = useState(false);
   const [smena, setSmena] = useState<"1" | "2">("1");
   const [saving, setSaving] = useState(false);
@@ -75,17 +73,17 @@ export function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
     })();
   }, []);
 
+  const yoz = <K extends keyof Forma>(k: K) => (v: Forma[K]) => setF((x) => ({ ...x, [k]: v }));
+  const ozgardi = (Object.keys(f) as (keyof Forma)[]).some((k) => f[k] !== saqlangan[k]);
+
   const apply = (s: Settings) => {
-    setLateAfter(s.late_after);
-    setNotify(s.notify);
-    setThreshold(String(s.threshold));
-    setDefaultEnd(s.default_end ?? "13:30");
-    setOpenFrom(s.open_from ?? "06:00");
-    setCloseAfter(s.close_after ?? "14:30");
-    setQuarterStart(s.quarter_start ?? "");
-    setQuarterEnd(s.quarter_end ?? "");
-    setHourLimit(String(s.hour_limit ?? 36));
-    setTurniketUrl(s.turniket_url ?? "");
+    const v: Forma = {
+      late_after: s.late_after, notify: s.notify, threshold: String(s.threshold), default_end: s.default_end ?? BOSH.default_end,
+      open_from: s.open_from ?? BOSH.open_from, close_after: s.close_after ?? BOSH.close_after,
+      quarter_start: s.quarter_start ?? "", quarter_end: s.quarter_end ?? "", hour_limit: String(s.hour_limit ?? 36), turniket_url: s.turniket_url ?? "",
+    };
+    setF(v);
+    setSaqlangan(v);
   };
 
   // Haqiqiy qiymatlar kelmaguncha forma ko'rinmaydi: aks holda "Saqlash" namunadagi vaqtlarni yozib yuborardi
@@ -106,12 +104,11 @@ export function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
         method: "POST",
         body: JSON.stringify({
           smena: isTwoShift ? Number(smena) : 0,
-          late_after: lateAfter, notify, threshold: Number(threshold),
-          default_end: defaultEnd, open_from: openFrom, close_after: closeAfter,
-          quarter_start: quarterStart, quarter_end: quarterEnd, hour_limit: Number(hourLimit), turniket_url: turniketUrl.trim(),
+          ...f, threshold: Number(f.threshold), hour_limit: Number(f.hour_limit), turniket_url: f.turniket_url.trim(),
         }),
       });
-      toast({ title: "✅ Sozlamalar saqlandi" });
+      setSaqlangan(f);
+      toast({ title: "Sozlamalar saqlandi" });
       void qc.invalidateQueries({ queryKey: ["faceid-overview"] });
     } catch (e) {
       toast({ variant: "destructive", title: "Xatolik", description: (e as Error).message });
@@ -133,73 +130,75 @@ export function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
   return (
     <div className="space-y-4">
       <ShiftSettingsCard />
-      <Card>
-        <CardContent className="space-y-5 p-4 sm:p-6">
-          {isTwoShift && (
-            <div className="inline-flex rounded-xl bg-muted p-1">
-              {(["1", "2"] as const).map((s) => (
-                <button key={s} type="button" onClick={() => setSmena(s)}
-                  className={`px-4 py-1.5 rounded-lg text-sm font-semibold ${smena === s ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
-                  {s}-smena
-                </button>
-              ))}
+      {isTwoShift && (
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+          {(["1", "2"] as const).map((s) => (
+            <button key={s} type="button" aria-pressed={smena === s} onClick={() => setSmena(s)}
+              className={`h-10 rounded-lg text-sm font-semibold ${smena === s ? "bg-background shadow-sm" : "text-muted-foreground"}`}>{`${s}-smena`}</button>
+          ))}
+        </div>
+      )}
+      {error && <p role="alert" className="rounded-2xl border border-destructive/40 p-4 text-sm text-destructive">Sozlamalarni yuklab bo'lmadi: {error}</p>}
+      {!loaded && !error && <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />}
+      {loaded && (
+        <>
+          <Bolim nom="Vaqtlar">
+            <Oraliq nom="Kamera ish vaqti" izoh="Yopilganda kun yakunlanadi">
+              <TanlovMaydoni tur="time" nom="Kamera ochilishi" qiymat={f.open_from} yoz={yoz("open_from")} />
+              <TanlovMaydoni tur="time" nom="Kamera yopilishi" qiymat={f.close_after} yoz={yoz("close_after")} />
+            </Oraliq>
+            {!isTwoShift && <>
+              <Qator nom="Kechikish vaqti" izoh="Keyin kelsa, kech keldi">
+                <TanlovMaydoni tur="time" nom="Kechikish vaqti" qiymat={f.late_after} yoz={yoz("late_after")} className="w-28 shrink-0" />
+              </Qator>
+              <Qator nom="Darslar tugashi" izoh="Oldin ketsa, erta ketdi">
+                <TanlovMaydoni tur="time" nom="Darslar tugashi" qiymat={f.default_end} yoz={yoz("default_end")} className="w-28 shrink-0" />
+              </Qator>
+            </>}
+          </Bolim>
+
+          <Bolim nom="Tanish va ogohlantirish">
+            <div className="py-3">
+              <p className="font-medium">Tanish aniqligi</p>
+              <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
+                {THRESHOLDS.map((t) => (
+                  <button key={t.v} type="button" aria-pressed={f.threshold === String(t.v)} onClick={() => yoz("threshold")(String(t.v))}
+                    className={`h-10 min-w-0 rounded-lg text-sm font-semibold ${f.threshold === String(t.v) ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground"}`}>{t.label}</button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[13px] text-muted-foreground">{THRESHOLDS.find((t) => String(t.v) === f.threshold)?.hint ?? ""}</p>
+            </div>
+            <Qator nom="Qoldirilgan dars chegarasi" izoh="Yetsa, ogohlantirish boradi">
+              <label className="flex h-11 w-28 shrink-0 items-center justify-center gap-1.5 rounded-xl border bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
+                <input type="number" inputMode="numeric" min={1} max={500} aria-label="Qoldirilgan dars chegarasi, soat" value={f.hour_limit} onChange={(e) => yoz("hour_limit")(e.target.value)}
+                  className="w-10 bg-transparent text-right text-base font-semibold tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
+                <span className="text-sm text-muted-foreground">soat</span>
+              </label>
+            </Qator>
+            <Oraliq nom="Chorak" izoh="Tanlanmasa, sanani tizim o'zi oladi">
+              <TanlovMaydoni tur="date" nom="Chorak boshlanishi" bosh="Boshlanishi" qiymat={f.quarter_start} yoz={yoz("quarter_start")} />
+              <TanlovMaydoni tur="date" nom="Chorak tugashi" bosh="Tugashi" qiymat={f.quarter_end} yoz={yoz("quarter_end")} />
+              {(f.quarter_start || f.quarter_end) && <button type="button" onClick={() => setF({ ...f, quarter_start: "", quarter_end: "" })} className="col-span-2 h-10 rounded-lg text-sm font-semibold text-primary hover:bg-muted">Avtomatikka qaytarish</button>}
+            </Oraliq>
+            <label className="flex min-h-16 cursor-pointer items-center gap-3 py-2.5">
+              <span className="min-w-0 flex-1"><span className="block font-medium leading-snug">Keldi-ketdi xabari</span><span className="block text-[13px] leading-snug text-muted-foreground">O'quvchi va ota-onasiga Telegramda</span></span>
+              <Switch checked={f.notify} onCheckedChange={yoz("notify")} />
+            </label>
+          </Bolim>
+
+          <Fold icon={<DoorOpen className="h-5 w-5" />} title="Turniketni ochish manzili" hint={f.turniket_url.trim() ? "Kiritilgan" : "Kiritilmagan"}>
+            <Input type="url" aria-label="Turniketni ochish manzili" placeholder="http://192.168.1.50/open" value={f.turniket_url} onChange={(e) => yoz("turniket_url")(e.target.value)} className="h-11 rounded-xl" />
+            <p className="mt-2 text-sm text-muted-foreground">Kontroller manzili. Bo'sh bo'lsa, signal yuborilmaydi.</p>
+          </Fold>
+
+          {ozgardi && (
+            <div className="sticky bottom-24 z-20 flex gap-2 rounded-2xl border bg-card p-2 shadow-lg md:bottom-4">
+              <Button variant="ghost" onClick={() => setF(saqlangan)} disabled={saving} className="h-11 rounded-xl">Bekor qilish</Button>
+              <Button onClick={() => void save()} disabled={saving} className="h-11 flex-1 rounded-xl">{saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Saqlash</Button>
             </div>
           )}
-          {error && <p role="alert" className="text-sm text-destructive">Sozlamalarni yuklab bo'lmadi: {error}</p>}
-          {!loaded && !error && <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />}
-          {loaded && (
-            <>
-              <Group title="Vaqtlar">
-                <Field label="Kamera ochilishi" hint="Shu vaqtdan kamera ishlaydi.">
-                  <Input type="time" value={openFrom} onChange={(e) => setOpenFrom(e.target.value)} />
-                </Field>
-                <Field label="Kamera yopilishi" hint="Shu vaqtdan keyin kun yakunlanadi.">
-                  <Input type="time" value={closeAfter} onChange={(e) => setCloseAfter(e.target.value)} />
-                </Field>
-                {!isTwoShift && <><Field label="Kech qolish vaqti" hint="Shu vaqtdan keyin kelgan — kech.">
-                  <Input type="time" value={lateAfter} onChange={(e) => setLateAfter(e.target.value)} />
-                </Field>
-                <Field label="Darslar tugashi" hint="Shu vaqtdan oldin ketsa — erta ketdi.">
-                  <Input type="time" value={defaultEnd} onChange={(e) => setDefaultEnd(e.target.value)} />
-                </Field></>}
-              </Group>
-              <Group title="Tanish va ogohlantirish">
-                <Field label="Tanish aniqligi" hint={THRESHOLDS.find((t) => String(t.v) === threshold)?.hint ?? ""}>
-                  <Select value={threshold} onValueChange={setThreshold}>
-                    <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {THRESHOLDS.map((t) => <SelectItem key={t.v} value={String(t.v)}>{t.label}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Field label="Soat chegarasi" hint="Shu soatga yetganda ogohlantiriladi (odatda 36).">
-                  <Input type="number" min={1} max={500} value={hourLimit} onChange={(e) => setHourLimit(e.target.value)} />
-                </Field>
-                <div className="col-span-2"><Field label="Turniket manzili" hint="Relay yoki kontroller URL (http/https). Bo'sh = o'chirilgan.">
-                  <Input type="url" placeholder="http://192.168.1.50/open" value={turniketUrl} onChange={(e) => setTurniketUrl(e.target.value)} />
-                </Field></div>
-              </Group>
-              <Group title="Chorak">
-                <Field label="Chorak boshlanishi" hint="Bo'sh bo'lsa avtomatik.">
-                  <Input type="date" value={quarterStart} onChange={(e) => setQuarterStart(e.target.value)} />
-                </Field>
-                <Field label="Chorak tugashi" hint="Bo'sh bo'lsa bugungi kungacha.">
-                  <Input type="date" value={quarterEnd} onChange={(e) => setQuarterEnd(e.target.value)} />
-                </Field>
-              </Group>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t pt-5">
-                <label className="flex items-center gap-3 text-sm cursor-pointer">
-                  <Switch checked={notify} onCheckedChange={setNotify} />
-                  <span>O'quvchiga Telegramda <b>"Keldingiz / Chiqdingiz"</b> xabari</span>
-                </label>
-                <Button onClick={() => void save()} disabled={saving} className="sm:min-w-36">
-                  {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Saqlash
-                </Button>
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+        </>
+      )}
 
       <MsgPauseCard />
 

@@ -1,6 +1,6 @@
 // Face ID davomat xabarlarini pauza qilish: global (faqat admin) va har maktab uchun.
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Fold } from "@/components/fold";
 import { Switch } from "@/components/ui/switch";
 import { BellOff, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -43,52 +43,25 @@ export function MsgPauseCard() {
   };
 
   if (!st) return null;
-  const anyPaused = st.global || st.school;
+  const pauzada = st.global || st.school;
+  const qatorlar = [
+    ...(st.has_school ? [["school", "Bu maktabda to'xtatish", "Faqat shu maktab xabarlari", st.school] as const] : []),
+    ...(st.can_global ? [["global", "Hamma maktabda to'xtatish", "Faqat admin o'zgartiradi", st.global] as const] : []),
+  ];
 
   return (
-    <Card className={`mb-4 ${anyPaused ? "border-amber-500/40 bg-amber-500/5" : ""}`}>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base flex items-center gap-2">
-          <BellOff className="w-5 h-5 text-amber-600" /> Davomat xabarlari
-          {anyPaused && <span className="text-xs font-normal text-amber-600">pauzada</span>}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground">
-          Pauzada bo'lsa, Face ID bo'yicha Telegram xabarlari (keldi/ketdi, sinf guruhi, kunlik xulosa,
-          kelmaganlar) yuborilmaydi. Ma'lumotlar baribir saqlanadi.
-        </p>
-
-        {st.can_global && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
-            <div>
-              <div className="text-sm font-semibold">Barcha maktablar</div>
-              <div className="text-xs text-muted-foreground">Umumiy pauza (faqat admin)</div>
-            </div>
-            <div className="flex items-center gap-2">
-              {busy === "global" && <Loader2 className="w-4 h-4 animate-spin" />}
-              <Switch checked={st.global} disabled={busy !== ""} onCheckedChange={(v) => void set("global", v)} />
-            </div>
-          </div>
-        )}
-
-        {st.has_school && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
-            <div>
-              <div className="text-sm font-semibold">Bu maktab</div>
-              <div className="text-xs text-muted-foreground">Faqat shu maktab xabarlari</div>
-            </div>
-            <div className="flex items-center gap-2">
-              {busy === "school" && <Loader2 className="w-4 h-4 animate-spin" />}
-              <Switch checked={st.school} disabled={busy !== ""} onCheckedChange={(v) => void set("school", v)} />
-            </div>
-          </div>
-        )}
-
-        {st.global && (
-          <p className="text-xs text-amber-700 dark:text-amber-300">Umumiy pauza yoqilgan: barcha maktablarda xabarlar to'xtagan.</p>
-        )}
-      </CardContent>
-    </Card>
+    <Fold icon={<BellOff className={`h-5 w-5 ${pauzada ? "text-amber-500" : ""}`} />} title="Xabarlarni vaqtincha to'xtatish"
+      hint={st.global ? "Hamma maktabda to'xtatilgan" : st.school ? "Bu maktabda to'xtatilgan" : "Xabarlar yuborilyapti"}>
+      <p className="text-sm text-muted-foreground">Keldi-ketdi, sinf guruhi, kunlik xulosa va kelmaganlar xabari bormaydi. Davomat baribir yoziladi.</p>
+      <div className="mt-2 divide-y">
+        {qatorlar.map(([k, nom, izoh, yoqilgan]) => (
+          <label key={k} className="flex min-h-14 cursor-pointer items-center gap-3 py-2">
+            <span className="min-w-0 flex-1"><span className="block font-medium leading-snug">{nom}</span><span className="block text-[13px] text-muted-foreground">{izoh}</span></span>
+            {busy === k && <Loader2 className="h-4 w-4 animate-spin" />}
+            <Switch checked={yoqilgan} disabled={busy !== ""} onCheckedChange={(v) => void set(k, v)} />
+          </label>
+        ))}
+      </div>
+    </Fold>
   );
 }
