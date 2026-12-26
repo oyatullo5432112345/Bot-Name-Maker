@@ -4,7 +4,7 @@ for x,y,z,k in CHIROQLAR: # kun botishi: quyosh past, fonuslar yongan
     l=bpy.data.lights.new('f','POINT'); l.energy=16*k; l.color=(1,.56,.22); l.shadow_soft_size=.12; o=bpy.data.objects.new('f',l); o.location=(x,y,z); C.objects.link(o)
 BAL={} # har binoning balandligi: nomi tomi ustida turadi
 for o in C.objects:
-    if o.type!='MESH' or o['qism']=='soya' or o['qism'].startswith('savat'): continue
+    if o.type!='MESH' or not o.get('qism') or o['qism']=='soya' or o['qism'].startswith('savat'): continue
     for id,(a,b) in JOY.items():
         if abs(o.location.x-a)<2.9 and b-.5<o.location.y<b+4.2: BAL[id]=max(BAL.get(id,0),o.location.z+max(v.co.z for v in o.data.vertices)) if abs(o.rotation_euler.x)<.1 else BAL.get(id,0)
 BAL['charx']=5.8

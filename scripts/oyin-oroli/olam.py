@@ -151,6 +151,9 @@ def osim(nom,x,y,z=0,k=1):
     if os.environ.get('OSIMSIZ'): return
     p=Vector((OX,OY,OZ))+TR@Vector((x,y,z)); OSIM.append((nom,p.x,p.y,p.z,k)); q=QISM; QISM='soya'
     if nom[0]=='o' and A[0]=='pishir': QISM=q; return
+    if A[0]=='kartalar': # daraxt modellari 9 GB xotira oladi: kartalarda butalar va gullar yetadi
+        if nom[0] in 'odta': QISM=q; return
+        nom='g3' if nom[0]=='b' else nom
     if A[0] in('rasm','kartalar'): osimlik.qoy(nom,Matrix.Translation(p)@Matrix.Scale(k,4)); QISM=q; return
     if nom[0]=='g': toj(x,y,z+.12*k,.3*k,BSOYA,.45)
     else:

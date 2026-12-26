@@ -14,4 +14,4 @@ export const JOYLAR: OyinJoyi[] = [
   { id: "reyting", nom: "Reyting", izoh: "Tuman, maktab va sinflar reytingi", href: "/reyting", tur: "natija" },
   { id: "sovga", nom: "Sovg'alar", izoh: "Tangangizga sovg'a tanlang", href: "/reyting?tab=sovgalar", tur: "natija" },
 ];
-export const binoRasmi = (id: JoyId) => `${import.meta.env.BASE_URL}orol/${id}.webp`;
+export const binoRasmi = (id: JoyId) => `${import.meta.env.BASE_URL}orol/${id}.webp?v3`;
