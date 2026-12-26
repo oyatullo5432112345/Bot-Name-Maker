@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChevronRight, Loader2, Trophy, ShoppingBag, History, Crown } from "lucide-react";
 import { api } from "@/lib/face";
 import { CoinShop } from "./coin-shop";
+import { ReklamaKarta } from "@/modules/reklama/reklama-korish";
 import { ProBelgi } from "./player-look";
 import { UnvonSummary, UnvonlarList } from "./coin-ranks";
 
@@ -24,7 +25,7 @@ type Tab = "mening" | "reyting" | "dokon" | "unvonlar";
 
 const SOURCES: Record<string, string> = {
   grade: "📝 Baho", olimpiada: "🏟️ Olimpiada", attendance: "✅ Davomat",
-  birthday: "🎂 Tug'ilgan kun", daily_login: "🔑 Kunlik kirish",
+  birthday: "🎂 Tug'ilgan kun", daily_login: "🔑 Kunlik kirish", reklama: "🎬 Video reklama",
   elib: "📚 Kutubxona", game_idle: "🏫 Maktab olami", sayohat: "🗺️ Sayohat", new_year: "🎁 Yangi yil", merge: "🧵 Milliy hunar", game: "🎮 O'yin", shop: "🛍️ Do'kon", manual: "👤 Admin",
 };
 
@@ -111,6 +112,8 @@ export default function TangaPage() {
             <button type="button" onClick={() => setTab("dokon")} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-amber-400/50 bg-[linear-gradient(135deg,#3a2a08,#17130c_70%)] px-4 py-3 text-left text-white">
               <ProBelgi /><span className="min-w-0 flex-1 font-bold leading-snug">Tangani yig'ing va Pro versiyaga almashtiring</span><ChevronRight className="h-5 w-5 shrink-0 text-amber-200" />
             </button>
+
+            <ReklamaKarta />
 
             {/* Joriy unvon va keyingi unvongacha progress */}
             <UnvonSummary userCoins={myData.total} />
