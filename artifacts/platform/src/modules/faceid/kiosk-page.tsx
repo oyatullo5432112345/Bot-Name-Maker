@@ -23,7 +23,7 @@ import { drawFaces, touches, lerpBox } from "./kiosk-overlay";
 import { AnnounceScreen, Diagnostics, ErrorPanel, KioskCard, KioskClock, KioskCorners, LoadingPanel, OfflineNote, StartPanel, type Perf } from "./kiosk-panels";
 import { KioskJoyi } from "./kiosk-joyi";
 import { KioskSettings } from "./kiosk-settings";
-import { KioskWatch, WatchedNote } from "./watch/kiosk-watch";
+import { KioskWatch, WatchedNote, type Kuzatuvchi } from "./watch/kiosk-watch";
 import { KioskStatus, type Hint, type Settled } from "./kiosk-status";
 import { readAnnounced, readDetector, readDiag, readMode, readPrecision, readVoice, remember } from "./kiosk-storage";
 import { enqueue, flushQueue, isQueued, isRetryable, queueSize, type QueueItem } from "./scan-queue";
@@ -107,7 +107,7 @@ export default function FaceKioskPage() {
   const [clockSmall, setClockSmall] = useState(false); // yuz ramkasi soatga tegdi
   const [dayWindow, setDayWindow] = useState<{ open: boolean; text: string }>({ open: true, text: "" });
   const [announce, setAnnounce] = useState(""); // 08:00 "Darslar boshlandi" banneri
-  const [watched, setWatched] = useState(false); // tuman hozir ko'ryapti
+  const [watched, setWatched] = useState<Kuzatuvchi | null>(null); // tuman yoki direktor hozir ko'ryapti
   const [online, setOnline] = useState(navigator.onLine);
   const [voice, setVoiceState] = useState(voiceRef.current);
   const sharpRef = useRef(0); // shu kamerada tanilgan yuzlarning odatdagi tiniqligi
@@ -702,7 +702,7 @@ export default function FaceKioskPage() {
       {phase === "running" ? (
         <div className="absolute bottom-0 inset-x-0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="mx-auto max-w-2xl space-y-2">
-            {watched && <WatchedNote />}
+            {watched && <WatchedNote kim={watched} />}
             <KioskJoyi />
             {diag && <Diagnostics perf={perf} />}
             {(!online || pending > 0) && <OfflineNote online={online} pending={pending} />}

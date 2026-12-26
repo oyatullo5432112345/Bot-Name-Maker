@@ -1,4 +1,4 @@
-// Kioskdagi jonli kuzatuv: tuman so'raganda tasvir yuboradi, chaqiruvda jiringlaydi.
+// Kioskdagi jonli kuzatuv: tuman yoki direktor so'raganda tasvir yuboradi, chaqiruvda jiringlaydi.
 // Mikrofon faqat navbatchi "Javob berish"ni bosgandan keyin ochiladi.
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Eye, Loader2, PhoneCall, PhoneOff } from "lucide-react";
@@ -11,20 +11,22 @@ const RETRY_MS = 5000;
 const RING_EVERY_MS = 2600;
 const MAX_BITRATE = 800_000; // maktab internetini band qilib qo'ymasin
 
+export type Kuzatuvchi = "tuman" | "direktor";
 type Call = "yoq" | "jiringlayapti" | "ulanmoqda" | "suhbat";
 
 /** Kuzatuv paytida doim ko'rinib turadi */
-export const WatchedNote = () => (
+export const WatchedNote = ({ kim }: { kim: Kuzatuvchi }) => (
   <div data-testid="kuzatmoqda" className="mx-auto flex w-max items-center gap-2 rounded-full bg-sky-700 px-4 py-2 text-sm font-semibold text-white">
-    <Eye className="h-4 w-4" /> Tuman kuzatmoqda
+    <Eye className="h-4 w-4" /> {kim === "direktor" ? "Direktor kuzatmoqda" : "Tuman kuzatmoqda"}
   </div>
 );
 
 export function KioskWatch({ videoRef, canvasRef, mirrored, camera, onWatched }: {
   videoRef: RefObject<HTMLVideoElement | null>; canvasRef: RefObject<HTMLCanvasElement | null>; mirrored: boolean; camera: boolean;
-  onWatched: (on: boolean) => void;
+  onWatched: (kim: Kuzatuvchi | null) => void;
 }) {
   const [call, setCall] = useState<Call>("yoq");
+  const [direktor, setDirektor] = useState(false);
   const [micOff, setMicOff] = useState(false); // mikrofonsiz: faqat eshitadi
   const link = useRef<Link | null>(null);
   const peer = useRef<Peer | null>(null);
@@ -46,12 +48,13 @@ export function KioskWatch({ videoRef, canvasRef, mirrored, camera, onWatched }:
     picture.current?.stop(); picture.current = null;
     peer.current?.close(); peer.current = null;
     if (sound.current) sound.current.srcObject = null;
-    onWatched(false);
+    onWatched(null);
   };
 
-  const begin = (ice: RTCIceServer[]) => {
+  const begin = (ice: RTCIceServer[], direktor: boolean) => {
     endWatch();
-    onWatched(true);
+    setDirektor(direktor);
+    onWatched(direktor ? "direktor" : "tuman");
     const pic = startPicture(videoRef.current!, canvasRef.current!, () => live.current.mirrored);
     const p = openPeer(ice, (m) => link.current?.send(m));
     picture.current = pic; peer.current = p;
@@ -70,7 +73,7 @@ export function KioskWatch({ videoRef, canvasRef, mirrored, camera, onWatched }:
     const connect = () => {
       link.current = openLink(() => ({ t: "kiosk", id, qurilma: qurilmaId(), tur: turi(), kamera: live.current.camera }), (m) => {
         switch (m.t) {
-          case "boshla": begin(m.ice); break;
+          case "boshla": begin(m.ice, !!m.direktor); break;
           case "signal": peer.current?.receive(m.data); break;
           case "korinish": picture.current?.showScreen(m.ekran); break;
           case "chaqiruv": setMicOff(false); setCall("jiringlayapti"); break;
@@ -94,10 +97,10 @@ export function KioskWatch({ videoRef, canvasRef, mirrored, camera, onWatched }:
     if (call !== "jiringlayapti") return;
     const ring = () => beep("ring");
     ring();
-    speak("Tuman boshqaruvi chaqiryapti");
+    speak(direktor ? "Direktor chaqiryapti" : "Tuman boshqaruvi chaqiryapti");
     const t = setInterval(ring, RING_EVERY_MS);
     return () => clearInterval(t);
-  }, [call]);
+  }, [call, direktor]);
 
   const answer = async (tur: Answer) => {
     if (tur !== "ovoz") { link.current?.send({ t: "javob", tur }); return; }
@@ -119,13 +122,13 @@ export function KioskWatch({ videoRef, canvasRef, mirrored, camera, onWatched }:
     <>
       <audio ref={sound} autoPlay muted />
       {call !== "yoq" && (
-        <div role="alertdialog" aria-label="Tuman boshqaruvidan chaqiruv" className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4">
+        <div role="alertdialog" aria-label={direktor ? "Direktordan chaqiruv" : "Tuman boshqaruvidan chaqiruv"} className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4">
           <div className="w-full max-w-sm space-y-4 rounded-3xl bg-[#0e1726] p-6 text-center text-white">
             <span className={`mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-500 ${call === "jiringlayapti" ? "animate-pulse" : ""}`}>
               {call === "ulanmoqda" ? <Loader2 className="h-9 w-9 animate-spin" /> : <PhoneCall className="h-9 w-9" />}
             </span>
             <div>
-              <h2 className="text-2xl font-extrabold">Tuman boshqaruvi</h2>
+              <h2 className="text-2xl font-extrabold">{direktor ? "Direktor" : "Tuman boshqaruvi"}</h2>
               <p className="mt-1 text-white/75">
                 {call === "jiringlayapti" ? "Navbatchini chaqiryapti"
                   : call === "ulanmoqda" ? "Mikrofonga ruxsat bering"

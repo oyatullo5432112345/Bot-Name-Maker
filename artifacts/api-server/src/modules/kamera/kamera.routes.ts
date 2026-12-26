@@ -43,8 +43,7 @@ router.get("/kuzatuv/kameralar", allow([...WATCHERS, DIREKTOR], async (u, req) =
   if (!m) throw new Refusal(404, "Maktab topilmadi");
   const ulangan = new Set(kameralarOf(mid).map((k) => k.id));
   const kameralar = await maktabKameralari(mid);
-  // Face ID qurilmasini direktor bu yerdan ko'rmaydi: u kioskning o'zini boshqaradi, kuzatuv esa tumanniki
-  const faceid = u.role === DIREKTOR ? [] : await faceidOynalari(mid);
+  const faceid = await faceidOynalari(mid);
   return { ...m, nomlash: NOMLAYDI.includes(u.role), faceid, kameralar: kameralar?.map((k) => ({ ...k, ulangan: ulangan.has(k.id) })) ?? null };
 }));
 
@@ -59,7 +58,7 @@ async function faceidOynalari(mid: number) {
 }
 
 // PUT /kuzatuv/qurilmalar/:id { maktab, nom } — Face ID qurilmasiga nom; nom: null — ro'yxatdan olish (davomat yozuvlariga tegmaydi)
-router.put("/kuzatuv/qurilmalar/:id", allow(["admin"], async (u, req) => {
+router.put("/kuzatuv/qurilmalar/:id", allow(NOMLAYDI, async (u, req) => {
   const b = (req.body ?? {}) as { maktab?: unknown; nom?: unknown };
   if (b.nom !== null && typeof b.nom !== "string") throw new Refusal(400, "Nomini yozing");
   if (!(await qurilmaTahrir(qaysiMaktab(u, b.maktab), String(req.params["id"]), b.nom === null ? null : tozaNom(b.nom)))) throw new Refusal(404, "Qurilma topilmadi");

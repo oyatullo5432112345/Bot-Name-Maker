@@ -32,7 +32,7 @@ export function DutyFold() {
   };
 
   return (
-    <Fold icon={<Eye className="h-5 w-5" />} title="Navbatchi va tuman kuzatuvi" hint={cur ? cur.full_name : "Navbatchi belgilanmagan"}>
+    <Fold icon={<Eye className="h-5 w-5" />} title="Navbatchi va kuzatuv" hint={cur ? cur.full_name : "Navbatchi belgilanmagan"}>
       {duty.isLoading ? <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />
         : duty.isError ? <p className="text-sm text-muted-foreground">{(duty.error as Error).message}</p> : (
           <div className="space-y-2">
@@ -46,7 +46,7 @@ export function DutyFold() {
             <p className="text-sm text-muted-foreground">
               {!canSet ? "Navbatchini direktor belgilaydi."
                 : cur && !cur.telegram ? "Bu xodim Telegram botga ulanmagan: chaqiruv faqat kioskda jiringlaydi."
-                : "Tuman chaqirganda kiosk jiringlaydi va shu xodimga Telegram xabar boradi."}
+                : "Tuman yoki direktor chaqirganda kiosk jiringlaydi va shu xodimga Telegram xabar boradi."}
             </p>
           </div>
         )}

@@ -295,3 +295,7 @@ Face ID qurilma => устройств Face ID
 Boshqa oynada ochildi => Открыто в другом окне
 kamera => камер
 Qurilma topilmadi => Устройство не найдено
+Direktor kuzatmoqda => Директор смотрит
+Direktor chaqiryapti => Вызывает директор
+Navbatchi va kuzatuv => Дежурный и наблюдение
+Tuman yoki direktor chaqirganda kiosk jiringlaydi va shu xodimga Telegram xabar boradi. => Когда вызывает район или директор, киоск звонит и сотруднику приходит сообщение в Telegram.
