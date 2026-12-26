@@ -20,7 +20,7 @@ const YUZLAR = ["px", "nx", "py", "ny", "pz", "nz"] as const;
 const POLKA = [1.95, 1.44, 0.93], YORUG = [1.06, 1, 0.96], QATORDA = 7, SIGIM = POLKA.length * QATORDA;
 const ENI = 0.285, BOYI = 0.4275, QALIN = 0.03;
 
-const manzil = (n: Nuqta, tur: "k" | "t") => YUZLAR.map((y) => `${import.meta.env.BASE_URL}kutubxona/${n}-${y}-${tur}.webp?v2`); // xona qayta chizilsa, raqam oshiriladi
+const manzil = (n: Nuqta, tur: "k" | "t") => YUZLAR.map((y) => `${import.meta.env.BASE_URL}kutubxona/${n}-${y}-${tur}.webp?v3`); // xona qayta chizilsa, raqam oshiriladi
 
 /** Muqovasi yo'q yoki ochilmagan kitob uchun nomi yozilgan yuz */
 function nomliYuz(nom: string): HTMLCanvasElement {
@@ -45,6 +45,37 @@ vec3 ol(samplerCube s, vec3 p){ vec3 d=vJoy-p; d.x=-d.x; return textureCube(s,d)
 void main(){ gl_FragColor=vec4(uT<=0.?ol(uA,pA):mix(ol(uA,pA),ol(uB,pB),uT),1.);
 #include <colorspace_fragment>
 }`;
+
+/** Deraza nurida suzib yurgan chang zarralari. Quyosh chap devordagi ikki derazadan qiya tushadi: zarra nurdan chiqsa, ko'rinmaydi */
+function chang() {
+  const N = 150, joy = new Float32Array(N * 3), tus = new Float32Array(N);
+  for (let i = 0; i < N; i++) { joy.set([Math.random(), Math.random(), Math.random()], i * 3); tus[i] = Math.random(); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(joy, 3)); g.setAttribute("tus", new THREE.BufferAttribute(tus, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { vaqt: { value: 0 }, eni: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute float tus; uniform float vaqt; uniform float eni; varying float k;
+void main(){ vec3 p=fract(position+vec3(.006,-.004,.005)*vaqt*(.4+tus)+.02*sin(vaqt*.35*(.5+tus)+tus*vec3(40.,71.,23.)));
+  vec3 q=vec3(-3.7+p.x*3.6,.1+p.y*2.6,-2.3+p.z*4.6); float o=q.x+4.,y=q.y+o*.625,z=abs(q.z+o*.25);
+  k=smoothstep(.55,.8,y)*(1.-smoothstep(2.6,2.85,y))*smoothstep(.55,.75,z)*(1.-smoothstep(1.95,2.15,z))*(.35+.65*pow(.5+.5*sin(vaqt*(.5+tus)+tus*60.),2.))*smoothstep(0.,.08,p.x)*(1.-smoothstep(.9,1.,p.x));
+  vec4 e=viewMatrix*vec4(q,1.); gl_Position=projectionMatrix*e; gl_PointSize=clamp(eni*(.0045+.006*tus)/max(.4,-e.z),2.,10.); }`,
+    fragmentShader: "varying float k; void main(){ float r=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(1.,.9,.72,k*.55*(1.-smoothstep(.2,1.,r))); }",
+  });
+  const n = new THREE.Points(g, m); n.frustumCulled = false; return n;
+}
+
+/** Deraza yonidagi choynakdan ko'tarilayotgan bug' */
+function bug() {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { vaqt: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: "varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+    fragmentShader: `uniform float vaqt; varying vec2 v; float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); }
+float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y); }
+void main(){ float t=mod(vaqt,600.),x=v.x-.5+(n(vec2(3.,v.y*2.6-t*.32))-.5)*.5*v.y; float e=.07+.2*v.y,a=1.-smoothstep(0.,e,abs(x));
+  a*=.35+.9*n(vec2(x*9.,v.y*4.-t*.5)); gl_FragColor=vec4(1.,.97,.92,a*.22*smoothstep(0.,.3,v.y)*pow(1.-v.y,1.3)); }`,
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.36), m);
+}
 
 interface Boshqaruv { yur: (n: Nuqta) => void; kitoblar: (b: Book[]) => void; davom: (nom: string) => void; yop: () => void }
 
@@ -78,6 +109,12 @@ function qur(el: HTMLElement, hodisa: { kitob: (b: Book) => void; davom: () => v
   xona.renderOrder = -1;
   xona.visible = false;
   sahna.add(xona);
+
+  // --- jonli mayda narsalar: chang va choy bug'i. "Harakatni kamaytirish" yoqilgan bo'lsa, chizilmaydi
+  const jonli = !matchMedia("(prefers-reduced-motion: reduce)").matches, zarra = chang(), choy = bug();
+  choy.position.set(-3.26, 0.99, 0); zarra.visible = choy.visible = false;
+  sahna.add(choy, zarra);
+  let oxirgi = 0;
 
   // --- kitoblar
   const guruh = new THREE.Group();
@@ -201,7 +238,7 @@ function qur(el: HTMLElement, hodisa: { kitob: (b: Book) => void; davom: () => v
   const olchov = new ResizeObserver(() => {
     const w = el.clientWidth, h = el.clientHeight;
     if (!w || !h) return;
-    gl.setSize(w, h, false); kamera.aspect = w / h; kerak = true;
+    gl.setSize(w, h, false); zarra.material.uniforms["eni"]!.value = h * gl.getPixelRatio(); kamera.aspect = w / h; kerak = true;
   });
   olchov.observe(el);
 
@@ -251,8 +288,13 @@ function qur(el: HTMLElement, hodisa: { kitob: (b: Book) => void; davom: () => v
       const ich = g.userData["ich"] as THREE.Group, kerakli = g === ustida ? 0.09 : 0;
       if (Math.abs(ich.position.z - kerakli) > 0.001) { ich.position.z += (kerakli - ich.position.z) * 0.2; kerak = true; }
     }
+    const hozirgi = performance.now();
+    if (jonli && xona.visible && hozirgi - oxirgi > 32) { // sekundiga 30 kadr yetadi: telefon quvvati tejaladi
+      zarra.visible = choy.visible = true; zarra.material.uniforms["vaqt"]!.value = choy.material.uniforms["vaqt"]!.value = hozirgi / 1000;
+      choy.rotation.y = Math.atan2(kamera.position.x - choy.position.x, kamera.position.z - choy.position.z); kerak = true;
+    }
     if (!kerak) return;
-    kerak = false;
+    kerak = false; oxirgi = hozirgi;
     pitch = THREE.MathUtils.clamp(pitch, -1.1, 1.1);
     // Tik telefonda ham, yotiq ekranda ham bir xil kenglikda ko'rinadi
     const eni = THREE.MathUtils.degToRad(kamera.aspect < 1 ? 52 : 82) / zoom;
@@ -268,7 +310,7 @@ function qur(el: HTMLElement, hodisa: { kitob: (b: Book) => void; davom: () => v
     yop: () => {
       tirik = false; olchov.disconnect(); tashla.forEach((f) => f());
       for (const v of kesh.values()) void v.then((t) => t.dispose(), () => {});
-      Object.values(qoliplar).forEach((g) => g.dispose()); soyaRasm.dispose(); yt.dispose(); yorliq.material.dispose(); xona.geometry.dispose(); xona.material.dispose();
+      Object.values(qoliplar).forEach((g) => g.dispose()); soyaRasm.dispose(); yt.dispose(); yorliq.material.dispose(); for (const n of [xona, zarra, choy]) { n.geometry.dispose(); n.material.dispose(); }
       d.removeEventListener("webglcontextlost", yoqoldi);
       gl.dispose(); gl.forceContextLoss(); d.remove();
     },
