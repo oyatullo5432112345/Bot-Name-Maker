@@ -9,8 +9,9 @@ const FILES: Record<ReportFile, { path: string; name: (date: string) => string }
   doc: { path: "archive", name: (d) => `davomat-${d}.doc` },
 };
 
-export async function downloadDayReport(date: string, file: ReportFile): Promise<void> {
-  const res = await fetch(`${API_BASE}/faceid/${FILES[file].path}?date=${date}`, { headers: authHeaders() });
+/** sinf berilsa, faqat shu sinf */
+export async function downloadDayReport(date: string, file: ReportFile, sinf = ""): Promise<void> {
+  const res = await fetch(`${API_BASE}/faceid/${FILES[file].path}?date=${date}${sinf ? `&sinf=${encodeURIComponent(sinf)}` : ""}`, { headers: authHeaders() });
   if (!res.ok) throw new Error(`Xatolik (${res.status})`);
-  await faylSaqla(await res.blob(), FILES[file].name(date));
+  await faylSaqla(await res.blob(), FILES[file].name(sinf ? `${sinf}_${date}` : date));
 }

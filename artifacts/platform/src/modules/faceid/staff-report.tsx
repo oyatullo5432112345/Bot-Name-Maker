@@ -6,12 +6,12 @@ import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/face";
 import { ROLE_LABELS } from "@/modules/staff/staff-common";
 import { downloadDayReport } from "./report-download";
-import { Chiziq, HukmsizKun, Holat, KARTA, Kataklar, Kutish, Qidiruv, Xato, type Katak, type Rang } from "./report-parts";
+import { Chiziq, HukmsizKun, Holat, KARTA, Kataklar, Kutish, Qidiruv, Otishlar, VaqtUstuni, Xato, type Katak, type Otish, type Rang } from "./report-parts";
 
 interface Person {
   login: string; full_name: string; role: string; shift: number; enrolled: boolean;
   arrived_time: string | null; left_time: string | null; status: string;
-  left_early: boolean; excused: boolean; excuse_reason: string; absent: boolean;
+  left_early: boolean; excused: boolean; excuse_reason: string; absent: boolean; otishlar: Otish[];
 }
 interface StaffReport {
   holiday: boolean; staff: Person[];
@@ -89,20 +89,25 @@ export function StaffReportTab({ date }: { date: string }) {
         <Kataklar qator={kataklar} tanlangan={filter} tanla={(k) => setFilter(k)} />
       </div>
       <div className="border-t px-4 py-3"><Qidiruv qiymat={search} yoz={setSearch} /></div>
+      <div className="flex gap-2 border-t bg-muted px-4 py-2 text-[13px] text-muted-foreground"><span className="flex-1">Xodim</span><span className="w-12 text-center" data-ru="Приход">Keldi</span><span className="w-12 text-center" data-ru="Уход">Ketdi</span></div>
       <ul className="divide-y border-t">
         {shown.map((p) => {
           const [nom, rang] = badge(p);
           return (
-            <li key={p.login} className="min-h-14 px-4 py-2">
+            <li key={p.login} className="flex min-h-14 items-center gap-2 px-4 py-2">
+              <div className="min-w-0 flex-1">
               <p className="break-words font-medium leading-snug">{p.full_name}</p>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[13px]">
                 <Holat nom={nom} rang={rang} />
                 {p.arrived_time && p.left_early && !p.excused && <Holat nom="Erta ketdi" rang="qizil" />}
-                {p.arrived_time && <span className="tabular-nums text-muted-foreground">{p.arrived_time}{p.left_time && ` – ${p.left_time}`}</span>}
                 <span className="text-muted-foreground">{ROLE_LABELS[p.role] ?? p.role}</span>
                 {p.shift > 0 && <span className="text-muted-foreground">{`${p.shift}-smena`}</span>}
                 {p.excuse_reason && <span className="text-muted-foreground">{p.excuse_reason}</span>}
               </p>
+              <Otishlar l={p.otishlar} />
+              </div>
+              <VaqtUstuni vaqt={p.arrived_time} rang={p.status === "late" ? "sariq" : "yashil"} />
+              <VaqtUstuni vaqt={p.left_time} rang={p.left_early && !p.excused ? "qizil" : undefined} />
             </li>
           );
         })}

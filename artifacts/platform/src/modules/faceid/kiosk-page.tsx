@@ -34,6 +34,7 @@ const VOTE_WINDOW_MS = 1500; // tasdiqlash uchun ovozlar shu oraliqda yig'iladi
 const ANNOUNCE_MS = 5000; // "Darslar boshlandi" e'loni paytida skaner shuncha pauza qiladi
 const TRACK_TTL_MS = 1000; // yuz 1 soniya ko'rinmasa — kuzatuv tugaydi
 const QUIET_MS = 8000; // tanilgan o'quvchi 8 soniya qayta ko'rsatilmaydi
+const OTISH_ORALIGI_MS = 60_000; // shu vaqt ko'rinmay qaytsa, yangi o'tish hisoblanadi
 const QUIET_ALREADY_MS = 15000; // "bugun keldi" kabi eslatmalar — 15 soniya
 const UNKNOWN_GAP_MS = 3000; // "Tanilmadi" xabarlari orasidagi eng kam vaqt
 const SENDING_MS = 60_000; // belgi serverga yetib borishi uchun beriladigan vaqt
@@ -56,6 +57,7 @@ export default function FaceKioskPage() {
   const peopleRef = useRef<KPerson[]>([]);
   const indexRef = useRef<FaceIndex<KPerson>>(buildIndex<KPerson>([]));
   const settingsRef = useRef<Settings>({ late_after: "08:00", notify: true, threshold: 0.48, min_stay: 20, open_from: "06:00", close_after: "14:30", late_until: "10:00" });
+  const oxirgiRef = useRef(new Map<string, number>()); // kim oxirgi marta qachon ko'ringan (server soati)
   const skewRef = useRef(0); // server soati − qurilma soati
   const startsRef = useRef<Record<string, string>>({}); // sinf → birinchi dars boshlanishi (2 smena uchun)
   const outFromRef = useRef<Record<string, string> | null>(null); // 2 smenali maktab: sinf → "ketdi" yoziladigan vaqt
@@ -290,10 +292,16 @@ export default function FaceKioskPage() {
       now: at, clock: time, mode: modeRef.current, minStay: settingsRef.current.min_stay, outFrom: outFromRef.current,
     });
     const base = { login: p.login, name: p.name, cls: p.class_name };
+    const oxirgi = Math.max(oxirgiRef.current.get(p.login) ?? 0, p.arrived_ms ?? 0, p.left_ms ?? 0);
+    oxirgiRef.current.set(p.login, at);
 
     if (action === "already_in" || action === "already_out") {
       shownUntilRef.current.set(p.login, now + QUIET_ALREADY_MS);
       addToast({ kind: action, ...base, time: (action === "already_in" ? p.arrived : p.left) ?? time }, 1600);
+      if (at - oxirgi > OTISH_ORALIGI_MS) {
+        const otish: QueueItem = { student_login: p.login, mode: "in", distance: Number(d.toFixed(3)), device: navigator.userAgent.slice(0, 60), at: Math.round(at), faqat_otish: true };
+        void api("/faceid/scan", { method: "POST", body: JSON.stringify(otish) }).catch((e) => { if (isRetryable(e)) setPending(enqueue(otish)); });
+      }
       return action;
     }
     shownUntilRef.current.set(p.login, now + QUIET_MS);
