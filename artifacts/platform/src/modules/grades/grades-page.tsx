@@ -106,9 +106,10 @@ function Xodim({ holat, rahbar }: { holat: Holat; rahbar: boolean }) {
   const { data: hamma = [], isLoading: s1 } = useListClasses({ query: { queryKey: getListClassesQueryKey() } });
   const { data: tanlov, isLoading: s2 } = useQuery<{ darslar: { sinf: string; fan: string }[] }>({ queryKey: ["uy-vazifa-tanlov"], queryFn: () => api("/uy-vazifa/tanlov"), enabled: !rahbar });
   const { data: baholar = [] } = useBaholar();
-  // Rahbariyat hamma sinfni ko'radi. O'qituvchida o'z sinflari birinchi turadi, jadvallarda faqat o'shalar chiqadi
+  // Rahbariyat hamma sinfni ko'radi. O'qituvchida faqat dars o'tadigan va o'zi rahbar bo'lgan sinflar chiqadi.
+  // Darsi hali jadvalga yozilmagan o'qituvchi jurnalda sinfni hammasidan tanlaydi
   const darslar = tanlov?.darslar ?? [], hammasi = tartib(yagona(hamma.map((c) => c.name))), ozimniki = rahbar ? hammasi : tartib(yagona([user?.class_name, ...darslar.map((d) => d.sinf)]));
-  const sinflar = tab === "jurnal" ? yagona([...ozimniki, ...hammasi]) : ozimniki.filter(mezonli), sinf = sinflar.includes(sinfQ) ? sinfQ : sinflar.find(mezonli) ?? sinflar[0] ?? "";
+  const sinflar = tab === "jurnal" ? (ozimniki.length ? ozimniki : hammasi) : ozimniki.filter(mezonli), sinf = sinflar.includes(sinfQ) ? sinfQ : sinflar.find(mezonli) ?? sinflar[0] ?? "";
   const jurnalda = tab === "jurnal" && !!sinf && mezonli(sinf);
   const { data: sinfFanlari, isLoading: s3 } = useQuery<string[]>({ queryKey: ["mezon-fanlar", sinf], queryFn: () => api(`/mezon/fanlar?sinf=${encodeURIComponent(sinf)}`), enabled: jurnalda });
   const fanlar = yagona([...darslar.filter((d) => d.sinf === sinf).map((d) => d.fan), ...(sinfFanlari ?? []), ...COMMON_SUBJECTS]), fan = fanlar.includes(fanQ) ? fanQ : fanlar[0]!;
