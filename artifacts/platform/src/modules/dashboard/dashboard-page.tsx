@@ -15,6 +15,7 @@ import { AdminDashboard } from "./admin-dashboard";
 import { SuratTugma } from "./surat-tugma";
 import { BolimTugmalar } from "./bolim-tugmalar";
 import { CoinCard } from "./coin-card";
+import { TangaChorlov } from "./tanga-chorlov";
 import { API_BASE } from "./dashboard-shared";
 import { Iqtiboslar } from "./iqtiboslar";
 import { GiftSpot } from "./gift-spot";
@@ -170,6 +171,7 @@ export default function Dashboard() {
       <Iqtiboslar />
 
       <div className="flex flex-wrap gap-2.5">
+        {isStudent && <TangaChorlov />}
         {isStudent && <CoinCard />}
         {winter && <Sovgalarim className={`grow basis-full ${isStudent ? "md:basis-[42%]" : "lg:basis-[42%]"}`} />}
         {canUseFaceId && (

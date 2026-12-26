@@ -40,6 +40,7 @@ router.get("/tanga/my", requireStudent, async (req, res): Promise<void> => {
       next_unvon: UNVONLAR.find(u => u.min_tanga > balance.total && (!u.special || (u.special === "olimpiada" && hasOlimp))) ?? null,
       history,
       look: await getLook(login),
+      pro_rejalar: PRO_REJALAR,
     });
   } catch (err) { replyError(res, err); }
 });
