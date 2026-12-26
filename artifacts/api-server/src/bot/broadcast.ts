@@ -23,7 +23,7 @@ type AnnTarget =
 type AnnState =
   | { step: "idle" }
   | { step: "await_msg"; target: AnnTarget }
-  | { step: "confirm"; target: AnnTarget; messageId: number; taklif?: Taklif }
+  | { step: "confirm"; target: AnnTarget; messageId: number; taklif?: Taklif; albom?: { id: string; xabarlar: number[] } }
   | { step: "confirm_sinf"; target: AnnTarget; tur: SinfTaklif };
 
 const annStates = createSessionStore<AnnState>("bot_announce", { step: "idle" });
@@ -94,12 +94,14 @@ async function annLabel(t: AnnTarget, taklif?: Taklif): Promise<string> {
   return `👤 ${esc(t.name)} (${esc(t.className)}) — shaxsiy xabar`;
 }
 
-async function annSummary(t: AnnTarget, taklif?: Taklif): Promise<string> {
+async function annSummary(t: AnnTarget, taklif?: Taklif, rasmlar = 0): Promise<string> {
   const r = await annRecipients(t, taklif);
   return `📣 <b>E'lon tayyor</b>\n\nKimga: ${await annLabel(t, taklif)}\n` +
     `Qabul qiluvchilar: ${r.chats.length} ta guruh` + (r.students.length ? `, ${r.students.length} ta o'quvchi` : "") +
-    `\n\nYuboramizmi?`;
+    (rasmlar > 1 ? `\nRasm va videolar: ${rasmlar} ta, bitta xabar bo'lib boradi` : "") + `\n\nYuboramizmi?`;
 }
+
+const ALBOM_KUTISH_MS = 2000; // albomning qolgan rasmlari yetib kelishi uchun
 
 const annConfirmKb = () => new InlineKeyboard().text("✅ Yuborish", "an:go").row().text("❌ Bekor qilish", "an:x");
 
@@ -194,7 +196,7 @@ export function registerBroadcast(priv: Composer<Context>): void {
   async function annSetTarget(ctx: Context, t: AnnTarget): Promise<void> {
     setA(ctx.from!.id, { step: "await_msg", target: t });
     const text = `✍️ <b>E'lon matnini yuboring</b>\n\nKimga: ${await annLabel(t)}\n\n` +
-      "Matn, rasm, video, fayl yoki ovozli xabar bo'lishi mumkin.\n\nYoki platformaga qiziqtiradigan tayyor xabarni tanlang. Avval sizga ko'rsatiladi:";
+      "Matn, rasm, video, fayl yoki ovozli xabar bo'lishi mumkin. Bir nechta rasmni birga tashlasangiz, bitta xabar bo'lib boradi.\n\nYoki platformaga qiziqtiradigan tayyor xabarni tanlang. Avval sizga ko'rsatiladi:";
     const kb = new InlineKeyboard();
     if (t.kind !== "student") kb.text(SINF_TAKLIF.bellashuv, "an:ts:bellashuv").row().text(SINF_TAKLIF.savol, "an:ts:savol").row();
     kb.text("🪙 Tanga ishlang, Pro oling", "an:tv:tanga").row();
@@ -303,12 +305,26 @@ export function registerBroadcast(priv: Composer<Context>): void {
       await ctx.reply("⛔ Bu manzilga e'lon yuborishga ruxsatingiz yo'q.");
       return;
     }
-    setA(ctx.from.id, { step: "confirm", target, messageId: ctx.message.message_id });
-    await ctx.reply(await annSummary(target), {
-      parse_mode: "HTML",
-      reply_parameters: { message_id: ctx.message.message_id },
-      reply_markup: annConfirmKb(),
-    });
+    // Bir nechta rasm birga tashlansa, Telegram har birini alohida xabar qilib beradi. Hammasi bitta e'longa yig'iladi.
+    // Holat shu yerda qayta o'qiladi: rasmlar bir vaqtda kelganda biri ikkinchisini o'chirib yubormasin
+    const messageId = ctx.message.message_id, guruh = ctx.message.media_group_id, hozir = getA(ctx.from.id);
+    if (guruh && hozir.step === "confirm" && hozir.albom?.id === guruh) {
+      setA(ctx.from.id, { ...hozir, albom: { id: guruh, xabarlar: [...hozir.albom.xabarlar, messageId] } });
+      return;
+    }
+    setA(ctx.from.id, { step: "confirm", target, messageId, ...(guruh ? { albom: { id: guruh, xabarlar: [messageId] } } : {}) });
+    const javob = async () => {
+      const yigildi = getA(ctx.from.id), soni = yigildi.step === "confirm" && yigildi.albom?.id === guruh ? yigildi.albom?.xabarlar.length ?? 0 : 0;
+      if (guruh && !soni) return; // shu orada bekor qilindi yoki boshqa xabar tashlandi
+      await ctx.reply(await annSummary(target, undefined, soni), {
+        parse_mode: "HTML",
+        reply_parameters: { message_id: messageId },
+        reply_markup: annConfirmKb(),
+      });
+    };
+    if (!guruh) { await javob(); return; }
+    // Kutilmaydi: bot shu payt qolgan rasmlarni qabul qilishi kerak
+    void sleep(ALBOM_KUTISH_MS).then(javob).catch((err: unknown) => logger.warn({ err }, "Albom e'loniga javob yuborilmadi"));
   });
 
   priv.callbackQuery("an:go", async (ctx) => {
@@ -334,17 +350,19 @@ export function registerBroadcast(priv: Composer<Context>): void {
     }
     const r = await annRecipients(st.target, st.taklif);
     const extra = st.taklif ? { reply_markup: taklifTugmalari(ctx.me.username) } : {}; // nusxada tugmalar o'zi ko'chmaydi
+    const albom = st.albom && st.albom.xabarlar.length > 1 ? [...st.albom.xabarlar].sort((x, y) => x - y) : null;
+    const nusxa = (chatId: number) => (albom ? ctx.api.copyMessages(chatId, ctx.from.id, albom) : ctx.api.copyMessage(chatId, ctx.from.id, st.messageId, extra));
     let ok = 0;
     for (const chatId of r.chats) {
       try {
         if (st.taklif && (await getLinkedChat(chatId))?.til === "ru") await taklifYubor(ctx.api, chatId, st.taklif, ctx.me.username, "ru");
-        else await ctx.api.copyMessage(chatId, ctx.from.id, st.messageId, extra);
+        else await nusxa(chatId);
         ok++;
       } catch (err) { logger.warn({ err, chat: chatId }, "E'lon guruhga yuborilmadi"); }
       await sleep(60);
     }
     for (const tgId of r.students) {
-      try { await ctx.api.copyMessage(tgId, ctx.from.id, st.messageId, extra); ok++; }
+      try { await nusxa(tgId); ok++; }
       catch (err) { logger.warn({ err, tg: tgId }, "E'lon o'quvchiga yuborilmadi"); }
       await sleep(60);
     }
