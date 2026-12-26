@@ -197,6 +197,7 @@ export function registerBroadcast(priv: Composer<Context>): void {
       "Matn, rasm, video, fayl yoki ovozli xabar bo'lishi mumkin.\n\nYoki platformaga qiziqtiradigan tayyor xabarni tanlang. Avval sizga ko'rsatiladi:";
     const kb = new InlineKeyboard();
     if (t.kind !== "student") kb.text(SINF_TAKLIF.bellashuv, "an:ts:bellashuv").row().text(SINF_TAKLIF.savol, "an:ts:savol").row();
+    kb.text("🪙 Tanga ishlang, Pro oling", "an:tv:tanga").row();
     kb.text("🎓 Sertifikat oling", "an:tv:sertifikat").row().text("🎬 Video: o'quvchi va ota-onalarga", "an:tv:oquvchi").row();
     if (t.kind === "all" || t.kind === "school") kb.text("🎬 Video: o'qituvchilarga", "an:tv:ustoz").row();
     kb.text("❌ Bekor qilish", "an:x");
@@ -237,7 +238,7 @@ export function registerBroadcast(priv: Composer<Context>): void {
   });
 
   // Tayyor taklif: video avval shu odamning o'ziga keladi, guruhga faqat "Yuborish" bosilsa ketadi
-  priv.callbackQuery(/^an:tv:(oquvchi|ustoz|sertifikat)$/, async (ctx) => {
+  priv.callbackQuery(/^an:tv:(oquvchi|ustoz|sertifikat|tanga)$/, async (ctx) => {
     const st = getA(ctx.from.id);
     if (st.step === "idle") { await ctx.answerCallbackQuery("Sessiya tugagan."); return; }
     const { target } = st, taklif = ctx.match[1] as Taklif;

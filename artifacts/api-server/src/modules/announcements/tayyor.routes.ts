@@ -14,7 +14,7 @@ import { ANNOUNCEMENT_MANAGERS as MANAGERS } from "./audience.js";
 const router: IRouter = Router();
 const guard = requireRole(...MANAGERS, "teacher", "sinf_rahbari", "boshlangich_oqituvchi");
 
-const TURLAR = ["bellashuv", "savol", "sertifikat", "oquvchi", "ustoz"] as const;
+const TURLAR = ["bellashuv", "savol", "tanga", "sertifikat", "oquvchi", "ustoz"] as const;
 type Tur = (typeof TURLAR)[number];
 interface Guruh { chat_id: string; sinf_id: string | null; sinf: string; maktab: string; til: Til }
 
@@ -76,7 +76,7 @@ router.get("/announcements/tayyor/namuna", guard, async (req, res): Promise<void
 
 // Namunadagi rasm va videolar. Bular guruhlarga ochiq tarqatiladi, maxfiy emas: <img> va <video> token yubora olmaydi
 router.get("/announcements/tayyor/fayl/:tur", (req, res): void => {
-  const tur = (["sertifikat", "oquvchi", "ustoz"] as const).find((t) => t === req.params["tur"]);
+  const tur = (["tanga", "sertifikat", "oquvchi", "ustoz"] as const).find((t) => t === req.params["tur"]);
   if (!tur) { res.status(404).json({ error: "Topilmadi" }); return; }
   res.sendFile(taklifFayli(tur), { maxAge: "1h" });
 });
