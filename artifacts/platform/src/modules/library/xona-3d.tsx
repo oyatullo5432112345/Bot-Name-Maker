@@ -308,7 +308,7 @@ export default function Xona3D({ books, davom, onSelect, onDavom, onXato }: { bo
         <div className="flex max-w-full gap-1 rounded-2xl bg-black/55 p-1">
           {(Object.keys(NUQTA) as Nuqta[]).map((n) => (
             <button key={n} onClick={() => { setNuqta(n); b.current?.yur(n); }} aria-pressed={nuqta === n}
-              className={`min-h-10 rounded-xl px-2.5 text-[13px] font-semibold leading-tight sm:px-4 sm:text-sm ${nuqta === n ? "bg-white text-neutral-900" : "text-white hover:bg-white/15"}`}>{NUQTA[n].nom}</button>
+              className={`min-h-10 whitespace-nowrap rounded-xl px-2 text-[13px] font-semibold leading-tight min-[400px]:px-2.5 sm:px-4 sm:text-sm ${nuqta === n ? "bg-white text-neutral-900" : "text-white hover:bg-white/15"}`}>{NUQTA[n].nom}</button>
           ))}
         </div>
       </div>
