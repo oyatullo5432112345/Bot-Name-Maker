@@ -1,5 +1,7 @@
 import bpy, math, random, sys, os
-from mathutils import Vector
+from mathutils import Vector, Matrix, Euler
+# PH: Poly Haven'dan yuklangan CC0 model, sirt va osmon papkasi (ro'yxati README.md da)
+PH=os.environ['PH']
 D=os.path.dirname(os.path.abspath(__file__)); random.seed(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; C=S.collection
@@ -43,11 +45,25 @@ def img(n,f,rough=.9,bump=0):
     return m
 def emi(n,c,s):
     m=mat(n); P=m.node_tree.nodes['Principled BSDF']; P.inputs['Emission Color'].default_value=lin(c); P.inputs['Emission Strength'].default_value=s; P.inputs['Base Color'].default_value=lin(c); return m
-YONG=wood('yongoq','#3b1f10','#7a4a28',(9,9,1)); YONGX=wood('yongoqx','#3b1f10','#7a4a28',(1,9,9)); YONGY=wood('yongoqy','#3b1f10','#7a4a28',(9,1,9))
-POL=wood('pol','#8a5a30','#c08a54',(1,14,1),.3,(1.5,.14)); DEVOR=mat('devor','#e9e0cf',.85); SHIFT=mat('shift','#f3eee4',.9)
+def sirt(n,pap,olch,burish=(0,0,0),rang=None,nor=.6,siljit=True,gad=1,tekis=0):
+    """Poly Haven sirti, qutiga proyeksiya bilan (UV shart emas); olch: rasm eni, metr"""
+    m=mat(n); nt=m.node_tree; L=nt.links; P=nt.nodes['Principled BSDF']; tc=nod(m,'ShaderNodeTexCoord'); mp=nod(m,'ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/olch,)*3; mp.inputs['Rotation'].default_value=[math.radians(a) for a in burish]; L.new(tc.outputs['Object'],mp.inputs[0]); v=mp.outputs[0]
+    if siljit:
+        oi=nod(m,'ShaderNodeObjectInfo'); mu=nod(m,'ShaderNodeMath',operation='MULTIPLY'); mu.inputs[1].default_value=37; ad=nod(m,'ShaderNodeVectorMath',operation='ADD'); L.new(oi.outputs['Random'],mu.inputs[0]); L.new(v,ad.inputs[0]); L.new(mu.outputs[0],ad.inputs[1]); v=ad.outputs[0]
+    def t(f,cs):
+        i=nod(m,'ShaderNodeTexImage',projection='BOX',projection_blend=.1); i.image=bpy.data.images.load(f"{PH}/t/{pap}/{f}.jpg",check_existing=True); i.image.colorspace_settings.name=cs; L.new(v,i.inputs[0]); return i.outputs[0]
+    c=t('rang','sRGB')
+    if rang: mx=nod(m,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY'); mx.inputs[0].default_value=1; L.new(c,mx.inputs[6]); mx.inputs[7].default_value=rang+(1,); c=mx.outputs[2]
+    if tekis: mx=nod(m,'ShaderNodeMix',data_type='RGBA'); mx.inputs[0].default_value=tekis; L.new(c,mx.inputs[6]); mx.inputs[7].default_value=lin('#efe6d6'); c=mx.outputs[2]
+    L.new(c,P.inputs['Base Color']); g=t('gad','Non-Color'); gm=nod(m,'ShaderNodeMath',operation='MULTIPLY'); gm.inputs[1].default_value=gad; L.new(g,gm.inputs[0]); L.new(gm.outputs[0],P.inputs['Roughness'])
+    b=nod(m,'ShaderNodeBump'); b.inputs['Strength'].default_value=nor; b.inputs['Distance'].default_value=.003; L.new(g,b.inputs['Height']); L.new(b.outputs[0],P.inputs['Normal']); return m
+YR=(1.22,.80,.42); YONG=sirt('yongoq','european_walnut_veneer_05',1.4,rang=YR,gad=.85); YONGX=sirt('yongoqx','european_walnut_veneer_05',1.4,(0,90,0),YR,gad=.85); YONGY=sirt('yongoqy','european_walnut_veneer_05',1.4,(90,0,0),YR,gad=.85)
+POL=sirt('pol','herringbone_parquet',1.9,rang=(1.0,.86,.72),siljit=False,gad=.62,nor=.9); DEVOR=sirt('devor','painted_plaster_wall',2.2,rang=(2.0,2.05,2.05),siljit=False,nor=.3,tekis=.72); SHIFT=mat('shift','#f3eee4',.9)
 OLTIN=mat('oltin','#c99a45',.25,1); QORA=mat('qora','#1c1a18',.4,.6); SHISHA=mat('shisha','#ffffff',.05,0,Transmission_Weight=1,IOR=1.1)
-CHARM=mat('charm','#5a2a16',.42,0,Coat_Weight=.2); YASHIL=mat('yashil','#0f4a3a',.7,0,Sheen_Weight=.5); BARG=mat('barg','#2f6b2f',.5,0,Subsurface_Weight=.1); TUVAK=mat('tuvak','#e8ecee',.25); QOGOZ=mat('qogoz','#efe4c8',.85)
-GILAM=img('gilam','gilam.png',.95,.25); LAGAN=img('lagan','lagan.png',.12)
+CHARM=mat('charm','#5a2a16',.42,0,Coat_Weight=.2); YASHIL=mat('yashil','#0f4a3a',.7,0,Sheen_Weight=.5); BARG=mat('barg','#2f6b2f',.5,0,Subsurface_Weight=.1); TUVAK=mat('tuvak','#e8ecee',.25); QOGOZ=mat('qogoz','#efe4c8',.85); VARAQ=mat('varaq','#d9c9a4',.95)
+GILAM=img('gilam','gilam.png',.95,.25); nt=GILAM.node_tree; P=nt.nodes['Principled BSDF']; k=P.inputs['Base Color'].links[0].from_socket; tc=nod(GILAM,'ShaderNodeTexCoord'); mp=nod(GILAM,'ShaderNodeMapping'); mp.inputs['Scale'].default_value=(3,60,1); n1=nod(GILAM,'ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=1; n1.inputs['Detail'].default_value=8; n1.inputs['Roughness'].default_value=.7; mr=nod(GILAM,'ShaderNodeMapRange'); mr.inputs[1].default_value=.25; mr.inputs[2].default_value=.75; mr.inputs[3].default_value=.62; mr.inputs[4].default_value=1.35; mx=nod(GILAM,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY'); mx.inputs[0].default_value=1
+for a,b in((tc.outputs['Object'],mp.inputs[0]),(mp.outputs[0],n1.inputs['Vector']),(n1.outputs[0],mr.inputs[0]),(k,mx.inputs[6]),(mr.outputs[0],mx.inputs[7]),(mx.outputs[2],P.inputs['Base Color'])): nt.links.new(a,b)
+P.inputs['Sheen Weight'].default_value=.35; STOLX=sirt('stolx','european_walnut_veneer_05',1.1,(0,90,0),(.95,.56,.29),gad=.55); LAGAN=img('lagan','lagan.png',.12)
 def box(x,y,z,sx,sy,sz,m,bev=0.004,rot=0,name='b'):
     me=bpy.data.meshes.get('kub') or bpy.data.meshes.new('kub')
     if not me.polygons:
@@ -64,6 +80,30 @@ def ball(x,y,z,r,m,s=(1,1,1)):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=40,ring_count=24,radius=r,location=(x,y,z)); o=bpy.context.object; o.scale=s; o.data.materials.append(m)
     for p in o.data.polygons: p.use_smooth=True
     return o
+def kitob(M,w,dp,h,m):
+    """M: joyi (kitob tagi markazi, tirqishi +y tomonda)"""
+    q=[(-.5*w,-dp/2)]+[(w/2*math.sin(a),dp/2-w*.32+w*.32*math.cos(a)) for a in [math.radians(-90+22.5*k) for k in range(9)]]+[(.5*w,-dp/2)]; tt=min(.0028,w*.12); ich=[(max(-w/2+tt,min(w/2-tt,x)),y if k in(0,len(q)-1) else y-tt) for k,(x,y) in enumerate(q)]; n=len(q); vs=[(x,y,z) for z in(0,h) for x,y in q]+[(x,y,z) for z in(0,h) for x,y in ich]; F=[]
+    for k in range(n-1): F+=[(k,k+1,n+k+1,n+k),(2*n+k+1,2*n+k,3*n+k,3*n+k+1),(n+k,n+k+1,3*n+k+1,3*n+k),(k+1,k,2*n+k,2*n+k+1)]
+    c=len(F); F+=[(0,n,3*n,2*n),(2*n-1,n-1,3*n-1,4*n-1)]; b=len(vs); u=.004; vs+=[(x,max(y,-dp/2+.004),z) for z in(u,h-u) for x,y in ich]; pp=len(F); F+=[tuple(b+n+k for k in range(n)),tuple(b+k for k in reversed(range(n))),(b,b+n,b+2*n-1,b+n-1)]
+    me=bpy.data.meshes.new('kt'); me.from_pydata(vs,[],F); me.materials.append(m); me.materials.append(VARAQ)
+    for i,p in enumerate(me.polygons):
+        p.material_index=int(i>=pp); p.use_smooth=i%4==0 and 4<=i<c-4
+    o=bpy.data.objects.new('kt',me); o.matrix_world=M; C.objects.link(o); return o
+_mod={}
+def model(a,x,y,z,s=1,rot=0,nom=None,rang=None):
+    """Poly Haven modeli: ostki markazi (x,y,z) ga. nom: faqat shu so'zli bo'laklar; rang: och matosini bo'yash"""
+    if (a,nom) not in _mod:
+        old=set(S.objects); bpy.ops.import_scene.gltf(filepath=f"{PH}/m/{a}/{a}.gltf"); N=[o for o in S.objects if o not in old]; bpy.context.view_layer.update(); L=[]
+        for o in N:
+            if o.type=='MESH' and (not nom or any(k in o.name for k in nom.split())): L.append((o.data,o.matrix_world.copy()))
+        P=[mw@v.co for me,mw in L for v in me.vertices]; lo=[min(p[k] for p in P) for k in range(3)]; hi=[max(p[k] for p in P) for k in range(3)]; T=Matrix.Translation((-(lo[0]+hi[0])/2,-(lo[1]+hi[1])/2,-lo[2])); _mod[a,nom]=[(me,T@mw) for me,mw in L]
+        for o in N: bpy.data.objects.remove(o)
+        if rang:
+            for m in {m for me,_ in L for m in me.materials}:
+                nt=m.node_tree; b=nt.nodes['Principled BSDF']; c=b.inputs['Base Color'].links[0].from_socket; bw=nod(m,'ShaderNodeRGBToBW'); r=nod(m,'ShaderNodeMapRange'); r.inputs[1].default_value=.16; r.inputs[2].default_value=.3; mu=nod(m,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY'); mu.inputs[7].default_value=lin(rang); nt.links.new(c,bw.inputs[0]); nt.links.new(bw.outputs[0],r.inputs[0]); nt.links.new(r.outputs[0],mu.inputs[0]); nt.links.new(c,mu.inputs[6]); nt.links.new(mu.outputs[2],b.inputs['Base Color']); g=b.inputs['Roughness'].links[0].from_socket; mk=nod(m,'ShaderNodeMath',operation='MAXIMUM'); mk.inputs[1].default_value=.58; nt.links.new(g,mk.inputs[0]); nt.links.new(mk.outputs[0],b.inputs['Roughness'])
+    M=Matrix.Translation((x,y,z))@Matrix.Rotation(rot,4,'Z')@Matrix.Scale(s,4); r=[]
+    for me,mw in _mod[a,nom]: o=bpy.data.objects.new(a,me); o.matrix_world=M@mw; C.objects.link(o); r.append(o)
+    return r
 X,Y,Z=4,3,3.3
 # pol, shift, devorlar
 box(0,0,-.05,8.4,6.4,.1,POL,0); box(0,0,Z+.05,8.4,6.4,.1,SHIFT,0)
@@ -78,34 +118,40 @@ for c,w in W:
     for y in(c-w/2,c,c+w/2): box(-X-.06,y,(zb+zt)/2,.08,.06,zt-zb,SHIFT)
     for z in(zb+.04,(zb+zt)/2+.45,zt): box(-X-.06,c,z,.08,w,.06,SHIFT)
     # parda
-    PARDA=bpy.data.materials.get('parda') or mat('parda','#efe3cb',.9,0,Transmission_Weight=0,Sheen_Weight=.3)
+    PARDA=bpy.data.materials.get('parda') or mat('parda','#efe6d6',.9,0,Transmission_Weight=0,Sheen_Weight=.3)
     for s in(-1,1):
-        n=90; vs=[]; 
+        n=160; vs=[]; 
         for i in range(n+1):
-            t=i/n; y=c+s*(w/2+.22-.42*t); x=-X+.12+.035*math.sin(t*34)
+            t=i/n; y=c+s*(w/2+.22-.42*t); x=-X+.12+.034*math.sin(t*46+.8*math.sin(t*9))+.012*math.sin(t*113)
             vs+= [(x,y,.03),(x-.0,y,3.02)]
         me=bpy.data.meshes.new('p'); me.from_pydata(vs,[],[(2*i,2*i+2,2*i+3,2*i+1) for i in range(n)]); me.materials.append(PARDA)
         for p in me.polygons: p.use_smooth=True
         o=bpy.data.objects.new('p',me); C.objects.link(o)
     cyl(-X+.12,c,3.05,.016,w+.8,OLTIN,rot=(math.pi/2,0,0))
-# tashqari: osmon va daraxtlar
-tash=mat('tash'); nt=tash.node_tree; P=nt.nodes['Principled BSDF']; tc=nod(tash,'ShaderNodeTexCoord'); sp=nod(tash,'ShaderNodeSeparateXYZ'); ns=nod(tash,'ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=1.1; ns.inputs['Detail'].default_value=6
-ad=nod(tash,'ShaderNodeMath',operation='MULTIPLY_ADD'); ad.inputs[1].default_value=1.2; cr=nod(tash,'ShaderNodeValToRGB'); nt.links.new(tc.outputs['Object'],sp.inputs[0]); nt.links.new(tc.outputs['Object'],ns.inputs['Vector']); nt.links.new(ns.outputs['Fac'],ad.inputs[0]); mr=nod(tash,'ShaderNodeMapRange'); mr.inputs['From Min'].default_value=-3; mr.inputs['From Max'].default_value=5; nt.links.new(sp.outputs['Z'],mr.inputs[0]); s2=nod(tash,'ShaderNodeMath',operation='SUBTRACT'); s2.inputs[0].default_value=0; nt.links.new(mr.outputs[0],ad.inputs[2]); nt.links.new(ad.outputs[0],cr.inputs[0])
-E=cr.color_ramp.elements; E[0].position=.62; E[0].color=lin('#5f7f45'); E[1].position=1.45 if False else 1; E[1].color=lin('#cfe4f7'); e=E.new(.8); e.color=lin('#8fae6a'); e=E.new(.87); e.color=lin('#dfe9ee')
-nt.links.new(cr.outputs[0],P.inputs['Emission Color']); P.inputs['Emission Strength'].default_value=1.1; P.inputs['Base Color'].default_value=(0,0,0,1)
-o=box(-9,0,2,.05,22,10,tash,0); o.visible_shadow=False
 # shift to'sinlari va karniz
 for x in(-2.7,-.9,.9,2.7): box(x,0,Z-.08,.16,6,.16,YONGY,.01)
-for y in(-Y+.03,): box(0,y,.07,8,.03,.14,YONGX)
+for y in(-Y+.03,Y-.03): box(0,y,Z-.05,8,.07,.1,SHIFT,.02); box(0,y,.07,8,.03,.14,YONGX)
+for x in(-X+.03,X-.03): box(x,0,Z-.05,.07,6,.1,SHIFT,.02)
+box(-X+.015,0,.07,.03,6,.14,YONGY,.006)
 # --- javonlar
 kit=[]
-SP=['#6b1f1f','#1f3a5f','#1e4d3a','#5a3a1a','#7a5a22','#3a2350','#8a6a3a','#2a2a2e','#a33b2a','#c2a46a','#27506b','#e0d3b4']
+SP=['#5a1a1a','#1f3a5f','#1e4d3a','#5a3a1a','#7a5a22','#3a2350','#8a6a3a','#2a2a2e','#7a2a20','#c2a46a','#27506b','#e0d3b4']
 SPM=[]
 for i,c in enumerate(SP):
     m=mat(f'sp{i}',c,.55); nt=m.node_tree; P=nt.nodes['Principled BSDF']; tc=nod(m,'ShaderNodeTexCoord'); sx=nod(m,'ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Generated'],sx.inputs[0])
     w=nod(m,'ShaderNodeValToRGB'); w.color_ramp.interpolation='CONSTANT'; el=w.color_ramp.elements; el[0].position=0; el[0].color=(0,0,0,1); el[1].position=.12+.02*(i%3); el[1].color=(1,1,1,1)
-    for q,v in((.15+.02*(i%3),0),(.62+.03*(i%4),1),(.65+.03*(i%4),0),(.84,1),(.87,0)): ee=el.new(q); ee.color=(v,v,v,1)
-    nt.links.new(sx.outputs['Z'],w.inputs[0]); mx=nod(m,'ShaderNodeMix',data_type='RGBA'); mx.inputs[6].default_value=lin(c); mx.inputs[7].default_value=lin('#d9b05c' if i!=9 and i!=11 else '#6b1f1f'); nt.links.new(w.outputs[0],mx.inputs[0]); nt.links.new(mx.outputs[2],P.inputs['Base Color']); SPM.append(m)
+    for q,v in((.135+.02*(i%3),0),(.62+.03*(i%3),1),(.632+.03*(i%3),0),(.84,1),(.855,0),(.9,1),(.908,0)): ee=el.new(q); ee.color=(v,v,v,1)
+    oi=nod(m,'ShaderNodeObjectInfo'); hs=nod(m,'ShaderNodeHueSaturation'); hs.inputs['Color'].default_value=lin(c)
+    for k,a,b,f in(('Hue',.475,.525,1),('Saturation',.5,.95,7.3),('Value',.55,1.5,3.7)):
+        fr=nod(m,'ShaderNodeMath',operation='MULTIPLY'); fr.inputs[1].default_value=f; ff=nod(m,'ShaderNodeMath',operation='FRACT'); mr=nod(m,'ShaderNodeMapRange'); mr.inputs[3].default_value=a; mr.inputs[4].default_value=b; nt.links.new(oi.outputs['Random'],fr.inputs[0]); nt.links.new(fr.outputs[0],ff.inputs[0]); nt.links.new(ff.outputs[0],mr.inputs[0]); nt.links.new(mr.outputs[0],hs.inputs[k])
+    # zarhal yozuv: tirqish o'rtasida, chiziqlar orasida
+    mp=nod(m,'ShaderNodeMapping'); mp.inputs['Scale'].default_value=(5,.1,46); av=nod(m,'ShaderNodeVectorMath',operation='ADD'); nt.links.new(tc.outputs['Generated'],mp.inputs[0]); nt.links.new(mp.outputs[0],av.inputs[0]); nt.links.new(oi.outputs['Random'],av.inputs[1]); nz=nod(m,'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=1; nz.inputs['Detail'].default_value=3; nt.links.new(av.outputs[0],nz.inputs['Vector'])
+    def oraliq(chiq,a,b):
+        p=nod(m,'ShaderNodeMath',operation='GREATER_THAN'); p.inputs[1].default_value=a; q=nod(m,'ShaderNodeMath',operation='LESS_THAN'); q.inputs[1].default_value=b; k=nod(m,'ShaderNodeMath',operation='MULTIPLY'); nt.links.new(chiq,p.inputs[0]); nt.links.new(chiq,q.inputs[0]); nt.links.new(p.outputs[0],k.inputs[0]); nt.links.new(q.outputs[0],k.inputs[1]); return k.outputs[0]
+    def kop(a,b,op='MULTIPLY'): k=nod(m,'ShaderNodeMath',operation=op); nt.links.new(a,k.inputs[0]); nt.links.new(b,k.inputs[1]); return k.outputs[0]
+    yoz=kop(kop(oraliq(nz.outputs[0],.52,2),oraliq(sx.outputs['X'],.24,.76)),kop(oraliq(sx.outputs['Z'],.68,.81),oraliq(sx.outputs['Y'],.8,2))); nt.links.new(sx.outputs['Z'],w.inputs[0]); zar=kop(kop(w.outputs[0],oraliq(sx.outputs['Y'],.75,2)),yoz,'MAXIMUM')
+    gn=nod(m,'ShaderNodeTexNoise'); gn.inputs['Scale'].default_value=60; gn.inputs['Detail'].default_value=6; to=nod(m,'ShaderNodeTexCoord'); nt.links.new(to.outputs['Object'],gn.inputs['Vector']); gr=nod(m,'ShaderNodeMapRange'); gr.inputs[3].default_value=.32; gr.inputs[4].default_value=.8; nt.links.new(gn.outputs[0],gr.inputs[0]); nt.links.new(gr.outputs[0],P.inputs['Roughness']); bu=nod(m,'ShaderNodeBump'); bu.inputs['Strength'].default_value=.25; bu.inputs['Distance'].default_value=.001; nt.links.new(gn.outputs[0],bu.inputs['Height']); nt.links.new(bu.outputs[0],P.inputs['Normal']); nt.links.new(zar,P.inputs['Metallic'])
+    mx=nod(m,'ShaderNodeMix',data_type='RGBA'); nt.links.new(hs.outputs[0],mx.inputs[6]); mx.inputs[7].default_value=lin('#d9b05c' if i!=9 and i!=11 else '#6b1f1f'); nt.links.new(zar,mx.inputs[0]); nt.links.new(mx.outputs[2],P.inputs['Base Color']); SPM.append(m)
 def lagan(x,y,z,r,rot):
     o=cyl(x,y,z,r,.025,LAGAN,r*.9,rot=rot); me=o.data; uv=me.uv_layers.active
     for p in me.polygons:
@@ -118,10 +164,14 @@ def qator(o,d,uz,z,h,chuq):
         if q<=0: guruh=random.randrange(len(SPM)); q=random.randint(2,9); hh=h*random.uniform(.68,.94); w0=random.uniform(.022,.05)
         q-=1; w=w0*random.uniform(.95,1.05) if random.random()<.8 else random.uniform(.02,.055)
         if t+w>uz: break
-        if random.random()<.018: t+=random.uniform(.05,.14); continue
+        if random.random()<.012 and t+.2<uz: # yotqizib qo'yilgan kitoblar
+            zz=z
+            for _ in range(random.randint(2,4)): th=random.uniform(.025,.045); p=o+d*(t+.1)+n*.17; kitob(Matrix.Translation((p.x,p.y,zz+th/2))@Matrix.Rotation(rot+math.pi+random.uniform(-.08,.08),4,'Z')@Matrix.Rotation(math.pi/2,4,'Y')@Matrix.Translation((0,0,-.09)),th,random.uniform(.2,.24),.18,random.choice(SPM)); zz+=th
+            t+=.2; q=0; continue
         dp=random.uniform(.17,.21); hk=hh*random.uniform(.97,1.02); p=o+d*(t+w/2)+n*(dp/2+random.uniform(.015,.035))
-        box(p.x,p.y,z+hk/2,w*.96,dp,hk,SPM[guruh],.003,rot); t+=w
+        kitob(Matrix.Translation((p.x,p.y,z))@Matrix.Rotation(rot+math.pi,4,'Z')@Matrix.Rotation(random.gauss(0,.006),4,'Y'),w*.96,dp,hk,SPM[guruh]); t+=w
 DEPTH=.34
+import itertools; JIHOZ=itertools.cycle([('marble_bust_01',.62,0),'lagan',('brass_vase_03',1.5,0),('horse_statue_01',1.35,.3),('mantel_clock_01',.86,0),'lagan',('ceramic_vase_01',.78,0),('potted_plant_04',1.1,0)])
 def javon(o,d,bol,teshik=None):
     """bol: bo'limlar eni ro'yxati; teshik: shu bo'limlar o'rnida vitrina"""
     n=Vector((-d.y,d.x,0)); rot=math.atan2(d.y,d.x); t=0; tot=sum(bol)
@@ -139,7 +189,10 @@ def javon(o,d,bol,teshik=None):
         for z in zs:
             if z>.2: tax(t+w/2,z,w-.04,.03,DEPTH,HM)
             if random.random()<.1 and not teshik: 
-                p=o+d*(t+w/2)+n*.2; lagan(p.x,p.y,z+.165,.145,(math.pi/2-.2,0,rot)); continue
+                yon=.32; tur=next(JIHOZ); p=o+d*(t+yon/2+.02)+n*.19
+                if tur=='lagan': lagan(p.x,p.y,z+.165,.145,(math.pi/2-.2,0,rot))
+                else: model(tur[0],p.x,p.y,z+.016,tur[1],rot+tur[2])
+                qator(o+d*(t+yon+.03),d,w-.06-yon,z+.016,.33,DEPTH); continue
             qator(o+d*(t+.03),d,w-.06,z+.016,.33,DEPTH)
         t+=w
     tax(t,1.45,.045,2.7)
@@ -155,65 +208,61 @@ def vlamp(x,y,rot):
     cyl(x,y,2.36,.02,2.1,OLTIN,rot=(0,math.pi/2,rot)); 
     bpy.ops.object.light_add(type='AREA',location=(x+.16*math.sin(rot)*1,y-.16*math.cos(rot),2.34)); l=bpy.context.object; l.data.shape='RECTANGLE'; l.data.size=2.3; l.data.size_y=.06; l.data.energy=34; l.data.color=(1,.82,.6); l.rotation_euler=(math.radians(28),0,rot); l.visible_camera=False
 vlamp(0,Y-.42,0); vlamp(X-.42,.05,-math.pi/2)
+for z in VIT[1:]: # javon tagidagi yashirin chiroqlar
+    for x,y,r in((0,Y-.3,0),(X-.3,-.0,-math.pi/2)): bpy.ops.object.light_add(type='AREA',location=(x,y,z-.03)); l=bpy.context.object; l.data.shape='RECTANGLE'; l.data.size=2.3; l.data.size_y=.04; l.data.energy=9; l.data.color=(1,.82,.6); l.rotation_euler=(math.radians(20),0,r); l.visible_camera=False
 # gilam, stol
 g=box(-.35,-.2,.012,3.9,2.25,.024,GILAM,.004); me=g.data; uv=me.uv_layers.new()
 for p in me.polygons:
     for li in p.loop_indices: v=me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv=(v.x/3.9+.5,v.y/2.25+.5)
 def stol(x,y,sx,sy,h):
-    box(x,y,h,sx,sy,.05,YONGX,.012); box(x,y,h-.07,sx-.12,sy-.12,.09,YONGX)
+    box(x,y,h,sx,sy,.05,STOLX,.012); box(x,y,h-.07,sx-.12,sy-.12,.09,YONGX)
     for a in(-1,1):
         for b in(-1,1): cyl(x+a*(sx/2-.1),y+b*(sy/2-.1),h/2-.02,.028,h-.04,YONG,.042)
 stol(-.5,-.15,1.7,.85,.76)
+SAHIFA=img('sahifa','sahifa.png',.85)
 def ochiq(x,y,z,rot,s=1):
     n=24; vs=[];w=.19*s;l=.26*s
     for i in range(2*n+1):
         t=i/n-1; zz=.03*s*(1-abs(t))**.35*(abs(t)**.25)+.004+ .012*s*math.sin(abs(t)*math.pi)
         if i==n: zz=.006
         for yy in(-l/2,l/2): vs.append((t*w,yy,zz))
-    me=bpy.data.meshes.new('oc'); me.from_pydata(vs,[],[(2*i,2*i+2,2*i+3,2*i+1) for i in range(2*n)]); me.materials.append(QOGOZ); o=bpy.data.objects.new('oc',me); C.objects.link(o); o.location=(x,y,z); o.rotation_euler=(0,0,rot)
+    me=bpy.data.meshes.new('oc'); me.from_pydata(vs,[],[(2*i,2*i+2,2*i+3,2*i+1) for i in range(2*n)]); me.materials.append(SAHIFA); o=bpy.data.objects.new('oc',me); C.objects.link(o); o.location=(x,y,z); o.rotation_euler=(0,0,rot)
     so=o.modifiers.new('s','SOLIDIFY'); so.thickness=.004
     for p in me.polygons:p.use_smooth=True
     box(x,y,z+.003,2*w+.02,l+.02,.006,SPM[0],.002,rot)
-    for a in(-1,1):
-        for k in range(11):
-            ly=l/2-.03*s-k*.019*s; ln=w*.72*random.uniform(.7,1) if k in(4,10) else w*.72
-            cx=a*w*.52; zz=.043*s
-            # satrlar
-            p=Vector((cx,ly,0)); p.rotate(__import__('mathutils').Euler((0,0,rot)))
+    uv=me.uv_layers.new()
+    for p in me.polygons:
+        for li in p.loop_indices: v=me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv=(v.x/w/2+.5,v.y/l+.5)
 ochiq(-.62,-.22,.787,.12,1.15)
 def toplam(x,y,z,n,rot=0):
     for i in range(n):
-        h=random.uniform(.025,.045); box(x,y,z+h/2,random.uniform(.2,.25),random.uniform(.15,.18),h,SPM[random.randrange(len(SPM))],.003,rot+random.uniform(-.25,.25)); z+=h
-toplam(.05,.05,.787,4); toplam(-1.15,.06,.787,3,.5)
+        h=random.uniform(.028,.05); b=random.uniform(.2,.24); kitob(Matrix.Translation((x,y,z+h/2))@Matrix.Rotation(rot+random.uniform(-.25,.25),4,'Z')@Matrix.Rotation(math.pi/2,4,'Y')@Matrix.Translation((0,0,-b/2)),h,random.uniform(.15,.18),b,random.choice(SPM)); z+=h
+toplam(.08,.02,.787,4,math.pi); toplam(-1.15,.06,.787,3,math.pi+.5)
 # yashil bankir chirog'i
 def chiroq(x,y,z,rot=0):
-    cyl(x,y,z+.012,.085,.024,OLTIN); cyl(x,y,z+.19,.009,.34,OLTIN); o=cyl(x,y,z+.36,.075,.34,mat('ysh','#0c6b45',.15,0,Transmission_Weight=.35,Emission_Color=lin('#1c9a5e'),Emission_Strength=.35),rot=(0,math.pi/2,rot)); o.scale=(1,1,1)
-    bpy.ops.object.light_add(type='AREA',location=(x,y,z+.275)); l=bpy.context.object; l.data.shape='RECTANGLE'; l.data.size=.3; l.data.size_y=.1; l.data.energy=7; l.data.color=(1,.75,.45); l.rotation_euler=(0,0,rot); l.visible_camera=False
+    cyl(x,y,z+.01,.095,.02,OLTIN,.088,64); cyl(x,y,z+.03,.05,.02,OLTIN,.02,48); cyl(x,y,z+.2,.008,.34,OLTIN); ball(x,y,z+.12,.017,OLTIN,(1,1,1.5)); ball(x,y,z+.425,.014,OLTIN)
+    ysh=mat('ysh','#0a5a3a',.06,0,Transmission_Weight=.25,Coat_Weight=1,Emission_Color=lin('#0f7a4a'),Emission_Strength=.18); oq=mat('oqich','#fff3da',.4,0,Emission_Color=lin('#ffdca0'),Emission_Strength=2.2); n=20; k=28; R0=.085; Lx=.17 # soyabon: yarim silindr, uchlari yumaloq
+    for q,mm in((1,ysh),(.965,oq)):
+        vs=[]
+        for i in range(k+1):
+            u=2*i/k-1; r=R0*q*(1-abs(u)**7)**.5+.0004
+            for j in range(n+1): a=math.pi*(-.04+1.08*j/n); vs.append((u*Lx*q,r*1.05*math.cos(a),r*.92*math.sin(a)))
+        me=bpy.data.meshes.new('sy'); me.from_pydata(vs,[],[(i*(n+1)+j,i*(n+1)+j+1,(i+1)*(n+1)+j+1,(i+1)*(n+1)+j) for i in range(k) for j in range(n)]); me.materials.append(mm); [setattr(p,'use_smooth',True) for p in me.polygons]; o=bpy.data.objects.new('sy',me); o.matrix_world=Matrix.Translation((x,y,z+.34))@Matrix.Rotation(rot,4,'Z')@Matrix.Rotation(.22,4,'X'); C.objects.link(o)
+    bpy.ops.object.light_add(type='AREA',location=(x,y,z+.275)); l=bpy.context.object; l.data.shape='RECTANGLE'; l.data.size=.3; l.data.size_y=.1; l.data.energy=6; l.data.color=(1,.75,.45); l.rotation_euler=(0,0,rot); l.visible_camera=False
 chiroq(-.35,.14,.785)
 # kreslo (deraza yonida) va stul
-def kreslo(x,y,rot):
-    M=__import__('mathutils').Matrix.Rotation(rot,4,'Z')
-    def q(px,py,pz,sx,sy,sz,m=CHARM,b=.07):
-        p=M@Vector((px,py,0)); o=box(x+p.x,y+p.y,pz,sx,sy,sz,m,b,rot); o.modifiers['b'].segments=6
-        for pl in o.data.polygons:pl.use_smooth=True
-        o.modifiers.new('w','WEIGHTED_NORMAL')
-    q(0,0,.3,.8,.76,.24); q(0,-.02,.45,.56,.62,.17,CHARM,.08); q(0,.34,.72,.8,.19,.72,CHARM,.09); q(-.36,-.04,.5,.17,.72,.36,CHARM,.08); q(.36,-.04,.5,.17,.72,.36,CHARM,.08); q(0,.21,.68,.44,.14,.34,YASHIL,.06)
-    for a in(-.3,.3):
-        for b in(-.28,.28): p=M@Vector((a,b,0)); cyl(x+p.x,y+p.y,.09,.02,.18,YONG,.03)
-kreslo(-3.0,1.75,math.radians(52)); kreslo(-3.0,-1.6,math.radians(118))
-cyl(-3.15,.1,.52,.26,.03,YONGX); cyl(-3.15,.1,.26,.025,.5,YONG); cyl(-3.15,.1,.02,.17,.03,YONG); toplam(-3.2,.18,.537,2,.7); 
-PIY=mat('piy','#1a56a5',.12); cyl(-3.03,.0,.565,.03,.055,PIY,.045); cyl(-3.03,.0,.588,.04,.004,mat('choy','#8a4a12',.05))
-def stul(x,y,rot):
-    M=__import__('mathutils').Matrix.Rotation(rot,4,'Z')
-    def q(px,py,pz,sx,sy,sz,m=YONG,b=.01): p=M@Vector((px,py,0)); return box(x+p.x,y+p.y,pz,sx,sy,sz,m,b,rot)
-    q(0,0,.45,.44,.43,.05); q(0,0,.49,.4,.39,.05,YASHIL,.02)
-    for a in(-.19,.19):
-        q(a,-.18,.22,.04,.04,.44); q(a,.19,.48,.04,.04,.96)
-    for z in(.62,.76,.9): q(0,.19,z,.38,.022,.07)
-stul(-.95,-.85,math.pi-.15); stul(-.05,-.85,math.pi+.1); stul(-.5,.55,.05)
+for x,y,r in((-3.0,1.72,52),(-3.0,-1.62,128)): model('ArmChair_01',x,y,0,1.02,math.radians(r),rang='#2c6a55')
+sx,sy=-3.2,.06; model('round_wooden_table_02',sx,sy,0,.74); model('tea_set_01',sx+.02,sy-.02,.556,.95,.4,'teapot'); model('tea_set_01',sx+.17,sy+.13,.556,1,0,'saucer'); model('tea_set_01',sx+.17,sy+.13,.563,1,.9,'cup_small'); toplam(sx-.1,sy-.17,.556,2,.7)
+for x,y,r in((-.95,-.9,math.pi-.15),(-.05,-.92,math.pi+.12),(-.5,.62,.05)): model('dining_chair_02',x,y,0,.95,r)
+model('vintage_grandfather_clock_01',3.62,-2.62,0,1.02,math.radians(-52))
 # globus
-cyl(1.75,-1.45,.4,.03,.75,YONG,.045); cyl(1.75,-1.45,.03,.2,.05,YONG,.14); YER=mat('yer',None,.35); nt=YER.node_tree; ns=nod(YER,'ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=3.4; ns.inputs['Detail'].default_value=8; tc=nod(YER,'ShaderNodeTexCoord'); cr=nod(YER,'ShaderNodeValToRGB'); nt.links.new(tc.outputs['Object'],ns.inputs['Vector']); nt.links.new(ns.outputs['Fac'],cr.inputs[0]); e=cr.color_ramp.elements; e[0].position=.52; e[0].color=lin('#2f6f94'); e[1].position=.55; e[1].color=lin('#c9a765'); nt.links.new(cr.outputs[0],nt.nodes['Principled BSDF'].inputs['Base Color'])
-ball(1.75,-1.45,1.02,.24,YER); bpy.ops.mesh.primitive_torus_add(location=(1.75,-1.45,1.02),rotation=(math.pi/2,.4,.5),major_radius=.265,minor_radius=.011,major_segments=80); bpy.context.object.data.materials.append(OLTIN)
+gx,gy,gz=1.75,-1.45,1.0; YER=img('yer','yer.png',.38); YER.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value=.5
+for k in range(3): a=k*2.094+.5; o=cyl(gx+.13*math.cos(a),gy+.13*math.sin(a),.05,.022,.3,YONG,.014,24,(0,math.pi/2+.25,a)); ball(gx+.26*math.cos(a),gy+.26*math.sin(a),.025,.026,YONG)
+for z,h,r1,r2 in((.12,.1,.05,.03),(.2,.07,.03,.046),(.27,.07,.046,.024),(.42,.24,.024,.03),(.56,.05,.044,.044),(.63,.1,.03,.02)): cyl(gx,gy,z,r1,h,YONG,r2)
+bpy.ops.mesh.primitive_uv_sphere_add(segments=96,ring_count=48,radius=.25,location=(gx,gy,gz)); o=bpy.context.object; o.data.materials.append(YER); o.rotation_euler=(math.radians(23),0,math.radians(100)); [setattr(p,'use_smooth',True) for p in o.data.polygons]
+bpy.ops.mesh.primitive_torus_add(location=(gx,gy,gz),rotation=(math.pi/2,0,math.radians(50)),major_radius=.278,minor_radius=.008,major_segments=96); bpy.context.object.data.materials.append(OLTIN)
+bpy.ops.mesh.primitive_torus_add(location=(gx,gy,gz),major_radius=.30,minor_radius=.016,major_segments=96); o=bpy.context.object; o.scale=(1,1,.6); o.data.materials.append(YONG)
+for k in range(4): a=k*math.pi/2+.3; o=cyl(gx+.17*math.cos(a),gy+.17*math.sin(a),.83,.009,.42,OLTIN,.009,16,(0,math.atan2(.27,.32),a))
 # narvon
 N=Vector((-2.35,2.42,0))
 for a in(-.21,.21):
@@ -221,25 +270,10 @@ for a in(-.21,.21):
 for i in range(8): z=.22+i*.31; box(N.x,N.y-.12+(z-1.28)*math.tan(math.radians(9)),z,.4,.07,.024,YONGX,.005)
 cyl(-2.4,2.6,2.55,.014,3,OLTIN,rot=(0,math.pi/2,0))
 # o'simliklar
-def osimlik(x,y,z,s,n):
-    cyl(x,y,z+.14*s,.1*s,.28*s,TUVAK,.15*s); cyl(x,y,z+.275*s,.14*s,.01,mat('tup','#2a1a10',1))
-    for i in range(n):
-        a=random.uniform(0,6.28); L=random.uniform(.45,.95)*s; el=random.uniform(.5,1.35); k=9; vs=[];w=.055*s
-        for j in range(k+1):
-            t=j/k; r=L*t*math.cos(el)*1.1; zz=z+.27*s+L*(math.sin(el)*t-.55*t*t*(1.4-el*.8)); ww=w*math.sin(math.pi*min(1,t*.93+.05))**.8
-            for q in(-1,1): vs.append((x+r*math.cos(a)-q*ww*math.sin(a),y+r*math.sin(a)+q*ww*math.cos(a),zz+(.012*s)))
-        me=bpy.data.meshes.new('bg'); me.from_pydata(vs,[],[(2*j,2*j+2,2*j+3,2*j+1) for j in range(k)]); me.materials.append(BARG); me.validate()
-        for p in me.polygons:p.use_smooth=True
-        o=bpy.data.objects.new('bg',me); C.objects.link(o); o.modifiers.new('s','SUBSURF').render_levels=1
-osimlik(-3.55,2.36,0,1.15,34); osimlik(-3.5,-2.6,0,1.15,30); osimlik(3.45,-2.5+.0,0,1.2,32); osimlik(-3.99,1.72,.575,.36,20)
+model('potted_plant_02',-3.45,2.42,0,1.28,.4); model('potted_plant_01',-3.5,-2.55,0,1.15,1.1); model('potted_plant_04',-3.98,1.72,.575,1,.2); model('brass_vase_01',-3.98,-.95,.575,.5)
 # qandil
-def qandil(x,y):
-    cyl(x,y,Z-.35,.008,.7,OLTIN); bpy.ops.mesh.primitive_torus_add(location=(x,y,2.6),major_radius=.42,minor_radius=.014,major_segments=80); bpy.context.object.data.materials.append(OLTIN)
-    for i in range(6):
-        a=i*math.pi/3; px,py=x+.42*math.cos(a),y+.42*math.sin(a); cyl(px,py,2.64,.03,.06,OLTIN,.02); ball(px,py,2.72,.055,emi('lam','#ffdba6',9)); 
-        cyl((x+px)/2,(y+py)/2,2.8,.006,.58,OLTIN,rot=(0,math.atan2(.42,.4),a+math.pi))
-    bpy.ops.object.light_add(type='POINT',location=(x,y,2.62)); l=bpy.context.object; l.data.energy=70; l.data.color=(1,.8,.56); l.data.shadow_soft_size=.35; l.visible_camera=False
-qandil(-.5,-.1); 
+qx,qy=-.5,-.1; model('Chandelier_03',qx,qy,Z-1.04,1); cyl(qx,qy,Z-.02,.07,.04,OLTIN)
+for k in range(8): a=k*math.pi/4; bpy.ops.object.light_add(type='POINT',location=(qx+.36*math.cos(a),qy+.36*math.sin(a),2.66)); l=bpy.context.object; l.data.energy=8; l.data.color=(1,.78,.5); l.data.shadow_soft_size=.05; l.visible_camera=False
 for y,z,r in((0,2.0,.25),(-.17,1.58,.13),(.17,1.58,.13)): lagan(-X+.03,y,z,r,(0,math.pi/2,0))
 # kirish devori: eshik va so'zana
 ex=-.55; ey=-Y+.02
@@ -248,16 +282,17 @@ for a in(-1,1): box(ex+a*.53,ey+.02,1.1,.1,.09,2.2,YONG,.012)
 box(ex,ey+.02,2.22,1.18,.1,.12,YONGX,.015)
 for z,h in((.55,.7),(1.45,.95)):
     for a in(-1,1): box(ex+a*.21,ey+.03,z,.33,.03,h,YONG,.014)
-ball(ex+.4,ey+.09,1.02,.03,OLTIN); cyl(ex+.4,ey+.05,1.02,.012,.08,OLTIN,rot=(math.pi/2,0,0))
+box(ex,ey+.03,.1,.94,.04,.2,YONGX,.008); ball(ex+.4,ey+.09,1.02,.03,OLTIN); cyl(ex+.4,ey+.05,1.02,.012,.08,OLTIN,rot=(math.pi/2,0,0))
 sz=box(-2.4,-Y+.03,1.75,1.75,.03,1.01,GILAM,0); me=sz.data; uv=me.uv_layers.new()
 for p in me.polygons:
     for li in p.loop_indices: v=me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv=(-v.x/1.75+.5,v.z/1.01+.5)
 for a in(-1,1): box(-2.4+a*.9,-Y+.03,1.75,.06,.06,1.13,YONG,.01); box(-2.4,-Y+.03,1.75+a*.535,1.86,.06,.06,YONGX,.01)
 # yorug'lik: quyosh va derazalar
-bpy.ops.object.light_add(type='SUN',rotation=(math.radians(0),math.radians(-58),math.radians(14))); s=bpy.context.object; s.data.energy=4.2; s.data.angle=.012; s.data.color=(1,.86,.68)
+bpy.ops.object.light_add(type='SUN',rotation=(math.radians(0),math.radians(-58),math.radians(14))); s=bpy.context.object; s.data.energy=6.5; s.data.angle=.012; s.data.color=(1,.86,.68)
 for c,w in W:
-    bpy.ops.object.light_add(type='AREA',location=(-X-.25,c,1.75),rotation=(0,-math.pi/2,0)); l=bpy.context.object; l.data.shape='RECTANGLE'; l.data.size=2.3; l.data.size_y=w; l.data.energy=120; l.data.color=(.85,.93,1); l.visible_camera=False
-wd=bpy.data.worlds.new('w'); S.world=wd; wd.use_nodes=True; wd.node_tree.nodes['Background'].inputs[0].default_value=(.75,.85,1,1); wd.node_tree.nodes['Background'].inputs[1].default_value=.35
+    bpy.ops.object.light_add(type='AREA',location=(-X-.25,c,1.75),rotation=(0,-math.pi/2,0)); l=bpy.context.object; l.data.shape='RECTANGLE'; l.data.size=2.3; l.data.size_y=w; l.data.energy=75; l.data.color=(.85,.93,1); l.visible_camera=False
+wd=bpy.data.worlds.new('w'); S.world=wd; wd.use_nodes=True; nt=wd.node_tree; bg=nt.nodes['Background']; en=nt.nodes.new('ShaderNodeTexEnvironment'); en.image=bpy.data.images.load(f"{PH}/h4/symmetrical_garden_02/symmetrical_garden_02.hdr"); tc=nt.nodes.new('ShaderNodeTexCoord'); mp=nt.nodes.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value=(0,0,math.radians(float(os.environ.get('BURISH','0')))); lp=nt.nodes.new('ShaderNodeLightPath'); mr=nt.nodes.new('ShaderNodeMapRange'); mr.inputs[3].default_value=.35; mr.inputs[4].default_value=1.5
+for a,b in((tc.outputs['Generated'],mp.inputs[0]),(mp.outputs[0],en.inputs[0]),(en.outputs[0],bg.inputs[0]),(lp.outputs['Is Camera Ray'],mr.inputs[0]),(mr.outputs[0],bg.inputs[1])): nt.links.new(a,b)
 # --- chizish
 S.render.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.max_bounces=8; cy.diffuse_bounces=5; cy.sample_clamp_indirect=6; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.caustics_reflective=cy.caustics_refractive=False
 S.view_settings.view_transform='AgX'
