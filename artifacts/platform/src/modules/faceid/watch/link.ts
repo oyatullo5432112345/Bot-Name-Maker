@@ -5,7 +5,7 @@ export type Answer = "ovoz" | "tugma" | "rad" | "javobsiz";
 type Signal = { sdp: RTCSessionDescriptionInit } | { ice: RTCIceCandidateInit };
 export type ServerMsg =
   | { t: "ulandi"; kamera: boolean; navbatchi: string | null; ice: RTCIceServer[]; /** Faqat kuzatuv kamerasida */ nom?: string; ptz?: boolean; aniq?: boolean }
-  | { t: "boshla"; ice: RTCIceServer[] }
+  | { t: "boshla"; ice: RTCIceServer[]; direktor?: boolean }
   | { t: "signal"; data: Signal }
   | { t: "holat"; kamera: boolean; sabab?: string }
   | { t: "korinish"; ekran: boolean }

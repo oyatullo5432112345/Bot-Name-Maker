@@ -16,5 +16,5 @@ export const hammaOynalar = (m: MaktabKamera | undefined): Kamera[] => [
 export const useKameralar = (maktab: string, har = 10_000) => useQuery<MaktabKamera>({
   queryKey: ["kuzatuv-kameralar", maktab],
   queryFn: () => api(`/kuzatuv/kameralar${maktab === "meniki" ? "" : `?maktab=${encodeURIComponent(maktab)}`}`),
-  refetchInterval: (q) => (maktab !== "meniki" || q.state.data?.kameralar ? har : false), retry: false,
+  refetchInterval: (q) => (q.state.data ? har : false), retry: false,
 });

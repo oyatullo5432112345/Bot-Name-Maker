@@ -14,7 +14,7 @@ import { qurilmaBelgila } from "../kamera/qurilmalar.js";
 import { aloqadaBelgila, koprikTop, royxatOl, type KoprikKamera, kameraId } from "../kamera/koprik.js";
 import { dutyOf, logAnswer, logCall, openLog, touchLog, type Answer } from "./watch-log.js";
 
-/** Kim hamma maktabni masofadan ko'ra oladi. Direktor esa faqat o'z maktabining kuzatuv kameralarini (kioskni emas) */
+/** Kim hamma maktabni masofadan ko'ra oladi. Direktor esa faqat o'z maktabini */
 export const WATCHERS = ["admin", TUMAN_ROL];
 export const DIREKTOR = "director";
 
@@ -31,7 +31,7 @@ const MAX_KORUVCHI = 4; // bitta kamerani birdaniga ko'radiganlar: maktab intern
 /** Manba: Face ID kioski yoki (kam bo'lsa) maktabdagi dastur orqali ulangan kuzatuv kamerasi */
 interface Kiosk { id: string; mid: number; ws: WebSocket; yubor: (msg: object) => void; camera: boolean; watch: Watch | null; kam?: KoprikKamera; /** Face ID qurilmasining doimiy belgisi va turi (iPad, Android) */ qurilma?: { id: string; tur: string };
   /** Kamerani bir necha kishi ko'ra oladi: har biriga alohida manba. Joy qolmasa null */ ulush?: () => Kiosk | null; koruvchi?: () => number; yop?: () => void }
-interface Watch { ws: WebSocket; kim: string; kiosk: Kiosk; logId: string; ring: NodeJS.Timeout | null; talking: boolean; timers: NodeJS.Timeout[] }
+interface Watch { ws: WebSocket; kim: string; direktor: boolean; kiosk: Kiosk; logId: string; ring: NodeJS.Timeout | null; talking: boolean; timers: NodeJS.Timeout[] }
 type Msg = Record<string, unknown> & { t?: unknown };
 
 const kiosks = new Map<string, Kiosk>(); // "maktab:qurilma"
@@ -173,9 +173,8 @@ async function joinWatcher(ws: WebSocket, msg: Msg): Promise<Watch | null> {
   const u = userOf(msg);
   const mid = Number(msg["maktab_id"]);
   const kioskId = String(msg["kiosk"] ?? "");
-  const oziniki = u?.role === DIREKTOR && schoolOf(u) === mid && kameralarOf(mid).some((k) => k.id === kioskId);
+  const oziniki = u?.role === DIREKTOR && schoolOf(u) === mid;
   if (!u || !(WATCHERS.includes(u.role) || oziniki)) {
-    if (u?.role === DIREKTOR && schoolOf(u) === mid && !kiosks.has(`${mid}:${kioskId}`)) { refuse(ws, "Kamera ulanmagan. Maktabdagi kompyuter yoqilgan va internetga ulangan bo'lishi kerak"); return null; }
     logger.warn({ role: u?.role ?? null, maktab: msg["maktab_id"] }, "Jonli kuzatuvga ruxsatsiz urinish");
     refuse(ws, "Jonli ko'rishga ruxsatingiz yo'q");
     return null;
@@ -191,7 +190,7 @@ async function joinWatcher(ws: WebSocket, msg: Msg): Promise<Watch | null> {
   if (!kiosk) { refuse(ws, "Bu kamerani hozir ko'p odam ko'ryapti. Birozdan keyin oching"); return null; }
 
   // Jurnalga yozilmasa, kuzatuv ham boshlanmaydi. Joy oldindan band qilinadi: ikki kishi birga kirmasin
-  const w: Watch = { ws, kim, kiosk, logId: "", ring: null, talking: false, timers: [] };
+  const w: Watch = { ws, kim, direktor: u.role === DIREKTOR, kiosk, logId: "", ring: null, talking: false, timers: [] };
   kiosk.watch = w;
   ws.on("close", () => stop(w));
   let duty: string | null;
@@ -215,7 +214,7 @@ async function joinWatcher(ws: WebSocket, msg: Msg): Promise<Watch | null> {
   ];
   const ice = iceServers();
   send(ws, { t: "ulandi", kamera: kiosk.camera, navbatchi: duty, ice, ...(kiosk.kam && { nom: kiosk.kam.nom, ptz: kiosk.kam.ptz, aniq: kiosk.kam.aniq }) });
-  kiosk.yubor({ t: "boshla", ice });
+  kiosk.yubor({ t: "boshla", ice, direktor: w.direktor });
   return w;
 }
 
@@ -254,7 +253,7 @@ async function call(w: Watch): Promise<void> {
   let telegram = !!duty && isRealTelegramId(chat);
   if (telegram && Date.now() - (lastTelegram.get(mid) ?? 0) >= TELEGRAM_GAP_MS) {
     lastTelegram.set(mid, Date.now());
-    telegram = await sendToChat(chat, "🔔 <b>Tuman boshqaruvi sizni chaqiryapti</b>\n\nMaktabdagi Face ID qurilmasiga boring va <b>Javob berish</b> tugmasini bosing.");
+    telegram = await sendToChat(chat, `🔔 <b>${w.direktor ? "Direktor" : "Tuman boshqaruvi"} sizni chaqiryapti</b>\n\nMaktabdagi Face ID qurilmasiga boring va <b>Javob berish</b> tugmasini bosing.`);
     if (!telegram) lastTelegram.delete(mid);
   }
   send(w.ws, { t: "jiringlayapti", telegram });

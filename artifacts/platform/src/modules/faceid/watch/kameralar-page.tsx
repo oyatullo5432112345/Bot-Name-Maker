@@ -77,7 +77,7 @@ export default function KameralarPage() {
         <>
           {kameralar.length > 0 && !kameralar.some((k) => k.ulangan) && <p role="status" className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm">Kameralar kompyuteri ulanmagan. Yoniqligini va internetini tekshiring</p>}
           <div className="-mx-2 grid grid-cols-2 gap-2 sm:mx-0 sm:gap-4">
-            {betda.map((k) => <KameraOyna key={k.id} maktab={data.id} kamera={k} och={() => setOchiq(k.id)} nomla={data.nomlash && (!k.faceid || (admin && k.faceid.qurilma)) ? () => setNomlanadi(k) : undefined} />)}
+            {betda.map((k) => <KameraOyna key={k.id} maktab={data.id} kamera={k} och={() => setOchiq(k.id)} nomla={data.nomlash && (!k.faceid || k.faceid.qurilma) ? () => setNomlanadi(k) : undefined} />)}
           </div>
           {betlar > 1 && (
             <nav aria-label="Kameralar beti" className="flex items-center justify-between gap-3">
