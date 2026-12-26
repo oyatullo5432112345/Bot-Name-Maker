@@ -1,6 +1,6 @@
-// O'qituvchi o'zi ro'yxatdan o'tadi: rahbariyat bergan ID → platforma uni taniydi → o'zi yaratgan parol.
+// Xodim (o'qituvchi, direktor, o'rinbosar, zavuch) o'zi ro'yxatdan o'tadi: rahbariyat bergan ID → platforma uni taniydi → o'zi yaratgan parol.
 //
-//  Parolni hali o'zi yaratmagan (self_password = FALSE) hamma o'qituvchi o'tadi, oldin tayyor parol olganlar ham.
+//  Parolni hali o'zi yaratmagan (self_password = FALSE) hamma xodim o'tadi, oldin tayyor parol olganlar ham.
 //  Eski parol yangisi yaratilgunga qadar ishlaydi. Har kim bir marta o'tadi; parolni unutsa,
 //  rahbariyat qayta ochib beradi. password = '' bo'lgan hisobga hech qaysi yo'l bilan kirib bo'lmaydi.
 import { Router, type IRouter, type Request } from "express";
@@ -15,7 +15,7 @@ import { blokTozala, urinishOl, urinishQaytar, vaqtMatni } from "./kirish-blok.j
 import { selfPasswordReady } from "./self-password.js";
 import { kontaktRaqami } from "./telegram-login.routes.js";
 import { TELEFON_XATO, telefonRaqami, telefonSaqla } from "./telefon.js";
-import { createToken, hashPassword, SELF_SIGNUP_ROLES } from "./session.js";
+import { createToken, hashPassword, RAHBAR_SIGNUP_ROLES, SELF_SIGNUP_ROLES } from "./session.js";
 
 const router: IRouter = Router();
 
@@ -37,11 +37,13 @@ export function passwordProblem(p: string): string | null {
   return null;
 }
 
+const LAVOZIM: Record<string, string> = { director: "direktor", zam_direktor: "direktor o'rinbosari", zavuch: "zavuch" };
+
 class Kutish extends Refusal {
   constructor(public soniya: number, matn: string) { super(429, matn); }
 }
 
-interface Xodim { id: string; login: string; full_name: string; maktab: string; qurilma: string }
+interface Xodim { id: string; login: string; full_name: string; role: string; maktab: string; qurilma: string }
 
 /** ID kimniki? Xato bo'lsa urinish sanaladi va kerak bo'lsa bloklanadi */
 async function idEgasi(req: Request, loginId: string): Promise<Xodim> {
@@ -58,7 +60,7 @@ async function idEgasi(req: Request, loginId: string): Promise<Xodim> {
   if (!i.ruxsat) throw new Kutish(i.kutish, `Shu internetdan ID ko'p marta noto'g'ri kiritildi. ${vaqtMatni(i.kutish)}dan keyin qayta urinib ko'ring.`);
 
   const s = await queryOne<Omit<Xodim, "qurilma"> & { self_password: boolean }>(
-    `SELECT s.id, s.login, s.full_name, s.self_password, COALESCE(m.nom, '') AS maktab
+    `SELECT s.id, s.login, s.full_name, s.role, s.self_password, COALESCE(m.nom, '') AS maktab
        FROM staff s LEFT JOIN maktablar m ON m.id = s.maktab_id WHERE s.login_id = $1 AND s.role = ANY($2)`, [loginId, SELF_SIGNUP_ROLES]);
   if (!s) {
     const kutish = Math.max(q.kutish, i.kutish);
@@ -105,6 +107,8 @@ router.post("/staff-signup", async (req, res): Promise<void> => {
     if (!saved) throw new Refusal(409, "Siz allaqachon ro'yxatdan o'tgansiz.");
     await telefonSaqla("staff", s.id, tel, tg);
     await blokTozala([s.qurilma]);
+    // Rahbar hisobini boshqa odam egallab olmasin: bosh admin darrov biladi
+    if (RAHBAR_SIGNUP_ROLES.includes(s.role)) alertAdmin("rahbar", `${s.maktab}: ${LAVOZIM[s.role]} o'ziga parol yaratdi. Bu uning o'zi bo'lmasa, "Xodimlar" bo'limida yangi parol bering.`, s.id);
     const payload = await staffPayload((await staffByLogin(s.login))!);
     const token = createToken(payload);
     res.setHeader("X-Auth-Token", token);

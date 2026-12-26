@@ -158,8 +158,8 @@ export default function Login() {
   const isRegister = sheet === "register";
   const studentFlow = sheet === "student" || isRegister;
   const sheetTitle =
-    sheet === "teacher" ? "O'qituvchi kirishi"
-    : sheet === "teacher-signup" ? "O'qituvchi: ro'yxatdan o'tish"
+    sheet === "teacher" ? "O'qituvchi va rahbar kirishi"
+    : sheet === "teacher-signup" ? "Xodim: ro'yxatdan o'tish"
     : isRegister && stStep === "role" ? "Siz kimsiz?"
     : sheet === "face" ? (school ? "Yuz orqali kirish" : "Maktabingizni tanlang")
     : stStep === "done" ? "Tayyor!"
@@ -244,7 +244,7 @@ export default function Login() {
                   <List loading={false} empty=""
                     items={[
                       { key: "student", label: "O‘quvchiman", onClick: () => setStStep("school") },
-                      { key: "teacher", label: "O‘qituvchiman", onClick: () => openSheet("teacher-signup") },
+                      { key: "teacher", label: "O‘qituvchi yoki rahbarman", onClick: () => openSheet("teacher-signup") },
                     ]} />
                 )}
 

@@ -1,5 +1,5 @@
 // Xodimga beriladigan ID va parol. Parol bazada xeshlangan, shuning uchun faqat shu yerda bir marta ko'rinadi.
-// Parol bo'sh bo'lsa — o'qituvchi uni "Ro'yxatdan o'tish"da o'zi yaratadi.
+// Parol bo'sh bo'lsa — xodim uni "Ro'yxatdan o'tish"da o'zi yaratadi.
 
 import { Copy, Printer } from "lucide-react";
 import { Eslatma } from "@/components/forma";
@@ -9,7 +9,7 @@ import { PrintSheet } from "@/modules/auth/print-sheet";
 
 export interface Credentials { full_name: string; login_id: string; password: string }
 
-const SIGNUP = "Ro'yxatdan o'tish → O'qituvchiman: shu ID ni yozing va parol yarating";
+const SIGNUP = "Ro'yxatdan o'tish → O'qituvchi yoki rahbarman: shu ID ni yozing va parol yarating";
 const line = (c: Credentials) => `${c.full_name} | Kirish ID: ${c.login_id} | ${c.password ? `Parol: ${c.password}` : SIGNUP}`;
 
 export function StaffCredentials({ items }: { items: Credentials[] }) {
@@ -26,7 +26,7 @@ export function StaffCredentials({ items }: { items: Credentials[] }) {
       <Eslatma tus="sariq">
         {items.some((c) => c.password)
           ? "Parol faqat hozir ko'rinadi. Chop eting yoki nusxalang va xodimning o'ziga bering."
-          : "ID ni faqat o'qituvchining o'ziga bering. U saytda \"Ro'yxatdan o'tish\" → \"O'qituvchiman\" ni bosib, parolni o'zi yaratadi."}
+          : "ID ni faqat xodimning o'ziga bering. U saytda \"Ro'yxatdan o'tish\" → \"O'qituvchi yoki rahbarman\" ni bosib, parolni o'zi yaratadi."}
       </Eslatma>
       <div className="grid grid-cols-2 gap-2">
         <Button className="h-11" onClick={() => window.print()}><Printer className="w-4 h-4 mr-1.5" /> Chop etish</Button>

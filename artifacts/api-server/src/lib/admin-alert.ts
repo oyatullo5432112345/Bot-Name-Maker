@@ -11,20 +11,22 @@ const SOURCE = process.env["RENDER_EXTERNAL_HOSTNAME"] ?? process.env["RAILWAY_P
 const QUIET_MS = 60 * 60_000;
 const last = new Map<string, { at: number; skipped: number }>();
 
-export type AlertKind = "bot-xato" | "sayt-xato" | "jadval-xato" | "kirish";
+export type AlertKind = "bot-xato" | "sayt-xato" | "jadval-xato" | "kirish" | "rahbar";
 const TITLES: Record<AlertKind, string> = {
   "bot-xato": "⚠️ Botda xato chiqdi",
   "sayt-xato": "⚠️ Saytda xato chiqdi",
   "jadval-xato": "⚠️ Kunlik xabarlarda xato chiqdi",
   kirish: "🔐 Shubhali kirish urinishlari",
+  rahbar: "👤 Rahbar ro'yxatdan o'tdi",
 };
 
-export function alertAdmin(kind: AlertKind, detail: string): void {
+/** `kalit`: shu kalit bo'yicha soatiga bitta. Berilmasa turi bo'yicha */
+export function alertAdmin(kind: AlertKind, detail: string, kalit: string = kind): void {
   const adminId = Number(process.env["ADMIN_ID"] ?? 0);
   if (!tgApi || !(adminId > 0)) return;
-  const prev = last.get(kind);
+  const prev = last.get(kalit);
   if (prev && Date.now() - prev.at < QUIET_MS) { prev.skipped++; return; }
-  last.set(kind, { at: Date.now(), skipped: 0 });
+  last.set(kalit, { at: Date.now(), skipped: 0 });
   const more = prev?.skipped ? `\nOldingi xabardan keyin yana ${prev.skipped} marta bo'ldi.` : "";
   void tgApi.sendMessage(adminId, `${TITLES[kind]}\n\n${detail}${more}\n\nServer: ${SOURCE}`).catch(() => {});
 }

@@ -28,8 +28,9 @@ const SECRET = TOKEN_SECRET ?? "dev-only-secret-not-for-production";
 // shuning uchun alohida katta migratsiya oynasi shart emas.
 const BCRYPT_ROUNDS = 10;
 
-/** Parolni o'zi yaratadigan xodimlar. Rahbariyat hisoblariga parolni faqat admin/direktor beradi */
-export const SELF_SIGNUP_ROLES = ["teacher", "sinf_rahbari", "boshlangich_oqituvchi", "kutubxonachi"];
+export const RAHBAR_SIGNUP_ROLES = ["director", "zam_direktor", "zavuch"];
+/** Parolni o'zi yaratadigan xodimlar: o'qituvchilar ham, maktab rahbariyati ham */
+export const SELF_SIGNUP_ROLES = ["teacher", "sinf_rahbari", "boshlangich_oqituvchi", "kutubxonachi", ...RAHBAR_SIGNUP_ROLES];
 
 export async function hashPassword(plain: string): Promise<string> {
   return bcrypt.hash(plain, BCRYPT_ROUNDS);
