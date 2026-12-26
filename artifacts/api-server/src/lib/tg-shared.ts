@@ -75,7 +75,7 @@ export function nextSchoolDay(day: number): number {
 
 // ─── Ulangan guruh / kanallar ────────────────────────────────────────────────
 
-export type ChatPurpose = "class" | "school" | "teachers" | "tuman";
+export type ChatPurpose = "class" | "school" | "teachers" | "tuman" | "shaxsiy";
 
 export interface ChatSettings {
   morning_schedule?: boolean;
@@ -336,12 +336,13 @@ const TELEGRAM_SCHEMA_SQL = `
 --   purpose = 'class'    → sinf guruhi (class_id majburiy)
 --   purpose = 'school'   → maktab rasmiy kanali / umumiy guruh
 --   purpose = 'teachers' → o'qituvchilar guruhi
+--   purpose = 'shaxsiy'  → bosh adminning o'z kanali: maktabga ham, majburiy a'zolikka ham aloqasi yo'q
 CREATE TABLE IF NOT EXISTS tg_chats (
   chat_id     BIGINT PRIMARY KEY,
   chat_type   TEXT NOT NULL DEFAULT 'group',
   title       TEXT NOT NULL DEFAULT '',
   purpose     TEXT NOT NULL DEFAULT 'class'
-                CHECK (purpose IN ('class', 'school', 'teachers', 'tuman')),
+                CHECK (purpose IN ('class', 'school', 'teachers', 'tuman', 'shaxsiy')),
   class_id    UUID REFERENCES classes(id) ON DELETE SET NULL,
   settings    JSONB NOT NULL DEFAULT '{"morning_schedule": true, "birthdays": true, "weekly_top": true}'::jsonb,
   linked_by   BIGINT,
@@ -356,7 +357,7 @@ CREATE INDEX IF NOT EXISTS idx_tg_chats_maktab ON tg_chats(maktab_id);
 -- #7: butun tuman uchun yagona "kunlik davomat" guruhi — 'tuman' maqsadi.
 --     Eski CHECK cheklovini (3 ta qiymat) yangilab, 'tuman' ni qo'shamiz.
 ALTER TABLE tg_chats DROP CONSTRAINT IF EXISTS tg_chats_purpose_check;
-ALTER TABLE tg_chats ADD CONSTRAINT tg_chats_purpose_check CHECK (purpose IN ('class', 'school', 'teachers', 'tuman'));
+ALTER TABLE tg_chats ADD CONSTRAINT tg_chats_purpose_check CHECK (purpose IN ('class', 'school', 'teachers', 'tuman', 'shaxsiy'));
 
 -- Rejalashtirilgan ishlar bir kunda ikki marta ishlamasligi uchun
 -- (server qayta ishga tushsa ham). job_key misol: "morning:2026-09-25".

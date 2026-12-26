@@ -21,6 +21,7 @@ const DESCRIPTIONS = {
   guruh: "Sinf guruhini ulash",
   sertifikat: "Sertifikat olish",
   kanal: "Maktab kanalini ulash",
+  joyla: "Shaxsiy kanalga xabar joylash",
   majburiy: "Majburiy kanallar holati",
   majburiy_yubor: "Kanalga a'zolik eslatmasini yuborish",
   admin: "Sozlamalar",
@@ -41,7 +42,7 @@ const COMMANDS: Record<MenuRole, Command[]> = {
   staff: ["menu", "sertifikat", ...GUEST],
   boss: BOSS,
   tuman: ["menu", ...GUEST],
-  admin: ["menu", "davomat", "xabar", "guruh", "oyin", "reyting", "kanal", "majburiy", ...GUEST],
+  admin: ["menu", "davomat", "xabar", "guruh", "oyin", "reyting", "kanal", "joyla", "majburiy", ...GUEST],
 };
 const ROOT_COMMANDS: Command[] = ["majburiy_yubor", "admin"];
 

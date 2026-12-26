@@ -207,7 +207,7 @@ async function reminderTargets(): Promise<{ id: number; channels: string[] }[]> 
   const people = await query<{ id: number; maktab_id: number | null }>(
     `SELECT telegram_id AS id, maktab_id FROM users WHERE telegram_id IS NOT NULL
      UNION SELECT telegram_id, maktab_id FROM staff WHERE telegram_id IS NOT NULL`);
-  const groups = await query<{ id: number; maktab_id: number | null }>("SELECT chat_id AS id, maktab_id FROM tg_chats");
+  const groups = await query<{ id: number; maktab_id: number | null }>("SELECT chat_id AS id, maktab_id FROM tg_chats WHERE purpose <> 'shaxsiy'");
   return [...people.filter((p) => isRealTelegramId(p.id)), ...groups]
     .map((t) => ({ id: Number(t.id), channels: channels.filter((c) => c.maktabId === undefined || c.maktabId === t.maktab_id).map((c) => c.id) }))
     .filter((t) => t.channels.length > 0);

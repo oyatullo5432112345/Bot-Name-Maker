@@ -13,6 +13,7 @@ import { guruhIdlarTayyor, idlarYubor, yuborildiAyt } from "../modules/students/
 import { korsatkichlar, maktabNomi, rasmiyXabar, rasmiyYubor } from "../lib/xabar.js";
 import { ikkiTilda, tilda } from "../lib/til.js";
 import { makeChannelMandatory, takenByOtherSchool } from "./channels.js";
+import { kanalSavoli, kanalTuri } from "./shaxsiy-kanal.js";
 import { topListText, weeklyTop } from "./rating.js";
 import { classTimetableText } from "./timetable.js";
 import {
@@ -154,6 +155,11 @@ export function registerGroup(group: Composer<Context>): void {
       const who = adder ? await whoIs(adder) : null;
       // Rahbariyat yoki admin qo'shgan bo'lsa — DARHOL maktab kanali qilib ulaymiz
       // va majburiy a'zolik qilamiz (tugma yo'qolib qolmasin — ko'p odam shunda uzilib qolardi).
+      if (isManagement(who) && who.maktab_id === null) {
+        // Bosh adminning kanali maktabniki bo'lmasligi mumkin: avval so'raladi. Huquqi o'zgargan ulangan kanalda savol takrorlanmaydi
+        if (!(await getLinkedChat(chat.id))) await ctx.api.sendMessage(adder, kanalSavoli(title), { parse_mode: "HTML", reply_markup: kanalTuri(chat.id) }).catch(() => {});
+        return;
+      }
       if (isManagement(who)) {
         if (await takenByOtherSchool(who, chat.id)) return;
         await linkChat({ chatId: chat.id, chatType: chat.type, title, purpose: "school", linkedBy: adder }).catch(() => {});
@@ -174,11 +180,8 @@ export function registerGroup(group: Composer<Context>): void {
         await ctx.api
           .sendMessage(
             ADMIN_ID,
-            `📢 Bot <b>${esc(title)}</b> kanaliga admin qilindi.\n\nUni maktab kanali sifatida ulaymi? Ulansa, saytdagi e'lonlar shu kanalga chiqadi va u majburiy a'zolik bo'ladi.`,
-            {
-              parse_mode: "HTML",
-              reply_markup: new InlineKeyboard().text("🏫 Ha, maktab kanali", `f:lnk:school:${chat.id}`).row().text("❌ Yo'q", "f:noop"),
-            }
+            kanalSavoli(title),
+            { parse_mode: "HTML", reply_markup: kanalTuri(chat.id) }
           )
           .catch(() => {});
       }

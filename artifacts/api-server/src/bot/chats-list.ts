@@ -30,7 +30,7 @@ interface Ulangan { chat_id: number; title: string; purpose: string; sinf: strin
 
 const ulanganlar = (mid: number | null) => query<Ulangan>(
   `SELECT t.chat_id, t.title, t.purpose, c.name AS sinf FROM tg_chats t LEFT JOIN classes c ON c.id = t.class_id
-    WHERE $1::int IS NULL OR t.maktab_id = $1`, [mid]);
+    WHERE t.purpose <> 'shaxsiy' AND ($1::int IS NULL OR t.maktab_id = $1)`, [mid]);
 
 async function maktabOynasi(mid: number, bosh: boolean, bot: string): Promise<Oyna> {
   const m = await queryOne<{ nom: string }>("SELECT nom FROM maktablar WHERE id = $1", [mid]);
