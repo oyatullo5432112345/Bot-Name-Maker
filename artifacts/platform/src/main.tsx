@@ -1,3 +1,4 @@
+import "./lib/yopiq-xotira"; // birinchi turishi shart
 import { createRoot } from "react-dom/client";
 import * as Sentry from "@sentry/react";
 import App from "./App";
