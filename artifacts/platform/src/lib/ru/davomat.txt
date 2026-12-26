@@ -163,3 +163,15 @@ Muntazam kelmaydi => Не ходит постоянно
 Ko'rib chiqildi => Проверено
 Belgini tozalash => Убрать отметку
 Bugun ta'til: kelmaganlar hisoblanmaydi => Сегодня каникулы: отсутствующие не считаются
+# Kunlik hisobot va o'quvchi tarixi
+Chiqmagan => Выход не отмечен
+Yuklash => Скачать
+Hisobotni yuklash => Скачать отчёт
+Yuzi yo'q => Лицо не снято
+O'quvchi davomati => Посещаемость ученика
+{0}-smena => {0} смена
+Yana ko'rsatish: {0} => Показать ещё: {0}
+Qoldirilgan dars: {0} soat => Пропущено уроков: {0} ч
+Sababli {0}, sababsiz {1} => По уважит. {0}, без причины {1}
+Erta ketgan: {0} marta => Ушёл раньше: {0} раз
+Kechikkan => Опоздали
