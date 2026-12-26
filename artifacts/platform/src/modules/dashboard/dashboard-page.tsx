@@ -171,6 +171,10 @@ export default function Dashboard() {
       <Iqtiboslar />
 
       <div className="flex flex-wrap gap-2.5">
+        {(isStudent || isTeacher || isAdminOrDir) && (
+          <Yolak href="/baholash" rang="kok" nom="Kundalik.com" izoh={isStudent ? "Baholarim va qoldirgan darslarim" : "Baholar, BSB va CHSB, qoldirilgan darslar"} yangi={!localStorage.getItem("talim_kundalik_ochildi")}
+            rasm={<img src={bolimRasmi("baho")} alt="" className="h-full w-full object-contain" />} />
+        )}
         {isStudent && <TangaChorlov />}
         {isStudent && <CoinCard />}
         {winter && <Sovgalarim className={`grow basis-full ${isStudent ? "md:basis-[42%]" : "lg:basis-[42%]"}`} />}

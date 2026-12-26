@@ -125,3 +125,5 @@ Faylda ball yo'q => В файле нет баллов
 Avval maktabda BSB va CHSB baholashini yoqing => Сначала включите в школе оценивание по СОР и СОЧ
 Fayl o'qilmadi. eMaktab'dan qayta yuklab oling => Файл не прочитан. Скачайте его из eMaktab заново
 Bunday sinf yo'q => Такого класса нет
+Faqat tuman admini => Только администратор района
+Maktablarni tanlang => Выберите школы

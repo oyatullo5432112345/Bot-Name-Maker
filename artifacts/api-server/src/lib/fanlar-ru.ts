@@ -10,6 +10,9 @@ const RU: Record<string, string> = {
   jismoniytarbiya: "Физкультура", musiqa: "Музыка", tasviriysanat: "Изобразительное искусство", texnologiya: "Технология", texnalogiya: "Технология",
   chizmachilik: "Черчение", tarbiya: "Воспитание", tarbiyasoati: "Воспитательный час", kelajaksoat: "Час будущего", kelajaksoati: "Час будущего",
   kasbiytalim: "Профессиональное обучение", kasibtalimi: "Профессиональное обучение", chqbt: "ДПМ", sinfsoati: "Классный час",
+  // eMaktab'dagi nomlari
+  informatikavaaxborottexnalogiya: "Информатика", informatikavaaxborottexnologiya: "Информатика", informatikavaaxborottexnologiyalari: "Информатика", rustilionatilidaemas: "Русский язык",
+  musiqamadanyati: "Музыка", musiqamadaniyati: "Музыка", davlatvahuquqasoslari: "Право", kasibiytalimi: "Профессиональное обучение", chaqiruvgaqadarboshlangichtayyorgarlik: "ДПМ",
 };
 export const fanKaliti = (s: string) => s.toLowerCase().replace(/ç/g, "ch").replace(/ö/g, "o").replace(/ş/g, "sh").replace(/[^a-z]/g, "");
 

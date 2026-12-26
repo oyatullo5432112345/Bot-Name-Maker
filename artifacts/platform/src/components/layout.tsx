@@ -508,7 +508,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
         {!isMudir && (
           <NavSection label="Ta'lim">
-            <NavLink href="/baholash" icon={ClipboardList} label="Baholash" kalit="baho kundalik" active={isActive("/baholash")} />
+            <NavLink href="/baholash" icon={ClipboardList} label="Kundalik.com" kalit="baholash baho emaktab bsb chsb kundalik" active={isActive("/baholash")} />
             {user.role !== "kutubxonachi" && (!isAdminRole || adminInSchool) && <NavLink href="/uy-vazifa" icon={NotebookPen} label="Uy vazifasi" kalit="topshiriq mashq" active={isActive("/uy-vazifa")} />}
             {canViewStaff && <NavLink href="/orinbosar" icon={UserRoundCheck} label="O'rinbosar o'qituvchi" kalit="almashtirish kelmagan ustoz bosh dars" active={isActive("/orinbosar")} />}
             {(canViewStaff || ["sinf_rahbari", "boshlangich_oqituvchi"].includes(user.role)) && <NavLink href="/etibor" icon={HeartHandshake} label="E'tibor kerak" kalit="xavf kelmayotgan davomat baho tushgan" active={isActive("/etibor")} />}

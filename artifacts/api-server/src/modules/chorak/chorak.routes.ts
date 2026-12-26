@@ -11,7 +11,7 @@ import { unexcusedHours } from "../faceid/hours.js";
 import { periodLines } from "../faceid/own-attendance.routes.js";
 import { XLSX_TYPE, sendFile } from "../faceid/reports.routes.js";
 import { getSettings } from "../faceid/settings.js";
-import { ballar, chorakOf, mezonDan, mezonli, natija } from "../mezon/hisob.js";
+import { ballar, chorakOf, choraklik, mezonDan, mezonli, natija } from "../mezon/hisob.js";
 import { chorakXlsx, type ChorakHisobot, type ChorakQator } from "./chorak-fayl.js";
 
 const router: IRouter = Router();
@@ -54,15 +54,21 @@ async function hisobot(mid: number, sinf: string, from: string, to: string): Pro
 
 /** BSB va CHSB bilan baholanadigan sinf: fan ustunida 5 ballik o'rtacha emas, chorakning 100 ballik natijasi */
 async function mezonHisoboti(h: ChorakHisobot, qator: Map<string, ChorakQator>): Promise<ChorakHisobot> {
-  const { yil, chorak } = chorakOf(h.to), hammasi = await ballar([...qator.keys()], yil, chorak);
-  const fanlar = [...new Set(hammasi.map((b) => b.fan))].sort((a, b) => a.localeCompare(b, "uz"));
+  const { yil, chorak } = chorakOf(h.to), loginlar = [...qator.keys()];
+  const [hammasi, jurnaldan] = await Promise.all([ballar(loginlar, yil, chorak), choraklik(loginlar, yil, chorak)]);
+  const fanlar = [...new Set([...hammasi, ...jurnaldan.filter((c) => c.baho !== null)].map((b) => b.fan))].sort((a, b) => a.localeCompare(b, "uz"));
   for (const [login, q] of qator) {
     q.fanlar = {}; q.ortacha = null; q.tavsiya = {};
     for (const fan of fanlar) {
-      const n = natija(hammasi.filter((b) => b.login === login && b.fan === fan));
-      if (n) { q.fanlar[fan] = n.jami; if (n.baho !== null) q.tavsiya[fan] = n.baho; }
+      const n = natija(hammasi.filter((b) => b.login === login && b.fan === fan)), baho = jurnaldan.find((c) => c.login === login && c.fan === fan)?.baho ?? n?.baho;
+      if (n) q.fanlar[fan] = n.jami;
+      if (baho) q.tavsiya[fan] = baho;
     }
-    const v = Object.values(q.fanlar);
+    if (jurnaldan.length) {
+      const l = jurnaldan.filter((c) => c.login === login), yig = (k: "sababsiz" | "sababli" | "kech" | "boshqa") => l.reduce((a, c) => a + c[k], 0);
+      q.jurnal = { sababsiz: yig("sababsiz"), sababli: yig("sababli"), kech: yig("kech"), boshqa: yig("boshqa") };
+    }
+    const v = Object.values(q.tavsiya); // ballar har fanda har xil to'plangan, shuning uchun o'rtacha chorak bahosidan
     if (v.length) q.ortacha = yaxlit(v.reduce((a, b) => a + b, 0) / v.length);
   }
   return { ...h, mezon: chorak, fanlar, baholar_soni: hammasi.length };
