@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
 import { api } from "@/lib/face";
 import { ProYol, type ProReja } from "@/modules/games/pro-yol";
-import { ReklamaKarta } from "@/modules/reklama/reklama-korish";
+import { VideoKarta } from "@/modules/videolar/video-karta";
 
 export function TangaChorlov() {
   const { data } = useQuery<{ total: number; pro_rejalar?: ProReja[] }>({ queryKey: ["tanga-my"], queryFn: () => api("/tanga/my") });
@@ -21,7 +21,7 @@ export function TangaChorlov() {
         </span>
         <span className="mt-1 block min-h-9">{data && reja && <ProYol jami={data.total} reja={reja} />}</span>
       </Link>
-      <ReklamaKarta className="bg-white/10 md:w-[42%] md:shrink-0" izohRangi="text-blue-100" />
+      <VideoKarta className="bg-white/10 md:w-[42%] md:shrink-0" izohRangi="text-blue-100" />
     </section>
   );
 }

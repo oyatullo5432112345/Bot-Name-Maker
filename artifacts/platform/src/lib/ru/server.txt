@@ -114,3 +114,7 @@ Bu reklama eskirdi. Qaytadan boshlang. => Эта реклама устарела
 Videoni oxirigacha ko'ring => Досмотрите видео до конца
 Juda ko'p urindingiz. Birozdan keyin qayta urinib ko'ring. => Слишком много попыток. Попробуйте чуть позже.
 Reklama faqat Telegram ichida ochiladi. Botdan qayta kiring. => Реклама открывается только в Telegram. Зайдите снова через бота.
+Video topilmadi => Видео не найдено
+Javobni tanlang => Выберите ответ
+Avval videoni oxirigacha ko'ring => Сначала досмотрите видео до конца
+Bugun 10 ta videoga javob berdingiz. Ertaga davom eting. => Сегодня вы ответили на 10 видео. Продолжите завтра.

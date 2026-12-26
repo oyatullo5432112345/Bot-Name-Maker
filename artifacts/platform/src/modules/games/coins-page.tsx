@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ChevronRight, Coins, Loader2, Trophy, ShoppingBag, Crown } from "lucide-react";
 import { api } from "@/lib/face";
 import { CoinShop } from "./coin-shop";
-import { ReklamaKarta } from "@/modules/reklama/reklama-korish";
+import { VideoKarta } from "@/modules/videolar/video-karta";
 import { ProBelgi } from "./player-look";
 import { UnvonlarList } from "./coin-ranks";
 import { ProYol, type ProReja } from "./pro-yol";
@@ -83,7 +83,7 @@ export default function TangaPage() {
               </span>
             </Link>
 
-            <ReklamaKarta />
+            <VideoKarta />
 
             <TangaYollari bugunKirdi={myData.history.some((h) => h.source === "daily_login" && uzKun(h.created_at) === uzKun(new Date().toISOString()))} />
 

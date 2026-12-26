@@ -68,7 +68,7 @@ export function TangaYollari({ bugunKirdi }: { bugunKirdi: boolean }) {
 }
 
 const MANBA: Record<string, string> = {
-  grade: "Baho", olimpiada: "Olimpiada", attendance: "Davomat", birthday: "Tug'ilgan kun", daily_login: "Kunlik kirish", reklama: "Video",
+  grade: "Baho", olimpiada: "Olimpiada", attendance: "Davomat", birthday: "Tug'ilgan kun", daily_login: "Kunlik kirish", reklama: "Video", video: "Video",
   elib: "Kutubxona", game_idle: "Maktab olami", sayohat: "Sayohat", new_year: "Yangi yil", merge: "Milliy hunar", game: "O'yin", shop: "Do'kon", manual: "Admin",
 };
 
