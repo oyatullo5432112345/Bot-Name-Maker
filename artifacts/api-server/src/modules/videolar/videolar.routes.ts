@@ -9,7 +9,7 @@ import { adminOnly } from "../admin/schools.routes.js";
 import { requireRole } from "../auth/session.js";
 import { addCoins, withWallet } from "../games/coins.js";
 import { currentUser } from "../games/team-games.js";
-import { birinchiVideo } from "./boshlangich.js";
+import { tangaVideosi } from "./boshlangich.js";
 import { BOLAK, chalaniTozala, ENG_KATTA, faylManzili, faylTekshir, JAMI, KALIT, tayyor } from "./ombor.js";
 
 const router: IRouter = Router();
@@ -195,6 +195,6 @@ router.delete("/videolar/:id", adminOnly(async (req) => {
   return { ok: true };
 }));
 
-void birinchiVideo();
+void tangaVideosi();
 
 export default router;

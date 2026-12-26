@@ -91,7 +91,7 @@ function Forma({ eski, yop }: { eski: Video | null; yop: () => void }) {
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void saqla(); }}>
       <section className="space-y-4 rounded-2xl border bg-card p-4">
         <h2 className="text-lg font-bold">{eski ? "Videoni tahrirlash" : "Yangi video"}</h2>
-        <div className="space-y-2"><Label htmlFor="v-nom">Sarlavha</Label><Input id="v-nom" className="h-12 text-base" maxLength={120} value={m.sarlavha} onChange={yoz("sarlavha")} /></div>
+        <div className="space-y-2"><Label htmlFor="v-nom">Sarlavha</Label><Input id="v-nom" className="h-12 text-base" maxLength={120} placeholder="Qisqa nom, masalan: Maktab telefonda" value={m.sarlavha} onChange={yoz("sarlavha")} /></div>
         <div className="space-y-2"><Label htmlFor="v-ig">Instagram havolasi</Label><Input id="v-ig" type="text" inputMode="url" autoCapitalize="off" className="h-12 text-base" placeholder="instagram.com/reel/..." value={m.instagram} onChange={yoz("instagram")} /></div>
         <div className="space-y-2"><Label htmlFor="v-yt">YouTube havolasi</Label><Input id="v-yt" type="text" inputMode="url" autoCapitalize="off" className="h-12 text-base" placeholder="youtu.be/..." value={m.youtube} onChange={yoz("youtube")} /></div>
       </section>
@@ -153,7 +153,7 @@ export default function VideolarBoshqaruv() {
                     <div className={`flex items-start gap-3 ${v.korinadi ? "" : "opacity-60"}`}>
                       {v.fayl && <img src={`${API_BASE}/videolar/rasm/${v.fayl}`} alt="" className="h-14 w-14 shrink-0 rounded-xl bg-muted object-cover" />}
                       <div className="min-w-0 flex-1">
-                        <b className="block break-words leading-snug">{v.sarlavha}</b>
+                        <b className="line-clamp-2 break-words leading-snug">{v.sarlavha}</b>
                         <p className="mt-0.5 text-sm text-muted-foreground">{[v.instagram && "Instagram", v.youtube && "YouTube"].filter(Boolean).join(", ")}</p>
                         <p className="text-sm text-muted-foreground">{v.savol ? `${v.kordi} o'quvchi ko'rdi, ${v.togri} tasi to'g'ri javob berdi` : "Savolsiz"}</p>
                       </div>

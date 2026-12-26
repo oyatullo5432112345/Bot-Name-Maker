@@ -7,7 +7,7 @@ import { query } from "../../lib/db.js";
 import { logger } from "../../lib/logger.js";
 import { Refusal } from "../../lib/reply-error.js";
 
-// migrations/071_videolar.sql bilan bir xil
+// migrations/071_videolar.sql va 072_videolar_belgi.sql bilan bir xil
 export const tayyor: Promise<unknown> = query(`
 CREATE TABLE IF NOT EXISTS videolar (
   id         SERIAL      PRIMARY KEY,
@@ -37,6 +37,10 @@ CREATE TABLE IF NOT EXISTS video_javoblar (
   togri_at  TIMESTAMPTZ,
   tanga     INT         NOT NULL DEFAULT 0,
   PRIMARY KEY (login, video_id)
+);
+CREATE TABLE IF NOT EXISTS videolar_belgi (
+  fayl TEXT        PRIMARY KEY,
+  vaqt TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 `).catch((err: unknown) => logger.error({ err }, "videolar jadvallarini yaratishda xato"));
 
