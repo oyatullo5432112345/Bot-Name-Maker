@@ -50,7 +50,7 @@ export function DutyFold() {
             </p>
           </div>
         )}
-      <h3 className="mt-5 text-sm font-semibold">Tuman qachon kuzatgan</h3>
+      <h3 className="mt-5 text-sm font-semibold">Kim qachon kuzatgan</h3>
       <WatchLog />
     </Fold>
   );

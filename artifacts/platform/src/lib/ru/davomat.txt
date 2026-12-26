@@ -261,3 +261,6 @@ Hozir hech bir maktabda planshet yoki kamera ulangan emas. Ulansa, shu yerda chi
 Ulanmagan. Maktabdagi qurilma yoqilgan va internetga ulangan bo'lishi kerak => Не подключено. Устройство в школе должно быть включено и подключено к интернету
 Bu kamerani hozir boshqa odam ko'ryapti => Эту камеру сейчас смотрит другой человек
 Maktabdagi kamera dasturi bilan aloqa uzildi => Связь с программой камер в школе прервалась
+Kim qachon kuzatgan => Кто и когда смотрел
+Kameralar ulanmagan. Maktabdagi kompyuter yoniqligini va internetini tekshiring => Камеры не подключены. Проверьте, включён ли школьный компьютер и есть ли интернет
+Kamera ulanmagan. Maktabdagi kompyuter yoqilgan va internetga ulangan bo'lishi kerak => Камера не подключена. Школьный компьютер должен быть включён и подключён к интернету

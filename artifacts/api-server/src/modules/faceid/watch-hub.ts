@@ -13,8 +13,9 @@ import { MANAGE, nameOf, type AuthUser } from "./access.js";
 import { aloqadaBelgila, koprikTop, royxatOl, type KoprikKamera } from "../kamera/koprik.js";
 import { dutyOf, logAnswer, logCall, openLog, touchLog, type Answer } from "./watch-log.js";
 
-/** Kim masofadan ko'ra oladi */
+/** Kim hamma maktabni masofadan ko'ra oladi. Direktor esa faqat o'z maktabining kuzatuv kameralarini (kioskni emas) */
 export const WATCHERS = ["admin", TUMAN_ROL];
+export const DIREKTOR = "director";
 
 const PATH = "/api/kuzatuv/ws";
 const HELLO_MS = 10_000; // ulangan zahoti o'zini tanitmasa, uziladi
@@ -37,6 +38,7 @@ const lastTelegram = new Map<number, number>();
 const send = (ws: WebSocket, msg: object) => { if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg)); };
 const refuse = (ws: WebSocket, matn: string) => { send(ws, { t: "xato", matn }); ws.close(4001); };
 
+export const kameralarOf = (mid: number) => kiosksOf(mid).filter((k) => "nom" in k);
 export const kiosksOf = (mid: number) =>
   [...kiosks.values()].filter((k) => k.mid === mid).map((k) => ({ id: k.id, kamera: k.camera, band: !!k.watch, ...(k.kam && { nom: k.kam.nom, ptz: k.kam.ptz }) }));
 
@@ -62,6 +64,7 @@ function joinKiosk(ws: WebSocket, msg: Msg): Kiosk | null {
   const key = `${mid}:${id}`;
   const old = kiosks.get(key);
   if (!old && [...kiosks.values()].filter((k) => k.mid === mid && !k.kam).length >= MAX_KIOSKS) { refuse(ws, "Qurilmalar juda ko'p"); return null; }
+  if (old?.kam) { refuse(ws, "Ruxsat yo'q"); return null; }
   if (old) { if (old.watch) stop(old.watch, "Kiosk qayta ulandi. Yana bir marta bosing"); old.ws.close(); }
   const k: Kiosk = { id, mid, ws, yubor: (m) => send(ws, m), camera: msg["kamera"] === true, watch: null };
   kiosks.set(key, k);
@@ -130,22 +133,30 @@ export function uzKoprik(id: string): void {
   ws?.close(4002);
 }
 
-/** Tuman rahbarining ruxsati olingan bo'lsa, tokeni eskirmagan bo'lsa ham ko'ra olmaydi */
-const hanuzRuxsatli = async (u: AuthUser): Promise<boolean> =>
-  u.role !== TUMAN_ROL || rahbarFaol(String(u["id"])).catch((err: unknown) => { logger.error({ err }, "tuman rahbari tekshiruvi"); return false; });
+/** Ruxsati olingan rahbar yoki lavozimi o'zgargan direktor tokeni eskirmagan bo'lsa ham ko'ra olmaydi */
+async function hanuzRuxsatli(u: AuthUser): Promise<boolean> {
+  try {
+    if (u.role === TUMAN_ROL) return await rahbarFaol(String(u["id"]));
+    if (u.role !== DIREKTOR) return true;
+    return (await query("SELECT 1 FROM staff WHERE id::text = $1 AND role = $2 AND maktab_id = $3", [String(u["id"]), DIREKTOR, schoolOf(u)])).length > 0;
+  } catch (err) { logger.error({ err }, "Kuzatuv ruxsati tekshiruvi"); return false; }
+}
 
 // ── Kuzatuvchi ───────────────────────────────────────────────────────────────
 async function joinWatcher(ws: WebSocket, msg: Msg): Promise<Watch | null> {
   const u = userOf(msg);
-  if (!u || !WATCHERS.includes(u.role)) {
+  const mid = Number(msg["maktab_id"]);
+  const kioskId = String(msg["kiosk"] ?? "");
+  const oziniki = u?.role === DIREKTOR && schoolOf(u) === mid && kameralarOf(mid).some((k) => k.id === kioskId);
+  if (!u || !(WATCHERS.includes(u.role) || oziniki)) {
+    if (u?.role === DIREKTOR && schoolOf(u) === mid && !kiosks.has(`${mid}:${kioskId}`)) { refuse(ws, "Kamera ulanmagan. Maktabdagi kompyuter yoqilgan va internetga ulangan bo'lishi kerak"); return null; }
     logger.warn({ role: u?.role ?? null, maktab: msg["maktab_id"] }, "Jonli kuzatuvga ruxsatsiz urinish");
     refuse(ws, "Jonli ko'rishga ruxsatingiz yo'q");
     return null;
   }
   if (!(await hanuzRuxsatli(u))) { refuse(ws, "Ruxsatingiz bekor qilingan"); return null; }
   if (ws.readyState !== ws.OPEN) return null; // tekshirguncha uzilib ketdi: kiosk band bo'lib qolmasin
-  const mid = Number(msg["maktab_id"]);
-  const kiosk = kiosks.get(`${mid}:${String(msg["kiosk"] ?? "")}`);
+  const kiosk = kiosks.get(`${mid}:${kioskId}`);
   if (!kiosk) { refuse(ws, "Ulanmagan. Maktabdagi qurilma yoqilgan va internetga ulangan bo'lishi kerak"); return null; }
   if (kiosk.watch) { refuse(ws, kiosk.kam ? "Bu kamerani hozir boshqa odam ko'ryapti" : "Bu kioskni hozir boshqa odam ko'ryapti"); return null; }
 

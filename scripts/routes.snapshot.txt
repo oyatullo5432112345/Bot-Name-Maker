@@ -125,6 +125,7 @@ GET /kurs/tatillar  -
 GET /kurs/tatillar/hamma  -
 GET /kurs/tekshir/:kod  -
 GET /kuzatuv/jurnal  -
+GET /kuzatuv/kameralar  -
 GET /kuzatuv/maktablar  -
 GET /kuzatuv/navbatchi  -
 GET /lab/agent/poll  -
