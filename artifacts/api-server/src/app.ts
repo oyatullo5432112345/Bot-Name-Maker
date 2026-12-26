@@ -4,6 +4,7 @@ import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
+import { BOT_YOLI, botYoli } from "./lib/bot-yoli";
 import { logger, safeUrl } from "./lib/logger";
 import { oxirgiXato } from "./lib/reply-error";
 import { getAuthUser } from "./modules/auth/session";
@@ -51,6 +52,7 @@ app.use(tanaOqi(express.urlencoded({ extended: true, limit: "1mb" })));
 app.use((req, _res, next) => { req.body ??= {}; next(); });
 
 app.use("/api", router);
+app.use(BOT_YOLI, botYoli);
 app.use("/api", (_req, res) => { res.status(404).json({ error: "Bunday manzil yo'q" }); });
 
 // APK to'g'ridan-to'g'ri yuklab olish

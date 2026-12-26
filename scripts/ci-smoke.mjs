@@ -58,6 +58,12 @@ for (const file of routeFiles) {
   else bad(`route routes/index.ts ga ulanmagan: ${file}`);
 }
 
+// 4b) Bot manzili "Bunday manzil yo'q" javobidan oldin turishi shart (aks holda bot butunlay jim qoladi)
+const appSrc = fs.readFileSync(path.join(root, "artifacts/api-server/src/app.ts"), "utf-8");
+const botJoyi = appSrc.indexOf("app.use(BOT_YOLI, botYoli)"), yoqJoyi = appSrc.indexOf("Bunday manzil yo'q");
+if (botJoyi > 0 && (yoqJoyi < 0 || botJoyi < yoqJoyi) && /botYoli\.use\(/.test(fs.readFileSync(path.join(root, "artifacts/api-server/src/bot/webhook.ts"), "utf-8"))) ok("bot manzili ochiq");
+else bad("app.ts: bot manzili (BOT_YOLI) 404 javobidan oldin ulanmagan, bot javob bermaydi");
+
 // 5) Endpointlar va sahifalar ro'yxati o'zgarmagan bo'lishi shart
 const routesCheck = spawnSync(process.execPath, [path.join(root, "scripts/check-routes.mjs")], { stdio: "inherit" });
 if (routesCheck.status !== 0) bad("route'lar ro'yxati scripts/routes.snapshot.txt bilan mos emas");

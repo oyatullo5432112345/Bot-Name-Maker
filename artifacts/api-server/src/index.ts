@@ -75,7 +75,7 @@ if (!BOT_TOKEN) {
       const bot = createBot();
 
       if (isProduction && WEBSITE_URL) {
-        startWebhook(app, bot, WEBSITE_URL);
+        startWebhook(bot, WEBSITE_URL);
       } else {
         // Dev: polling mode
         try {
