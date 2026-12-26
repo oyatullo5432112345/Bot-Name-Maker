@@ -17,6 +17,16 @@ export const Chiziq = ({ jami, bolaklar }: { jami: number; bolaklar: [Rang, numb
 );
 
 export type Katak<K extends string> = [kalit: K, nom: string, soni: number, rang?: Rang];
+export interface Otish { vaqt: string; tur: string }
+/** Kelgan va ketgan vaqtdan tashqari o'tishlar ham bo'lsa, hammasi bir qatorda */
+export const Otishlar = ({ l }: { l: Otish[] }) => l.length < 2 ? null : (
+  <span className="mt-0.5 block text-[13px] leading-snug tabular-nums text-muted-foreground"><span>{`${l.length} marta o'tdi`}</span>: {l.map((o) => o.vaqt).join(", ")}</span>
+);
+/** Kelgan yoki ketgan vaqt ustuni */
+export const VaqtUstuni = ({ vaqt, rang }: { vaqt: string | null; rang?: Rang }) => (
+  <span className={`w-12 shrink-0 text-center text-[15px] font-semibold tabular-nums ${vaqt ? rang ? MATN[rang] : "" : "text-muted-foreground/60"}`}>{vaqt ?? "—"}</span>
+);
+
 /** Uch ustunli sanoq. tanla berilmasa, faqat ko'rsatadi */
 export function Kataklar<K extends string>({ qator, tanlangan, tanla }: { qator: Katak<K>[]; tanlangan?: K; tanla?: (k: K) => void }) {
   return (

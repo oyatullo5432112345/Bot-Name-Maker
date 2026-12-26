@@ -1,17 +1,18 @@
 // Face ID hisobotlari: Word/Excel fayl, bir kunlik jadval va o'quvchi tarixi.
 // Kunlik jadval va tarix arxivdan (face_checkins_arxiv) o'qiladi.
-import { Router, type IRouter, type Response } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import { query, queryOne } from "../../lib/db.js";
 import { Refusal } from "../../lib/reply-error.js";
 import { holidaysBetween } from "../../lib/tatil.js";
 import { uzDateStr } from "../../lib/tg-shared.js";
-import { CLASS_AND_MANAGE, MANAGE, allow, assertClass, chosenSchool, isManager } from "./access.js";
+import { CLASS_AND_MANAGE, MANAGE, allow, assertClass, chosenSchool, isManager, type AuthUser } from "./access.js";
 import { compareClass } from "../../lib/class-name.js";
 import { classShifts, schoolShifts, startedClasses } from "../timetable/shifts.js";
 import { DATE_RE, addDays, dateOrToday, uzTime } from "./clock.js";
 import { dailyReport } from "./daily-report.js";
 import { excusedSql, exitApprovedSql, reasonSql } from "./excuses.js";
-import { attendanceXlsx, dailyReportDoc, type AttendanceLine } from "./report-files.js";
+import { kunOtishlari, odamOtishlari, type Otish } from "./otishlar.js";
+import { attendanceXlsx, classDayDoc, dailyReportDoc, type AttendanceLine } from "./report-files.js";
 import { staffDay } from "./staff-checkins.js";
 
 const router: IRouter = Router();
@@ -22,13 +23,6 @@ export function sendFile(res: Response, name: string, type: string, body: string
   res.send(body);
 }
 
-// GET /faceid/archive?date= — Word
-router.get("/faceid/archive", allow(MANAGE, async (u, req, res) => {
-  const date = dateOrToday(req.query["date"]);
-  sendFile(res, `davomat-${date}.doc`, "application/msword; charset=utf-8",
-    dailyReportDoc(await dailyReport(chosenSchool(u), date)));
-}));
-
 interface DayRow {
   /** Ikki smenali maktabda 1 yoki 2, bir smenalida 0 */
   shift: number;
@@ -37,6 +31,8 @@ interface DayRow {
   login: string; full_name: string; class_name: string;
   arrived_time: string | null; left_time: string | null; status: string;
   left_early: boolean; no_exit: boolean; excused: boolean; excuse_reason: string; excused_by: string; exit_approved: boolean;
+  /** Shu kungi hamma o'tishlari, vaqt tartibida */
+  otishlar: Otish[];
 }
 
 const percent = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
@@ -51,8 +47,8 @@ const excusedBySql = (login: string, date: string) =>
 
 /** Bir kunlik o'quvchilar davomati; className — faqat shu sinf */
 async function studentsDay(mid: number, date: string, className: string | null) {
-  const [found, holidays, { two }, shifts, started] = await Promise.all([
-    query<DayRow>(
+  const [found, holidays, { two }, shifts, started, otishlar] = await Promise.all([
+    query<Omit<DayRow, "otishlar">>(
       `SELECT u.login, u.full_name, u.class_name,
               ${HHMM("fa.checked_at")} AS arrived_time, ${LEFT_SQL},
               COALESCE(fa.status, '') AS status,
@@ -69,10 +65,12 @@ async function studentsDay(mid: number, date: string, className: string | null) 
     holidaysBetween(mid, date, date),
     schoolShifts(mid), classShifts(mid),
     date === uzDateStr() ? startedClasses(mid, uzTime()) : null,
+    kunOtishlari(mid, date),
   ]);
   const begun = started && new Set(started);
-  const students = found.map((r) => ({
-    ...r, shift: two ? shifts.get(r.class_name) || 1 : 0,
+  found.sort((a, b) => compareClass(a.class_name, b.class_name) || a.full_name.localeCompare(b.full_name, "uz", { numeric: true }));
+  const students: DayRow[] = found.map((r) => ({
+    ...r, otishlar: otishlar.get(r.login) ?? [], shift: two ? shifts.get(r.class_name) || 1 : 0,
     pending: !!begun && !begun.has(r.class_name) && !r.arrived_time && !r.excused,
   }));
 
@@ -111,10 +109,10 @@ router.get("/faceid/hisobot", studentsPage); // eski manzil
 
 // GET /faceid/oqituvchi-davomat?date= — faqat rahbariyat
 export async function teachersDay(mid: number, date: string) {
-  const [rows, holidays] = await Promise.all([staffDay(mid, date), holidaysBetween(mid, date, date)]);
+  const [rows, holidays, otishlar] = await Promise.all([staffDay(mid, date), holidaysBetween(mid, date, date), kunOtishlari(mid, date)]);
   // Hech kim belgilanmagan kunda (kiosk ishlamagan) "kelmagan" degan hukm chiqarilmaydi
   const working = !holidays.has(date) && rows.some((r) => r.arrived_time);
-  const staff = rows.map((r) => ({ ...r, absent: working && r.enrolled && !r.arrived_time && !r.left_time && !r.excused }));
+  const staff = rows.map((r) => ({ ...r, otishlar: otishlar.get(r.login) ?? [], absent: working && r.enrolled && !r.arrived_time && !r.left_time && !r.excused }));
   return {
     date, holiday: holidays.has(date), staff,
     summary: {
@@ -136,22 +134,34 @@ export function dayState(r: Pick<DayRow, "arrived_time" | "status" | "excused" |
 }
 const shiftText = (n: number) => (n ? `${n}-smena` : "");
 
-// GET /faceid/oquvchi-davomat.xlsx?date=
-const studentsFile = allow(MANAGE, async (u, req, res) => {
-  const date = dateOrToday(req.query["date"]);
-  const mid = chosenSchool(u);
-  const [day, summary] = await Promise.all([studentsDay(mid, date, null), dailyReport(mid, date)]);
+/** Yuklanadigan kun: rahbariyatga maktab yoki tanlangan sinf, sinf rahbariga faqat o'z sinfi */
+async function kunFayli(u: AuthUser, req: Request) {
+  const date = dateOrToday(req.query["date"]), mid = chosenSchool(u);
+  const sinf = isManager(u) ? String(req.query["sinf"] ?? "").slice(0, 40) || null : String(u.class_name ?? "");
+  const [day, summary] = await Promise.all([studentsDay(mid, date, sinf), sinf === null ? dailyReport(mid, date) : undefined]);
   const quiet = day.holiday || !day.summary.arrived;
-  const lines: AttendanceLine[] = [...day.students]
-    .sort((a, b) => a.shift - b.shift || compareClass(a.class_name, b.class_name) || a.full_name.localeCompare(b.full_name, "uz"))
-    .map((r) => ({
-      shift: shiftText(r.shift), group: r.class_name, name: r.full_name, arrived: r.arrived_time, left: r.left_time,
-      state: dayState(r, day.holiday, quiet),
-    }));
-  sendFile(res, `oquvchilar_davomat_${date}.xlsx`, XLSX_TYPE, attendanceXlsx(date, "Sinf", lines, quiet ? undefined : summary));
+  const lines: AttendanceLine[] = [...day.students].sort((a, b) => a.shift - b.shift).map((r) => ({
+    shift: shiftText(r.shift), group: r.class_name, name: r.full_name, arrived: r.arrived_time, left: r.left_time, otishlar: r.otishlar,
+    state: dayState(r, day.holiday, quiet),
+  }));
+  const nom = (boshi: string, tur: string) => `${boshi}_${sinf === null ? "" : `${sinf.replace(/[^\w-]+/g, "") || "sinf"}_`}${date}.${tur}`;
+  return { date, sinf, lines, summary: quiet ? undefined : summary, nom };
+}
+
+// GET /faceid/oquvchi-davomat.xlsx?date=&sinf=
+const studentsFile = allow(CLASS_AND_MANAGE, async (u, req, res) => {
+  const f = await kunFayli(u, req);
+  sendFile(res, f.nom("oquvchilar_davomat", "xlsx"), XLSX_TYPE, attendanceXlsx(f.date, "Sinf", f.lines, f.summary, f.sinf === null));
 });
 router.get("/faceid/oquvchi-davomat.xlsx", studentsFile);
 router.get("/faceid/archive.xlsx", studentsFile); // eski manzil
+
+// GET /faceid/archive?date=&sinf= — Word
+router.get("/faceid/archive", allow(CLASS_AND_MANAGE, async (u, req, res) => {
+  const f = await kunFayli(u, req);
+  sendFile(res, f.nom("davomat", "doc"), "application/msword; charset=utf-8",
+    f.sinf === null ? dailyReportDoc(await dailyReport(chosenSchool(u), f.date), f.lines) : classDayDoc(f.date, f.lines));
+}));
 
 const STAFF_ROLES: Record<string, string> = {
   director: "Direktor", zam_direktor: "MMTB", zavuch: "O'quv ishlari mudiri", sinf_rahbari: "Sinf rahbari",
@@ -163,14 +173,14 @@ router.get("/faceid/oqituvchi-davomat.xlsx", allow(MANAGE, async (u, req, res) =
   const date = dateOrToday(req.query["date"]);
   const day = await teachersDay(chosenSchool(u), date);
   const lines: AttendanceLine[] = [...day.staff].sort((a, b) => a.shift - b.shift).map((r) => ({
-    shift: shiftText(r.shift), group: STAFF_ROLES[r.role] ?? r.role, name: r.full_name, arrived: r.arrived_time, left: r.left_time,
+    shift: shiftText(r.shift), group: STAFF_ROLES[r.role] ?? r.role, name: r.full_name, arrived: r.arrived_time, left: r.left_time, otishlar: r.otishlar,
     state: r.arrived_time ? (r.status === "late" ? "kech" : "kelgan")
       : r.excused ? "sababli" : day.holiday ? "ta'til" : r.absent ? "kelmagan" : "belgilanmagan",
   }));
   sendFile(res, `oqituvchilar_davomat_${date}.xlsx`, XLSX_TYPE, attendanceXlsx(date, "Lavozim", lines));
 }));
 
-type HistoryRow = Omit<DayRow, "login" | "full_name" | "class_name" | "exit_approved" | "shift" | "pending"> & { date: string };
+type HistoryRow = Omit<DayRow, "login" | "full_name" | "class_name" | "exit_approved" | "shift" | "pending" | "otishlar"> & { date: string };
 
 // GET /faceid/oquvchi?login=&from=&to= — bitta o'quvchining kunlari va qoldirgan soatlari
 router.get("/faceid/oquvchi", allow(CLASS_AND_MANAGE, async (u, req) => {
@@ -185,7 +195,7 @@ router.get("/faceid/oquvchi", allow(CLASS_AND_MANAGE, async (u, req) => {
   const from = DATE_RE.test(String(req.query["from"] ?? "")) ? String(req.query["from"]) : "2000-01-01";
   const to = dateOrToday(req.query["to"]);
   const range = [login, from, to];
-  const [rows, lessons, exits, holidays, firstUse] = await Promise.all([
+  const [rows, lessons, exits, holidays, firstUse, otishlar] = await Promise.all([
     // Arxivdagi kunlar va yozuvi yo'q, lekin oldindan sababli belgilangan kunlar
     query<HistoryRow>(
       `SELECT to_char(d.date, 'YYYY-MM-DD') AS date,
@@ -209,6 +219,7 @@ router.get("/faceid/oquvchi", allow(CLASS_AND_MANAGE, async (u, req) => {
     holidaysBetween(mid, from, to),
     // Maktab Face ID'dan foydalana boshlagan kun: undan oldingi kunlar "belgilanmagan" emas
     queryOne<{ day: string | null }>("SELECT MIN(date)::text AS day FROM face_checkins_arxiv WHERE maktab_id = $1", [mid]),
+    odamOtishlari(login, from, to),
   ]);
 
   const perDay = new Map(lessons.map((l) => [l.dow, l.n]));
@@ -227,7 +238,7 @@ router.get("/faceid/oquvchi", allow(CLASS_AND_MANAGE, async (u, req) => {
   for (let d = first; d && d <= last; d = addDays(d, 1)) if (!known.has(d) && lessonsOn(d)) unrecorded++;
 
   return {
-    login, ...student, from, to, rows,
+    login, ...student, from, to, rows: rows.map((r) => ({ ...r, otishlar: otishlar.get(r.date) ?? [] })),
     summary: {
       days: rows.length,
       arrived: rows.filter((r) => r.arrived_time).length,

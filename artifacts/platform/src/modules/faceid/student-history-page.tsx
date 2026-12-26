@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { ArrowLeft } from "lucide-react";
 import { api } from "@/lib/face";
 import { addDays, uzDayText, uzToday } from "@/lib/uz-date";
-import { Chiziq, Holat, KARTA, Kataklar, Kutish, Xato, type Rang } from "./report-parts";
+import { Chiziq, Holat, KARTA, Kataklar, Kutish, Otishlar, Xato, type Otish, type Rang } from "./report-parts";
 
 interface ProfileRow {
   date: string;
@@ -16,6 +16,7 @@ interface ProfileRow {
   excused: boolean;
   excuse_reason: string;
   excused_by: string;
+  otishlar: Otish[];
 }
 interface ProfileResponse {
   login: string;
@@ -110,6 +111,7 @@ export default function FaceOquvchiPage() {
                     {kunHolati(r).map(([nom, rang]) => <Holat key={nom} nom={nom} rang={rang} />)}
                     {r.excuse_reason && <span className="text-muted-foreground">{r.excuse_reason}{r.excused_by && ` (${r.excused_by})`}</span>}
                   </p>
+                  <Otishlar l={r.otishlar} />
                 </li>
               ))}
             </ul>

@@ -1,10 +1,11 @@
 // Face ID — kunlik hisobot: istalgan kun, sinf va holat bo'yicha; Excel yoki Word qilib yuklab olish.
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Download, Loader2 } from "lucide-react";
 import { ClassChips } from "@/components/class-chips";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "@/hooks/use-toast";
@@ -13,14 +14,14 @@ import { useAuth } from "@/lib/use-auth";
 import { addDays, uzDayText, uzToday } from "@/lib/uz-date";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { downloadDayReport } from "./report-download";
-import { Chiziq, HukmsizKun, Holat, KARTA, Kataklar, Kutish, Qidiruv, Xato, type Katak, type Rang } from "./report-parts";
+import { Chiziq, HukmsizKun, Holat, KARTA, Kataklar, Kutish, Qidiruv, Otishlar, VaqtUstuni, Xato, type Katak, type Otish, type Rang } from "./report-parts";
 import { StaffReportTab } from "./staff-report";
 
 interface Student {
   login: string; full_name: string; class_name: string; pending: boolean;
   arrived_time: string | null; left_time: string | null; status: string;
   left_early: boolean; no_exit: boolean;
-  excused: boolean; excuse_reason: string; excused_by: string; exit_approved: boolean;
+  excused: boolean; excuse_reason: string; excused_by: string; exit_approved: boolean; otishlar: Otish[];
 }
 
 interface Report {
@@ -70,6 +71,7 @@ export default function FaceHisobotPage() {
   const [search, setSearch] = useState("");
   const [saving, setSaving] = useState(false);
   const [yuklash, setYuklash] = useState(false);
+  const [fayl, setFayl] = useState({ kun: date, sinf: "" });
   const [nechta, setNechta] = useState(BIR_SAFAR);
   const today = uzToday();
 
@@ -86,7 +88,7 @@ export default function FaceHisobotPage() {
   const download = async (format: "xlsx" | "doc") => {
     setSaving(true);
     try {
-      await downloadDayReport(date, format);
+      await downloadDayReport(fayl.kun, format, isManager ? fayl.sinf : "");
       setYuklash(false);
     } catch (e) {
       toast({ variant: "destructive", title: "Yuklab bo'lmadi", description: (e as Error).message });
@@ -112,6 +114,7 @@ export default function FaceHisobotPage() {
       (noVerdict ? !!x.arrived_time || x.excused : MATCH[filter](x)));
   }, [data, sinf, search, filter, noVerdict]);
 
+  const sinfNomi = data?.classes.length ? sinf || (data.classes.length > 1 ? "Hamma sinf" : data.classes[0]!.class_name) : "";
   const kataklar: Katak<Filter>[] = s ? [
     ["all", "Jami", s.total],
     ["unexcused", date === today ? "Kelmagan" : "Sababsiz", s.unexcused_absent, "qizil"],
@@ -133,10 +136,10 @@ export default function FaceHisobotPage() {
             <div className="space-y-3 p-4">
               <div className="flex min-h-11 items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="text-lg font-bold leading-tight">{sinf || (data.classes.length > 1 ? "Hamma sinf" : data.classes[0]?.class_name ?? "O'quvchilar")}</h2>
+                  <h2 className="text-lg font-bold leading-tight">{sinfNomi || "O'quvchilar"}</h2>
                   <p className="text-sm tabular-nums text-muted-foreground"><span data-ru="Пришли">Keldi</span> <b className="text-foreground">{s.arrived}</b> / {s.total}{s.left > 0 && <>, <span data-ru="ушли">ketdi</span> <b className="text-foreground">{s.left}</b></>}</p>
                 </div>
-                {isManager && !noVerdict && <Button variant="outline" onClick={() => setYuklash(true)} className="h-11 shrink-0 rounded-xl"><Download className="mr-1.5 h-4 w-4" /> Yuklash</Button>}
+                {!!sinfNomi && <Button variant="outline" onClick={() => { setFayl({ kun: date, sinf }); setYuklash(true); }} className="h-11 shrink-0 rounded-xl"><Download className="mr-1.5 h-4 w-4" /> Yuklash</Button>}
               </div>
               {noVerdict ? (
                 <HukmsizKun nom={data.holiday ? "Ta'til kuni" : "Hech kim belgilanmagan"} izoh={data.holiday ? "Kelmaganlar hisoblanmaydi." : date === today ? "Bugun hali yozuv yo'q." : "Bu kuni yozuv yo'q, kelmaganlar hisoblanmaydi."} />
@@ -150,24 +153,35 @@ export default function FaceHisobotPage() {
             {(!noVerdict || data.students.some((x) => x.arrived_time || x.excused)) && (
               <>
                 <div className="border-t px-4 py-3"><Qidiruv qiymat={search} yoz={setSearch} /></div>
-                <ul className="divide-y border-t">
-                  {shown.slice(0, nechta).map((x) => (
-                    <li key={x.login}>
-                      <Link href={`/faceid/oquvchi?login=${encodeURIComponent(x.login)}`} className="flex min-h-14 items-center gap-2 py-2 pl-4 pr-3 transition-colors hover:bg-muted/50">
-                        <span className="min-w-0 flex-1">
-                          <span className="block break-words font-medium leading-snug">{x.full_name}</span>
-                          <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[13px]">
-                            {!sinf && data.classes.length > 1 && <span className="text-muted-foreground">{x.class_name}</span>}
-                            {badges(x, noVerdict, date === today).map(([nom, rang]) => <Holat key={nom} nom={nom} rang={rang} />)}
-                            {x.arrived_time && <span className="tabular-nums text-muted-foreground">{x.arrived_time}{x.left_time && ` – ${x.left_time}`}</span>}
-                            {x.excuse_reason && <span className="text-muted-foreground">{x.excuse_reason}{x.excused_by && ` (${x.excused_by})`}</span>}
-                          </span>
-                        </span>
-                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                {shown.length > 0 && <ul className="border-t">
+                  {shown.slice(0, nechta).map((x, i, l) => {
+                    const c = l[i - 1]?.class_name === x.class_name ? null : data.classes.find((k) => k.class_name === x.class_name);
+                    return (
+                      <Fragment key={x.login}>
+                        {c && (
+                          <li className="flex items-center gap-2 border-b bg-muted px-4 py-2 text-[13px] text-muted-foreground">
+                            <span className="min-w-0 flex-1"><b className="text-[15px] text-foreground">{c.class_name}</b> <span className="tabular-nums">{c.arrived}/{c.total}</span></span>
+                            <span className="w-12 shrink-0 text-center" data-ru="Приход">Keldi</span><span className="w-12 shrink-0 text-center" data-ru="Уход">Ketdi</span>
+                          </li>
+                        )}
+                        <li className="border-b last:border-b-0">
+                          <Link href={`/faceid/oquvchi?login=${encodeURIComponent(x.login)}`} className="flex min-h-14 items-center gap-2 px-4 py-2 transition-colors hover:bg-muted/50">
+                            <span className="min-w-0 flex-1">
+                              <span className="block break-words font-medium leading-snug">{x.full_name}</span>
+                              <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[13px]">
+                                {badges(x, noVerdict, date === today).map(([nom, rang]) => <Holat key={nom} nom={nom} rang={rang} />)}
+                                {x.excuse_reason && <span className="text-muted-foreground">{x.excuse_reason}{x.excused_by && ` (${x.excused_by})`}</span>}
+                              </span>
+                              <Otishlar l={x.otishlar} />
+                            </span>
+                            <VaqtUstuni vaqt={x.arrived_time} rang={x.status === "late" ? "sariq" : "yashil"} />
+                            <VaqtUstuni vaqt={x.left_time} rang={x.left_early && !permitted(x) ? "qizil" : undefined} />
+                          </Link>
+                        </li>
+                      </Fragment>
+                    );
+                  })}
+                </ul>}
                 {shown.length > nechta && <button type="button" onClick={() => setNechta(nechta + 200)} className="h-12 w-full border-t text-sm font-semibold text-primary hover:bg-muted/50">{`Yana ko'rsatish: ${shown.length - nechta}`}</button>}
                 {shown.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted-foreground">O'quvchi topilmadi</p>}
               </>
@@ -219,7 +233,21 @@ export default function FaceHisobotPage() {
 
       <Dialog open={yuklash} onOpenChange={setYuklash}>
         <DialogContent aria-describedby={undefined} className="w-[calc(100%-1.5rem)] max-w-md rounded-2xl p-4">
-          <DialogHeader className="pr-8 text-left"><DialogTitle>Hisobotni yuklash</DialogTitle><p className="text-sm text-muted-foreground">{uzDayText(date)}{yil}</p></DialogHeader>
+          <DialogHeader className="pr-8 text-left"><DialogTitle>Hisobotni yuklash</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <label className="block space-y-1.5 text-sm font-medium"><span>Qaysi kun</span>
+              <Input type="date" max={today} value={fayl.kun} onChange={(e) => { if (e.target.value) setFayl({ ...fayl, kun: e.target.value }); }} className="h-12 rounded-xl" />
+            </label>
+            {isManager && data && data.classes.length > 1 && (
+              <label className="block space-y-1.5 text-sm font-medium"><span>Qaysi sinf</span>
+                <select value={fayl.sinf} onChange={(e) => setFayl({ ...fayl, sinf: e.target.value })} className="h-12 w-full rounded-xl border bg-background px-3 text-base">
+                  <option value="">Hamma sinf</option>
+                  {data.classes.map((c) => <option key={c.class_name} value={c.class_name}>{c.class_name}</option>)}
+                </select>
+              </label>
+            )}
+            <p className="text-sm text-muted-foreground">Har o'quvchi nechida kelgani, ketgani va hamma o'tishlari sinflar bo'yicha yoziladi.</p>
+          </div>
           <div className="grid grid-cols-2 gap-2">
             <Button className="h-12 rounded-xl" disabled={saving} onClick={() => void download("xlsx")}>{saving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Download className="mr-1.5 h-4 w-4" />} Excel</Button>
             <Button variant="outline" className="h-12 rounded-xl" disabled={saving} onClick={() => void download("doc")}>Word</Button>

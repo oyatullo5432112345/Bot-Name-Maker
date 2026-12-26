@@ -4,7 +4,7 @@ import { api } from "@/lib/face";
 const KEY = "faceid_queue_v2";
 
 /** at — belgilangan payt (server soati, ms): kech yuborilsa ham to'g'ri vaqt yoziladi */
-export interface QueueItem { student_login: string; mode: "in" | "out"; distance: number; device: string; at?: number }
+export interface QueueItem { student_login: string; mode: "in" | "out"; distance: number; device: string; at?: number; /** davomat allaqachon yozilgan, faqat o'tish saqlanadi */ faqat_otish?: boolean }
 
 function read(): QueueItem[] {
   try { return JSON.parse(localStorage.getItem(KEY) ?? "[]") as QueueItem[]; } catch { return []; }

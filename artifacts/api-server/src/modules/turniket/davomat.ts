@@ -5,6 +5,7 @@ import { logger } from "../../lib/logger.js";
 import { uzDateStr } from "../../lib/tg-shared.js";
 import { markIn, markOut, settingsFor } from "../faceid/checkins.js";
 import { uzMoment } from "../faceid/clock.js";
+import { otishYoz } from "../faceid/otishlar.js";
 import { lessonsEnd } from "../faceid/lessons.js";
 import { findPerson, type FacePerson } from "../faceid/people.js";
 import { STAFF_LOG } from "../faceid/staff-checkins.js";
@@ -26,6 +27,7 @@ async function yoz(mid: number, shaxs: string, tur: Tur, vaqt: Date): Promise<st
   // Internet uzilib, kechikib kelgan xabar o'z vaqti bilan yoziladi; boshqa kunniki va soati noto'g'ri qurilmaniki yozilmaydi
   const { day, time } = uzMoment(vaqt.getTime());
   if (day !== uzDateStr() || vaqt.getTime() > Date.now() + SOAT_FARQI_MS) return "vaqti mos emas";
+  void otishYoz(p, vaqt.getTime(), tur === "kirish" || tur === "chiqish" ? tur : "");
   return otdi(p, tur, time);
 }
 

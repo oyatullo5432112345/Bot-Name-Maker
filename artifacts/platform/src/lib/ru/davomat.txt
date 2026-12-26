@@ -175,3 +175,7 @@ Qoldirilgan dars: {0} soat => Пропущено уроков: {0} ч
 Sababli {0}, sababsiz {1} => По уважит. {0}, без причины {1}
 Erta ketgan: {0} marta => Ушёл раньше: {0} раз
 Kechikkan => Опоздали
+{0} marta o'tdi => Проходов: {0}
+Qaysi kun => День
+Qaysi sinf => Класс
+Har o'quvchi nechida kelgani, ketgani va hamma o'tishlari sinflar bo'yicha yoziladi. => По классам: во сколько каждый ученик пришёл, ушёл и все его проходы.

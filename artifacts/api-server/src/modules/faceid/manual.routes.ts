@@ -109,6 +109,7 @@ const ACTIONS: Record<string, (m: Mark) => Promise<Record<string, unknown>>> = {
     await inTransaction(async (tx) => {
       await tx("DELETE FROM face_checkins WHERE student_login = $1 AND date = $2::date", key);
       await tx("DELETE FROM face_checkins_arxiv WHERE student_login = $1 AND date = $2::date", key);
+      await tx("DELETE FROM face_otishlar WHERE login = $1 AND sana = $2::date", key);
       await tx("DELETE FROM absence_notices WHERE student_login = $1 AND date = $2::date", key);
       await tx("DELETE FROM attendance WHERE student_login = $1 AND date = $2::date AND teacher_login = 'faceid'", key);
     });

@@ -12,6 +12,7 @@ import { scan, type ScanMode, type ScanResult } from "./checkins.js";
 import { plusMin, uzMoment, uzTime } from "./clock.js";
 import { exitApprovedSql } from "./excuses.js";
 import { classStarts, outTimes } from "./lessons.js";
+import { otishYoz } from "./otishlar.js";
 import { STAFF_GROUP, personFor } from "./people.js";
 import { STAFF_LOG } from "./staff-checkins.js";
 import { getSettings } from "./settings.js";
@@ -98,15 +99,22 @@ async function scanRequest(u: AuthUser, body: unknown, forced?: ScanMode): Promi
   if (!(await schoolActive(schoolOf(u)))) {
     throw new Refusal(409, "Bu maktab arxivda, Face ID yopiq.");
   }
-  const b = (body ?? {}) as { student_login?: string; mode?: string; distance?: number; device?: string; at?: number };
+  const b = (body ?? {}) as { student_login?: string; mode?: string; distance?: number; device?: string; at?: number; faqat_otish?: boolean };
   const person = await personFor(u, b.student_login);
   const mode = forced ?? (b.mode === "in" || b.mode === "out" ? b.mode : "auto");
   const time = markedTime(b.at);
+  const now = Date.now(), ms = typeof b.at === "number" && Number.isFinite(b.at) ? Math.min(b.at, now) : now;
+  // Bugun allaqachon belgilangan odam yana o'tdi: davomat o'zgarmaydi, faqat o'tish yoziladi
+  if (b.faqat_otish === true) {
+    await otishYoz(person, ms, "");
+    return { event: "already_in", name: person.full_name, class_name: person.class_name, time: uzMoment(ms).time };
+  }
   const r = await scan(person, mode, {
     distance: typeof b.distance === "number" ? b.distance : null,
     device: String(b.device ?? "").slice(0, 60),
     time,
   });
+  void otishYoz(person, ms, r.event === "in" ? "keldi" : r.event === "out" ? "ketdi" : "");
   if (!time && (r.event === "in" || r.event === "out")) {
     void openTurnstile(person.maktab_id, r.event, person.login, r.name)
       .catch((err) => logger.warn({ err }, "turniket signali yuborilmadi"));
