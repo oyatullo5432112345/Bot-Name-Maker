@@ -1,5 +1,5 @@
-W=bpy.data.worlds.new('w'); S.world=W; W.use_nodes=True; N=W.node_tree.nodes; L=W.node_tree.links; bg=N['Background']; bg.inputs[0].default_value=lin('#93aede'); bg.inputs[1].default_value=.8
-sun=bpy.data.objects.new('q',bpy.data.lights.new('q','SUN')); sun.data.energy=4.2; sun.data.color=(1,.70,.45); sun.data.angle=.05; sun.rotation_euler=(math.radians(68),0,math.radians(-52)); C.objects.link(sun)
+W=bpy.data.worlds.new('w'); S.world=W; W.use_nodes=True; N=W.node_tree.nodes; L=W.node_tree.links; bg=N['Background']; bg.inputs[0].default_value=lin('#a3b4d2'); bg.inputs[1].default_value=float(os.environ.get('OSMON','.52'))
+sun=bpy.data.objects.new('q',bpy.data.lights.new('q','SUN')); sun.data.energy=float(os.environ.get('QUYOSH','6.4')); sun.data.color=(1,.76,.53); sun.data.angle=.05; sun.rotation_euler=(math.radians(68),0,math.radians(-52)); C.objects.link(sun)
 for x,y,z,k in CHIROQLAR: # kun botishi: quyosh past, fonuslar yongan
     l=bpy.data.lights.new('f','POINT'); l.energy=16*k; l.color=(1,.56,.22); l.shadow_soft_size=.12; o=bpy.data.objects.new('f',l); o.location=(x,y,z); C.objects.link(o)
 BAL={} # har binoning balandligi: nomi tomi ustida turadi
@@ -39,10 +39,11 @@ def yigish():
         me=bpy.data.meshes.new(q); 
         for m in mats: me.materials.append(m)
         bm.to_mesh(me); bm.free(); o=bpy.data.objects.new(q,me)
-        charx=q in('gildirak','charxpalak') 
+        charx=q in('gildirak','charxpalak')
         def kor(p):
             n=p.normal
             if q=='soya': return False
+            if q=='qayiq': return n.y<.5 or n.z>.05
             if charx: return n.y<.6
             return any(n.dot(k)>-.04 for k in KOR) and not(q=='zamin' and max(o.data.vertices[v].co.z for v in p.vertices)<-.95)
         ks=[kor(p) for p in o.data.polygons]
@@ -96,6 +97,7 @@ if A[0]=='pishir':
     for m in bpy.data.materials:
         if m.node_tree: n=m.node_tree.nodes.new('ShaderNodeTexImage'); m.node_tree.nodes.active=n; tug.append(n)
     for i,g in enumerate(GUR):
+        if len(A)>3 and str(i) not in A[3]: continue # faqat aytilgan rasm: pishir 4096 32 1
         im=bpy.data.images.new(f'atlas{i}',PX,PX,float_buffer=True,alpha=False)
         for n in tug: n.image=im
         tanla(g); bpy.ops.object.bake(type='COMBINED',uv_layer='lm'); im.filepath_raw=f'{D}/xom{i}.exr'; im.file_format='OPEN_EXR'; im.save(); print('pishdi',i,round(time.time()-t0),flush=True)

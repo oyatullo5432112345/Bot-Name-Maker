@@ -52,6 +52,33 @@ def kafel(col,rough=.3):
     for k,v in(('Scale',1),('Brick Width',.17),('Row Height',.075),('Mortar Size',.007)): t.inputs[k].default_value=v
     t.inputs['Color1'].default_value=tuple(x*.62 for x in c[:3])+(1,); t.inputs['Color2'].default_value=tuple(min(1,x*1.35) for x in c[:3])+(1,); t.inputs['Mortar'].default_value=tuple(x*.35 for x in c[:3])+(1,); L.new(u.outputs[0],t.inputs[0])
     o=b.inputs['Base Color'].links[0].from_socket; mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[0].default_value=.72; L.new(o,mx.inputs[6]); L.new(t.outputs[0],mx.inputs[7]); L.new(mx.outputs[2],b.inputs['Base Color']); return m
+def eskirt(m,tus=.2,oqim=.4,past=.35,oqar=.12):
+    """Eskirgan sirt: bo'lak tusi, tik devorda pastga oqqan kir, yerga yaqin nam va chang, oqargan dog'lar"""
+    N=m.node_tree.nodes; L=m.node_tree.links; b=N['Principled BSDF']; asl=b.inputs['Base Color'].links[0].from_socket
+    def M(op,a,c=None,d=None,q=False):
+        n=N.new('ShaderNodeMath'); n.operation=op; n.use_clamp=q
+        for i,v in enumerate((a,c,d)):
+            if v is None: continue
+            if isinstance(v,(int,float)): n.inputs[i].default_value=v
+            else: L.new(v,n.inputs[i])
+        return n.outputs[0]
+    def chek(x,a,c): n=N.new('ShaderNodeMapRange'); n.interpolation_type='SMOOTHSTEP'; L.new(x,n.inputs[0]); n.inputs[1].default_value=a; n.inputs[2].default_value=c; return n.outputs[0]
+    g=N.new('ShaderNodeNewGeometry'); at=N.new('ShaderNodeAttribute'); at.attribute_name='rnd'; r=at.outputs['Fac']
+    xp=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'],xp.inputs[0]); xn=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'],xn.inputs[0]); tik=M('SUBTRACT',1,M('ABSOLUTE',xn.outputs[2]),q=True)
+    def shov(sc,det,mp=(1,1,1)): q=N.new('ShaderNodeMapping'); q.inputs['Scale'].default_value=mp; L.new(g.outputs['Position'],q.inputs[0]); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=sc; n.inputs['Detail'].default_value=det; L.new(q.outputs[0],n.inputs['Vector']); return n.outputs['Fac']
+    iz=chek(shov(1,5,(7.5,7.5,.42)),.5,.72); dog=chek(shov(.75,6),.42,.66); kir=M('MULTIPLY',M('MULTIPLY',M('MULTIPLY',iz,M('ADD',dog,.35)),tik),oqim,q=True)
+    yaqin=M('MULTIPLY',M('SUBTRACT',1,chek(M('ADD',xp.outputs[2],M('MULTIPLY',shov(2.3,5),.7)),.25,1.35)),past,q=True)
+    qora=M('SUBTRACT',1,M('MAXIMUM',kir,yaqin)); tn=M('MULTIPLY_ADD',r,tus,1-tus*.55)
+    def aral(tur,f,a,c):
+        n=N.new('ShaderNodeMix'); n.data_type='RGBA'; n.blend_type=tur; n.clamp_result=False
+        if isinstance(f,(int,float)): n.inputs[0].default_value=f
+        else: L.new(f,n.inputs[0])
+        L.new(a,n.inputs[6])
+        if isinstance(c,tuple): n.inputs[7].default_value=c
+        else: L.new(c,n.inputs[7])
+        return n.outputs[2]
+    k=N.new('ShaderNodeCombineColor'); L.new(M('MULTIPLY',tn,qora),k.inputs[0]); L.new(M('MULTIPLY',tn,M('POWER',qora,1.12)),k.inputs[1]); L.new(M('MULTIPLY',tn,M('POWER',qora,1.3)),k.inputs[2])
+    o=aral('MIX',M('MULTIPLY',chek(shov(1.9,8),.58,.74),oqar),asl,(.62,.57,.48,1)); L.new(aral('MULTIPLY',1.0,o,k.outputs[0]),b.inputs['Base Color']); return m
 GISHT=skan('white_sandstone_bricks_03',.95,(1.1,.9,.68)); TOSH=skan('rectangular_paving',.42,(1.95,1.85,1.72),.75); KOSHIN=rasm('koshin',1.7,1.7,.3); HOSHIYA=rasm('hoshiya',1.1,4.4,.3); ADRAS=rasm('adras',.7,.7,.9)
 SUVOQ=mat('#e9d6b3',.9); OQ=mat('#d9d0bd',.75,0,.1); FIRUZA=kafel('#27858f'); KOK=mat('#1b3a6b',.35,0,.2); OLTIN=mat('#b98a3e',.32,.85,.12); QORA=mat('#22252e',.5); QIZIL=mat('#6f2a24',.6,0,.14); YASHIL=mat('#2c4f3f',.6,0,.14); SARIQ=mat('#a97f3d',.55,0,.14); HAVO=mat('#33536b',.55,0,.14); BINAF=mat('#4a4058',.55,0,.14); PUSHTI=mat('#8a5a50',.55,0,.14)
 YONG=yogoch('#3f2616','#6d4426'); YOGOCH=yogoch('#6b4728','#a0744a'); OYNA=mat('#6fb6d6',.12,.1,.18); QORONGI=mat('#4a3626',.9); LAMPA=mat('#ffc477',.4,0,.02,9)
@@ -66,8 +93,18 @@ def joyla(x,y,z,rot,fn):
 def qism(n,x,y,z):
     global OX,OY,OZ,QISM
     QISM=n; OX,OY,OZ=x,y,z; ASL[n]=(x,y,z)
+TUS=random.Random(29)
+def tusla(me,fn=None):
+    """Har bo'lakning o'z tusi (0..1): bir xil devor va cherepitsa bo'lmaydi. fn(yuz raqami): yuzma-yuz"""
+    a=me.attributes.new('rnd','FLOAT','CORNER'); q=TUS.random(); v=[0.0]*len(me.loops)
+    for p in me.polygons:
+        k=fn(p.index) if fn else q
+        for li in p.loop_indices: v[li]=k
+    a.data.foreach_set('value',v)
 def obj(me,m,x=0,y=0,z=0,rot=(0,0,0),silliq=False):
-    me.materials.append(m); o=bpy.data.objects.new(QISM,me); o.location=Vector((OX,OY,OZ))+TR@Vector((x,y,z)); o.rotation_euler=(TR.to_3x3()@Euler(rot).to_matrix()).to_euler(); o['qism']=QISM; C.objects.link(o)
+    me.materials.append(m)
+    if 'rnd' not in me.attributes: tusla(me)
+    o=bpy.data.objects.new(QISM,me); o.location=Vector((OX,OY,OZ))+TR@Vector((x,y,z)); o.rotation_euler=(TR.to_3x3()@Euler(rot).to_matrix()).to_euler(); o['qism']=QISM; C.objects.link(o)
     if silliq:
         for p in me.polygons: p.use_smooth=True
     return o
@@ -221,5 +258,7 @@ def yol(P,w,m,z=.025,chetm=None):
     for p in me.polygons:
         for li in p.loop_indices: q=me.loops[li].vertex_index; u.data[li].uv=(uv[q//2],(q%2)*w)
     return obj(me,m)
+for q in(GISHT,SUVOQ,OQ): eskirt(q)
+eskirt(TOSH,.16,.25,0,.05); eskirt(FIRUZA,.1,.42,0,.05); eskirt(KOSHIN,.06,.28,.2,.04); eskirt(HOSHIYA,.06,.25,.1,.04); eskirt(YONG,.45,.2,.25,.06); eskirt(YOGOCH,.4,.15,.2,.05)
 exec(open(f'{D}/binolar.py').read())
 exec(open(f'{D}/chiq.py').read())

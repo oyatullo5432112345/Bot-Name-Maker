@@ -11,6 +11,9 @@ def yolak(b=.9): quti(0,-.62,-.1,b,1.3,.14,TOSH,.02)
 OQT=mat('#dccfb6',.8,0,.16); MARMAR=skan('plastered_wall_04',.4,(1.75,1.62,1.42),.5); SOYA=mat('#2b2119',.95); OYN=mat('#1f3444',.08,.2,.22); ILIQ=mat('#ffb45c',.5,0,.22,3.2); GANCH=skan('plastered_wall_04',.4,(1.55,1.3,.96),.85); TERRA=mat('#8a4a32',.8,0,.25)
 TOMTAG=rasm('tosh',.9,.9,.9)
 CHER=[mat('#84402b',.8,0,.36),mat('#2b6f78',.5,0,.32),mat('#5f4a36',.85,0,.3)]
+for q in(OQT,MARMAR,GANCH): eskirt(q,.14,.42,.3,.1)
+eskirt(TERRA,.35,.2,.2,.1)
+for q in CHER: eskirt(q,.62,0,0,.1)
 def zina(x,y,z,w,n,m=None,q=.2,h=.1):
     """n pog'ona, janubga tushadi; ustki sathi z"""
     for i in range(n): quti(x,y-q*(i+.5)+.0,z-h*(i+1),w+i*.16,q+.02,h,m or MARMAR,.012)
@@ -58,7 +61,8 @@ def qiyalik(a,b,c,d,m,qad=.13,qat=.2):
     n=nu*2+1
     for j in range(nv*2-1):
         for i in range(n-1): f.append((j*n+i,j*n+i+1,(j+1)*n+i+1,(j+1)*n+i))
-    me=bpy.data.meshes.new('t'); me.from_pydata([tuple(p) for p in v],[],f); uvquti(me); return obj(me,m)
+    me=bpy.data.meshes.new('t'); me.from_pydata([tuple(p) for p in v],[],f); uvquti(me)
+    q=[TUS.random() for _ in range((nu+1)*(nv+1))]; tusla(me,lambda i:q[(i//(n-1)//2)*(nu+1)+(i%(n-1))//2]); return obj(me,m)
 def valik(a,b,r,m): # tom qirrasi
     a,b=Vector(a),Vector(b); d=b-a; e=d.to_track_quat('Z','Y').to_euler(); aylana(*a,[(r,0),(r,d.length)],m,8,tuple(e))
 def tom4(x,y,z,W,D,H,m,oson=.3):
@@ -370,3 +374,37 @@ for i in range(n):
 me=bpy.data.meshes.new('q'); me.from_pydata(v,[],f); uvquti(me); bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); bm.free(); QX,QY=-16.6,-12.4; obj(me,YONG,QX,QY,-.5,silliq=True)
 quti(QX,QY,-.22,2.3,.8,.06,YOGOCH,.01); quti(QX-.5,QY,-.1,.22,.95,.06,YOGOCH,.01); quti(QX+.5,QY,-.1,.22,.95,.06,YOGOCH,.01); sil(QX+.1,QY,-.2,.045,2.9,YONG,.03,8)
 for pts,m in(([(-.05,.35),(-1.2,.45),(-.05,2.7)],OQ),([(.1,.35),(1.25,.4),(.1,2.4)],OQ)): plita(pts,QY-.01,.02,m,QX+.1,-.2)
+# Yelkanli qayiq: sahna dengizida suzib yuradi, yorug'i ham pishiriladi
+qism('qayiq',34,-26,-.5); QG=eskirt(yogoch('#4a2f1c','#7d5533'),.5,.1,0,.05); YEL=eskirt(mat('#d8c8a4',.9,0,.1),.1,.35,0,.12)
+def korpus(L_,B,H,m):
+    # ko'ndalang kesimlar: tumshuq ko'tarilgan, quyrug'i kesik
+    v=[];f=[];n=13;c=7
+    for i in range(n):
+        t=i/(n-1); en=B*(math.sin(math.pi*min(1,.16+t*.84))**.62 if t>.0 else .62); en=max(en,.012 if i==n-1 else .1); b=H*(1+.5*abs(2*t-1)**2.4+(.35*t**5)); tg=-.16+.5*max(0,t-.72)**1.5*2.4
+        for k in range(c): a=math.pi*k/(c-1); v.append((L_*(t-.5)+.16*t**6*(1-math.sin(a)),-en*math.cos(a)*(1-.12*math.sin(a)),b+(tg-b)*math.sin(a)**.75))
+    for i in range(n-1):
+        for k in range(c-1): f.append((i*c+k,(i+1)*c+k,(i+1)*c+k+1,i*c+k+1))
+    f.append(tuple(range(c)))
+    me=bpy.data.meshes.new('k'); me.from_pydata(v,[],f); u=me.uv_layers.new(name='tex')
+    for p in me.polygons:
+        for li in p.loop_indices: w=me.vertices[me.loops[li].vertex_index].co; u.data[li].uv=(w.z*1.5+w.y*.4,w.x*.9)
+    q=[TUS.random() for _ in range(40)]; tusla(me,lambda i:q[i%(c-1)] if i<(n-1)*(c-1) else .5); o=obj(me,m,silliq=True)
+    for i in range(n-1): # bort qirrasi
+        for k in(0,c-1): valik(v[i*c+k],v[(i+1)*c+k],.022,YONG)
+    return v,c
+kv,kc=korpus(2.5,.46,.34,QG)
+quti(-.05,0,.12,1.75,.62,.03,YOGOCH,0)
+for x,w in((-.72,.7),(-.2,.78),(.45,.36)): quti(x,0,.25,.13,w,.035,YOGOCH,.008)
+sil(.12,0,.05,.034,2.2,YONG,.022,8); valik((1.02,-.04,.82),(-.68,-.04,3.03),.022,YONG)
+def yelkan(m):
+    # lotin yelkan: uchburchak, qiya xodaga osilgan, shamolda bo'rtgan
+    T_,P_,K_=Vector((.98,-.05,.86)),Vector((-.62,-.05,2.95)),Vector((-1.08,-.12,.72)); n=14; v=[];f=[]
+    for j in range(n+1):
+        for i in range(n+1): u=i/n; w=j/n; q=T_+(P_-T_)*u*(1-w)+(K_-T_)*u*w; q.y-=.42*math.sin(math.pi*u**.9)**.8*math.sin(math.pi*min(1,.06+w*.88))**.9; q.z+=.12*math.sin(math.pi*u)*w; v.append(tuple(q))
+    for j in range(n):
+        for i in range(n): f.append((j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i))
+    me=bpy.data.meshes.new('ye'); me.from_pydata(v,[],f); u=me.uv_layers.new(name='tex'); q=[TUS.random() for _ in range(n)]; tusla(me,lambda i:q[i//n//2]); obj(me,m,silliq=True)
+yelkan(YEL)
+for a,b in(((.12,0,2.2),(1.24,0,.52)),((.12,0,2.2),(.0,.43,.36)),((-1.08,-.12,.72),(-1.16,.1,.45))): valik(a,b,.007,YOGOCH)
+for x,m in((-.52,TERRA),(-.38,TERRA),(.18,GANCH)): shar(x,.1,.2,.09,m,seg=12)
+OX=OY=OZ=0

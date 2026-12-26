@@ -14,7 +14,7 @@ interface Bosh { osim: Osimlik[]; qismlar: Qism[]; yol: [number, number][]; joyl
 interface Boshqaruv { bor: (id: string) => void; joylar: (j: Joy[]) => void; yop: () => void }
 
 const MANZIL = `${import.meta.env.BASE_URL}orol/`;
-const NASHR = "v3"; // orol qayta pishirilsa oshiriladi: rasm va shakl bir-biriga mos bo'lishi shart
+const NASHR = "v4"; // orol qayta pishirilsa oshiriladi: rasm va shakl bir-biriga mos bo'lishi shart
 const QIYA = THREE.MathUtils.degToRad(34), BALAND = 4.2;
 
 const SHOVQIN = `float h(vec2 v){ v=fract(v*vec2(.1031,.1130)); v+=dot(v,v.yx+33.33); return fract((v.x+v.y)*v.y); }
@@ -91,6 +91,51 @@ function osimliklar(royxat: Osimlik[], kesim: Record<string, number[]>, rasm: TH
   return new THREE.Mesh(g, m);
 }
 
+/** Mo'ridan chiqqan tutun: yumshoq bulutchalar shamolda suzib, kattalashib yo'qoladi. Hammasi bitta chaqiruvda chiziladi */
+const TUTUN: [number, number, number] = [5.1, 5.1, -3.1]; // suv tegirmonining mo'risi (binolar.py)
+function tutun(vaqt: { value: number }, tashla: { dispose: () => void }[]) {
+  const g = new THREE.BufferGeometry(), pos: number[] = [], burchak: number[] = [], faza: number[] = [], ind: number[] = [], SON = 14;
+  for (let k = 0; k < SON; k++) {
+    for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) { pos.push(0, 0, 0); burchak.push(a, c); faza.push(k / SON); }
+    const i = k * 4; ind.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  }
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("burchak", new THREE.Float32BufferAttribute(burchak, 2)); g.setAttribute("faza", new THREE.Float32BufferAttribute(faza, 1)); g.setIndex(ind);
+  const m = new THREE.ShaderMaterial({
+    uniforms: { t: vaqt }, transparent: true, depthWrite: false,
+    vertexShader: `attribute vec2 burchak; attribute float faza; uniform float t; varying vec2 b; varying float y; varying float f;
+      void main(){ y=fract(faza+t*.075); f=faza*37.; b=burchak; vec3 q=vec3(.75*y*y+.10*sin(t*.7+f)*y,2.6*y,-.25*y); vec4 w=modelViewMatrix*vec4(q,1.); float a=f+t*.12; w.xy+=mat2(cos(a),-sin(a),sin(a),cos(a))*burchak*(.17+.62*y); gl_Position=projectionMatrix*w; }`,
+    fragmentShader: `varying vec2 b; varying float y; varying float f; ${SHOVQIN}
+      void main(){ float r=length(b), k=1.-smoothstep(.15,1.,r+.5*(n(b*2.3+f)-.5)); gl_FragColor=vec4(mix(vec3(.80,.70,.62),vec3(.58,.58,.62),y),k*.85*smoothstep(0.,.10,y)*pow(1.-y,1.2)); }`,
+  });
+  const o = new THREE.Mesh(g, m); o.position.set(...TUTUN); o.frustumCulled = false; tashla.push(g, m);
+  return o;
+}
+/** Chag'alaylar: orol ustida keng aylanib uchadi, qanotini goh qoqadi, goh yoyib suzadi */
+function qushlar(vaqt: { value: number }, tashla: { dispose: () => void }[]) {
+  // bitta qush: tana va ikki bo'g'imli qanotlar; "qanot": yelkadan uzoqligi
+  const uch: [number, number, number][] = [[0, 0, 0.34], [0.05, 0.02, 0.05], [0, 0.05, 0.02], [-0.05, 0.02, 0.05], [0, 0, -0.3], [0.07, 0, -0.36], [-0.07, 0, -0.36],
+    [0.34, 0.03, 0.12], [0.34, 0.03, -0.05], [0.8, 0, -0.1], [-0.34, 0.03, 0.12], [-0.34, 0.03, -0.05], [-0.8, 0, -0.1], [0.04, 0.02, -0.12], [-0.04, 0.02, -0.12]];
+  const yuz = [0, 1, 2, 0, 2, 3, 1, 13, 2, 3, 2, 14, 13, 4, 2, 14, 2, 4, 4, 5, 6, 1, 7, 8, 1, 8, 13, 7, 9, 8, 3, 11, 10, 3, 14, 11, 10, 11, 12];
+  const pos: number[] = [], tartib: number[] = [], ind: number[] = [], SON = 7;
+  for (let k = 0; k < SON; k++) { for (const u of uch) { pos.push(...u); tartib.push(k); } for (const i of yuz) ind.push(i + k * uch.length); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("tartib", new THREE.Float32BufferAttribute(tartib, 1)); g.setIndex(ind);
+  const m = new THREE.ShaderMaterial({
+    uniforms: { t: vaqt }, side: THREE.DoubleSide,
+    vertexShader: `attribute float tartib; uniform float t; varying vec3 r;
+      void main(){ float k=tartib, a=t*.16+k*.34+sin(k*7.)*.10, R=9.+1.6*sin(k*2.3); vec3 q=position; float yel=abs(q.x);
+        float qoq=smoothstep(-.1,.6,sin(t*.45+k*1.9)); q.y+=(sin(t*8.+k*2.)*qoq*.55+.16)*yel*yel*1.3+(.10*yel); q*=.62;
+        float o=-.32; q.xy=mat2(cos(o),-sin(o),sin(o),cos(o))*q.xy; float y=-a; q.xz=vec2(q.x*cos(y)+q.z*sin(y),-q.x*sin(y)+q.z*cos(y));
+        vec3 c=vec3(cos(a)*R*1.25,8.3+.5*sin(t*.3+k*1.7)+.3*k*.4,sin(a)*R*.8-2.); r=mix(vec3(.93,.86,.78),vec3(.20,.22,.27),smoothstep(.56,.72,yel)); r*=.72+.28*cos(a+.8);
+        gl_Position=projectionMatrix*viewMatrix*vec4(c+q,1.); }`,
+    fragmentShader: "varying vec3 r; void main(){ gl_FragColor=vec4(r,1.); }",
+  });
+  const o = new THREE.Mesh(g, m); o.frustumCulled = false; tashla.push(g, m);
+  return o;
+}
+/** Yelkanli qayiqlar yo'li: boshlanish x, z, tezlik. Hammasi shamol bilan bir tomonga suzadi: pishgan yorug'i to'g'ri qoladi */
+const QAYIQ: [number, number, number][] = [[-6, -20.5, 0.34], [14, 18.2, 0.28], [22, -27, 0.42]], QAYIQ_YOL = 48;
+
 function qur(el: HTMLElement, belgilar: HTMLElement, boshJoy: string, hodisa: { tanlandi: (id: string) => void; tayyor: () => void; xato: () => void }): Boshqaruv {
   const gl = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -109,7 +154,7 @@ function qur(el: HTMLElement, belgilar: HTMLElement, boshJoy: string, hodisa: { 
   tashla.push(dengiz.geometry, dengiz.material);
 
   let bosh: Bosh | null = null, nurli: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null, gildirak: THREE.Object3D | null = null, charxpalak: THREE.Object3D | null = null;
-  const savatlar: THREE.Object3D[] = [], qutilar: THREE.Mesh[] = [];
+  const qayiqlar: THREE.Object3D[] = [], savatlar: THREE.Object3D[] = [], qutilar: THREE.Mesh[] = [];
   let yol: THREE.Vector2[] = [], masofa: number[] = [], s = 0, nishon = 0, manzil = boshJoy;
   const toxtash = new Map<string, number>(); // bino oldidagi nuqta, yo'l boshidan masofa
   const nuqta = (m: number) => { // yo'ldagi joy va yo'nalish
@@ -189,6 +234,8 @@ function qur(el: HTMLElement, belgilar: HTMLElement, boshJoy: string, hodisa: { 
     gildirak = yasa("gildirak"); gildirak.position.set(...asl("gildirak")); sahna.add(gildirak);
     charxpalak = yasa("charxpalak"); charxpalak.position.set(...asl("charxpalak")); sahna.add(charxpalak);
     for (let k = 0; k < 8; k++) { const o = yasa(`savat${k % 4}`); savatlar.push(o); sahna.add(o); }
+    for (const [x, z] of QAYIQ) { const o = yasa("qayiq"); o.position.set(x, -0.5, z); qayiqlar.push(o); sahna.add(o); }
+    if (!tinch) sahna.add(tutun(vaqt, tashla), qushlar(vaqt, tashla));
     yol = b.yol.map(([x, z]) => new THREE.Vector2(x, z)); masofa = [0];
     for (let i = 1; i < yol.length; i++) masofa.push(masofa[i - 1]! + yol[i]!.distanceTo(yol[i - 1]!));
     const qolip = new THREE.BoxGeometry(5, BALAND, 4), korinmas = new THREE.MeshBasicMaterial({ visible: false });
@@ -260,6 +307,10 @@ function qur(el: HTMLElement, belgilar: HTMLElement, boshJoy: string, hodisa: { 
         savatlar.forEach((o, k) => { const a = gildirak!.rotation.z + (k * Math.PI) / 4; o.position.set(gildirak!.position.x + 2.08 * Math.cos(a), gildirak!.position.y + 2.08 * Math.sin(a), gildirak!.position.z); });
       }
     }
+    qayiqlar.forEach((o, k) => { // to'lqinda chayqaladi
+      const [x, z, tez] = QAYIQ[k]!, t = vaqt.value, y = ((((x + t * tez + QAYIQ_YOL) % (2 * QAYIQ_YOL)) + 2 * QAYIQ_YOL) % (2 * QAYIQ_YOL)) - QAYIQ_YOL;
+      o.position.set(y, -0.5 + 0.035 * Math.sin(t * 1.1 + k), z); o.rotation.set(0.05 * Math.sin(t * 0.9 + k * 2), 0, 0.028 * Math.sin(t * 1.3 + k));
+    });
     zoom += (zoomMaqsad - zoom) * Math.min(1, dt * 8);
     v.set(maqsad.x + siljish.x, 0, maqsad.z + siljish.y);
     qarash.lerp(v, barmoq.size ? 1 : Math.min(1, dt * (tinch ? 1e3 : 4.5)));
