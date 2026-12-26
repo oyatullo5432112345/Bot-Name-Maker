@@ -1,17 +1,19 @@
 // Qorbobo sovg'asini ochish oynasi: quti silkinadi, keyin ichidagi narsa va tilak chiqadi
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ICHIDA } from "@/lib/qorbobo-sovga";
+import { qorSoch } from "@/lib/qor";
 
 const RASM = import.meta.env.BASE_URL + "imagine/";
 export interface Ochilgan { rang: number; nima: number }
 
 export function SovgaOynasi({ ochilgan, yop }: { ochilgan: Ochilgan | null; yop: () => void }) {
   const [chiqdi, setChiqdi] = useState(false);
+  const joy = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setChiqdi(false);
     if (!ochilgan) return;
-    const t = setTimeout(() => setChiqdi(true), 900);
+    const t = setTimeout(() => { setChiqdi(true); if (joy.current) qorSoch("sovga", joy.current); }, 900);
     return () => clearTimeout(t);
   }, [ochilgan]);
   const ich = ochilgan && ICHIDA[ochilgan.nima];
@@ -20,7 +22,7 @@ export function SovgaOynasi({ ochilgan, yop }: { ochilgan: Ochilgan | null; yop:
       <DialogContent className="max-w-[340px] overflow-hidden rounded-3xl border-sky-300/30 bg-[linear-gradient(#1b3f9c,#0b1838)] p-6 text-center text-white">
         {ochilgan && ich && (
           <>
-            <div className="relative mx-auto grid h-44 w-44 place-items-center">
+            <div ref={joy} className="relative mx-auto grid h-44 w-44 place-items-center">
               {chiqdi ? (
                 <>
                   <span aria-hidden className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(255,214,120,.55),transparent)]" />

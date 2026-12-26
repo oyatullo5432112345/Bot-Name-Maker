@@ -518,7 +518,14 @@ html[data-season="winter"].dark body {
   background-image: linear-gradient(180deg, hsl(205 90% 60% / 0.14), transparent 300px);
 }
 
-/* Guirlanda chiroqlari (components/qish-bezak.tsx) */
+/* Guirlanda (components/qish-bezak.tsx): --g bitta bo'lak bo'yi, o'yinchoqlar undan pastga osiladi */
+.girlanda { --g: 4.5rem; height: calc(var(--g) * 1.25); margin-bottom: -1rem; }
+.girlanda-ustida { margin-bottom: calc(var(--g) * -1.25); }
+@media (min-width: 640px) { .girlanda { --g: 5.25rem; } }
+@media (min-width: 768px) { .girlanda-ustida { margin-bottom: -1rem; } }
+.oyinchoq { transform-origin: 50% 0; }
+.oyinchoq img { transform-origin: 50% 0; animation: oy-chayqal 3.6s ease-in-out infinite alternate; }
+@keyframes oy-chayqal { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
 .winter-bulb { animation: winter-bulb 1.5s ease-in-out infinite alternate; }
 @keyframes winter-bulb { 0%, 25% { opacity: 0; } 75%, 100% { opacity: 1; } }
 
@@ -546,7 +553,7 @@ html[data-season="winter"].dark body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .winter-bulb, .qor-tush, .qor-silkin, .qor-chiq { animation: none; }
+  .winter-bulb, .oyinchoq img, .qor-tush, .qor-silkin, .qor-chiq { animation: none; }
   .qor-sochil { display: none; }
 }
 
