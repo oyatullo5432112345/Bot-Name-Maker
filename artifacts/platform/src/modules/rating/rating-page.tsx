@@ -29,7 +29,7 @@ export default function ReytingPage() {
 
   return (
     <div className="relative z-10 mx-auto max-w-2xl space-y-4 pb-12 text-white">
-      <Link href="/intellektual" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white">
+      <Link href="/intellektual" className="orqaga-havola inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white">
         <ArrowLeft className="h-4 w-4" /> O'yinlarga qaytish
       </Link>
 

@@ -77,8 +77,8 @@ function ModulIchi({ id }: { id: string }) {
 
   return (
     <div ref={bosh} className="mx-auto max-w-5xl scroll-mt-24 space-y-4">
-      <div className="flex items-center gap-2">
-        <Button asChild variant="ghost" className="-ml-3 mr-auto h-11 px-3"><Link href="/kurs"><ArrowLeft className="h-5 w-5" /> {tr("Kurs")}</Link></Button>
+      <div className="flex items-center justify-end gap-2">
+        <Button asChild variant="ghost" className="-ml-3 mr-auto h-11 px-3"><Link className="orqaga-havola" href="/kurs"><ArrowLeft className="h-5 w-5" /> {tr("Kurs")}</Link></Button>
         {!m.tugadi && <VaqtBelgi vaqt={vaqt} kerak={m.kerak_soniya} tr={tr} />}
         <Button variant="outline" className="h-11 shrink-0 px-3" onClick={almashtir}>{yozuv === "lat" ? "Кирилл" : "Lotin"}</Button>
       </div>

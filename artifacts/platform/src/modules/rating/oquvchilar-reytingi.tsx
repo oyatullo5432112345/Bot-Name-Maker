@@ -21,7 +21,7 @@ export function OquvchilarReytingi({ nom, izoh, savol, tepa, orqaga, maktabKorin
   const men = data.find((e) => e.men);
   return (
     <section className="space-y-3">
-      {orqaga && <Link href={orqaga} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-amber-300"><ArrowLeft className="h-4 w-4" /> Sinflar reytingi</Link>}
+      {orqaga && <Link href={orqaga} className="orqaga-havola inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-amber-300"><ArrowLeft className="h-4 w-4" /> Sinflar reytingi</Link>}
       {tepa}
       <Sarlavha nom={nom} izoh={izoh} />
       {meniki && !isLoading && (

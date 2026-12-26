@@ -73,7 +73,7 @@ export default function VaraqaSahifa() {
   const [ish, setIsh] = useState(false);
   const { data: v, isPending, error } = useQuery<Varaqa>({ queryKey: ["varaqa", sorov], queryFn: () => api(`/varaqa${sorov}`), retry: false });
 
-  const orqaga = (o || x || a) && <Link href={o ? "/students" : x ? "/staff" : "/arxiv"} className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> {o ? "O'quvchilar" : x ? "Xodimlar" : "Arxiv"}</Link>;
+  const orqaga = (o || x || a) && <Link href={o ? "/students" : x ? "/staff" : "/arxiv"} className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> {o ? "O'quvchilar" : x ? "Xodimlar" : "Arxiv"}</Link>;
   if (isPending) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>;
   if (error || !v) return <div className="mx-auto max-w-2xl">{orqaga}<p className="rounded-2xl border bg-card p-6 text-center text-muted-foreground">{(error as Error | null)?.message ?? "Varaqa topilmadi"}</p></div>;
 

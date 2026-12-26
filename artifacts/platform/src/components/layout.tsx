@@ -35,7 +35,7 @@ import {
   HeartHandshake,
   UserSearch, UsersRound,
   IdCard,
-  ChevronRight,
+  ChevronLeft, ChevronRight,
   AlertTriangle,
   ScanFace,
   Building2, Cctv,
@@ -48,6 +48,7 @@ import {
   FileCheck,
 } from "lucide-react";
 import { bolimRasmi } from "@/components/bolim-sarlavha";
+import { useOrqaga, useOrqagaQaytish } from "@/lib/orqaga";
 import { MenyuTili } from "@/components/til-tanlash";
 import { PastkiQator } from "@/components/pastki-qator";
 import { Archazor, Guirlanda } from "@/components/qish-bezak";
@@ -251,14 +252,14 @@ function NavSection({ label, children }: { label?: string; children: React.React
 // ===================================================
 // Platforma belgisi va nomi. Bosilganda bosh sahifaga olib boradi.
 // ===================================================
-function Brand({ compact = false }: { compact?: boolean }) {
+function Brand({ compact = false, tor }: { compact?: boolean; /** Yonida "Orqaga" ham bor: tor ekranda faqat belgi */ tor?: boolean }) {
   return (
     <Link href="/dashboard" aria-label="Ta'lim Platform, bosh sahifa" className="flex min-w-0 select-none items-center gap-2">
       <img
         src={`${import.meta.env.BASE_URL}imagine/belgi.webp`} alt="" width={40} height={40}
         className="h-10 w-10 shrink-0 rounded-xl bg-white object-cover shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_0_0_1px_rgba(0,0,0,0.08)] ring-1 ring-amber-400/60"
       />
-      <span translate="no" className={`min-w-0 leading-none ${compact ? "max-[349px]:hidden" : ""}`}>
+      <span translate="no" className={`min-w-0 leading-none ${tor ? "max-[439px]:hidden" : compact ? "max-[349px]:hidden" : ""}`}>
         <span className="block text-base font-black tracking-tight text-foreground">Ta'lim</span>
         <span className={`mt-0.5 block font-bold tracking-wide text-blue-600 dark:text-blue-400 ${compact ? "text-[11px]" : "text-xs"}`}>Platform</span>
       </span>
@@ -437,6 +438,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const maktabHolati = useMaktabHolati(user?.login);
 
   useEffect(() => { setDrawerOpen(false); setQuickSheetOpen(false); setQidiruv(""); }, [location]);
+  const onHome = location === "/dashboard" || location === "/" || (user?.role === "mudir" && location === "/olimpiada");
+  const orqaga = useOrqagaQaytish(user?.role ?? "", onHome);
+  useOrqaga(drawerOpen || quickSheetOpen ? () => { setDrawerOpen(false); setQuickSheetOpen(false); } : null);
 
   const handleLogout = () => {
     setQuickSheetOpen(false);
@@ -465,7 +469,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const canSeeLoginIds = !isMudir && ["admin","director","zam_direktor","zavuch","teacher","sinf_rahbari","boshlangich_oqituvchi"].includes(user.role);
   const isDark = theme === "dark";
 
-  const onHome = location === "/dashboard" || location === "/";
   const isActive = (href: string) =>
     href === "/dashboard" ? location === href || location === "/" : location.startsWith(href);
 
@@ -675,8 +678,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <KorishQatori ism={user.full_name} />
         {/* Mobile header */}
         <header className={`h-16 flex items-center gap-2 px-3 border-b bg-background shadow-[0_4px_16px_-10px_rgba(0,0,0,0.6)] lg:hidden sticky ${korish ? "top-12" : "top-0"} z-30`}>
+          {!onHome && (
+            <button type="button" onClick={() => void orqaga()} aria-label="Orqaga"
+              className="flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-xl border border-border bg-secondary text-sm font-bold text-foreground transition active:scale-95 min-[520px]:pl-2 min-[520px]:pr-3">
+              <ChevronLeft className="h-6 w-6" /> <span className="hidden min-[520px]:inline">Orqaga</span>
+            </button>
+          )}
           <MenuButton onClick={() => setQuickSheetOpen(true)} unread={unreadCount} />
-          <div className="min-w-0 flex-1"><Brand compact /></div>
+          <div className="min-w-0 flex-1"><Brand compact tor={!onHome} /></div>
           {/* Bosh sahifada — "shu yerdasiz" belgisi, boshqa sahifalarda — qaytish tugmasi */}
           <Link
             href="/dashboard"
@@ -702,6 +711,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {/* Page content */}
         <main className="flex-1 overflow-y-auto p-4 pb-28 md:p-6 md:pb-28 lg:p-8 lg:pb-20">
           <div key={location} className="mx-auto max-w-6xl page-fade">
+            {!onHome && (
+              <button type="button" onClick={() => void orqaga()} className="orqaga-keng -ml-1 mb-2 min-h-11 cursor-pointer items-center gap-1 pr-3 text-sm font-medium text-primary">
+                <ChevronLeft className="h-5 w-5" /> Orqaga
+              </button>
+            )}
             {tolovYaqin && onHome && <MuddatYaqin gacha={tolovYaqin} />}
             {tolovKerak && !TOLOVSIZ.test(location) ? <TolovKerak /> : children}
           </div>

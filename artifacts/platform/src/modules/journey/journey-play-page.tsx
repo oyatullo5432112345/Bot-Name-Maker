@@ -164,7 +164,7 @@ export default function SayohatPlay() {
 
       <div className="flex items-center justify-between">
         <Link href="/sayohat">
-          <button onClick={() => playSound("click")} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary text-xs font-bold cursor-pointer">
+          <button onClick={() => playSound("click")} className="orqaga-havola flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary text-xs font-bold cursor-pointer">
             <ArrowLeft className="w-4 h-4" /> <span>Xarita</span>
           </button>
         </Link>

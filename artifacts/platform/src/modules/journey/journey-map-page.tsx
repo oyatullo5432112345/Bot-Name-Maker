@@ -1,3 +1,4 @@
+import { useOrqaga } from "@/lib/orqaga";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Sparkles, Settings, Check, Lock, Clock3, Coins, Trophy, Pencil, CalendarClock } from "lucide-react";
@@ -34,6 +35,7 @@ export default function SayohatIndex() {
   const [info, setInfo] = useState<Record<string, RegionInfo>>({});
   const [showWizard, setShowWizard] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
+  useOrqaga(showWizard && state?.character ? () => setShowWizard(false) : null);
 
   useEffect(() => {
     let alive = true;

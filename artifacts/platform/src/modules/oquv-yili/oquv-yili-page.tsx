@@ -33,7 +33,7 @@ export default function OquvYiliSahifa() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 pb-8">
-      <Link href="/classes" className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Sinflar</Link>
+      <Link href="/classes" className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Sinflar</Link>
       <BolimSarlavha rasm="sinflar" nom={h ? `${yilNomi(h.yil)} o'quv yili` : "Yangi o'quv yili"} izoh="Sinflar o'zi ko'tariladi, bitiruvchilar arxivda qoladi" />
       {isPending ? <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>
         : error || !h ? <p className="rounded-2xl border bg-card p-6 text-center text-muted-foreground">{(error as Error | null)?.message ?? "Yuklab bo'lmadi"}</p>

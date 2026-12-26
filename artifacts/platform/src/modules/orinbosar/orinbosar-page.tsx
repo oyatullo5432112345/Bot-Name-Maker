@@ -1,4 +1,5 @@
 // Rahbariyat: kelmagan o'qituvchini tanlaydi, uning har bir darsiga shu paytda bo'sh o'qituvchi belgilaydi
+import { useOrqaga } from "@/lib/orqaga";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronLeft, ChevronRight, Loader2, Search } from "lucide-react";
@@ -58,10 +59,11 @@ export default function OrinbosarSahifa() {
 }
 
 function UstozDarslari({ ustoz, sana, orqaga }: { ustoz: Ustoz; sana: string; orqaga: () => void }) {
+  useOrqaga(orqaga);
   const { data, isLoading, error } = useQuery<{ darslar: Dars[] }, Error>({ queryKey: ["orinbosar", sana, ustoz.id], queryFn: () => api(`/orinbosar/${ustoz.id}?sana=${sana}`), staleTime: 0 });
   return (
     <div className="mx-auto max-w-2xl space-y-4 pb-12">
-      <button type="button" onClick={orqaga} className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 font-medium text-primary"><ChevronLeft className="h-5 w-5" /> O'qituvchilar</button>
+      <button type="button" onClick={orqaga} className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 font-medium text-primary"><ChevronLeft className="h-5 w-5" /> O'qituvchilar</button>
       <div><h1 className="break-words text-2xl font-bold">{ustoz.ism}</h1><p className="text-muted-foreground first-letter:uppercase">{muddatMatni(sana)}. Har darsga o'rinbosar tanlang.</p></div>
       {isLoading && <Loader2 className="mx-auto h-7 w-7 animate-spin text-primary" />}
       {error && <p role="alert" className="text-destructive">{error.message}</p>}

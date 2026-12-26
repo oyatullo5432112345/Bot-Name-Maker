@@ -1,3 +1,4 @@
+import { useOrqaga } from "@/lib/orqaga";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
 import {
@@ -143,6 +144,7 @@ export default function ZakovatTab() {
 // ── Session detail ────────────────────────────────────────────────────────────
 
 function SessionDetail({ sessionId, onBack }: { sessionId: string; onBack: () => void }) {
+  useOrqaga(onBack);
   const { user } = useAuth();
   const { toast } = useToast();
   const canEdit = user?.role === "admin" || user?.role === "mudir";
@@ -215,7 +217,7 @@ function SessionDetail({ sessionId, onBack }: { sessionId: string; onBack: () =>
   return (
     <div className="space-y-5">
       <div className="flex items-start gap-3">
-        <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl" onClick={onBack} aria-label="O'yinlarga qaytish"><ChevronLeft className="h-5 w-5" /></Button>
+        <Button variant="outline" size="icon" className="orqaga-havola h-11 w-11 shrink-0 rounded-xl" onClick={onBack} aria-label="O'yinlarga qaytish"><ChevronLeft className="h-5 w-5" /></Button>
         <div className="min-w-0 flex-1">
           <h2 className="break-words text-xl font-bold leading-tight">{session.nomi}</h2>
           <Holat holat={session.holat} sana={session.sana} />

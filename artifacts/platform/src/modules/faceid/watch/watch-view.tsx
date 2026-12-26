@@ -1,4 +1,5 @@
 // Tanlangan maktab kioskini yoki kuzatuv kamerasini jonli ko'rish. Kioskda navbatchi bilan gaplashiladi, PTZ kamera buriladi
+import { useOrqaga } from "@/lib/orqaga";
 import { useEffect, useRef, useState } from "react";
 import { Camera, Loader2, Maximize, Mic, MicOff, MonitorUp, PhoneCall, PhoneOff, Gauge, Sparkles, VideoOff, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,7 @@ function toliqEkran(v: (HTMLVideoElement & { webkitEnterFullscreen?: () => void 
 }
 
 export function WatchView({ school, kiosk, nom, onClose }: { school: { id: number; nom: string }; kiosk: string; /** Face ID qurilmasining nomi */ nom?: string; onClose: () => void }) {
+  useOrqaga(onClose);
   const [error, setError] = useState("");
   const [blocked, setBlocked] = useState(false); // video yo'li ochilmadi, chaqiruv baribir ishlaydi
   const [live, setLive] = useState(false);

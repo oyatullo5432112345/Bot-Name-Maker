@@ -1,4 +1,5 @@
 // Kitob o'qish oynasi (/kutubxona/oqish/:id): butun ekranda, kitob yoki matn ko'rinishida
+import { useOrqaga } from "@/lib/orqaga";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useParams } from "wouter";
@@ -99,6 +100,7 @@ function Oyna({ book, kitob, chiq }: { book: Book; kitob: Kitob; chiq: () => voi
   const [marker, setMarker] = useState<number | null>(null);
   const [chizilmoqda, setChizilmoqda] = useState<Belgi | null>(null);
   const oxiri = ochiq.includes(jami);
+  useOrqaga(oyna ? () => setOyna(null) : chiq);
 
   const olcham = useMemo(() => {
     const eni = joy.eni - (juft ? 32 : 0), boyi = joy.boyi - (juft ? 24 : 0);

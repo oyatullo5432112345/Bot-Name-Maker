@@ -1,4 +1,5 @@
 // To'lov: o'quvchi o'zi uchun, sinf rahbari sinfidan tanlab, rahbariyat butun sinflar yoki bitta o'quvchi uchun
+import { useOrqaga } from "@/lib/orqaga";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -121,12 +122,13 @@ function Sinflar({ q, tanlangan, ozgartir, och }: { q: SinfQator[]; tanlangan: s
 }
 
 function Sinf({ nom, tanlangan, ozgartir, orqaga }: { nom: string; tanlangan: string[]; ozgartir: (v: string[]) => void; orqaga?: () => void }) {
+  useOrqaga(orqaga);
   const { data, error } = useQuery<Oquvchi[], Error>({ queryKey: ["tolov", "sinf", nom], queryFn: () => tolovApi(`/sinf?nom=${encodeURIComponent(nom)}`), staleTime: 0 });
   const bugun = uzToday(), tolanmagan = (data ?? []).filter((o) => !o.oxiri || o.oxiri < bugun).map((o) => o.login);
   const hammasi = tolanmagan.length > 0 && tolanmagan.every((l) => tanlangan.includes(l));
   return (
     <section className="rounded-2xl border bg-card p-4">
-      {orqaga && <button type="button" onClick={orqaga} className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Sinflar</button>}
+      {orqaga && <button type="button" onClick={orqaga} className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" /> Sinflar</button>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">{nom}</h2>
         {tolanmagan.length > 0 && <Button variant="outline" className="h-11" onClick={() => ozgartir(hammasi ? [] : tolanmagan)}>{hammasi ? "Bekor qilish" : `To'lanmaganlar, ${tolanmagan.length} ta`}</Button>}

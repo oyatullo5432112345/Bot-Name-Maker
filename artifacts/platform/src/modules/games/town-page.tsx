@@ -104,7 +104,7 @@ export default function MaktabOlami() {
       <div style={{ maxWidth: 520, margin: "0 auto", padding: "16px 16px 40px" }}>
         {/* Yuqori panel */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-          <Link href="/intellektual" style={{ display: "inline-flex", minHeight: 44, alignItems: "center", gap: 6, color: "rgba(243,238,226,0.7)", fontSize: 14 }}>
+          <Link className="orqaga-havola" href="/intellektual" style={{ display: "inline-flex", minHeight: 44, alignItems: "center", gap: 6, color: "rgba(243,238,226,0.7)", fontSize: 14 }}>
             <ArrowLeft size={18} /> O'yinlar
           </Link>
           <div style={{ display: "flex", gap: 8 }}>

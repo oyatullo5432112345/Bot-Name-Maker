@@ -10,6 +10,8 @@ type TgWebApp = {
   setHeaderColor?: (color: string) => void;
   setBackgroundColor?: (color: string) => void;
   disableVerticalSwipes?: () => void;
+  /** Telegram tepasidagi strelka va telefonning "orqaga" tugmasi */
+  BackButton?: { show: () => void; hide: () => void; onClick: (f: () => void) => void; offClick: (f: () => void) => void };
   /** Telegram so'raydi: raqamni ulashasizmi? Javob imzolangan, server tekshiradi */
   requestContact?: (cb: (berdi: boolean, javob?: { response?: string; responseUnsafe?: { contact?: { phone_number?: string } } }) => void) => void;
   HapticFeedback?: { notificationOccurred: (t: "success" | "error" | "warning") => void };
@@ -30,6 +32,9 @@ export function isInTelegram(): boolean {
   try {
     if (window.location.hash.includes("tgWebAppData")) {
       sessionStorage.setItem(FLAG_KEY, "1");
+      // SDK keyinroq yuklanganda manzildagi ma'lumot yo'qolgan bo'ladi: uni SDK o'zi o'qiydigan joyga saqlab qo'yamiz
+      const h = new URLSearchParams(window.location.hash.slice(1));
+      sessionStorage.setItem("__telegram__initParams", JSON.stringify(Object.fromEntries(h)));
       return true;
     }
     return sessionStorage.getItem(FLAG_KEY) === "1";

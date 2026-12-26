@@ -57,7 +57,7 @@ export default function KameralarPage() {
   useEffect(() => { setBet(0); setOchiq(null); }, [id]);
 
   const orqaga = (
-    <Link href={admin ? "/admin/maktablar?tab=kuzatuv" : direktor ? "/dashboard" : "/kuzatuv"} className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary">
+    <Link href={admin ? "/admin/maktablar?tab=kuzatuv" : direktor ? "/dashboard" : "/kuzatuv"} className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary">
       <ChevronLeft className="h-5 w-5" /> {direktor ? "Bosh sahifa" : "Hamma maktablar"}
     </Link>
   );

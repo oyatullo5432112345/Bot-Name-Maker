@@ -129,7 +129,7 @@ export default function BoardGamePlayPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-5 pb-10">
-      <Link href="/games/board" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground w-fit">
+      <Link href="/games/board" className="orqaga-havola flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground w-fit">
         <ArrowLeft className="w-4 h-4" /> Ro'yxatga qaytish
       </Link>
 

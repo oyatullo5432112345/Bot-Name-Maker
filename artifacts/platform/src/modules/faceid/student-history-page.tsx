@@ -75,7 +75,7 @@ export default function FaceOquvchiPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <header className="flex items-center gap-2">
-        <Link href="/faceid/hisobot" aria-label="Kunlik hisobotga qaytish" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"><ArrowLeft className="h-5 w-5" /></Link>
+        <Link href="/faceid/hisobot" aria-label="Kunlik hisobotga qaytish" className="orqaga-havola -ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"><ArrowLeft className="h-5 w-5" /></Link>
         <div className="min-w-0">
           <h1 className="break-words text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">{data?.full_name ?? "O'quvchi davomati"}</h1>
           {data && <p className="text-sm text-muted-foreground">{data.class_name}</p>}

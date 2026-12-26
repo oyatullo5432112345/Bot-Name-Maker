@@ -3,6 +3,7 @@
 //   • Admin — tuman → maktab → sinf → foydalanuvchi
 // Bu sahifa yagona "Faollik" joyi. Bosh sahifada bu ko'rsatilmaydi.
 
+import { useOrqaga } from "@/lib/orqaga";
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -86,6 +87,7 @@ export default function AnalyticsPage() {
   const [maktab, setMaktab] = useState<number | null>(null);
   const [cls, setCls] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  useOrqaga(cls != null ? () => setCls(null) : maktab != null ? () => setMaktab(null) : tuman ? () => setTuman(null) : null);
 
   const data = q.data;
   const isAdmin = data?.scope === "tuman";

@@ -1,3 +1,4 @@
+import { useOrqaga } from "@/lib/orqaga";
 import { useState, useRef } from "react";
 import { useLocation } from "wouter";
 import { Check, ChevronLeft, Copy, FileText, Gift, HelpCircle, Loader2, Skull, TrendingDown, Upload, Zap } from "lucide-react";
@@ -54,6 +55,7 @@ export default function BoardGameNewPage() {
   const classNames = ((classesData as { name: string }[] | undefined) ?? []).map(c => c.name).sort();
 
   const [step, setStep] = useState<1 | 2>(1);
+  useOrqaga(step === 2 ? () => setStep(1) : null);
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
   const [className, setClassName] = useState("__all__");
@@ -308,7 +310,7 @@ Javob: A`;
   const tolgan = cells.filter((c) => c.type !== "question" || c.question.trim()).length;
   return (
     <div className="mx-auto max-w-2xl space-y-4 pb-12">
-      <button type="button" onClick={() => setStep(1)} className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary cursor-pointer"><ChevronLeft className="h-5 w-5" /> Sozlamalar</button>
+      <button type="button" onClick={() => setStep(1)} className="orqaga-havola -ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-medium text-primary cursor-pointer"><ChevronLeft className="h-5 w-5" /> Sozlamalar</button>
       <BolimSarlavha rasm="oyinlar" nom={title} izoh={`${teamCount} jamoa, ${cellCount} katak. To'ldirildi: ${tolgan}/${cellCount}`} />
 
       <div className="grid gap-2 sm:grid-cols-2">

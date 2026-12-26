@@ -214,7 +214,7 @@ export default function WheelSpinPage() {
       )}
 
       <div className="flex items-center justify-between">
-        <Link href="/games/wheel" className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground bg-secondary/60 px-3 py-1.5 rounded-xl border border-border/50 transition-all">
+        <Link href="/games/wheel" className="orqaga-havola flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground bg-secondary/60 px-3 py-1.5 rounded-xl border border-border/50 transition-all">
           <ArrowLeft className="w-3.5 h-3.5" /> Ro'yxatga qaytish
         </Link>
         {game.session_status === "not_started" ? (

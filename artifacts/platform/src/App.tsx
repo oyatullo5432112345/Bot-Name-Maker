@@ -113,7 +113,7 @@ const TUMAN_SAHIFA = /^\/(dashboard|kuzatuv(\/\d+)?|tuman(\/maktab\/\d+)?)\/?$/;
 function ProtectedRoute({ component: Component, roles, faceLock, oyin }: { component: React.ComponentType; roles?: string[]; faceLock?: boolean; oyin?: OyinId }) {
   const { user } = useAuth();
   const [yol] = useLocation();
-  if (user?.role === "tuman_rahbari" && !TUMAN_SAHIFA.test(yol)) return <Redirect to="/dashboard" />;
+  if (user?.role === "tuman_rahbari" && !TUMAN_SAHIFA.test(yol)) return <Redirect replace to="/dashboard" />;
   const inner = (
     <SahifaXatosi>
       <Suspense fallback={<SkeletonPage />}>
@@ -167,7 +167,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/login">
-        {user ? <Redirect to="/dashboard" /> : (
+        {user ? <Redirect replace to="/dashboard" /> : (
           <Ochiq sahifa={Login} />
         )}
       </Route>
@@ -177,23 +177,23 @@ function Router() {
       <Route path="/tekshir/:kod"><Ochiq sahifa={SertifikatTekshir} /></Route>
       {/* Ro'yxatdan o'tish oynasi kirish sahifasining ichida */}
       <Route path="/register">
-        <Redirect to={user ? "/dashboard" : "/login?register=1"} />
+        <Redirect replace to={user ? "/dashboard" : "/login?register=1"} />
       </Route>
       <Route path="/">
         {user
-          ? (user.role === "mudir" ? <Redirect to="/olimpiada" /> : <Redirect to="/dashboard" />)
-          : <Redirect to="/login" />}
+          ? (user.role === "mudir" ? <Redirect replace to="/olimpiada" /> : <Redirect replace to="/dashboard" />)
+          : <Redirect replace to="/login" />}
       </Route>
 
       <Route path="/dashboard">
-        {user?.role === "mudir" ? <Redirect to="/olimpiada" /> : <ProtectedRoute component={Dashboard} />}
+        {user?.role === "mudir" ? <Redirect replace to="/olimpiada" /> : <ProtectedRoute component={Dashboard} />}
       </Route>
 
       <Route path="/students"><ProtectedRoute component={StudentsList} roles={["admin","director","mudir","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/oquv-yili"><ProtectedRoute component={OquvYiliSahifa} roles={["admin", "mudir", "director", "zam_direktor", "zavuch"]} /></Route>
       <Route path="/arxiv"><ProtectedRoute component={ArxivSahifa} roles={["admin", "mudir", "director", "zam_direktor", "zavuch"]} /></Route>
       <Route path="/varaqa"><ProtectedRoute component={VaraqaSahifa} /></Route>
-      <Route path="/students/id-card"><Redirect to="/varaqa" /></Route>
+      <Route path="/students/id-card"><Redirect replace to="/varaqa" /></Route>
       <Route path="/students/new"><ProtectedRoute component={NewStudent} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
       <Route path="/students/bulk-new"><ProtectedRoute component={BulkNewStudents} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
 
@@ -220,11 +220,11 @@ function Router() {
       <Route path="/kurs/hisobot"><ProtectedRoute component={KursHisobotPage} roles={["admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
 
       {/* Mahfiy kodlar bekor qilindi — Kirish IDlari sahifasiga yo'naltiramiz */}
-      <Route path="/admin/codes"><Redirect to="/admin/login-ids" /></Route>
+      <Route path="/admin/codes"><Redirect replace to="/admin/login-ids" /></Route>
       <Route path="/admin/reset"><ProtectedRoute component={AdminResetPage} roles={["admin"]} /></Route>
       <Route path="/kuzatuv/:id"><ProtectedRoute component={KameralarPage} roles={["admin","tuman_rahbari","director"]} /></Route>
       <Route path="/kuzatuv"><ProtectedRoute component={KuzatuvPage} roles={["tuman_rahbari"]} /></Route>
-      <Route path="/admin/kuzatuv"><Redirect to="/admin/maktablar" /></Route>
+      <Route path="/admin/kuzatuv"><Redirect replace to="/admin/maktablar" /></Route>
       <Route path="/admin/maktablar"><ProtectedRoute component={MaktablarPage} roles={["admin"]} /></Route>
       <Route path="/admin/foydalanuvchilar"><ProtectedRoute component={FoydalanuvchilarPage} roles={["admin"]} /></Route>
       <Route path="/admin/tuman-rahbari"><ProtectedRoute component={TumanRahbariPage} roles={["admin"]} /></Route>
@@ -260,7 +260,7 @@ function Router() {
       <Route path="/sayohat/admin"><ProtectedRoute component={SayohatAdmin} roles={["admin","director","zam_direktor","zavuch"]} /></Route>
       <Route path="/sayohat/:region"><ProtectedRoute component={SayohatPlay} /></Route>
       <Route path="/sayohat"><ProtectedRoute component={SayohatIndex} /></Route>
-      <Route path="/pro"><Redirect to="/dashboard" /></Route>
+      <Route path="/pro"><Redirect replace to="/dashboard" /></Route>
       <Route path="/oquv-markaz"><ProtectedRoute component={OquvMarkazPage} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/sababli"><ProtectedRoute component={SababliSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
       <Route path="/tolov"><ProtectedRoute component={TolovSahifa} roles={["student","admin","director","zam_direktor","zavuch","sinf_rahbari","boshlangich_oqituvchi"]} /></Route>
@@ -270,7 +270,7 @@ function Router() {
       <Route path="/intellektual"><ProtectedRoute component={Intellektual} /></Route>
       <Route path="/oyin/merge"><ProtectedRoute oyin="hunar" component={MergeGame} /></Route>
       <Route path="/oyin"><ProtectedRoute oyin="olam" component={MaktabOlami} /></Route>
-      <Route path="/games"><Redirect to="/intellektual" /></Route>
+      <Route path="/games"><Redirect replace to="/intellektual" /></Route>
 
       <Route><Ochiq sahifa={NotFound} /></Route>
     </Switch>

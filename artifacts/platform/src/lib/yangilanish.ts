@@ -19,6 +19,9 @@ const tingla = (f: () => void) => { tinglovchilar.add(f); return () => { tinglov
 /** Yangi versiya bor va odam test topshirayotgan emas */
 export const useYangiVersiya = () => useSyncExternalStore(tingla, () => yangi !== "" && band === 0);
 
+/** Test topshirilyapti yoki saqlanmagan ish bor */
+export const bandmi = () => band > 0;
+
 /** Test yoki saqlanmagan ish ketayotganda yangilash oynasi kutib turadi, aks holda javoblar yo'qoladi */
 export function useBandlik(aktiv: boolean) {
   useEffect(() => {

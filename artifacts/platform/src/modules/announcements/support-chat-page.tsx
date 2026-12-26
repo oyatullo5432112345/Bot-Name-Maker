@@ -1,3 +1,4 @@
+import { useOrqaga } from "@/lib/orqaga";
 import { BolimSarlavha } from "@/components/bolim-sarlavha";
 import { Tanlov } from "@/components/forma";
 import { PlatformaJavoblari } from "./platforma-javoblari";
@@ -5,7 +6,7 @@ import { ROLE_LABELS, formatTime, tezSavollar } from "./support-umumiy";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
 import { Link } from "wouter";
-import { Eye, Send, MessageSquare, ArrowLeft, User, Headset, Loader2 } from "lucide-react";
+import { Eye, Send, MessageSquare, User, Headset, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
@@ -176,6 +177,7 @@ function AdminChat() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const openChat = useRef<string | null>(null);
   const [mobileShowChat, setMobileShowChat] = useState(false);
+  useOrqaga(mobileShowChat && matchMedia("(max-width: 767px)").matches ? () => setMobileShowChat(false) : null);
 
   const fetchUsers = useCallback(async () => {
     const data = await api<ChatUser[]>("/support/chats").catch(() => null);
@@ -295,12 +297,6 @@ function AdminChat() {
           <>
             {/* Chat header */}
             <div className="flex items-center gap-3 px-4 py-3 border-b bg-muted/30">
-              <button
-                className="md:hidden p-1 rounded-lg hover:bg-accent"
-                onClick={() => setMobileShowChat(false)}
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
               <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary">
                 {selectedUser.user_name[0]?.toUpperCase() ?? "?"}
               </div>

@@ -1,3 +1,4 @@
+import { useOrqaga } from "@/lib/orqaga";
 import { csvBlob, faylSaqla } from "@/lib/fayl-saqla";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
@@ -24,6 +25,7 @@ interface MyReg { registered: boolean; registration: Registration | null; }
 interface NatRow { student_name: string; sinf: string; maktab: string; ball: string; orin: string; }
 
 export default function EventDetail({ eventId, onBack }: { eventId: string; onBack: () => void }) {
+  useOrqaga(onBack);
   const { user } = useAuth();
   const { toast } = useToast();
   const canEdit = user?.role === "admin" || user?.role === "mudir";
@@ -146,7 +148,7 @@ export default function EventDetail({ eventId, onBack }: { eventId: string; onBa
   return (
     <div className="space-y-5">
       <div className="flex items-start gap-3">
-        <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl" onClick={onBack} aria-label="Tanlovlarga qaytish">
+        <Button variant="outline" size="icon" className="orqaga-havola h-11 w-11 shrink-0 rounded-xl" onClick={onBack} aria-label="Tanlovlarga qaytish">
           <ChevronLeft className="h-5 w-5" />
         </Button>
         <div className="min-w-0 flex-1">

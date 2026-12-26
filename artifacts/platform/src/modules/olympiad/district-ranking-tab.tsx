@@ -1,3 +1,4 @@
+import { useOrqaga } from "@/lib/orqaga";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/use-auth";
 import {
@@ -41,6 +42,8 @@ export default function TumanReyting() {
   const [searchMaktab, setSearchMaktab] = useState("");
   const [searchIsh, setSearchIsh] = useState("");
   const [fanFilter, setFanFilter] = useState("");
+  const royxatga = () => { setView("reyting"); setSelectedMaktab(null); setFanFilter(""); };
+  useOrqaga(view === "maktab" ? royxatga : null);
 
   const [maktabDialog, setMaktabDialog] = useState(false);
   const [maktabEdit, setMaktabEdit] = useState<Maktab | null>(null);
@@ -256,7 +259,7 @@ export default function TumanReyting() {
       {view === "maktab" && selectedMaktab && (
         <>
           <div className="flex items-start gap-3">
-            <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl" aria-label="Reytingga qaytish" onClick={() => { setView("reyting"); setSelectedMaktab(null); setFanFilter(""); }}>
+            <Button variant="outline" size="icon" className="orqaga-havola h-11 w-11 shrink-0 rounded-xl" aria-label="Reytingga qaytish" onClick={royxatga}>
               <ChevronLeft className="h-5 w-5" />
             </Button>
             <div className="min-w-0 flex-1">

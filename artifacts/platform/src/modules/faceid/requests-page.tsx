@@ -167,7 +167,7 @@ export default function FaceSorovPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <header className="flex items-center gap-2">
-        <Link href="/faceid/hisobot" aria-label="Kunlik hisobotga qaytish" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"><ArrowLeft className="h-5 w-5" /></Link>
+        <Link href="/faceid/hisobot" aria-label="Kunlik hisobotga qaytish" className="orqaga-havola -ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"><ArrowLeft className="h-5 w-5" /></Link>
         <h1 className="min-w-0 flex-1 text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">So'rovlar</h1>
         <Button onClick={() => setYangi(true)} className="h-11 shrink-0 rounded-xl"><Plus className="mr-1 h-4 w-4" /> Yangi so'rov</Button>
       </header>

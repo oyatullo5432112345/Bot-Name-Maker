@@ -482,6 +482,10 @@
   100% { opacity: 1; transform: scale(1); }
 }
 /* Sahifa almashganda silliq paydo bo'lish */
+/* Telefonda orqaga qaytish tepadagi satrda turadi. Kompyuterda u satr yo'q: sahifaning o'z havolasi, bo'lmasa umumiysi chiqadi */
+.orqaga-keng { display: none; }
+@media (max-width: 1023px) { .orqaga-havola { display: none !important; } }
+@media (min-width: 1024px) { .orqaga-keng { display: inline-flex; } .page-fade:has(.orqaga-havola) > .orqaga-keng { display: none; } }
 .page-fade { animation: talim-page-in 0.28s ease both; }
 .pop-in { animation: talim-pop-in 0.2s ease both; }
 
